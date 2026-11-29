@@ -1,0 +1,51 @@
+{
+  "schema": "social_audit_day/1",
+  "date": "2026-11-29",
+  "records": [
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-11-29-daily",
+      "platform": "x",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-11-29T10:00:00-05:00",
+      "text": "Thank you for following along. The new Lou Gehrig Fan Club website is coming in 2027. Join free and stay close.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "text_sha256": "0fc305c3f7ee4f1ada026e29353e7e37852056ebfc18080df14ffb2b4d42d830",
+      "photo": {
+        "photo_id": 858,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-11-29-daily",
+        "image_sha256": "952d6db96f72f0f698decb7dd8a289f40df6c95a411900c63e43f3f2cd681fc1",
+        "image_bytes": 1762737,
+        "width": 1858,
+        "height": 2914,
+        "alt_text": "Souvenir program with a decorative border. It reads \"Busting Babes vs. Larruping Lous\" above a halftone photo of Babe Ruth and Lou Gehrig in Yankees uniforms, each resting a hand on a bat, with \"Oakland Baseball Park, Sunday, October 23, 1927\" below.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-11-29T15:03:24.774+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-11-29T15:03:24.774Z",
+          "by": "GitHub job \"Social Post to X\"",
+          "outcome": "ok",
+          "detail": "Buffer reports the post sent at 2026-11-29T15:03:29.402Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b0c3ebe7409e3e86287a1e6",
+        "url": null,
+        "created_at_utc": "2026-11-29T15:03:29.402Z",
+        "created_at_new_york": "2026-11-29T10:03:29-05:00"
+      },
+      "verified": {
+        "on": "2026-11-29",
+        "by": "GitHub job \"Social Post to X\"",
+        "method": "Buffer get_post after create_post"
+      }
+    }
+  ]
+}
