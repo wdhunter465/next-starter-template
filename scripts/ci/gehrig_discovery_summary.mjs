@@ -6,7 +6,9 @@
  * separate, human-only step per #3551.
  */
 
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -103,8 +105,17 @@ export function decideGuard({ haltAt, reenableAt, reenableRequested }) {
 // skip (#5239): an hourly run has one source, so one rate limit would otherwise fail the whole run and
 // three in a row would halt the workflow. When every outage is a rate limit, the step comes round again
 // one plan cycle later, so the run stays green. A real source_error still fails and counts toward the halt.
-export function decideOutage({ sourceErrorCount, consecutivePriorFailures, hourly = false, rateLimitedOnly = false }) {
+// covered (#5569): a fallback source brought in at least one new candidate, so the run did its job. The outage is
+// recorded in the job summary and the source-health table, and the run stays green.
+export function decideOutage({
+  sourceErrorCount,
+  consecutivePriorFailures,
+  hourly = false,
+  rateLimitedOnly = false,
+  coveredByFallback = false,
+}) {
   if (!sourceErrorCount) return 'pass';
+  if (coveredByFallback) return 'covered';
   if (hourly && rateLimitedOnly) return 'skip';
   if (consecutivePriorFailures >= 2) return 'halt';
   return 'fail';
@@ -116,8 +127,103 @@ export function onlyRateLimited(searchRuns) {
   return outages.length > 0 && outages.every((run) => run.status === 'rate_limited');
 }
 
+function runFilters(run) {
+  if (!run || run.filters === undefined || run.filters === null) return {};
+  if (typeof run.filters === 'object') return run.filters;
+  try {
+    const parsed = JSON.parse(run.filters);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+// #5569: true when a run drew from the approved fallback list and that fallback source brought in a new candidate.
+export function coveredByFallback(searchRuns) {
+  return (searchRuns ?? []).some((run) => runFilters(run).fallback_for && Number(run.new_count ?? run.discovered_count ?? 0) > 0);
+}
+
 export function countSourceOutages(searchRuns) {
   return (searchRuns ?? []).filter((run) => SOURCE_OUTAGE_STATUSES.has(run.status)).length;
+}
+
+
+// ---- Source health (#5569) -------------------------------------------------------------------------------------
+// Repeat offender: 3 or more failures in a row, or a failure rate of 30% or more over at least 10 attempts.
+export const OFFENDER_STREAK = 3;
+export const OFFENDER_MIN_ATTEMPTS = 10;
+export const OFFENDER_RATE = 0.3;
+
+// attempts: newest first, one entry per search-run: { source, status }. Returns one row per source.
+export function summarizeSourceHealth(attempts) {
+  const bySource = new Map();
+  for (const attempt of attempts ?? []) {
+    if (!attempt?.source) continue;
+    if (!bySource.has(attempt.source)) bySource.set(attempt.source, { source: attempt.source, attempts: 0, errors: 0, rateLimited: 0, streak: 0, streakOpen: true });
+    const row = bySource.get(attempt.source);
+    row.attempts += 1;
+    const failed = SOURCE_OUTAGE_STATUSES.has(attempt.status);
+    if (attempt.status === 'source_error') row.errors += 1;
+    if (attempt.status === 'rate_limited') row.rateLimited += 1;
+    if (failed && row.streakOpen) row.streak += 1;
+    else row.streakOpen = false;
+  }
+  return [...bySource.values()]
+    .map((entry) => {
+      const row = { source: entry.source, attempts: entry.attempts, errors: entry.errors, rateLimited: entry.rateLimited, streak: entry.streak };
+      const failures = row.errors + row.rateLimited;
+      const failureRate = row.attempts > 0 ? failures / row.attempts : 0;
+      const repeatOffender = row.streak >= OFFENDER_STREAK || (row.attempts >= OFFENDER_MIN_ATTEMPTS && failureRate >= OFFENDER_RATE);
+      return { ...row, failures, failureRate, repeatOffender };
+    })
+    .sort((a, b) => b.failureRate - a.failureRate || a.source.localeCompare(b.source));
+}
+
+export function attemptsFromSearchRuns(searchRuns) {
+  return (searchRuns ?? []).map((run) => ({ source: run.source_domain, status: run.status }));
+}
+
+export function formatSourceHealthTable(rows) {
+  if (!rows || rows.length === 0) return '_No source history yet._\n';
+  const lines = rows.map(
+    (r) =>
+      `| ${escapeMarkdownTableCell(r.source)} | ${r.attempts} | ${r.errors} | ${r.rateLimited} | ${Math.round(r.failureRate * 100)}% | ${r.streak} | ${r.repeatOffender ? '**REPEAT OFFENDER**' : 'ok'} |`,
+  );
+  return `| Source | Attempts | Errors | Rate limited | Failure rate | Current streak | Status |\n| --- | --- | --- | --- | --- | --- | --- |\n${lines.join('\n')}\n`;
+}
+
+export function offenderIssueTitle(source) {
+  return `OPS: Gehrig discovery source ${source} keeps failing; remove it from the approved list?`;
+}
+
+function unzipFirstJson(buffer, wanted) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gehrig-health-'));
+  const zipPath = path.join(dir, 'a.zip');
+  try {
+    fs.writeFileSync(zipPath, Buffer.from(buffer));
+    return execFileSync('unzip', ['-p', zipPath, wanted], { encoding: 'utf8', maxBuffer: 5_000_000 });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// Reads the search-runs of the newest `limit` runs from their uploaded artifacts. Returns attempts, newest first.
+export async function loadRecentAttempts({ repository, currentRunId, limit = 60, fetchJson = githubGet, fetchZip = githubGetBinary }) {
+  const list = await fetchJson(`/repos/${repository}/actions/artifacts?name=gehrig-discovery-results&per_page=${limit}`);
+  const artifacts = (list.artifacts ?? [])
+    .filter((a) => !a.expired && String(a.workflow_run?.id) !== String(currentRunId))
+    .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  const attempts = [];
+  for (const artifact of artifacts) {
+    try {
+      const zip = await fetchZip(`/repos/${repository}/actions/artifacts/${artifact.id}/zip`);
+      const text = unzipFirstJson(zip, '*.search-runs.json');
+      attempts.push(...attemptsFromSearchRuns(JSON.parse(text).search_runs));
+    } catch (error) {
+      console.error(`artifact ${artifact.id}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+  return attempts;
 }
 
 function setOutput(name, value) {
@@ -140,6 +246,12 @@ async function githubGet(pathname) {
     throw new Error(`${pathname} -> HTTP ${response.status}`);
   }
   return response.json();
+}
+
+async function githubGetBinary(pathname) {
+  const response = await fetch(`https://api.github.com${pathname}`, { headers: githubHeaders() });
+  if (!response.ok) throw new Error(`${pathname} -> HTTP ${response.status}`);
+  return response.arrayBuffer();
 }
 
 function newestArtifactTime(artifacts, name) {
@@ -229,9 +341,17 @@ async function outageMain() {
     consecutivePriorFailures: Number.isFinite(consecutivePriorFailures) ? consecutivePriorFailures : 0,
     hourly,
     rateLimitedOnly,
+    // Only an hourly run draws from the fallback list, and only when no outright step failure happened.
+    coveredByFallback: hourly && !discoveryFailed && coveredByFallback(searchRunsData?.search_runs),
   });
   setOutput('action', action);
   if (action === 'pass') return;
+  if (action === 'covered') {
+    const message = `The planned source stayed down (${effectiveErrors} outage(s) recorded). An approved fallback source brought in new candidates, so the run stays green. See the source-health table.`;
+    console.log(message);
+    if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `**Covered by fallback:** ${message}\n`);
+    return;
+  }
   if (action === 'skip') {
     const message = `Hourly discovery step was rate limited (${effectiveErrors} source(s)). Skipped; it comes round again next cycle. Run stays green.`;
     console.log(message);
@@ -257,6 +377,57 @@ async function outageMain() {
   }
 }
 
+async function openOffenderIssue(source, row) {
+  const repository = process.env.GITHUB_REPOSITORY;
+  const title = offenderIssueTitle(source);
+  const query = `repo:${repository} is:issue in:title "Gehrig discovery source ${source} keeps failing"`;
+  const found = await githubGet(`/search/issues?q=${encodeURIComponent(query)}&per_page=10`);
+  const cutoff = Date.now() - 30 * 24 * 3600 * 1000;
+  // An open Issue, or one closed in the last 30 days (a decision to keep the source), means do not ask again.
+  if ((found.items ?? []).some((item) => item.state === 'open' || Date.parse(item.created_at) > cutoff)) return null;
+  const response = await fetch(`https://api.github.com/repos/${repository}/issues`, {
+    method: 'POST',
+    headers: { ...githubHeaders(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      title,
+      labels: ['team:operations', 'ops:priority:4'],
+      body: [
+        `Gehrig Content Discovery marked **${source}** a repeat offender (#5569).`,
+        '',
+        `- Attempts in the last runs: ${row.attempts}; errors: ${row.errors}; rate limited: ${row.rateLimited}; failure rate: ${Math.round(row.failureRate * 100)}%; current streak: ${row.streak}`,
+        `- Rule: ${OFFENDER_STREAK} failures in a row, or ${Math.round(OFFENDER_RATE * 100)}% or more over at least ${OFFENDER_MIN_ATTEMPTS} attempts.`,
+        '',
+        'Decision for Product Authority: keep this source in the approved fallback list and the query plan, or remove it.',
+        '',
+        `Run: ${process.env.GITHUB_SERVER_URL || 'https://github.com'}/${repository}/actions/runs/${process.env.GITHUB_RUN_ID || ''}`,
+        '',
+        '---',
+        '_Generated by [Claude Code](https://claude.ai/code)_',
+      ].join('\n'),
+    }),
+  });
+  if (!response.ok) throw new Error(`issue create -> HTTP ${response.status} ${await response.text()}`);
+  return response.json();
+}
+
+// Never fails the run: source health is a report, not a gate.
+async function healthMain() {
+  try {
+    const current = readJsonIfExists(path.join(process.cwd(), SEARCH_RUNS_FILE));
+    const history = await loadRecentAttempts({ repository: process.env.GITHUB_REPOSITORY, currentRunId: process.env.GITHUB_RUN_ID });
+    const rows = summarizeSourceHealth([...attemptsFromSearchRuns(current?.search_runs), ...history]);
+    const markdown = `\n### Source health (this run and the previous runs on record)\n\n${formatSourceHealthTable(rows)}\nRepeat offender: ${OFFENDER_STREAK} failures in a row, or ${Math.round(OFFENDER_RATE * 100)}% or more over at least ${OFFENDER_MIN_ATTEMPTS} attempts.\n`;
+    if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown);
+    console.log(markdown);
+    for (const row of rows.filter((r) => r.repeatOffender)) {
+      const issue = await openOffenderIssue(row.source, row);
+      if (issue) console.log(`Opened ${issue.html_url}`);
+    }
+  } catch (error) {
+    console.error(`source health skipped: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
 function main() {
   const repoRoot = process.cwd();
   const candidatesData = readJsonIfExists(path.join(repoRoot, CANDIDATES_FILE));
@@ -271,7 +442,9 @@ function main() {
     '## Gehrig Content Discovery (#3551 / #3552)',
     '',
     `Discovered **${candidates.length}** candidate(s) across ${searchRuns.length} source run(s). Metadata only -- no rights conclusion recorded, nothing published.`,
-    countSourceOutages(searchRuns) > 0
+    coveredByFallback(searchRuns)
+      ? `**Fallback used:** the planned source stayed down or found nothing new, and an approved fallback source brought in candidates. The outage is recorded in the search runs below and in the source-health table. The run stays green.`
+      : countSourceOutages(searchRuns) > 0
       ? `**Source outage:** ${countSourceOutages(searchRuns)} source(s) stayed down after retries. Their search-runs are source_error or rate_limited. Candidates from the other sources are kept and imported. This job fails after import so the outage stays visible.`
       : '',
     '',
@@ -305,7 +478,8 @@ function main() {
 const invokedDirectly = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (invokedDirectly) {
   const mode = process.argv[2];
-  const pending = mode === '--guard' ? guardMain() : mode === '--outage' ? outageMain() : Promise.resolve(main());
+  const pending =
+    mode === '--guard' ? guardMain() : mode === '--outage' ? outageMain() : mode === '--health' ? healthMain() : Promise.resolve(main());
   pending.catch((error) => {
     console.error(error instanceof Error ? error.message : String(error));
     process.exitCode = 1;

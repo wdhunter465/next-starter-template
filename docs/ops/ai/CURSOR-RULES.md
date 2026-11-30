@@ -5,8 +5,8 @@ Authority Level: Agent-Specific
 Owns: Cursor product identity, the Cursor startup contract, background-service definitions, continuous-workflow orientation, and the keepalive statement
 Does Not Own: Agent-team policy, role assignment, PMO lifecycle, shared execution law, merge authority, or approval authority
 Canonical Reference: /docs/governance/AGENT-EXECUTION.md
-Related Issues: #3825, #4449, #4596, #4676, #4716, #4783, #4928, #4982, #4994, #5012, #5016, #5034, #5379, #3188, #5383, #5406, #5408, #5426, #5432, #5489
-Last Reviewed: 2026-11-23
+Related Issues: #3825, #4449, #4596, #4676, #4716, #4783, #4928, #4982, #4994, #5012, #5016, #5034, #5379, #3188, #5029, #5383, #5406, #5408, #5426, #5432, #5489
+Last Reviewed: 2026-11-30
 ---
 
 # CURSOR-RULES.md
@@ -121,4 +121,4 @@ Each control command in one sentence:
 
 ## Where Cursor reads the queue
 
-Cursor reads the queue from GitHub through the ready-queue file above, in the order the shared law defines. The wake inbox is not that queue. Status reports may name any Issue in that queue order when it explains the pass; there is no separate Cursor-only reporting bound (#4314 removed under #5012).
+Cursor reads the queue from GitHub through the ready-queue file above, in the order the shared law defines. A claimed Issue with no `status:*` label is query 3c and is worked as `status:active` (#5029). The wake inbox is not that queue. Status reports may name any Issue in that queue order when it explains the pass; there is no separate Cursor-only reporting bound (#4314 removed under #5012).
