@@ -127,6 +127,23 @@ describe('variant preparation before hand-off (#5196/#5291)', () => {
     expect(existing.built).toHaveLength(0);
   });
 
+  it('retries a transient 502 and uploads once when the next fetch succeeds', async () => {
+    const calls = [];
+    let first = true;
+    const r = await prepare({ NOW, APPLY: 'true', B2_BUCKET: 'b', B2_ENDPOINT: 'e', BASE_URL: 'https://site.test' }, {
+      queue, write: () => {}, sleep: async () => {},
+      exec: (c, a) => { calls.push(a[1]); if (a[1] === 'head-object') throw new Error('404'); },
+      fetch: async () => {
+        if (first) { first = false; return new Response('x', { status: 502 }); }
+        return new Response(new Uint8Array([1]));
+      },
+      render: async () => ({ buffer: Buffer.from('x'), geometry: { frame: { width: 1080, height: 1350 }, padded: true } }),
+    });
+    expect(r.failed).toHaveLength(0);
+    expect(r.built).toHaveLength(2);
+    expect(calls.filter((name) => name === 'cp')).toHaveLength(2);
+  });
+
   it('reports a failed original fetch and uploads nothing', async () => {
     const r = await prepare({ NOW, APPLY: 'true', B2_BUCKET: 'b', B2_ENDPOINT: 'e' }, {
       queue, exec: (c, a) => { if (a[1] === 'head-object') throw new Error('404'); throw new Error('no upload'); },
