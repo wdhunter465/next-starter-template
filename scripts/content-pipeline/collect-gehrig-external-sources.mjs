@@ -119,6 +119,9 @@ const DEFAULT_LIMIT = 20;
 const DEFAULT_OUT = 'data/research/lou-gehrig-content-candidates-external-discovery.json';
 const SEED_FILE = 'data/research/lou-gehrig-content-candidates.json';
 const RESEARCH_DIR = 'data/research';
+// #5569: the pre-approved fallback list. These are the three #3551 automated sources that need no key.
+// A source that needs a key or is opt-in is never a fallback; adding one is a Product Authority decision.
+export const APPROVED_FALLBACK_SOURCES = ['loc', 'wikimedia', 'openverse'];
 const KNOWN_SOURCES = ['openverse', 'loc', 'wikimedia', 'commonscat', 'dpla', 'internetarchive', 'chroniclingamerica', 'nara', 'europeana', 'smithsonian', 'lougehrig'];
 
 function printUsage() {
@@ -169,6 +172,7 @@ function parseArgs(argv) {
     limit: DEFAULT_LIMIT,
     page: 1,
     dateEnd: null,
+    fallbackSources: [],
     out: DEFAULT_OUT,
   };
   for (let i = 0; i < argv.length; i += 1) {
@@ -207,6 +211,15 @@ function parseArgs(argv) {
       i += 1;
       if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) throw new Error(`--date-end must be YYYY-MM-DD, got: ${raw}`);
       options.dateEnd = raw;
+    } else if (arg === '--fallback-sources') {
+      const raw = readFlagValue(argv, i, '--fallback-sources');
+      i += 1;
+      const fallbackSources = [...new Set(raw.split(',').map((s) => s.trim()).filter(Boolean))];
+      const notApproved = fallbackSources.filter((s) => !APPROVED_FALLBACK_SOURCES.includes(s));
+      if (notApproved.length > 0) {
+        throw new Error(`--fallback-sources only accepts the approved sources (${APPROVED_FALLBACK_SOURCES.join(', ')}), got: ${notApproved.join(', ')}`);
+      }
+      options.fallbackSources = fallbackSources;
     } else if (arg === '--out') {
       options.out = readFlagValue(argv, i, '--out');
       i += 1;
@@ -1039,59 +1052,79 @@ async function runDiscoveryWithFetch(options) {
   if (queries.length === 0) throw new Error('--query must contain at least one search query');
   const pauseMs = Number(process.env.DISCOVERY_QUERY_PAUSE_MS ?? 2000);
 
-  for (const source of options.sources) {
+  // One source, one query. `fallbackFor` names the planned source this run stands in for (#5569).
+  const attempt = async (source, queryIndex, query, { fallbackFor = null, page = options.page } = {}) => {
     const collector = COLLECTORS[source];
-    for (const [queryIndex, query] of queries.entries()) {
-      if (queryIndex > 0 && Number.isFinite(pauseMs) && pauseMs > 0) await new Promise((resolve) => setTimeout(resolve, pauseMs));
-      const runUid = `run-${source}-${runTimestamp}${queries.length > 1 ? `-q${queryIndex + 1}` : ''}`;
-      let resultCount = 0;
-      let newCount = 0;
-      let collectionError = null;
-      try {
-        const collected = await collector(query, options.limit, nextId, licenseNotes, { page: options.page, dateEnd: options.dateEnd });
-        const candidates = [];
-        let duplicateCount = 0;
-        for (const candidate of collected) {
-          if (options.dateEnd && candidate.date_or_period) {
-            candidate.provenance_notes = `${candidate.provenance_notes} First-publication date ${candidate.date_or_period} sourced from ${source}.`;
-          }
-          const normalized = normalizeSourceUrl(candidate.source_url);
-          if (normalized && knownUrls.has(normalized)) {
-            duplicateCount += 1;
-            continue;
-          }
-          if (normalized) knownUrls.add(normalized);
-          candidates.push(candidate);
+    if (queryIndex > 0 && Number.isFinite(pauseMs) && pauseMs > 0) await new Promise((resolve) => setTimeout(resolve, pauseMs));
+    const runUid = `run-${source}-${runTimestamp}${queries.length > 1 ? `-q${queryIndex + 1}` : ''}`;
+    let resultCount = 0;
+    let newCount = 0;
+    let collectionError = null;
+    try {
+      const collected = await collector(query, options.limit, nextId, licenseNotes, { page, dateEnd: options.dateEnd });
+      const candidates = [];
+      let duplicateCount = 0;
+      for (const candidate of collected) {
+        if (options.dateEnd && candidate.date_or_period) {
+          candidate.provenance_notes = `${candidate.provenance_notes} First-publication date ${candidate.date_or_period} sourced from ${source}.`;
         }
-        resultCount = collected.length;
-        newCount = candidates.length;
-        console.log(`${source} "${query}": collected ${collected.length} candidate(s), ${duplicateCount} already recorded`);
-        allCandidates.push(...candidates);
-      } catch (error) {
-        collectionError = error;
-        const message = errorMessage(error);
-        errors.push(`${source} "${query}": ${message}`);
-        console.error(`${source} "${query}" failed: ${message}`);
+        const normalized = normalizeSourceUrl(candidate.source_url);
+        if (normalized && knownUrls.has(normalized)) {
+          duplicateCount += 1;
+          continue;
+        }
+        if (normalized) knownUrls.add(normalized);
+        candidates.push(candidate);
       }
+      resultCount = collected.length;
+      newCount = candidates.length;
+      console.log(`${source} "${query}": collected ${collected.length} candidate(s), ${duplicateCount} already recorded${fallbackFor ? ` (fallback for ${fallbackFor})` : ''}`);
+      allCandidates.push(...candidates);
+    } catch (error) {
+      collectionError = error;
+      const message = errorMessage(error);
+      errors.push(`${source} "${query}": ${message}`);
+      console.error(`${source} "${query}" failed: ${message}`);
+    }
 
-      const status = determineSearchRunTerminalStatus({
-        resultCount,
-        requestedLimit: options.limit,
-        error: collectionError,
-      });
+    const status = determineSearchRunTerminalStatus({
+      resultCount,
+      requestedLimit: options.limit,
+      error: collectionError,
+    });
 
-      searchRuns.push({
-        run_uid: runUid,
-        source_domain: SOURCE_DOMAINS[source],
-        query,
-        result_limit: options.limit,
-        status,
-        discovered_count: resultCount,
-        new_count: newCount,
-        error_count: collectionError ? 1 : 0,
-        error_summary: collectionError ? errorMessage(collectionError) : null,
-        ...(options.page > 1 || options.dateEnd ? { filters: JSON.stringify({ page: options.page, dateEnd: options.dateEnd }) } : {}),
-      });
+    const filters = {};
+    if (page > 1) filters.page = page;
+    if (options.dateEnd) filters.dateEnd = options.dateEnd;
+    if (fallbackFor) filters.fallback_for = fallbackFor;
+    searchRuns.push({
+      run_uid: runUid,
+      source_domain: SOURCE_DOMAINS[source],
+      query,
+      result_limit: options.limit,
+      status,
+      discovered_count: resultCount,
+      new_count: newCount,
+      error_count: collectionError ? 1 : 0,
+      error_summary: collectionError ? errorMessage(collectionError) : null,
+      ...(Object.keys(filters).length > 0 ? { filters: JSON.stringify(filters) } : {}),
+    });
+  };
+
+  for (const source of options.sources) {
+    for (const [queryIndex, query] of queries.entries()) await attempt(source, queryIndex, query);
+  }
+
+  // #5569: when the planned source failed or found nothing new, draw from the approved list until one source
+  // brings in at least one new candidate, so every run reaches the archive when any approved source can.
+  if ((options.fallbackSources ?? []).length > 0 && allCandidates.length === 0) {
+    const tried = new Set(options.sources);
+    const plannedLabel = options.sources.join(',');
+    for (const source of options.fallbackSources) {
+      if (tried.has(source)) continue;
+      tried.add(source);
+      for (const [queryIndex, query] of queries.entries()) await attempt(source, queryIndex, query, { fallbackFor: plannedLabel, page: 1 });
+      if (allCandidates.length > 0) break;
     }
   }
 
