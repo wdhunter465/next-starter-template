@@ -5,8 +5,8 @@ Authority Level: Domain Policy
 Owns: Shared execution rules, enforcement model, PR discipline, stop conditions, shared product-startup framework
 Does Not Own: Design authority, platform configuration, tracker content, role mapping
 Canonical Reference: /docs/governance/REPOSITORY-AUTHORITY.md
-Related Issues: #3055, #3113, #3117, #3134, #3138, #3142, #3145, #3188, #3605, #3611, #3693, #3755, #3756, #3774, #4074, #4099, #4131, #4165, #4198, #4314, #4596, #4715, #4716, #4719, #4819, #4982, #4994, #5002, #5004, #5006, #5012
-Last Reviewed: 2026-11-19
+Related Issues: #3055, #3113, #3117, #3134, #3138, #3142, #3145, #3188, #3605, #3611, #3693, #3755, #3756, #3774, #4074, #4099, #4131, #4165, #4198, #4314, #4596, #4715, #4716, #4719, #4819, #4982, #4994, #5002, #5004, #5006, #5012, #5029
+Last Reviewed: 2026-11-30
 ---
 
 This document is the canonical shared execution law. It moved here from `docs/ops/ai/CORE-RULES.md` under #4198. The old path is a compatibility pointer and is not a second policy.
@@ -84,7 +84,7 @@ Every agent reads its queue from GitHub, not from a local list or a poll inbox, 
 
 1. **Operations interrupts:** open `team:operations` Issues with `ops:priority:1` to `ops:priority:4`. They stop in-flight work at the nearest safe checkpoint (`docs/governance/WORK-QUEUES-AND-COLLABORATION.md`, Operations interrupt).
 2. **Own exceptions:** the agent's `post-merge-failure` Issues with `agent:<product>`. These repository-health exceptions use the agent-stop rule in `docs/governance/OPERATIONS-AND-RECOVERY.md` (Repository-health exception agent stop).
-3. **Assigned work:** Issues with `agent:<product>` that are `status:ready` or `status:active`, and anything Product Authority named as this session's work.
+3. **Assigned work:** Issues with `agent:<product>` that are `status:ready` or `status:active`, a claimed Issue with no `status:*` label (the queue search treats that claim as `status:active`, #5029), and anything Product Authority named as this session's work.
 4. **Ready and unclaimed:** `status:ready` Issues with no valid `agent:*` claim, in a queue the agent's roles cover.
 5. **Unassigned and not yet reviewed:** open Issues in the agent's primary queues, then its secondary queues (`docs/governance/AGENT-TEAM.md`), with no `agent:*` claim and no `wait:*` or `status:hold` label. Review each and take ownership: claim it and resolve it, complete its package if the missing parts are within the agent's roles, or label it `wait:product` and name the one decision missing. Release any claim the agent cannot work.
 
@@ -106,7 +106,7 @@ Waiting on independent review, merge approval, or another long-running process f
 
 - **Skip.** An Issue blocked in any manner is skipped: waiting on a decision, a review, a dependency, a person, a failing check, a cycle, missing access, a protected stop, a named external event, or any other blocker. The agent records the blocker once (one `wait:*` label and one comment naming the blocker and the event that releases it) and takes the next item. A blocked item is never the reason a later item is not worked. The skip rule does not depend on classifying the block first.
 - **Cycle.** If an item's release condition is waiting on that same item (a `post-merge-failure` exception whose source Issue cannot close while the exception is open is one), break it with the smallest reversible action: re-run the closeout, or close the exception with a note on the source Issue. If that needs a decision, label it `wait:product` and name the decision.
-- **Act when a wait ends.** Once the awaited event has happened, the next tick acts on the result. Recording the result is not the action. A fix named in a comment means a pull request on the next tick.
+- **Act when a wait ends.** Once the awaited event has happened, the next tick acts on the result. Recording the result is not the action. A fix named in a comment means a pull request on the next tick. The agent that sees the release event removes the satisfied `wait:*` label and names that event in the comment. The PMO Admin sweep removes a satisfied `wait:*` label the working agent left in place (#5029).
 - **Repeat guard.** A tick report that matches the previous one needs a changed fact or a stated action. After two identical reports, act or label the item and move on. Never send a third.
 - **Held items are completed by their holder (#5002).** A missing allowlist, package field or acceptance detail on an Issue the agent holds is the agent's to supply on the Issue, within its roles, before it works the item. It is not a wait state.
 - **A stop needs a label.** A tick on a held item ends with a change (a commit, a PR, or an edit to the Issue) or a `wait:*` label naming the blocker and its release event. A decision only Product Authority can make gets `wait:product` and the one decision named. A comment that records a diagnosis and stops is neither.
