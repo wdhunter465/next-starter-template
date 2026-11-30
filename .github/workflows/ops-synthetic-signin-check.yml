@@ -1,0 +1,55 @@
+name: OPS — Synthetic sign-in check
+
+# Option C for #4682: member-only scheduled sign-in check against Production.
+# Uses the public synthetic member address from the design page (not a secret).
+# Stays inert until repository variable SYNTHETIC_SIGNIN_READY=yes after Product
+# Authority creates the Production member row. Failure opens one Operations Issue.
+
+on:
+  schedule:
+    - cron: '20 */2 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: ops-synthetic-signin-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Gate — wait for Product Authority enablement
+        id: gate
+        run: |
+          if [ "${{ vars.SYNTHETIC_SIGNIN_READY }}" = "yes" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "SYNTHETIC_SIGNIN_READY=yes — running the member-only check."
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping: set repository variable SYNTHETIC_SIGNIN_READY=yes after the Production synthetic member row exists (#4682)."
+          fi
+
+      - name: Run member-only synthetic sign-in check
+        if: steps.gate.outputs.enabled == 'true'
+        env:
+          SYNTHETIC_BASE_URL: https://www.lougehrigfanclub.com
+          # Public design address (docs/reference/operations/synthetic-signin-test-accounts.md). Not a secret.
+          SYNTHETIC_MEMBER_EMAIL: test@lougehrigfanclub.com
+          SYNTHETIC_PRODUCTION_ACK: yes
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          OPS_ESCALATION_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/ops/synthetic-signin-check.mjs --member-only --allow-production --escalate

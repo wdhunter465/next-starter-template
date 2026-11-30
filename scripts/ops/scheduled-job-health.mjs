@@ -15,6 +15,7 @@ const HOUR = 60 * 60 * 1000;
 export const JOBS = [
   { file: 'advisory-dashboard-build.yml', maxAgeHours: 3 },
   { file: 'ops-site-uptime-probe.yml', maxAgeHours: 3 },
+  { file: 'ops-synthetic-signin-check.yml', maxAgeHours: 5 },
   { file: 'ops-photo-address-check.yml', maxAgeHours: 8 },
   { file: 'ops-stale-communication.yml', maxAgeHours: 3 },
   { file: 'ops-issue-wake.yml', maxAgeHours: 3 },

@@ -32,6 +32,7 @@ export const ALERT_ONLY = new Set([
   'snapshot.yml',
   'production-audit.yml',
   'ops-site-uptime-probe.yml',
+  'ops-synthetic-signin-check.yml',
   'b2-d1-daily-sync.yml',
   'ops-scheduled-job-health.yml',
   'ops-production-edge-health.yml',
