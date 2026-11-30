@@ -14,6 +14,21 @@ import { renderInstagramVariant, variantKey } from './social-pad-variant.mjs';
 
 const DEFAULT_QUEUE = new URL('../../data/social-post-queue.json', import.meta.url);
 const LIVE_BASE_URL = 'https://www.lougehrigfanclub.com';
+const TRANSIENT_FETCH = new Set([502, 503, 504]);
+const FETCH_ATTEMPTS = 3;
+
+/** One transient 5xx must not fail the job. A 4xx fails on the first response (#5571). */
+export async function fetchOriginal(fetchImpl, url, sleep) {
+  let status = 0;
+  for (let attempt = 1; attempt <= FETCH_ATTEMPTS; attempt++) {
+    const res = await fetchImpl(url);
+    if (res.ok) return res;
+    status = res.status;
+    if (!TRANSIENT_FETCH.has(status) || attempt === FETCH_ATTEMPTS) break;
+    await sleep(250 * attempt);
+  }
+  throw new Error(`original fetch ${status}`);
+}
 
 /** Photos that need a variant: the cleared photo of each due post that lists Instagram or Facebook, once each. */
 export function photosNeedingVariant(queue, now) {
@@ -35,6 +50,7 @@ function awsExists(bucket, key, endpoint, exec) {
 
 export async function run(env = process.env, deps = {}) {
   const fetchImpl = deps.fetch ?? fetch;
+  const sleep = deps.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
   const exec = deps.exec ?? ((cmd, args) => execFileSync(cmd, args, { stdio: 'pipe' }));
   const render = deps.render ?? renderInstagramVariant;
   const queue = deps.queue ?? JSON.parse(readFileSync(DEFAULT_QUEUE, 'utf8'));
@@ -57,8 +73,7 @@ export async function run(env = process.env, deps = {}) {
       continue;
     }
     try {
-      const res = await fetchImpl(`${baseUrl}/api/social/image/${postId}`);
-      if (!res.ok) throw new Error(`original fetch ${res.status}`);
+      const res = await fetchOriginal(fetchImpl, `${baseUrl}/api/social/image/${postId}`, sleep);
       const { buffer, geometry } = await render(Buffer.from(await res.arrayBuffer()));
       const tmp = `${env.RUNNER_TEMP ?? '/tmp'}/ig-${photoId}.jpg`;
       (deps.write ?? writeFileSync)(tmp, buffer);
