@@ -6,7 +6,7 @@ Owns: The step order for the 2027-01-01 go-live deployment: preconditions, deplo
 Does Not Own: The Go decision, the freeze declaration, Cloudflare account administration, or any Production action by itself
 Canonical Reference: /docs/reference/operations/2027-launch-calendar-operating-contract.md
 Related Issues: #4425, #4414, #2093, #4417, #4439, #4440, #4421, #4424, #2905, #2901, #4696
-Last Reviewed: 2026-10-22
+Last Reviewed: 2026-11-30
 ---
 
 # Go-live deployment runbook
@@ -56,6 +56,19 @@ Every deploy, rollback and roll-forward records the same five facts on #2093:
 | Person who executed | Operations holder |
 
 The live site publishes the commit it was built from at `/deploy-info.json`. Read `sha` and `builtAt`. A build with no commit available writes `sha` as `unknown` and still succeeds (#4696).
+
+### Pages version retention (from 2026-12-08)
+
+Cloudflare deletes saved Workers and Pages versions older than 30 days, while always keeping the 100 most recent versions of each project, any currently deployed Worker version, and the current Pages production deployment. Running applications are not affected. Deleted deployments leave the dashboard and API, and their preview URLs stop working.
+
+Effect on this runbook's dashboard rollback path:
+
+1. A rollback to a recent prior Production deployment still works when that deployment remains in retained history.
+2. On busy merge days the 100-most-recent floor may cover only a few days of Production deploys; in practice the useful rollback window is about 30 days. During a quiet period such as the freeze, fewer deploys land and older retained versions stay available longer.
+3. At the pre-launch smoke, record the last known good deployment ID, commit SHA, and date on #2093, and confirm the Pages dashboard still offers rollback to it.
+4. Evidence that cites old preview URLs will go dead after retention deletes those deployments. Prefer recording deployment IDs and commit SHAs as text.
+
+Independent of Cloudflare retention: `scripts/promote-cloudflare-deployment.sh` searches only the 50 most recent deployments (`per_page=50`). Promoting an older known-good commit by that script can report "No deployment found" even when the dashboard still offers rollback. Prefer the dashboard for older targets until a follow-up widens the script lookup.
 
 ## Procedure
 
