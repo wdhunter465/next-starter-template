@@ -192,6 +192,39 @@ describe('synthetic sign-in check (#4682): each failure path', () => {
   });
 });
 
+describe('synthetic sign-in check (#4682): Option C member-only mode', () => {
+  it('passes the member path without an admin email or admin sign-in', async () => {
+    const s = site();
+    const results = await runChecks({
+      baseUrl: BASE,
+      memberEmail: MEMBER,
+      adminEmail: '',
+      memberOnly: true,
+      fetchFn: s.fetchFn,
+    });
+    expect(results.map((r) => `${r.name}:${r.status}`)).toEqual([
+      'join_page:pass',
+      'member_sign_in:pass',
+      'member_session:pass',
+      'fanclub_data:pass',
+      'fanclub_page:pass',
+      'member_refused_by_admin:pass',
+      'sign_out:pass',
+    ]);
+    expect(s.logins).toEqual([MEMBER]);
+    expect(exitCodeFor(results)).toBe(EXIT.PASS);
+  });
+
+  it('accepts --member-only without SYNTHETIC_ADMIN_EMAIL', () => {
+    const c = parseConfig(
+      { SYNTHETIC_BASE_URL: BASE, SYNTHETIC_MEMBER_EMAIL: MEMBER },
+      ['--member-only'],
+    );
+    expect(c).toMatchObject({ ok: true, options: { memberOnly: true } });
+    expect(c.problems).toEqual([]);
+  });
+});
+
 describe('synthetic sign-in check (#4682): configuration and secrecy', () => {
   it('is not configured without the three settings, and says which', () => {
     const c = parseConfig({});
@@ -220,6 +253,15 @@ describe('synthetic sign-in check (#4682): configuration and secrecy', () => {
 
   it('rejects unknown arguments', () => {
     expect(() => parseConfig(ENV, ['--force'])).toThrow(/Unknown argument/);
+  });
+
+  it('accepts --member-only, --escalate, and --allow-production together', () => {
+    const c = parseConfig(
+      { SYNTHETIC_BASE_URL: 'https://www.lougehrigfanclub.com', SYNTHETIC_MEMBER_EMAIL: MEMBER, SYNTHETIC_PRODUCTION_ACK: 'yes' },
+      ['--member-only', '--allow-production', '--escalate'],
+    );
+    expect(c.ok).toBe(true);
+    expect(c.options).toMatchObject({ memberOnly: true, allowProduction: true, escalate: true });
   });
 
   it('exits with the not-configured code, never a pass, and runs no check', async () => {
