@@ -8,6 +8,10 @@
  * Eig wins when other sources disagree (the dissent is recorded). If Eig himself disagrees, the claim is a conflict.
  * Automation does the objective check and flags the rest; it does not decide a disputed fact.
  *
+ * Update (Product Authority, 2026-11-30, #5479/#5580): a claim marked `kind: "fact"` (an ordinary biography fact:
+ * a date, team or record) is verified by two distinct agreeing trusted sources. A claim with no `kind`, or
+ * `kind: "contested"` or `kind: "quotation"`, still needs three.
+ *
  * Usage: node scripts/content-pipeline/verify-story-claims.mjs data/stories/<batch>.json [--trusted data/stories/trusted-sources.json]
  * Exit code 1 when any story needs work.
  */
@@ -16,6 +20,13 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export const MIN_AGREEING_SOURCES = 3;
+/** Ordinary biography facts (`kind: "fact"`) need only two agreeing trusted sources (Product Authority, 2026-11-30). */
+export const MIN_AGREEING_SOURCES_FACT = 2;
+
+/** How many distinct agreeing trusted sources a claim needs. Only an explicit `kind: "fact"` gets the lower bar. */
+export function requiredSourcesFor(claim) {
+  return claim && claim.kind === 'fact' ? MIN_AGREEING_SOURCES_FACT : MIN_AGREEING_SOURCES;
+}
 
 export const CLAIM_STATUS = {
   VERIFIED: 'verified',
@@ -106,12 +117,13 @@ export function checkClaim(claim, trustedList) {
     result.reasons.push(`trusted sources disagree: ${[...agreeing.keys()].join(', ') || 'none'} agree; ${[...disagreeing.keys()].join(', ')} disagree`);
     return result;
   }
-  if (agreeing.size >= MIN_AGREEING_SOURCES) {
+  const required = requiredSourcesFor(claim);
+  if (agreeing.size >= required) {
     result.status = CLAIM_STATUS.VERIFIED;
     return result;
   }
   result.status = CLAIM_STATUS.INSUFFICIENT;
-  result.reasons.push(`${agreeing.size} of ${MIN_AGREEING_SOURCES} trusted sources agree${result.untrusted.length ? `; not on the trusted list: ${result.untrusted.join(', ')}` : ''}`);
+  result.reasons.push(`${agreeing.size} of ${required} trusted sources agree${result.untrusted.length ? `; not on the trusted list: ${result.untrusted.join(', ')}` : ''}`);
   return result;
 }
 

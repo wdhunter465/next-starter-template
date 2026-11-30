@@ -118,13 +118,17 @@ export function validateBatch(batch) {
         problems.push('verification must be an object');
       } else {
         verificationStatus = verification.status ?? 'unverified';
-        if (!['three_source_verified', 'eig_verified', 'unverified'].includes(verificationStatus)) {
-          problems.push('verification.status must be three_source_verified, eig_verified or unverified');
+        if (!['three_source_verified', 'two_source_verified', 'eig_verified', 'unverified'].includes(verificationStatus)) {
+          problems.push('verification.status must be three_source_verified, two_source_verified, eig_verified or unverified');
         }
         sources = Array.isArray(verification.sources) ? verification.sources : [];
         if (verificationStatus === 'three_source_verified') {
           const urls = sources.map((s) => (s && typeof s.url === 'string' ? s.url.trim() : '')).filter((u) => URL_RE.test(u));
           if (new Set(urls).size < 3) problems.push('three_source_verified needs at least three distinct source URLs');
+        }
+        if (verificationStatus === 'two_source_verified') {
+          const urls = sources.map((s) => (s && typeof s.url === 'string' ? s.url.trim() : '')).filter((u) => URL_RE.test(u));
+          if (new Set(urls).size < 2) problems.push('two_source_verified needs at least two distinct source URLs');
         }
       }
     }
@@ -176,6 +180,9 @@ export function buildReviewNotes(story) {
   const head = `Pending load (#${SOURCE_ISSUE}; ${STANDING_GO}).`;
   if (story.verification_status === 'eig_verified') {
     return `${head} Verified from Eig's Luckiest Man (trusted on its own, Product Authority 2026-11-14).`;
+  }
+  if (story.verification_status === 'two_source_verified') {
+    return `${head} Two-source verified (ordinary facts only): ${story.verification_sources.join(' ; ')}`;
   }
   if (story.verification_status === 'three_source_verified') {
     return `${head} Three-source verified: ${story.verification_sources.join(' ; ')}`;

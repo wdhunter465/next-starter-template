@@ -1,6 +1,7 @@
 {
   "version": 1,
   "recorded": "2026-11-14",
+  "updated": "2026-11-30: two agreeing sources verify an ordinary fact (kind: fact); three still needed for contested claims and quotations (#5479, #5580). Chronicling America and Library of Congress newspaper pages are covered by loc.gov and count as one source.",
   "status": "approved by Product Authority, 2026-11-14 (#5224). A source not on this list does not count toward the three.",
   "rule": "A claim is verified when Eig's Luckiest Man supports it (all of the book is trusted on its own; if other sources disagree, Eig wins and the dissent is recorded), or when at least three distinct trusted sources agree and none disagrees. If Eig disagrees, the claim is a conflict.",
   "sources": [
