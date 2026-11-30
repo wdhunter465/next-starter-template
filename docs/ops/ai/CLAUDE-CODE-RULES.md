@@ -5,8 +5,8 @@ Authority Level: Agent-Specific
 Owns: Claude Code product identity, startup steps, continuous-run mechanics, claim handling, Operations monitoring, permission-email monitoring, connector access (Cloudflare, Buffer, Zapier), and Claude-specific operating notes
 Does Not Own: Agent-team policy, role mapping, PMO lifecycle, Governance authority, shared execution law, merge approval, or the permission-request policy
 Canonical Reference: /docs/governance/AGENT-TEAM.md
-Related Issues: #3825, #4053, #4718, #4749, #4994, #5108, #5192, #5194, #5221, #5324, #5421, #5513
-Last Reviewed: 2026-11-24
+Related Issues: #3825, #4053, #4718, #4749, #4994, #5029, #5108, #5192, #5194, #5221, #5324, #5421, #5513
+Last Reviewed: 2026-11-30
 ---
 
 # CLAUDE-CODE-RULES.md
@@ -103,7 +103,7 @@ Once Product Authority has set the topic, the run follows the shared law (`docs/
 - **Reading the queue.** Claude Code has no host poller. At every safe task boundary, and on every PR event or scheduled check-in, run these GitHub searches in order (the order and the skip, cycle and repeat rules are in the shared law). Subscribe to PR activity so check failures and reviews arrive as events.
   1. `is:issue is:open label:team:operations label:ops:priority:1,ops:priority:2,ops:priority:3,ops:priority:4`
   2. `is:issue is:open label:post-merge-failure label:agent:claude`
-  3. `is:issue is:open label:agent:claude label:status:ready`, then the same with `label:status:active`
+  3. `is:issue is:open label:agent:claude label:status:ready`, then the same with `label:status:active`. A claimed Issue with no `status:*` label is in this step and is worked as `status:active` (#5029). GitHub search cannot exclude every `status:*` label, so list `agent:claude` and keep the Issues that have none.
   4. `is:issue is:open label:status:ready -label:agent:claude -label:agent:cursor`
   5. Unassigned and not yet reviewed, primary then secondary: `is:issue is:open label:team:engineering,team:pmo` then `label:team:operations,team:governance`, each with `-label:agent:claude -label:agent:cursor -label:status:ready -label:wait:product -label:wait:review -label:wait:dependency -label:status:hold`
 - **Work order.** Each role's order is in `docs/governance/AGENT-TEAM.md`. PMO Admin duties (lifecycle and label reconciliation, current-state records, dashboard hygiene) are done under the PMO role as `docs/governance/PMO-PORTFOLIO.md` defines. They never outrank an Operations interrupt, and PMO Admin never merges a Production-tier PR or invents Product Go. Deciding another agent's Production-tier PR is the CMO alternate function, a separate role from PMO Admin, and stays within the limits in `docs/governance/REPOSITORY-AUTHORITY.md` (Merge authority).

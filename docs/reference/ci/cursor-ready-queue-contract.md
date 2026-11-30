@@ -5,8 +5,8 @@ Authority Level: Reference
 Owns: The Cursor ready-queue file, the queries it holds, what a Cursor tick does with them, and the rule for when Cursor may go quiet
 Does Not Own: Runtime selection (docs/governance/standards/CURSOR-RUNTIME-ROUTING.md), the shared execution law, queue-state label definitions, or the local poller implementation
 Canonical Reference: /docs/governance/AGENT-EXECUTION.md
-Related Issues: #4982, #4362, #4966, #4994, #5016, #5007, #5379, #3188, #5405
-Last Reviewed: 2026-11-20
+Related Issues: #4982, #4362, #4966, #4994, #5016, #5007, #5379, #3188, #5405, #5029
+Last Reviewed: 2026-11-30
 ---
 
 # Cursor ready-queue contract
@@ -44,6 +44,9 @@ is:issue is:open label:post-merge-failure label:agent:cursor
 is:issue is:open label:agent:cursor label:status:ready
 # 3b Assigned and in progress across several pull requests.
 is:issue is:open label:agent:cursor label:status:active
+# 3c Claimed with no status:* label. Treated as status:active (#5029).
+#    The poller lists agent:cursor and drops any Issue that still has a status:* label.
+is:issue is:open label:agent:cursor
 # 4 Ready and unclaimed.
 is:issue is:open label:status:ready -label:agent:cursor -label:agent:claude
 # 5 Unassigned and not yet reviewed, primary queues.
@@ -55,7 +58,7 @@ is:issue is:open label:team:engineering,team:pmo -label:agent:cursor -label:agen
 
 Cursor's own open pull requests are checked on every tick as well: a failing gate is work.
 
-The seven searchable lines are the shared queue order: line 1 is step 1, line 2 is step 2, lines 3 and 3b are step 3, line 4 is step 4, lines 5 and 6 are step 5 (primary, then secondary). The inbound communication scan is step 0 for Cursor Local only: it is poller-side, not a GitHub label query, because comments are not claim labels.
+The eight searchable lines are the shared queue order: line 1 is step 1, line 2 is step 2, lines 3, 3b and 3c are step 3, line 4 is step 4, lines 5 and 6 are step 5 (primary, then secondary). Line 3c is a claimed Issue with no `status:*` label; the poller treats it as `status:active` (#5029). GitHub search cannot exclude every `status:*` label, so the poller lists `agent:cursor` and drops any Issue that still has one. The inbound communication scan is step 0 for Cursor Local only: it is poller-side, not a GitHub label query, because comments are not claim labels.
 
 ### Queue and summary hygiene (#5405)
 

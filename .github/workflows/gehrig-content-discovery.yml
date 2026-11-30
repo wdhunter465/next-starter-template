@@ -182,6 +182,9 @@ jobs:
           # script's own fail-fast behavior, when the secret isn't set --
           # this line has no effect on any source other than dpla.
           DPLA_API_KEY: ${{ secrets.DPLA_API_KEY }}
+          # #5569: the pre-approved fallback list, used only by the hourly run. Adding a source here is a
+          # Product Authority decision; the collector refuses anything outside loc, wikimedia and openverse.
+          FALLBACK_SOURCES: loc,wikimedia,openverse
           HOURLY: ${{ steps.mode.outputs.hourly }}
           STEP_QUERY: ${{ steps.plan_step.outputs.query }}
           STEP_SOURCE: ${{ steps.plan_step.outputs.source }}
@@ -193,7 +196,7 @@ jobs:
             DISCOVERY_QUERY="$STEP_QUERY"
             DISCOVERY_SOURCES="$STEP_SOURCE"
             DISCOVERY_LIMIT="10"
-            EXTRA="--page $STEP_PAGE"
+            EXTRA="--page $STEP_PAGE --fallback-sources $FALLBACK_SOURCES"
             if [ -n "$STEP_DATE_END" ]; then EXTRA="$EXTRA --date-end $STEP_DATE_END"; fi
           fi
           node --experimental-strip-types scripts/content-pipeline/collect-gehrig-external-sources.mjs \
@@ -269,6 +272,14 @@ jobs:
           CONSECUTIVE_PRIOR_FAILURES: ${{ steps.guard.outputs.consecutive_failures }}
           DISCOVERY_HOURLY: ${{ steps.mode.outputs.hourly }}
         run: node scripts/ci/gehrig_discovery_summary.mjs --outage
+
+      - name: Report source health (#5569)
+        if: always() && steps.guard.outputs.mode != 'halted'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: node scripts/ci/gehrig_discovery_summary.mjs --health
 
       - name: Upload halt marker
         if: always() && steps.outage.outputs.halt_check == 'true'
