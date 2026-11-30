@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   EXCEPTION_LABELS,
+  exceptionLabelsFor,
   exceptionMarker,
   exceptionTitle,
   getFailedSteps,
@@ -47,11 +48,25 @@ describe('workflow failure exception issues (#4444)', () => {
     expect(result).toEqual({ action: 'created', number: 900 });
     const created = calls.find((c) => c.method === 'POST' && c.path.endsWith('/issues'));
     expect(created.body.title).toBe(exceptionTitle('OPS — Scheduled Content Publish (#4253)'));
-    expect(created.body.labels).toEqual(EXCEPTION_LABELS);
+    expect(created.body.labels).toEqual(exceptionLabelsFor('OPS — Scheduled Content Publish (#4253)'));
+    expect(created.body.labels).toEqual(['team:operations', 'ops-exception', 'ops:priority:2']);
     expect(created.body.labels).toContain('team:operations');
     expect(created.body.labels.some((label) => label.startsWith('agent:'))).toBe(false);
     expect(created.body.body).toContain(exceptionMarker('OPS — Scheduled Content Publish (#4253)'));
     expect(created.body.body).toContain('https://github.com/wdhunter465/next-starter-template/actions/runs/123');
+  });
+
+  it('labels a Production-protecting failure with ops:priority:1 (#5407)', async () => {
+    const { api, calls } = makeApi();
+    const result = await handleWorkflowFailure({
+      run: makeRun({ name: 'OPS — Site Uptime Probe', id: '501', url: 'https://github.com/wdhunter465/next-starter-template/actions/runs/501' }),
+      api,
+      repo: REPO,
+    });
+    expect(result).toEqual({ action: 'created', number: 900 });
+    const created = calls.find((c) => c.method === 'POST' && c.path.endsWith('/issues'));
+    expect(created.body.labels).toEqual(['team:operations', 'ops-exception', 'ops:priority:1']);
+    expect(EXCEPTION_LABELS).toEqual(['team:operations', 'ops-exception', 'ops:priority:2']);
   });
 
   it('comments on the existing open Issue instead of opening a duplicate', async () => {

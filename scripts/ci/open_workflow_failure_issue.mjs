@@ -5,7 +5,7 @@
 // Behavior:
 //   - one open exception Issue per workflow name (matched by a hidden marker in the body)
 //   - the first failure opens the Issue; later failures add a comment with the run link
-//   - labels: team:operations (queue ownership) + ops-exception; no agent:* claim
+//   - labels: team:operations + ops-exception + ops:priority:N (#5407); no agent:* claim
 //   - an Issue is never closed automatically; Operations closes it when resolved
 //   - #4681 (decision 2): a failed run of a read-only monitor is re-run once before any Issue opens. If the re-run
 //     fails, or could not be requested, the Issue opens as before. Workflows that write (backups, publishing,
@@ -14,7 +14,34 @@
 import { pathToFileURL } from 'node:url';
 import { exceptionMarker, findOpenOpsException } from './ops-exception-markers.mjs';
 
-export const EXCEPTION_LABELS = ['team:operations', 'ops-exception'];
+// #5407 / Product Authority 2026-11-22: every automatic Operations exception Interrupt needs an ops:priority
+// so query 1 can see it. Default is 2; Production-protecting jobs use 1 (same rule as the halt opener).
+export const DEFAULT_EXCEPTION_PRIORITY = 'ops:priority:2';
+export const PRODUCTION_PROTECTING_PRIORITY = 'ops:priority:1';
+
+// Workflow `name:` values for jobs that protect Production (backups, snapshot, audit, uptime, sync) and the
+// health monitors Product Authority confirmed stay alert-only (#4589 / #5486). Operations may retune on first pass.
+export const PRODUCTION_PROTECTING_WORKFLOWS = new Set([
+  'OPS — D1 Backup Scheduled Daily Export (#3268 Phase 3)',
+  'OPS — D1 Backup Scheduled Quarterly Restore Drill (#3268 Phase 4)',
+  'OPS — Snapshot Backup',
+  'OPS — Production Audit',
+  'OPS — Site Uptime Probe',
+  'OPS — B2 D1 Daily Sync',
+  'OPS — Scheduled Job Health',
+  'OPS — Production Edge Health',
+  'LGFC Cursor Runner Health',
+]);
+
+export function exceptionLabelsFor(workflowName) {
+  const priority = PRODUCTION_PROTECTING_WORKFLOWS.has(workflowName)
+    ? PRODUCTION_PROTECTING_PRIORITY
+    : DEFAULT_EXCEPTION_PRIORITY;
+  return ['team:operations', 'ops-exception', priority];
+}
+
+/** Default labels for a non-Production-protecting failure (tests and callers that do not have a workflow name). */
+export const EXCEPTION_LABELS = exceptionLabelsFor('');
 export { exceptionMarker } from './ops-exception-markers.mjs';
 
 // Read-only monitors only. Re-running a job that writes (D1 backup, content publish, B2 sync, migrations, snapshot)
@@ -142,7 +169,7 @@ export async function handleWorkflowFailure({ run, api, repo }) {
   const created = await api('POST', `/repos/${repo}/issues`, {
     title: exceptionTitle(run.name),
     body: renderIssueBody(run, failedSteps),
-    labels: EXCEPTION_LABELS,
+    labels: exceptionLabelsFor(run.name),
   });
   return { action: 'created', number: created.number };
 }
