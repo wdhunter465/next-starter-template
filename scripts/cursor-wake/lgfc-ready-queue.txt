@@ -12,6 +12,9 @@ is:issue is:open label:post-merge-failure label:agent:cursor
 is:issue is:open label:agent:cursor label:status:ready
 # 3b Assigned and in progress across several pull requests.
 is:issue is:open label:agent:cursor label:status:active
+# 3c Claimed with no status:* label. Treated as status:active (#5029).
+#    The poller lists agent:cursor and drops any Issue that still has a status:* label.
+is:issue is:open label:agent:cursor
 # 4 Ready and unclaimed.
 is:issue is:open label:status:ready -label:agent:cursor -label:agent:claude
 # 5 Unassigned and not yet reviewed, primary queues.

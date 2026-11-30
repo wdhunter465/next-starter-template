@@ -430,6 +430,19 @@ function labelNames(item) {
   );
 }
 
+/** Query 3c (#5029). GitHub search cannot exclude every status:* label, so the poller lists agent:cursor and keeps rows with none. */
+export const CLAIMED_NO_STATUS_QUERY = 'is:issue is:open label:agent:cursor';
+
+export function lacksStatusLabel(issue) {
+  return !labelNames(issue).some((name) => typeof name === 'string' && name.startsWith('status:'));
+}
+
+function isActiveOrUnlabeledClaim(issue) {
+  const names = labelNames(issue);
+  if (names.includes('status:active')) return true;
+  return lacksStatusLabel(issue);
+}
+
 /** Issue kinds in the resume queue (not PR gate rows). */
 const RESUME_ISSUE_KINDS = new Set([
   'ops_interrupt',
@@ -716,16 +729,15 @@ async function collectResumeQueue() {
   }
 
   if (!resolver) {
-    const cursorActive = cursorClaims.filter((issue) =>
-      (issue.labels || []).some((label) => (label.name || label) === 'status:active'),
-    );
+    const cursorActive = cursorClaims.filter(isActiveOrUnlabeledClaim);
     for (const issue of cursorActive) {
+      const unlabeled = lacksStatusLabel(issue);
       push({
         kind: 'agent_cursor_active',
         number: issue.number,
         title: issue.title,
         url: issue.url,
-        detail: 'agent:cursor+status:active',
+        detail: unlabeled ? 'agent:cursor+no-status-as-active' : 'agent:cursor+status:active',
         rank: 25,
       });
     }
@@ -783,6 +795,24 @@ function readReadyQueries() {
     .filter((line) => line && !line.startsWith('#'));
 }
 
+function listClaimedWithoutStatus() {
+  const issues = gh([
+    'issue',
+    'list',
+    '--repo',
+    REPO,
+    '--state',
+    'open',
+    '--label',
+    'agent:cursor',
+    '--limit',
+    '100',
+    '--json',
+    'number,title,labels',
+  ]);
+  return issues.filter(lacksStatusLabel);
+}
+
 function collectReadyQueue() {
   const queries = readReadyQueries();
   const readyQueue = [];
@@ -790,20 +820,22 @@ function collectReadyQueue() {
     const search = `repo:${REPO} ${query}`;
     let issues = [];
     try {
-      issues = gh([
-        'issue',
-        'list',
-        '--repo',
-        REPO,
-        '--state',
-        'open',
-        '--search',
-        search,
-        '--limit',
-        '20',
-        '--json',
-        'number,title,labels',
-      ]);
+      issues = query === CLAIMED_NO_STATUS_QUERY
+        ? listClaimedWithoutStatus()
+        : gh([
+          'issue',
+          'list',
+          '--repo',
+          REPO,
+          '--state',
+          'open',
+          '--search',
+          search,
+          '--limit',
+          '20',
+          '--json',
+          'number,title,labels',
+        ]);
     } catch (err) {
       readyQueue.push({
         index: index + 1,
