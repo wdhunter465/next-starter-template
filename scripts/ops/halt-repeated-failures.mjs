@@ -25,7 +25,7 @@ export const HALT_LABELS = ['team:operations', 'ops-exception', 'ops-halted', 'o
 export const ALERT_LABELS = ['team:operations', 'ops-exception', 'ops:priority:1'];
 
 // Jobs that protect Production. Silently stopping them is worse than repeated failure,
-// so they alert and keep running. Product Authority confirms this list (#4637).
+// so they alert and keep running. Product Authority confirms this list (#4637, #5486).
 export const ALERT_ONLY = new Set([
   'ops-d1-backup-scheduled-daily-3268.yml',
   'ops-d1-backup-scheduled-quarterly-drill-3268.yml',
@@ -33,6 +33,9 @@ export const ALERT_ONLY = new Set([
   'production-audit.yml',
   'ops-site-uptime-probe.yml',
   'b2-d1-daily-sync.yml',
+  'ops-scheduled-job-health.yml',
+  'ops-production-edge-health.yml',
+  'lgfc-cursor-runner-health.yml',
 ]);
 
 const COUNTED = new Set(['success', 'failure', 'timed_out']);

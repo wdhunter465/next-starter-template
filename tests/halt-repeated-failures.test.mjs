@@ -195,6 +195,19 @@ describe('sweep', () => {
     expect(fresh.calls.some((c) => c.method === 'POST' && c.route.endsWith('/900/comments'))).toBe(true);
   });
 
+  it('alerts and does not disable the confirmed health monitors (#5486)', async () => {
+    const file = 'ops-scheduled-job-health.yml';
+    expect(ALERT_ONLY.has(file)).toBe(true);
+    expect(ALERT_ONLY.has('ops-production-edge-health.yml')).toBe(true);
+    expect(ALERT_ONLY.has('lgfc-cursor-runner-health.yml')).toBe(true);
+    expect(ALERT_ONLY.has('repository-runner-health.yml')).toBe(false);
+    const { api, calls, state } = fakeApi({ workflows: { [file]: active('Job health') }, runs: { [file]: [run(3, 'failure'), run(2, 'failure'), run(1, 'failure')] } });
+    const out = await sweep({ ...base, files: [file], api });
+    expect(out[0]).toMatchObject({ file, action: 'alerted' });
+    expect(calls.some((c) => c.method === 'PUT')).toBe(false);
+    expect(state.issues[0].labels).toEqual(['team:operations', 'ops-exception', 'ops:priority:1']);
+  });
+
   it('alerts but never disables a Production-protecting job', async () => {
     const file = [...ALERT_ONLY][0];
     const { api, calls, state } = fakeApi({ workflows: { [file]: active('Backup') }, runs: { [file]: [run(3, 'failure'), run(2, 'failure'), run(1, 'failure')] } });
