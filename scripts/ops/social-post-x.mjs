@@ -54,7 +54,7 @@ function auditDayPath(auditDir, date) {
   return path.join(auditDir, dayFilePath(date));
 }
 
-function readAuditDay(auditDir, date) {
+export function readAuditDay(auditDir, date) {
   const file = auditDayPath(auditDir, date);
   return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
 }
@@ -102,22 +102,22 @@ async function fetchImageFacts(fetchImpl, baseUrl, postId, node) {
  * attempt to the next version; an earlier version is never changed. Throws when the record cannot
  * be written, so the caller can fail loudly without posting again.
  */
-export async function recordXEvidence({ auditDir, post, status, attempt, bufferPostId, node, fetchImpl, baseUrl, nowMs, note, queue }) {
+export async function recordXEvidence({ auditDir, post, status, attempt, bufferPostId, node, fetchImpl, baseUrl, nowMs, note, queue, platform = 'x', job = EVIDENCE_JOB }) {
   const date = newYorkDate(post.publish_at);
   const day = readAuditDay(auditDir, date);
-  const previous = latestRecords(day).find((r) => r.post_id === post.id && r.platform === 'x');
+  const previous = latestRecords(day).find((r) => r.post_id === post.id && r.platform === platform);
   const facts = await fetchImageFacts(fetchImpl, baseUrl, post.id, node);
   const sentAt = node?.sentAt ? new Date(node.sentAt).toISOString() : null;
   const record = buildEvidenceRecord({
     post,
-    platform: 'x',
+    platform,
     status,
     attempts: [...(previous?.attempts ?? []), attempt],
     platformRecord: bufferPostId ? { post_id: bufferPostId, url: null, ...(status === 'confirmed' && sentAt ? { created_at_utc: sentAt } : {}) } : null,
     photo: { image_url: facts.image_url, image_sha256: facts.image_sha256, image_bytes: facts.bytes.length, width: facts.width, height: facts.height },
-    verified: { on: newYorkDate(new Date(nowMs).toISOString()), by: EVIDENCE_JOB, method: 'Buffer get_post after create_post' },
+    verified: { on: newYorkDate(new Date(nowMs).toISOString()), by: job, method: 'Buffer get_post after create_post' },
     ...(queue ? { rightsCheck: rightsCheckFor(queue, post.photo_id, new Date(nowMs).toISOString().replace('Z', '+00:00')) } : {}),
-    version: nextVersion(day, post.id, 'x'),
+    version: nextVersion(day, post.id, platform),
     note,
   });
   writeAuditDay(auditDir, date, appendToDay(day, record));
@@ -144,7 +144,7 @@ export function describeBufferError(error) {
   return String(error).slice(0, 300);
 }
 
-function evidenceStatusFor(node) {
+export function evidenceStatusFor(node) {
   if (node?.status === 'sent' && node?.sentAt) return 'confirmed';
   if (node?.status === 'error') return 'failed';
   return 'handed_off';
@@ -166,7 +166,7 @@ export function buildCreatePostArgs(post, channelId, baseUrl) {
   };
 }
 
-async function ledgerRequest(fetchImpl, baseUrl, token, path, init = {}) {
+export async function ledgerRequest(fetchImpl, baseUrl, token, path, init = {}) {
   const res = await fetchImpl(`${baseUrl}/api/social/ledger${path}`, {
     ...init,
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
