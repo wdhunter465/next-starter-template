@@ -19,10 +19,10 @@ import { requireTables } from './d1';
 import { validateOptionalContentPipelineMediaReference } from './content-pipeline-media-reference';
 import { recordRightsEvidence } from './rights-evidence-repository';
 
-// Fully-granted submissions become publication_status='approved_for_publish',
-// which requires a credit_line and a publication_target (enforced by
-// validateCandidateRegistry) -- 'library' matches this flow's existing
-// framing ("submit ... to be considered for the Library").
+// Member submissions still carry a publication_target so a later admin
+// clearance can stage them; 'library' matches this flow's framing
+// ("submit ... to be considered for the Library"). Intake no longer auto-
+// approves for publish on member_owns_full_grant (#5598 / #4888).
 const DEFAULT_MEMBER_SUBMISSION_PUBLICATION_TARGET = 'library';
 
 function deriveCreditLine(creditPreference: string, submitterName: string, explicitCreditLine: string): string {
@@ -159,12 +159,12 @@ export function isCandidateIdUniqueConflict(error: unknown): boolean {
 
 // The two rights choices deterministically resolve the entire rights/consent
 // state -- nothing here is inferred from free text. member_owns_full_grant
-// clears rights immediately (no separate admin step, per explicit product
-// direction); external_source_needs_evaluation queues it for the same
-// copyright-evaluation review Path B's externally-sourced candidates get.
-// Privacy follow-up (a materially different concern from copyright) is
-// still tracked independently and can require follow-up even on a
-// fully-granted submission.
+// records the member's claim and leaves the item on hold for a person to
+// check (#5598 / #4888; same shape as the photo path in #5588).
+// external_source_needs_evaluation queues it for the same copyright-
+// evaluation review Path B's externally-sourced candidates get.
+// Privacy follow-up remains a separate stored concern (privacy_flag /
+// privacy_review_status); it does not clear the rights hold.
 export function deriveRightsOutcome(
   rightsChoice: RightsChoice,
   privacyFlag: string,
@@ -177,22 +177,21 @@ export function deriveRightsOutcome(
   publication_status: string;
   admin_followup_required: boolean;
 } {
-  const privacyNeedsFollowup = ['living_person', 'minors', 'sensitive'].includes(privacyFlag);
+  // privacyFlag remains part of the intake contract and stored privacy
+  // fields; rights hold shape no longer depends on it (#5598).
+  void privacyFlag;
 
   if (rightsChoice === 'member_owns_full_grant') {
-    // Privacy review is a separate concern from copyright (docs/how-to/website/
-    // member-submission-review.md: "Do not set approved_public_candidate until
-    // rights and privacy both acceptable") -- a fully rights-cleared submission
-    // about a living person still isn't publish-ready, and review_status must
-    // say so too, not just publication_status.
     return {
-      ownership_statement: 'Member attests this content was created by them or is from their personal collection.',
-      permission_statement: 'Member grants LGFC full permission to use this content on the website.',
-      consent_status: 'granted',
-      rights_status: 'permission_granted',
-      review_status: privacyNeedsFollowup ? 'pending_review' : 'approved_public_candidate',
-      publication_status: privacyNeedsFollowup ? 'not_ready' : 'approved_for_publish',
-      admin_followup_required: privacyNeedsFollowup,
+      ownership_statement:
+        'Member attests this content was created by them or is from their personal collection. The attestation is a claim to check, not a clearance.',
+      permission_statement:
+        'Member asks LGFC to use this content. Rights stay on hold until a person reviews the claim.',
+      consent_status: 'pending',
+      rights_status: 'permission_needed',
+      review_status: 'pending_review',
+      publication_status: 'not_ready',
+      admin_followup_required: true,
     };
   }
 
@@ -613,20 +612,19 @@ async function persistMemberSubmissionIntakeAttempt(
   }
 
   // Records *why* the rights state landed where it did, mirroring Path B's
-  // evidence trail exactly. member_owns_full_grant records the member's own
-  // attestation as a real, immediate conclusion (per explicit product
-  // direction: no separate admin step). external_source_needs_evaluation
-  // records the source with no conclusion yet -- this is what makes the
-  // submission show up in the same admin copyright-evaluation queue Path B's
-  // externally-sourced candidates use.
+  // evidence trail. member_owns_full_grant keeps the attestation as evidence
+  // of a claim to check (#5598 / #4888); it does not conclude clearance.
+  // external_source_needs_evaluation records the source with no conclusion
+  // yet -- same admin copyright-evaluation queue as Path B.
   if (request.rights_choice === 'member_owns_full_grant') {
     await recordRightsEvidence(db, {
       content_item_id: contentItemId,
       evidence_type: 'member_ownership',
       evidence_text: member.ownership_statement,
       reviewer: request.submitter_name,
-      conclusion: 'permission_granted',
-      conclusion_rationale: 'Member attestation: created by member or from their personal collection; permission fully granted.',
+      conclusion: null,
+      conclusion_rationale:
+        'Member attestation is a claim to check (#5598 / #4888). It does not clear rights or approve the submission for publish.',
     });
   } else {
     await recordRightsEvidence(db, {
