@@ -1,16 +1,14 @@
 {
   "version": 1,
   "product": "claude-code",
-  "description": "Files a Claude Code session must read in full before it changes the repository or GitHub. Source of the chain: AGENTS.md, Mandatory authority chain (#5583).",
+  "description": "Files a Claude Code session must read in full before it changes the repository or GitHub. Source of the chain: docs/ops/ai/STARTUP-DIGEST.md (#5584 / #5583).",
   "groups": {
     "startup": [
-      "AGENTS.md",
+      "docs/ops/ai/STARTUP-DIGEST.md",
       "docs/governance/REPOSITORY-AUTHORITY.md",
       "docs/governance/AGENT-TEAM.md",
       "docs/governance/AGENT-EXECUTION.md",
-      "docs/ops/ai/CORE-RULES.md",
-      "docs/ops/ai/CLAUDE-CODE-RULES.md",
-      "context.md"
+      "docs/ops/ai/CLAUDE-CODE-RULES.md"
     ],
     "pr": [
       ".agents/skills/lgfc-pr-governance/SKILL.md",
