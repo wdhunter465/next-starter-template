@@ -12,7 +12,7 @@ This skill is a working checklist, not policy. The rules are in `docs/ops/ai/CLA
 1. Do the seven startup steps and post Report 1 (STARTUP) in the exact format in the rules file. Every line is always present; use `none` or `n/a`. Open every file in `.agents/startup/read-manifest.json` (`startup` group) with the Read tool, start to end; a search or a partial read does not count. The read hook prints a receipt when the group is complete (`node scripts/agent-startup/record-read.mjs --receipt` prints it again): copy it into the `Authority chain` line. If it shows fewer files than the manifest, read the rest before reporting. Until then the gate blocks repository and GitHub changes (`CLAUDE-CODE-RULES.md`, Startup read gate).
 2. Run the catch-up, read-only:
    - List sessions; take the 5 most recent Claude Code sessions, excluding chats and this session. The newest is "the last session".
-   - Read the hand-off summaries for those 5 from the issue labelled `session-handoff` (one comment per session). If one is missing, ask that session to write one with `send_message`; if it cannot answer, name it in the report. Do not page through transcripts.
+   - Read the last `HANDOFF:` message of each of those 5 sessions (`list_events`, assistant messages, newest first). If one is missing, ask that session to write one with `send_message`; if it cannot answer, name it in the report. Do not page through transcripts.
    - Repo status: outages, errors or failures since the last session's last activity (failed runs, `post-merge-failure`, ops exceptions), or `none`.
    - Pull requests: count open PRs carrying `ready-for-merge`. Nothing else is "to approve".
    - Operations issues: open `team:operations` with `ops:priority:1` to `4`. One bullet each (number, title, status), two lines at most; more than two lines means flag NEEDS ATTENTION.
@@ -23,7 +23,7 @@ This skill is a working checklist, not policy. The rules are in `docs/ops/ai/CLA
 
 ## End of session
 
-Post one `HANDOFF:` comment (at most 10 lines: open topics, what each waits on, closed topics) on the `session-handoff` issue, in the format in the rules file.
+Write one `HANDOFF:` message as the last message in the session (at most 10 lines: open topics, what each waits on, closed topics), in the format in the rules file. It is not posted to an Issue.
 
 ## Rules
 

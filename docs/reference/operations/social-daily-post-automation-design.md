@@ -5,12 +5,14 @@ Authority Level: Controlled
 Owns: The design for publishing the daily social posts from a scheduled GitHub Actions job without a Claude session: requirements, options, the recommended architecture, the queue and ledger data model, failure handling, rollout phases and the decisions Product Authority must make
 Does Not Own: The daily post recipe (recorded on #4416); the posts themselves (see /docs/reference/operations/social-daily-post-queue-2026-11.md); the Zapier payload contract for fundraiser posts (see /docs/reference/operations/social-crosspost-zapier-payload-contract.md); platform accounts, plans, costs and credentials; the 2026-12-01 and 2027-01-01 footer wording (see #2093)
 Canonical Reference: /docs/reference/operations/social-crosspost-zapier-payload-contract.md
-Related Issues: #5143, #5144, #5158, #5173, #4785, #4416, #4938, #4253, #4917, #5075, #2093, #5131
-Last Reviewed: 2026-11-16
+Related Issues: #5143, #5144, #5158, #5173, #4785, #4416, #4938, #4253, #4917, #5075, #2093, #5131, #5600
+Last Reviewed: 2026-12-01
 ---
 
 # Daily social posts from a schedule, not from a session
 
+> **Status, 2026-12-01: Pinterest is sent through Buffer, not Zapier (#5600).** Zapier needs a paid plan for Pinterest, so the Pinterest pin is sent from GitHub through the Buffer channel `lougehrigfanclub`, like X: `scripts/ops/social-post-pinterest.mjs` runs after the X step in `ops-social-post-x.yml`, once per post, with a ledger row and an evidence record. Facebook and Instagram stay on Zapier. Read every other mention of Pinterest as a Zapier platform below as history.
+>
 > **Status, 2026-11-16: option B (a public feed plus Zapier "RSS" triggers) is superseded.** It was built (#5163, #5170) and removed on 2026-11-12 (#5213) because the field mapping failed in practice. The Facebook Page, Instagram and Pinterest Zaps are now triggered by GitHub hand-off Issues that the job opens (#5173; setup in `/docs/how-to/ops/social-feed-zaps-setup.md`). Read every mention of the feed, RSS, option B, phase 4 and decision D1 below as history. The queue, the ledger, the schedule, the rules and X through Buffer are still current.
 
 ## Purpose
