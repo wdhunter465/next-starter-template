@@ -1,0 +1,4 @@
+{
+  "_comment": "Thursday reels: one video of 10 rights-cleared photos for Instagram (a Reel), Facebook (a video) and X (a video post). Reviewed by pull request only, like data/social-post-queue.json (plan #5602, contract #5603). Times are America/New_York. Every photo must be on the post queue's rights_cleared_photo_ids and not held. photo_post 'also' keeps that day's photo post as well; 'replace' lets the video take its place. Only status 'approved' is ever sent; a reel that is not ready on the day falls back to the day's photo post.",
+  "reels": []
+}
