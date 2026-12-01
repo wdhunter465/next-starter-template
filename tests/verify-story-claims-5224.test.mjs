@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { checkClaim, matchTrusted, renderReport, verifyBatch } from '../scripts/content-pipeline/verify-story-claims.mjs';
+import { checkClaim, matchTrusted, renderReport, requiredSourcesFor, verifyBatch } from '../scripts/content-pipeline/verify-story-claims.mjs';
 
 const trusted = JSON.parse(readFileSync('data/stories/trusted-sources.json', 'utf8'));
 
@@ -116,5 +116,39 @@ describe('batch check (#5224)', () => {
     expect(result.stories[0].status).toBe('verified_ready');
     expect(result.stories[1].status).toBe('needs_work');
     expect(result.stories[1].flags.join(' ')).toMatch(/conflict/);
+  });
+});
+
+describe('two sources for an ordinary fact (#5580)', () => {
+  it('verifies a fact claim on two distinct agreeing trusted sources', () => {
+    const r = checkClaim({ claim: 'Born 1903', kind: 'fact', sources: [hof(), bref()] }, trusted);
+    expect(r.status).toBe('verified');
+    expect(requiredSourcesFor({ kind: 'fact' })).toBe(2);
+  });
+
+  it('leaves a fact claim with one source insufficient, and says 1 of 2', () => {
+    const r = checkClaim({ claim: 'c', kind: 'fact', sources: [hof()] }, trusted);
+    expect(r.status).toBe('insufficient');
+    expect(r.reasons.join(' ')).toMatch(/1 of 2/);
+  });
+
+  it('still needs three for an unmarked, contested or quotation claim', () => {
+    for (const kind of [undefined, 'contested', 'quotation', 'Fact ', 'ordinary']) {
+      const r = checkClaim({ claim: 'c', kind, sources: [hof(), bref()] }, trusted);
+      expect(r.status).toBe('insufficient');
+      expect(requiredSourcesFor({ kind })).toBe(3);
+    }
+    expect(checkClaim({ claim: 'c', kind: 'quotation', sources: [hof(), bref(), mlb()] }, trusted).status).toBe('verified');
+  });
+
+  it('counts two pages of one source once, and Chronicling America with the Library of Congress as one', () => {
+    const loc = { name: 'LoC', url: 'https://www.loc.gov/item/x', supports: 'agree' };
+    const ca = { name: 'CA', url: 'https://chroniclingamerica.loc.gov/y', supports: 'agree' };
+    expect(checkClaim({ claim: 'c', kind: 'fact', sources: [hof(), hof('agree', { url: 'https://baseballhall.org/other' })] }, trusted).status).toBe('insufficient');
+    expect(checkClaim({ claim: 'c', kind: 'fact', sources: [loc, ca] }, trusted).status).toBe('insufficient');
+  });
+
+  it('keeps a disagreement a conflict even for a fact claim', () => {
+    expect(checkClaim({ claim: 'c', kind: 'fact', sources: [hof(), bref(), mlb('disagree', { says: 'other' })] }, trusted).status).toBe('conflict');
   });
 });

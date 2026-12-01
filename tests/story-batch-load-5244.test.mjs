@@ -202,4 +202,14 @@ describe('Eig-verified stories (#5257)', () => {
     const two = validateBatch({ batch_id: 'b', stories: [story({ verification: { status: 'three_source_verified', sources: THREE.slice(0, 2) } })] });
     expect(two.errors.join(' ')).toMatch(/three distinct source URLs/);
   });
+
+  it('accepts two_source_verified with two distinct URLs and rejects it with one (#5580)', () => {
+    const ok = validateBatch({ batch_id: 'b', stories: [story({ verification: { status: 'two_source_verified', sources: THREE.slice(0, 2) } })] });
+    expect(ok.errors).toEqual([]);
+    expect(ok.stories[0].verification_status).toBe('two_source_verified');
+    const one = validateBatch({ batch_id: 'b', stories: [story({ verification: { status: 'two_source_verified', sources: THREE.slice(0, 1) } })] });
+    expect(one.errors.join(' ')).toMatch(/two distinct source URLs/);
+    const same = validateBatch({ batch_id: 'b', stories: [story({ verification: { status: 'two_source_verified', sources: [THREE[0], THREE[0]] } })] });
+    expect(same.errors.join(' ')).toMatch(/two distinct source URLs/);
+  });
 });
