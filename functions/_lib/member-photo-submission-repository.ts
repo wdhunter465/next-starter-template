@@ -191,7 +191,7 @@ export async function commitMemberPhotoSubmission(
       input.etag ?? null,
       outcome.rightsHold,
       rightsHoldReason,
-      outcome.rightsHold === 0 ? new Date().toISOString() : null,
+      new Date().toISOString(),
     )
     .run();
   const alreadyExisted = Number((insertResult as { meta?: { changes?: number } })?.meta?.changes ?? 0) === 0;
