@@ -128,12 +128,14 @@ export async function run(env = process.env, deps = {}) {
   const endpoint = String(env.B2_ENDPOINT ?? '').trim();
   const outDir = String(env.OUT_DIR ?? path.join(env.RUNNER_TEMP ?? '/tmp', 'reels'));
   const only = String(env.REEL_ID ?? '').trim();
-  if (!token) throw new Error('SCHEDULED_CONTENT_BRIDGE_TOKEN is required (sources route)');
-  if (!bucket || !endpoint) throw new Error('B2_BUCKET and B2_ENDPOINT are required (the photos are read from B2)');
 
   const report = { mode: apply ? 'apply' : 'dry-run', considered: [], rendered: [], existing: [], failed: [] };
   const reels = selectRenderableReels(reelQueue, now, WINDOW_HOURS, postQueue.lateness_hours).filter((r) => !only || r.id === only);
   report.considered = reels.map((r) => r.id);
+  // Nothing in the window: do nothing, and need no secret.
+  if (reels.length === 0) return report;
+  if (!token) throw new Error('SCHEDULED_CONTENT_BRIDGE_TOKEN is required (sources route)');
+  if (!bucket || !endpoint) throw new Error('B2_BUCKET and B2_ENDPOINT are required (the photos are read from B2)');
   (deps.mkdir ?? ((dir) => mkdirSync(dir, { recursive: true })))(outDir);
 
   for (const reel of reels) {
