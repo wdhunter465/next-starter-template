@@ -1,0 +1,4 @@
+{
+  "_comment": "Thursday reel queue (#5603 contract). Empty until Product Authority adds an approved reel. #5605 may ship this stub so the video routes can import it before the #5603 validator lands.",
+  "reels": []
+}
