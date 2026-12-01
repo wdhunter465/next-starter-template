@@ -10,6 +10,9 @@ name: OPS — Social Post to X (#5157)
 # send time. The branch is append-only: it is never deleted or force-pushed, `main` is untouched,
 # and the records are kept at least 10 years. Dry runs and pull requests write nothing.
 #
+# Also sends the daily Pinterest pin through Buffer (#5600). The workflow keeps its name and file name because the
+# job-health monitor watches ops-social-post-x.yml.
+#
 # Cron: every 30 minutes across the posting window (10:00 New York is 14:00 UTC in EDT and 15:00
 # UTC in EST); the ledger makes extra ticks harmless.
 on:
@@ -29,6 +32,7 @@ on:
   pull_request:
     paths:
       - 'scripts/ops/social-post-x.mjs'
+      - 'scripts/ops/social-post-pinterest.mjs'
       - 'scripts/ops/social-evidence.mjs'
       - '.github/workflows/ops-social-post-x.yml'
 
@@ -83,6 +87,14 @@ jobs:
         env:
           AUDIT_DIR: ${{ env.APPLY == 'true' && format('{0}/social-audit', runner.temp) || '' }}
         run: node scripts/ops/social-post-x.mjs
+
+      # Pinterest is sent through Buffer too (#5600): Zapier needs a paid plan for Pinterest. It runs in this job, after
+      # X, because both senders append to the one audit branch. if: always() so an X failure never stops the pin.
+      - name: Post due Pinterest posts
+        if: ${{ always() }}
+        env:
+          AUDIT_DIR: ${{ env.APPLY == 'true' && format('{0}/social-audit', runner.temp) || '' }}
+        run: node scripts/ops/social-post-pinterest.mjs
 
       - name: Save the posts to the archive (never blocks or repeats a post)
         if: ${{ always() && env.APPLY == 'true' }}
