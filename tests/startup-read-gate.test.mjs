@@ -1,0 +1,181 @@
+// @vitest-environment node
+// Startup read gate (#5583): ledger coverage, tool classification, gate decisions,
+// the hook scripts end to end, and drift between the manifest and AGENTS.md.
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+import {
+  addRange, classifyBash, classifyTool, covers, decide, lineCount, loadManifest, missingFiles, rangeOfRead, receipt,
+} from '../scripts/agent-startup/lib.mjs';
+
+const ROOT = resolve(import.meta.dirname, '..');
+const manifest = loadManifest(ROOT);
+const startup = manifest.groups.startup;
+const pr = manifest.groups.pr;
+
+function fullLedger(files) {
+  const ledger = { sessionId: 's', root: ROOT, files: {} };
+  for (const rel of files) addRange(ledger, rel, [1, lineCount(ROOT, rel) + 5]);
+  return ledger;
+}
+const emptyLedger = { sessionId: 's', root: ROOT, files: {} };
+
+describe('manifest', () => {
+  it('lists only files that exist', () => {
+    for (const rel of [...startup, ...pr]) expect(existsSync(join(ROOT, rel)), rel).toBe(true);
+  });
+
+  it('matches the mandatory chain named in AGENTS.md for Claude Code', () => {
+    const agents = readFileSync(join(ROOT, 'AGENTS.md'), 'utf8');
+    const chain = agents.slice(agents.indexOf('## Mandatory authority chain'), agents.indexOf('### First bootstrap report'));
+    const named = ['AGENTS.md', 'docs/governance/REPOSITORY-AUTHORITY.md', 'docs/governance/AGENT-TEAM.md', 'docs/governance/AGENT-EXECUTION.md',
+      'docs/ops/ai/CORE-RULES.md', 'docs/ops/ai/CLAUDE-CODE-RULES.md', 'context.md'];
+    for (const rel of named) {
+      const base = rel.split('/').pop();
+      expect(chain.includes(base), `${base} named in AGENTS.md chain`).toBe(true);
+      expect(startup, `${rel} in manifest`).toContain(rel);
+    }
+    for (const rel of pr) expect(agents.includes(rel.split('/').pop())).toBe(true);
+  });
+});
+
+describe('coverage', () => {
+  it('counts a file as read only when ranges cover every line', () => {
+    expect(covers([[1, 2000]], 318)).toBe(true);
+    expect(covers([[1, 100], [101, 318]], 318)).toBe(true);
+    expect(covers([[1, 100], [150, 318]], 318)).toBe(false);
+    expect(covers([[1, 100]], 318)).toBe(false);
+    expect(covers([[20, 400]], 318)).toBe(false);
+    expect(covers([], 318)).toBe(false);
+  });
+
+  it('derives the range from offset and limit with the Read defaults', () => {
+    expect(rangeOfRead({ file_path: 'x' })).toEqual([1, 2000]);
+    expect(rangeOfRead({ offset: 65, limit: 70 })).toEqual([65, 134]);
+  });
+
+  it('reports a partial read as missing and a full read as complete', () => {
+    const partial = { sessionId: 's', root: ROOT, files: {} };
+    addRange(partial, 'AGENTS.md', [1, 30]);
+    expect(missingFiles(ROOT, manifest, partial, 'startup')).toContain('AGENTS.md');
+    expect(missingFiles(ROOT, manifest, fullLedger(startup), 'startup')).toEqual([]);
+    expect(receipt(ROOT, manifest, fullLedger(startup))).toMatch(/^STARTUP READ RECEIPT \(startup\): 7\/7 read in full \[[0-9a-f]{8}\]$/);
+    expect(receipt(ROOT, manifest, emptyLedger)).toBe('STARTUP READ RECEIPT (startup): 0/7 read in full');
+  });
+});
+
+describe('classification', () => {
+  const cwd = ROOT;
+  const mut = (cmd) => classifyBash(cmd, ROOT, cwd);
+
+  it('treats repository and GitHub changes as mutating', () => {
+    for (const cmd of [
+      'git add -A', 'git commit -m "x"', 'git push -u origin claude/1-x', 'git checkout -b claude/1-x', 'git switch main', 'git merge x',
+      'git -C . reset --hard', 'git branch claude/5-x', 'gh api -X POST repos/o/r/issues/1/comments -f body=hi',
+      'gh api repos/o/r/issues -f title=x', 'gh api -X DELETE repos/o/r/issues/1/labels/x', 'gh issue comment 1 -b hi',
+      'gh pr merge 5', 'echo hi > notes.txt', 'cat a >> docs/x.md', 'sed -i s/a/b/ AGENTS.md', 'rm -f src/a.ts', 'mkdir newdir', 'npm install',
+      'cd x && git commit -m y',
+    ]) expect(mut(cmd), cmd).not.toBeNull();
+  });
+
+  it('allows reads, searches and writes outside the checkout', () => {
+    for (const cmd of [
+      'git status --short', 'git log --oneline -3', 'git diff', 'git fetch origin main', 'git branch', 'git branch --show-current',
+      'gh api repos/o/r/issues/1 --jq .title', 'gh api -X GET search/issues -f q=x', 'gh issue view 5', 'gh pr list', 'ls -la',
+      'echo "a > b"', 'echo hi > /tmp/x.txt', 'mkdir -p /tmp/work', 'cp a /tmp/b', 'npm test', 'wc -l AGENTS.md', 'cat > /dev/null',
+    ]) expect(mut(cmd), cmd).toBeNull();
+  });
+
+  it('flags pull request creation separately', () => {
+    expect(mut('gh pr create --title x')?.kind).toBe('pr');
+    expect(mut('gh api -X POST repos/o/r/pulls -f title=x')?.kind).toBe('pr');
+    expect(mut('gh api -X POST repos/o/r/issues/5/comments -f body=x')?.kind).toBe('github');
+  });
+
+  it('classifies file tools and GitHub connector tools', () => {
+    expect(classifyTool('Edit', { file_path: join(ROOT, 'AGENTS.md') }, ROOT, cwd)?.kind).toBe('repo');
+    expect(classifyTool('Write', { file_path: '/tmp/scratch/a.html' }, ROOT, cwd)).toBeNull();
+    expect(classifyTool('Read', { file_path: join(ROOT, 'AGENTS.md') }, ROOT, cwd)).toBeNull();
+    expect(classifyTool('mcp__ClaudeAI-GitHub_Connector__issue_write', {}, ROOT, cwd)?.kind).toBe('github');
+    expect(classifyTool('mcp__ClaudeAI-GitHub_Connector__add_issue_comment', {}, ROOT, cwd)?.kind).toBe('github');
+    expect(classifyTool('mcp__ClaudeAI-GitHub_Connector__create_pull_request', {}, ROOT, cwd)?.kind).toBe('pr');
+    expect(classifyTool('mcp__ClaudeAI-GitHub_Connector__issue_read', {}, ROOT, cwd)).toBeNull();
+    expect(classifyTool('mcp__ClaudeAI-GitHub_Connector__list_issues', {}, ROOT, cwd)).toBeNull();
+    expect(classifyTool('mcp__Gmail__create_draft', {}, ROOT, cwd)).toBeNull();
+  });
+});
+
+describe('decide', () => {
+  const edit = { toolName: 'Edit', input: { file_path: join(ROOT, 'AGENTS.md') }, cwd: ROOT, root: ROOT, manifest };
+
+  it('denies a repository change until the startup group is read in full', () => {
+    const r = decide({ ...edit, ledger: emptyLedger });
+    expect(r.allow).toBe(false);
+    expect(r.message).toContain('docs/governance/REPOSITORY-AUTHORITY.md');
+    expect(decide({ ...edit, ledger: fullLedger(startup) }).allow).toBe(true);
+  });
+
+  it('denies an edit when one startup file is only partly read', () => {
+    const ledger = fullLedger(startup);
+    ledger.files['docs/governance/AGENT-TEAM.md'] = [[1, 40]];
+    const r = decide({ ...edit, ledger });
+    expect(r.allow).toBe(false);
+    expect(r.message).toContain('AGENT-TEAM.md');
+  });
+
+  it('never blocks reads, searches or writes outside the checkout', () => {
+    expect(decide({ ...edit, toolName: 'Read', ledger: emptyLedger }).allow).toBe(true);
+    expect(decide({ ...edit, toolName: 'Bash', input: { command: 'git status' }, ledger: emptyLedger }).allow).toBe(true);
+    expect(decide({ ...edit, toolName: 'Write', input: { file_path: '/tmp/x/a.html' }, ledger: emptyLedger }).allow).toBe(true);
+  });
+
+  it('needs the PR group as well before a pull request is opened', () => {
+    const pull = { ...edit, toolName: 'Bash', input: { command: 'gh pr create --title x' } };
+    const startupOnly = decide({ ...pull, ledger: fullLedger(startup) });
+    expect(startupOnly.allow).toBe(false);
+    expect(startupOnly.message).toContain('open-task-pr.md');
+    expect(decide({ ...pull, ledger: fullLedger([...startup, ...pr]) }).allow).toBe(true);
+  });
+
+  it('warn mode allows with a message and off mode allows silently', () => {
+    const w = decide({ ...edit, ledger: emptyLedger, mode: 'warn' });
+    expect(w.allow).toBe(true);
+    expect(w.warn).toContain('STARTUP READ GATE');
+    expect(decide({ ...edit, ledger: emptyLedger, mode: 'off' })).toEqual({ allow: true });
+  });
+});
+
+describe('hooks end to end', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lgfc-gate-test-'));
+  const env = { ...process.env, LGFC_STARTUP_LEDGER_DIR: dir, CLAUDE_PROJECT_DIR: ROOT, LGFC_STARTUP_GATE: 'enforce' };
+  const run = (script, payload) => spawnSync('node', [join(ROOT, 'scripts/agent-startup', script)], { input: JSON.stringify(payload), env, encoding: 'utf8' });
+  const base = { session_id: 'e2e', cwd: ROOT };
+
+  it('denies an edit, accepts reads, then allows the edit', () => {
+    const editPayload = { ...base, hook_event_name: 'PreToolUse', tool_name: 'Edit', tool_input: { file_path: join(ROOT, 'context.md') } };
+    const denied = JSON.parse(run('gate.mjs', editPayload).stdout);
+    expect(denied.hookSpecificOutput.permissionDecision).toBe('deny');
+
+    let last = '';
+    for (const rel of startup) {
+      const out = run('record-read.mjs', { ...base, hook_event_name: 'PostToolUse', tool_name: 'Read', tool_input: { file_path: join(ROOT, rel) }, tool_response: {} });
+      last = JSON.parse(out.stdout).hookSpecificOutput.additionalContext;
+    }
+    expect(last).toMatch(/7\/7 read in full \[[0-9a-f]{8}\]/);
+    expect(run('gate.mjs', editPayload).stdout).toBe('');
+  });
+
+  it('fails open on bad input and honours off mode', () => {
+    const bad = spawnSync('node', [join(ROOT, 'scripts/agent-startup/gate.mjs')], { input: '{not json', env, encoding: 'utf8' });
+    expect(bad.status).toBe(0);
+    expect(bad.stdout).toBe('');
+    const off = spawnSync('node', [join(ROOT, 'scripts/agent-startup/gate.mjs')], {
+      input: JSON.stringify({ ...base, session_id: 'fresh', tool_name: 'Edit', tool_input: { file_path: join(ROOT, 'context.md') } }),
+      env: { ...env, LGFC_STARTUP_GATE: 'off' }, encoding: 'utf8',
+    });
+    expect(off.stdout).toBe('');
+  });
+});

@@ -11,7 +11,32 @@
       "Bash(git fetch *)",
       "Bash(npm test)",
       "Bash(npm run typecheck)",
-      "Bash(./scripts/ci/docs_check_headers.sh *)"
+      "Bash(./scripts/ci/docs_check_headers.sh *)",
+      "Bash(node scripts/agent-startup/record-read.mjs *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/agent-startup/gate.mjs\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/agent-startup/record-read.mjs\""
+          }
+        ]
+      }
     ]
   }
 }
