@@ -1,8 +1,8 @@
 // POST /api/fanclub/photos/upload
 // #3552/#3553 Path C: an authenticated member uploads their own photo and
-// picks exactly one of two rights choices -- member_owns_full_grant (clears
-// rights immediately, no separate admin step, per explicit product
-// direction) or external_source_needs_evaluation (queues it for the same
+// picks exactly one of two rights choices -- member_owns_full_grant (records
+// the claim and leaves the photo on hold for review, #4888) or
+// external_source_needs_evaluation (queues it for the same
 // copyright-evaluation review Path B's externally-sourced candidates get).
 // See functions/_lib/member-photo-submission-repository.ts for the rights
 // derivation and the safety rationale.

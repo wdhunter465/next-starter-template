@@ -235,7 +235,7 @@ describe('POST /api/fanclub/photos/upload (#3552/#3553 Path C -- two-choice righ
     expect(response.status).toBe(422);
   });
 
-  it('member_owns_full_grant: clears rights immediately -- media_assets.rights_hold=0, consent granted', async () => {
+  it('member_owns_full_grant: records the claim and keeps the photo on hold (#4888)', async () => {
     const { sqlite, db } = freshDb();
     seedMemberSession(sqlite);
     const fetchSpy = mockB2Put();
@@ -260,7 +260,7 @@ describe('POST /api/fanclub/photos/upload (#3552/#3553 Path C -- two-choice righ
     expect(body.ok).toBe(true);
     expect(body.b2_key.startsWith('LGFC_MEMBER_')).toBe(true);
     expect(body.already_existed).toBe(false);
-    expect(body.rights_hold).toBe(0);
+    expect(body.rights_hold).toBe(1);
 
     const b2PutCalls = fetchSpy.mock.calls.filter(([input]) => {
       const url = input instanceof Request ? input.url : String(input);
@@ -271,7 +271,8 @@ describe('POST /api/fanclub/photos/upload (#3552/#3553 Path C -- two-choice righ
     const mediaRow = sqlite
       .prepare('SELECT rights_hold, rights_hold_reason FROM media_assets WHERE media_uid = ?')
       .get(body.media_uid) as { rights_hold: number; rights_hold_reason: string };
-    expect(mediaRow.rights_hold).toBe(0);
+    expect(mediaRow.rights_hold).toBe(1);
+    expect(mediaRow.rights_hold_reason).toContain('member_claim_to_check');
     expect(mediaRow.rights_hold_reason).toContain('reviewer:Jane Member');
 
     const contentItemRow = sqlite
@@ -287,8 +288,8 @@ describe('POST /api/fanclub/photos/upload (#3552/#3553 Path C -- two-choice righ
     };
     expect(contentItemRow.input_stream).toBe('member_submission');
     expect(contentItemRow.content_type).toBe('photo');
-    expect(contentItemRow.rights_status).toBe('permission_granted');
-    expect(contentItemRow.review_status).toBe('approved_public_candidate');
+    expect(contentItemRow.rights_status).toBe('permission_needed');
+    expect(contentItemRow.review_status).toBe('pending_review');
     expect(contentItemRow.media_asset_id).toBe(`b2://${body.b2_key}`);
 
     const submissionRow = sqlite
@@ -302,8 +303,8 @@ describe('POST /api/fanclub/photos/upload (#3552/#3553 Path C -- two-choice righ
       admin_followup_required: number;
       credit_preference: string;
     };
-    expect(submissionRow.consent_status).toBe('granted');
-    expect(submissionRow.admin_followup_required).toBe(0);
+    expect(submissionRow.consent_status).toBe('pending');
+    expect(submissionRow.admin_followup_required).toBe(1);
     expect(submissionRow.credit_preference).toBe('public_credit');
 
     const evidence = sqlite
