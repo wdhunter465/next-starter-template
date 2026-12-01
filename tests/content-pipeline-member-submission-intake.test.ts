@@ -133,17 +133,17 @@ function memberPostRequest(body: unknown, sessionId = 'session-2316'): Request {
 }
 
 describe('content pipeline member submission intake -- two-choice rights UX (#3552/#3553)', () => {
-  it('parses a valid member_owns_full_grant submission and derives statement text server-side', () => {
+  it('parses a valid member_owns_full_grant submission as a claim-to-check hold (#5598)', () => {
     const parsed = parseMemberSubmissionIntakeBody(validIntakeBody());
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) return;
-    expect(parsed.request.consent_status).toBe('granted');
-    expect(parsed.request.rights_status).toBe('permission_granted');
-    expect(parsed.request.review_status).toBe('approved_public_candidate');
-    expect(parsed.request.publication_status).toBe('approved_for_publish');
-    expect(parsed.request.admin_followup_required).toBe(false);
-    expect(parsed.request.ownership_statement.length).toBeGreaterThan(0);
-    expect(parsed.request.permission_statement.length).toBeGreaterThan(0);
+    expect(parsed.request.consent_status).toBe('pending');
+    expect(parsed.request.rights_status).toBe('permission_needed');
+    expect(parsed.request.review_status).toBe('pending_review');
+    expect(parsed.request.publication_status).toBe('not_ready');
+    expect(parsed.request.admin_followup_required).toBe(true);
+    expect(parsed.request.ownership_statement).toContain('claim to check');
+    expect(parsed.request.permission_statement).toContain('on hold');
   });
 
   it('parses a valid external_source_needs_evaluation submission and queues it pending', () => {
@@ -220,28 +220,26 @@ describe('content pipeline member submission intake -- two-choice rights UX (#35
     expect(candidate.content_type).toBe('photo');
   });
 
-  it('deriveRightsOutcome: privacy follow-up still applies even on a fully-granted submission', () => {
-    const grantedNoPrivacy = deriveRightsOutcome('member_owns_full_grant', 'none');
-    expect(grantedNoPrivacy.admin_followup_required).toBe(false);
-    expect(grantedNoPrivacy.publication_status).toBe('approved_for_publish');
+  it('deriveRightsOutcome: member_owns_full_grant matches external-source hold; privacy flag does not clear it (#5598)', () => {
+    const claimNoPrivacy = deriveRightsOutcome('member_owns_full_grant', 'none');
+    expect(claimNoPrivacy.admin_followup_required).toBe(true);
+    expect(claimNoPrivacy.consent_status).toBe('pending');
+    expect(claimNoPrivacy.rights_status).toBe('permission_needed');
+    expect(claimNoPrivacy.review_status).toBe('pending_review');
+    expect(claimNoPrivacy.publication_status).toBe('not_ready');
 
-    const grantedLivingPerson = deriveRightsOutcome('member_owns_full_grant', 'living_person');
-    expect(grantedLivingPerson.admin_followup_required).toBe(true);
-    expect(grantedLivingPerson.publication_status).toBe('not_ready');
-    // Rights are still fully cleared -- only publication readiness is held back.
-    expect(grantedLivingPerson.rights_status).toBe('permission_granted');
-    // review_status must not claim approved_public_candidate while privacy
-    // is still pending -- docs/how-to/website/member-submission-review.md:
-    // "Do not set approved_public_candidate until rights and privacy both
-    // acceptable."
-    expect(grantedLivingPerson.review_status).toBe('pending_review');
+    const claimLivingPerson = deriveRightsOutcome('member_owns_full_grant', 'living_person');
+    expect(claimLivingPerson).toEqual(claimNoPrivacy);
 
     const evaluationNeeded = deriveRightsOutcome('external_source_needs_evaluation', 'none');
     expect(evaluationNeeded.admin_followup_required).toBe(true);
     expect(evaluationNeeded.rights_status).toBe('permission_needed');
+    expect(evaluationNeeded.consent_status).toBe('pending');
+    expect(evaluationNeeded.review_status).toBe('pending_review');
+    expect(evaluationNeeded.publication_status).toBe('not_ready');
   });
 
-  it('builds member_submission candidates reflecting the fully-granted outcome', () => {
+  it('builds member_submission candidates reflecting the claim-to-check hold (#5598)', () => {
     const parsed = parseMemberSubmissionIntakeBody(validIntakeBody());
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) return;
@@ -254,14 +252,15 @@ describe('content pipeline member submission intake -- two-choice rights UX (#35
     });
 
     expect(candidate.input_stream).toBe('member_submission');
-    expect(candidate.publication_status).toBe('approved_for_publish');
-    expect(candidate.review_status).toBe('approved_public_candidate');
-    expect(candidate.rights_status).toBe('permission_granted');
-    expect(candidate.member_submission?.consent_status).toBe('granted');
+    expect(candidate.publication_status).toBe('not_ready');
+    expect(candidate.review_status).toBe('pending_review');
+    expect(candidate.rights_status).toBe('permission_needed');
+    expect(candidate.member_submission?.consent_status).toBe('pending');
+    expect(candidate.member_submission?.admin_followup_required).toBe(true);
     expect(candidate.member_submission?.submitter_contact).toBe('member@example.com');
   });
 
-  it('persists a fully-granted submission with a matching rights_evidence conclusion', async () => {
+  it('persists a member_owns_full_grant claim on hold with attestation evidence and no publication staging (#5598)', async () => {
     const sqlite = new DatabaseSync(':memory:');
     applyRepoMigrations(sqlite);
     const db = wrapSqliteAsD1(sqlite);
@@ -281,15 +280,18 @@ describe('content pipeline member submission intake -- two-choice rights UX (#35
       now: '2026-07-06T19:00:00.000Z',
     });
 
-    expect(result.publication_status).toBe('approved_for_publish');
-    expect(result.rights_status).toBe('permission_granted');
+    expect(result.publication_status).toBe('not_ready');
+    expect(result.rights_status).toBe('permission_needed');
+    expect(result.review_status).toBe('pending_review');
+    expect(result.admin_followup_required).toBe(true);
     expect(result.candidate_id).toBe('lgfc-gehrig-2026-001');
 
     const contentItem = sqlite
       .prepare(`SELECT * FROM content_items WHERE candidate_id = ?`)
       .get(result.candidate_id) as Record<string, unknown>;
-    expect(contentItem.publication_status).toBe('approved_for_publish');
-    expect(contentItem.rights_status).toBe('permission_granted');
+    expect(contentItem.publication_status).toBe('not_ready');
+    expect(contentItem.rights_status).toBe('permission_needed');
+    expect(contentItem.review_status).toBe('pending_review');
     expect(contentItem.content_inventory_id).toBeNull();
 
     const memberSubmission = sqlite
@@ -301,20 +303,22 @@ describe('content pipeline member submission intake -- two-choice rights UX (#35
          WHERE ci.candidate_id = ?`,
       )
       .get(result.candidate_id) as Record<string, unknown>;
-    expect(memberSubmission.consent_status).toBe('granted');
-    expect(memberSubmission.admin_followup_required).toBe(0);
+    expect(memberSubmission.consent_status).toBe('pending');
+    expect(memberSubmission.admin_followup_required).toBe(1);
+    expect(String(memberSubmission.ownership_statement)).toContain('claim to check');
 
     const evidence = sqlite
       .prepare(
-        `SELECT re.evidence_type, re.conclusion, re.reviewer
+        `SELECT re.evidence_type, re.conclusion, re.reviewer, re.conclusion_rationale
          FROM rights_evidence re
          JOIN content_items ci ON ci.id = re.content_item_id
          WHERE ci.candidate_id = ?`,
       )
       .get(result.candidate_id) as Record<string, unknown>;
     expect(evidence.evidence_type).toBe('member_ownership');
-    expect(evidence.conclusion).toBe('permission_granted');
+    expect(evidence.conclusion).toBeNull();
     expect(evidence.reviewer).toBe('Jane Member');
+    expect(String(evidence.conclusion_rationale)).toContain('claim to check');
 
     const tagCount = sqlite
       .prepare(
@@ -325,20 +329,11 @@ describe('content pipeline member submission intake -- two-choice rights UX (#35
       .get(result.candidate_id) as { n: number };
     expect(tagCount.n).toBe(2);
 
-    // Fully-granted submissions are staged into publication_candidates so
-    // "no separate admin step for rights" doesn't leave them approved but
-    // invisible to the normal promotion workflow.
-    const publicationCandidate = sqlite
-      .prepare(
-        `SELECT pc.publication_target, pc.status, pc.credit_line
-         FROM publication_candidates pc
-         JOIN content_items ci ON ci.id = pc.content_item_id
-         WHERE ci.candidate_id = ?`,
-      )
-      .get(result.candidate_id) as Record<string, unknown>;
-    expect(publicationCandidate.publication_target).toBe('library');
-    expect(publicationCandidate.status).toBe('staging');
-    expect(publicationCandidate.credit_line).toBe('Jane Member');
+    // Claim-to-check holds are not staged for publish until a person clears them.
+    const publicationCount = sqlite
+      .prepare(`SELECT COUNT(*) AS count FROM publication_candidates`)
+      .get() as { count: number };
+    expect(publicationCount.count).toBe(0);
 
     const inventoryCount = sqlite
       .prepare(`SELECT COUNT(*) AS count FROM content_inventory`)
@@ -509,7 +504,9 @@ describe('content pipeline member submission intake -- two-choice rights UX (#35
     expect(response.status).toBe(200);
     const body = await response.json();
     expect(body.ok).toBe(true);
-    expect(body.publication_status).toBe('approved_for_publish');
+    expect(body.publication_status).toBe('not_ready');
+    expect(body.rights_status).toBe('permission_needed');
+    expect(body.admin_followup_required).toBe(true);
     expect(body.candidate_id).toMatch(/^lgfc-gehrig-\d{4}-\d{3,}$/);
     expect(body.submitter_contact).toBeUndefined();
     expect(body.ownership_statement).toBeUndefined();
@@ -519,10 +516,10 @@ describe('content pipeline member submission intake -- two-choice rights UX (#35
     const serialized = serializeMemberSubmissionIntakeResponse({
       candidate_id: body.candidate_id,
       input_stream: 'member_submission',
-      publication_status: 'approved_for_publish',
-      review_status: 'approved_public_candidate',
-      rights_status: 'permission_granted',
-      admin_followup_required: false,
+      publication_status: 'not_ready',
+      review_status: 'pending_review',
+      rights_status: 'permission_needed',
+      admin_followup_required: true,
     });
     expect(JSON.stringify(serialized)).not.toContain('member@example.com');
   });

@@ -5,7 +5,7 @@ Authority Level: Agent-Specific
 Owns: Claude Code product identity, startup steps, continuous-run mechanics, claim handling, Operations monitoring, permission-email monitoring, connector access (Cloudflare, Buffer, Zapier), and Claude-specific operating notes
 Does Not Own: Agent-team policy, role mapping, PMO lifecycle, Governance authority, shared execution law, merge approval, or the permission-request policy
 Canonical Reference: /docs/governance/AGENT-TEAM.md
-Related Issues: #3825, #4053, #4718, #4749, #4994, #5029, #5108, #5192, #5194, #5221, #5324, #5421, #5513, #5583, #5584
+Related Issues: #3825, #4053, #4718, #4749, #4994, #5029, #5108, #5192, #5194, #5221, #5324, #5421, #5513, #5583, #5584, #5589
 Last Reviewed: 2026-12-01
 ---
 
@@ -68,7 +68,7 @@ STARTUP: Claude Code
 The catch-up is read-only. It informs Product Authority; it authorizes no claim, edit or PR. It reads:
 
 - **Prior sessions.** The 5 most recent Claude Code sessions by last activity, excluding chat sessions and the session being set up. The newest of them is "the last session"; "since the last catch-up" means since that session's last activity.
-- **Hand-off summaries.** Each session writes a hand-off summary at its end (below). The catch-up reads the summaries of the 5 sessions from the tracking Issue labelled `session-handoff` (one comment per session). It does not page through transcripts. If a prior session has no summary, the catch-up asks that session to write one (`send_message`) and reads it; if the session cannot answer, Report 2 names the session and continues.
+- **Hand-off summaries.** Each session writes a hand-off summary as its last message (below). The catch-up reads, for each of the 5 sessions, only that session's last `HANDOFF:` message (`list_events`, assistant messages, newest first). It does not page through transcripts. A hand-off is conversational context passed from one session to the next, so no Issue, label or repository file holds it (#5589). If a prior session has no `HANDOFF:` message, the catch-up asks that session to write one (`send_message`) and reads it; if the session cannot answer, Report 2 names the session and continues.
 
 Report 2, same style (headings and bullets), every section always present:
 
@@ -95,7 +95,7 @@ After Report 2, Claude Code stops and waits for Product Authority to set the ses
 
 ### Hand-off summary (end of every session)
 
-At the end of a session, before it is closed, Claude Code posts one comment on the tracking Issue labelled `session-handoff`, at most 10 lines:
+At the end of a session, before it is closed, Claude Code writes one last message in the session, at most 10 lines:
 
 ```text
 HANDOFF: <session title>, <date>
@@ -104,7 +104,7 @@ HANDOFF: <session title>, <date>
 - Closed this session: <topic list, for the record>
 ```
 
-The catch-up reports only the open topics. Until a `session-handoff` Issue exists, the catch-up uses the on-demand request above.
+The catch-up reports only the open topics.
 
 ## Continuous run
 

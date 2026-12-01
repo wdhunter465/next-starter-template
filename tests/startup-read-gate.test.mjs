@@ -32,6 +32,7 @@ describe('manifest', () => {
     const digest = readFileSync(join(ROOT, 'docs/ops/ai/STARTUP-DIGEST.md'), 'utf8');
     const agents = readFileSync(join(ROOT, 'AGENTS.md'), 'utf8');
     const named = [
+      'AGENTS.md',
       'docs/ops/ai/STARTUP-DIGEST.md',
       'docs/governance/REPOSITORY-AUTHORITY.md',
       'docs/governance/AGENT-TEAM.md',

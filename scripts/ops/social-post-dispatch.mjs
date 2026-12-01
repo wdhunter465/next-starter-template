@@ -2,11 +2,13 @@
 /**
  * social-post-dispatch.mjs (#5173, supersedes the RSS feed path of #5158)
  *
- * At each post's publish time, hands the post to Zapier for Facebook Page, Instagram and
- * Pinterest by opening one GitHub Issue per platform. A Zap per platform watches for its
+ * At each post's publish time, hands the post to Zapier for Facebook Page and Instagram by opening one
+ * GitHub Issue per platform. Pinterest is no longer handed to Zapier (a paid plan is needed); it is sent
+ * through Buffer by social-post-pinterest.mjs (#5600), like X. A Zap per platform watches for its
  * labelled Issue (GitHub "New Labeled Issue") and posts it through the existing connection.
  * Issue title = the post's image address; Issue body = the post text exactly. Those two are
- * the only fields a Zap maps, so there is nothing to get wrong. X is sent by social-post-x.mjs.
+ * the only fields a Zap maps, so there is nothing to get wrong. X and Pinterest are sent through Buffer by
+ * social-post-x.mjs and social-post-pinterest.mjs.
  *
  * Idempotent: the ledger (and a search of existing Issues) stops a second hand-off.
  * Dry run unless APPLY=true.
@@ -25,7 +27,7 @@ import { pathToFileURL } from 'node:url';
 import { DEFAULT_CALENDAR, DEFAULT_QUEUE, classifyPosts, validateMessaging, validateQueue } from './social-post-queue.mjs';
 import { LIVE_BASE_URL, recordLedger } from './social-post-x.mjs';
 
-export const ZAP_PLATFORMS = ['facebook', 'instagram', 'pinterest'];
+export const ZAP_PLATFORMS = ['facebook', 'instagram'];
 export const POST_LABEL = 'social-post';
 
 export const platformLabel = (platform) => `social:${platform}`;

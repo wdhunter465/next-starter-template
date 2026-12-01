@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { buildIssue, handoffTarget, run, selectDispatchPosts } from '../scripts/ops/social-post-dispatch.mjs';
+import { ZAP_PLATFORMS, buildIssue, handoffTarget, run, selectDispatchPosts } from '../scripts/ops/social-post-dispatch.mjs';
 import { findCoverageGaps, phaseForDate, validateMessaging } from '../scripts/ops/social-post-queue.mjs';
 
 const queue = JSON.parse(readFileSync('data/social-post-queue.json', 'utf8'));
@@ -54,23 +54,27 @@ describe('hand-off to Zapier', () => {
     const r = await run({ ...env, APPLY: 'false' }, { fetch: w.fetchImpl });
     expect(w.created).toEqual([]);
     expect(w.ledger).toEqual([]);
-    expect(r.skipped.map((s) => s.platform)).toEqual(['facebook', 'instagram', 'pinterest']);
+    expect(r.skipped.map((s) => s.platform)).toEqual(['facebook', 'instagram']);
   });
 
   it('opens one Issue per Zapier platform and records each in the ledger', async () => {
     const w = fakeWorld();
     const r = await run(env, { fetch: w.fetchImpl });
     expect(r.failed).toEqual([]);
-    expect(w.created.map((i) => i.labels[1])).toEqual(['social:facebook', 'social:instagram', 'social:pinterest']);
-    expect(w.ledger.map((l) => l.platform)).toEqual(['facebook', 'instagram', 'pinterest']);
-    expect(w.ledger.map((l) => l.status)).toEqual(['handed_off', 'handed_off', 'handed_off']);
+    expect(w.created.map((i) => i.labels[1])).toEqual(['social:facebook', 'social:instagram']);
+    expect(w.ledger.map((l) => l.platform)).toEqual(['facebook', 'instagram']);
+    expect(w.ledger.map((l) => l.status)).toEqual(['handed_off', 'handed_off']);
+  });
+
+  it('no longer hands Pinterest to Zapier: it is sent through Buffer (#5600)', () => {
+    expect(ZAP_PLATFORMS).toEqual(['facebook', 'instagram']);
   });
 
   it('does not hand off a platform the ledger already has, whether recorded posted or handed_off', async () => {
     const w = fakeWorld([{ platform: 'facebook', status: 'posted' }]);
     await run(env, { fetch: w.fetchImpl });
-    expect(w.created.map((i) => i.labels[1])).toEqual(['social:instagram', 'social:pinterest']);
-    const w2 = fakeWorld([{ platform: 'facebook', status: 'handed_off' }, { platform: 'pinterest', status: 'handed_off' }]);
+    expect(w.created.map((i) => i.labels[1])).toEqual(['social:instagram']);
+    const w2 = fakeWorld([{ platform: 'facebook', status: 'handed_off' }]);
     await run(env, { fetch: w2.fetchImpl });
     expect(w2.created.map((i) => i.labels[1])).toEqual(['social:instagram']);
   });

@@ -15,13 +15,14 @@ Pointer only (#5584). Every rule lives in its owner. Do not treat this file as a
 
 ## Mandatory full-read chain
 
-Before any repository work, read these in order (entry router: `AGENTS.md`):
+Before any repository work, read these in order:
 
-1. `docs/ops/ai/STARTUP-DIGEST.md` (this file)
-2. `docs/governance/REPOSITORY-AUTHORITY.md` (constitution)
-3. `docs/governance/AGENT-TEAM.md` (roles and work-selection order)
-4. `docs/governance/AGENT-EXECUTION.md` (shared execution law; startup framework; session lifecycle)
-5. The active product rules file (`docs/ops/ai/CURSOR-RULES.md`, `docs/ops/ai/CLAUDE-CODE-RULES.md`, `docs/ops/ai/COPILOT-RULES.md`, or `docs/ops/ai/GROK-BOT-RULES.md`; retired pointers stay historical only)
+1. `AGENTS.md` (entry / routing authority)
+2. `docs/ops/ai/STARTUP-DIGEST.md` (this file)
+3. `docs/governance/REPOSITORY-AUTHORITY.md` (constitution)
+4. `docs/governance/AGENT-TEAM.md` (roles and work-selection order)
+5. `docs/governance/AGENT-EXECUTION.md` (shared execution law; startup framework; session lifecycle)
+6. The active product rules file (`docs/ops/ai/CURSOR-RULES.md`, `docs/ops/ai/CLAUDE-CODE-RULES.md`, `docs/ops/ai/COPILOT-RULES.md`, or `docs/ops/ai/GROK-BOT-RULES.md`; retired pointers stay historical only)
 
 `docs/ops/ai/CORE-RULES.md` is a compatibility pointer, not a second policy. `context.md` and every domain document load on demand through the table below. Claude Code and Cursor use this same digest.
 
@@ -31,13 +32,14 @@ Shared steps, what startup never authorizes, and Session lifecycle: `docs/govern
 
 ## Stops and protected boundaries
 
-Hard stops and mandatory stop conditions: `docs/governance/AGENT-EXECUTION.md`. Merge tiers and protected Production decisions: `docs/governance/REPOSITORY-AUTHORITY.md` (Merge authority). Current role holders and CMO: `docs/governance/AGENT-TEAM.md`. Do not self-merge a Production-tier PR you implemented.
+Hard stops and mandatory stop conditions: `docs/governance/AGENT-EXECUTION.md`. Merge tiers and protected Production decisions: `docs/governance/REPOSITORY-AUTHORITY.md` (Merge authority). Current role holders and CMO: `docs/governance/AGENT-TEAM.md`.
 
 ## Read when the task needs it
 
 | Task | Owner |
 | --- | --- |
 | Orientation (stack, vendors) | `context.md` |
+| Role or approval | `docs/governance/AGENT-TEAM.md`; `docs/reference/agents/implementation-authority-contract.md` |
 | Product / design | `docs/governance/PRODUCT-AND-DESIGN.md`; `docs/reference/design/**` |
 | PMO / portfolio | `docs/governance/PMO-PORTFOLIO.md` |
 | Delivery / promotion | `docs/governance/DELIVERY-AND-RELEASE.md` |
@@ -45,7 +47,10 @@ Hard stops and mandatory stop conditions: `docs/governance/AGENT-EXECUTION.md`. 
 | CI / verification | `docs/governance/CI-AND-VERIFICATION.md` |
 | Admin / communication | `docs/governance/ADMINISTRATION-AND-COMMUNICATIONS.md` |
 | Day-2 / recovery | `docs/governance/OPERATIONS-AND-RECOVERY.md` |
+| Runner / controller | `docs/reference/ci/repository-runner-contract.md` |
 | PR work | `.agents/skills/lgfc-pr-governance/SKILL.md`; `.github/pull_request_template.md`; product how-to |
+| Model A/B execution | `docs/how-to/agents/run-model-a.md`; `docs/how-to/agents/run-model-b.md` |
+| Approved assignment fidelity | `docs/governance/standards/AGENT-EXECUTION-FIDELITY.md`; `docs/templates/agent-assignment-template.md` |
 | Queues / collaboration events | `docs/governance/WORK-QUEUES-AND-COLLABORATION.md` |
 | Lanes / profiles | `docs/reference/operations/operating-lanes-and-promotion-profiles.md` |
 | Cursor Local wake / queue file | `docs/ops/ai/CURSOR-RULES.md`; `docs/reference/ci/cursor-ready-queue-contract.md` |
