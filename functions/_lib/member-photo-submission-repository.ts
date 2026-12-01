@@ -1,9 +1,9 @@
 // D1 repository for #3552/#3553 Path C: club members uploading their own
 // photos through the FanClub page. Uses the same two-choice rights model as
 // the article intake path (content-pipeline-member-submission-intake.ts):
-// member_owns_full_grant clears rights immediately (no separate admin step,
-// per explicit product direction) and records a real rights_evidence
-// conclusion; external_source_needs_evaluation leaves the photo held and
+// member_owns_full_grant records the member's claim and leaves the photo
+// held for review (#4888: "I own it" is a claim to check, not a clearance).
+// external_source_needs_evaluation leaves the photo held and
 // queues it into the same admin copyright-evaluation review Path B's
 // externally-sourced candidates use. Mirrors Path B's separation of
 // concerns (media-ingest-repository.ts, rights-evidence-repository.ts).
@@ -106,13 +106,13 @@ function creditLineFor(input: CommitMemberPhotoSubmissionInput): string | null {
 function deriveRightsOutcome(rightsChoice: PhotoRightsChoice) {
   if (rightsChoice === 'member_owns_full_grant') {
     return {
-      ownershipStatement: 'Member attests they own the copyright, or this image shows their personal collection.',
-      permissionStatement: 'Member grants LGFC full permission to use this photo on the website.',
-      consentStatus: 'granted',
-      rightsStatus: 'permission_granted',
-      reviewStatus: 'approved_public_candidate',
-      adminFollowupRequired: false,
-      rightsHold: 0 as const,
+      ownershipStatement: 'Member attests they own the copyright, or this image shows their personal collection. The attestation is a claim to check, not a clearance.',
+      permissionStatement: 'Member asks LGFC to use this photo. Rights stay on hold until a person reviews the claim.',
+      consentStatus: 'pending',
+      rightsStatus: 'permission_needed',
+      reviewStatus: 'pending_review',
+      adminFollowupRequired: true,
+      rightsHold: 1 as const,
     };
   }
   return {
@@ -174,8 +174,8 @@ export async function commitMemberPhotoSubmission(
   const summary = input.caption?.trim() || 'Photo submitted by a club member for rights review.';
 
   const rightsHoldReason =
-    outcome.rightsHold === 0
-      ? `member_attestation:lgfc_member_owned_item_photo reviewer:${input.submitterName}`
+    input.rightsChoice === 'member_owns_full_grant'
+      ? `member_claim_to_check:lgfc_member_owned_item_photo reviewer:${input.submitterName}`
       : null;
 
   const insertResult = await db
@@ -291,7 +291,7 @@ export async function commitMemberPhotoSubmission(
       reviewer: input.submitterName,
       conclusion: 'lgfc_member_owned_item_photo',
       conclusion_rationale:
-        'Member attestation: owns the copyright, or the image shows their personal collection; permission fully granted.',
+        'Member attestation is a claim to check (#4888). It does not clear rights or publish the photo.',
     });
   } else {
     await recordRightsEvidence(db, {
