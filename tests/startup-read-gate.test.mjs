@@ -71,8 +71,8 @@ describe('coverage', () => {
     addRange(partial, 'docs/ops/ai/STARTUP-DIGEST.md', [1, 30]);
     expect(missingFiles(ROOT, manifest, partial, 'startup')).toContain('docs/ops/ai/STARTUP-DIGEST.md');
     expect(missingFiles(ROOT, manifest, fullLedger(startup), 'startup')).toEqual([]);
-    expect(receipt(ROOT, manifest, fullLedger(startup))).toMatch(/^STARTUP READ RECEIPT \(startup\): 5\/5 read in full \[[0-9a-f]{8}\]$/);
-    expect(receipt(ROOT, manifest, emptyLedger)).toBe('STARTUP READ RECEIPT (startup): 0/5 read in full');
+    expect(receipt(ROOT, manifest, fullLedger(startup))).toMatch(/^STARTUP READ RECEIPT \(startup\): 6\/6 read in full \[[0-9a-f]{8}\]$/);
+    expect(receipt(ROOT, manifest, emptyLedger)).toBe('STARTUP READ RECEIPT (startup): 0/6 read in full');
   });
 });
 
@@ -173,7 +173,7 @@ describe('hooks end to end', () => {
       const out = run('record-read.mjs', { ...base, hook_event_name: 'PostToolUse', tool_name: 'Read', tool_input: { file_path: join(ROOT, rel) }, tool_response: {} });
       last = JSON.parse(out.stdout).hookSpecificOutput.additionalContext;
     }
-    expect(last).toMatch(/7\/7 read in full \[[0-9a-f]{8}\]/);
+    expect(last).toMatch(/6\/6 read in full \[[0-9a-f]{8}\]/);
     expect(run('gate.mjs', editPayload).stdout).toBe('');
   });
 
