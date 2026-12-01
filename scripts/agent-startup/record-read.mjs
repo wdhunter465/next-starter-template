@@ -1,0 +1,59 @@
+#!/usr/bin/env node
+// PostToolUse hook for the Read tool (#5583): records which lines of each
+// startup-manifest file this session has read, and tells the agent what is left.
+// `node scripts/agent-startup/record-read.mjs --receipt [pr]` prints the current receipt.
+
+import { readFileSync } from 'node:fs';
+
+import {
+  addRange, findRoot, gateMode, isReadInFull, latestLedger, loadManifest, missingFiles, rangeOfRead, readLedger,
+  receipt, relInRoot, writeLedger,
+} from './lib.mjs';
+
+function emit(text) {
+  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: text } }));
+}
+
+function main() {
+  const args = process.argv.slice(2);
+  if (args[0] === '--receipt') {
+    const root = findRoot(process.cwd());
+    if (!root) { process.stdout.write('No read manifest found.\n'); return; }
+    const manifest = loadManifest(root);
+    const ledger = latestLedger(root) || { sessionId: 'none', root, files: {} };
+    for (const g of ['startup', ...(args[1] === 'pr' ? ['pr'] : [])]) {
+      process.stdout.write(`${receipt(root, manifest, ledger, g)}\n`);
+      const miss = missingFiles(root, manifest, ledger, g);
+      if (miss.length) process.stdout.write(`Not yet read in full: ${miss.join(', ')}\n`);
+    }
+    return;
+  }
+
+  if (gateMode() === 'off') return;
+  const input = JSON.parse(readFileSync(0, 'utf8') || '{}');
+  if (input.tool_name !== 'Read') return;
+  const root = findRoot(input.cwd);
+  if (!root) return;
+  const manifest = loadManifest(root);
+  const rel = relInRoot(root, input.tool_input?.file_path);
+  const all = [...(manifest.groups.startup || []), ...(manifest.groups.pr || [])];
+  if (!rel || !all.includes(rel)) return;
+  const response = input.tool_response;
+  if (response && (response.is_error || response.error)) return;
+
+  const ledger = readLedger(input.session_id, root);
+  addRange(ledger, rel, rangeOfRead(input.tool_input));
+  writeLedger(ledger);
+
+  const group = (manifest.groups.startup || []).includes(rel) ? 'startup' : 'pr';
+  const state = isReadInFull(root, ledger, rel) ? 'read in full' : 'only partly read: read the remaining lines';
+  const miss = missingFiles(root, manifest, ledger, group);
+  const tail = miss.length ? `Still to read (${group}): ${miss.join(', ')}.` : receipt(root, manifest, ledger, group);
+  emit(`Startup read ledger: ${rel} ${state}. ${tail}`);
+}
+
+try {
+  main();
+} catch (error) {
+  process.stderr.write(`startup read ledger: ignored internal error (${error?.message || error})\n`);
+}

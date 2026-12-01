@@ -5,8 +5,8 @@ Authority Level: Agent-Specific
 Owns: Claude Code product identity, startup steps, continuous-run mechanics, claim handling, Operations monitoring, permission-email monitoring, connector access (Cloudflare, Buffer, Zapier), and Claude-specific operating notes
 Does Not Own: Agent-team policy, role mapping, PMO lifecycle, Governance authority, shared execution law, merge approval, or the permission-request policy
 Canonical Reference: /docs/governance/AGENT-TEAM.md
-Related Issues: #3825, #4053, #4718, #4749, #4994, #5029, #5108, #5192, #5194, #5221, #5324, #5421, #5513
-Last Reviewed: 2026-11-30
+Related Issues: #3825, #4053, #4718, #4749, #4994, #5029, #5108, #5192, #5194, #5221, #5324, #5421, #5513, #5583
+Last Reviewed: 2026-12-01
 ---
 
 # CLAUDE-CODE-RULES.md
@@ -41,13 +41,23 @@ The shared law is `docs/governance/AGENT-EXECUTION.md`: the PRODUCT STARTUP FRAM
 
 Startup makes no claim, branch, edit or GitHub change. If the permission check finds a response that needs an Issue, the Issue is opened in the continuous run, not during startup.
 
+### Startup read gate (#5583)
+
+"Read" in Report 1 is evidence, not a claim. The files in `.agents/startup/read-manifest.json` (the `startup` group is the chain `AGENTS.md` names for Claude Code; the `pr` group is what `AGENTS.md` requires before a pull request) must each be opened with the Read tool, start to end. This is a convention backed by a named gate, as `docs/governance/REPOSITORY-AUTHORITY.md` (Top-down hierarchy, rule 4) requires:
+
+- **Ledger.** `scripts/agent-startup/record-read.mjs`, a `PostToolUse` hook on `Read` (`.claude/settings.json`), records the line ranges read per session. A file counts only when the ranges cover every line. After each manifest file it reports what is still unread, and when the group is complete it prints the receipt `STARTUP READ RECEIPT (startup): N/N read in full [hash]`. `node scripts/agent-startup/record-read.mjs --receipt [pr]` prints it again.
+- **Gate.** `scripts/agent-startup/gate.mjs`, a `PreToolUse` hook, denies repository and GitHub changes until the `startup` group is read in full, and pull-request creation until the `pr` group is too. It covers file edits inside the checkout, mutating `git` and `gh` commands, redirects into the checkout and the GitHub connector's write tools. Reads, searches, the skill loader and writes outside the checkout are never blocked, so startup and the catch-up run before the chain is complete.
+- **Report 1** copies the receipt. If the receipt shows fewer files than the manifest, startup is not complete: read the missing files, then report.
+- **Limits.** The hook proves a file was opened in full, not that it was understood. It is a guardrail, not a sandbox, and it covers sessions that load the project settings. An internal error fails open with a warning, so a broken script cannot block an Operations interrupt. Product Authority may set `LGFC_STARTUP_GATE=warn` (log, do not block) or `off` in a local settings file. An agent never sets either.
+- **Keeping it true.** `tests/startup-read-gate.test.mjs` fails when the manifest and the `AGENTS.md` chain drift apart. A change to what must be read starts with `AGENTS.md` and `docs/governance/AGENT-EXECUTION.md`, then the manifest.
+
 ### Report 1: STARTUP
 
 Every line is always present. A line with nothing to report says `none` or `n/a`. Section headings and bullets, in this order:
 
 ```text
 STARTUP: Claude Code
-- Authority chain: read | Roles: PMO, Engineering, PMO Admin (primary); Operations, Governance (secondary); CMO alternate
+- Authority chain: <N>/<N> read in full [<receipt hash>] | Roles: PMO, Engineering, PMO Admin (primary); Operations, Governance (secondary); CMO alternate
 - Repo: branch <name> @ <sha>; GitHub OK; Gmail OK
 - Permission inbox: <N> threads; <none | reply needs review: organization, classification>
 - No changes made.
