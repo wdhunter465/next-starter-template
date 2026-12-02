@@ -7,6 +7,7 @@ import {
   SOCIAL_FALLBACK_HEADLINE,
   SOCIAL_WALL_WIDGET_ID,
 } from '@/lib/socialFallbacks';
+import SocialIconLinks from './SocialIconLinks';
 import styles from './social-wall.module.css';
 
 const PLATFORM_SRC = 'https://elfsightcdn.com/platform.js';
@@ -118,6 +119,7 @@ export default function SocialWall() {
       <div className={styles.container}>
         <h2 className={styles.sectionTitle}>Social Wall</h2>
         <p className={styles.subtitle}>Live fan posts from Facebook, Instagram, X, and Pinterest when available.</p>
+        <SocialIconLinks />
         <div className={styles.embed}>
           {status === 'loading' ? (
             <p className={styles.fallback} aria-live="polite">

@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import SocialWall from '@/components/SocialWall';
@@ -27,11 +27,33 @@ describe('SocialWall (#2044 / #4346)', () => {
       vi.advanceTimersByTime(15000);
     });
 
-    expect(screen.getByRole('region', { name: /Follow the Lou Gehrig Fan Club/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Facebook/i })).toHaveAttribute('href', 'https://www.facebook.com/');
-    expect(screen.getByRole('link', { name: /Instagram/i })).toHaveAttribute('href', 'https://www.instagram.com/');
-    expect(screen.getByRole('link', { name: /X \(Twitter\)/i })).toHaveAttribute('href', 'https://x.com/');
-    expect(screen.getByRole('link', { name: /Pinterest/i })).toHaveAttribute('href', 'https://www.pinterest.com/');
+    const region = screen.getByRole('region', { name: /Follow the Lou Gehrig Fan Club/i });
+    expect(region).toBeInTheDocument();
+    expect(within(region).getByRole('link', { name: /Facebook/i })).toHaveAttribute('href', 'https://www.facebook.com/LouGehrigFanClub/');
+    expect(within(region).getByRole('link', { name: /Instagram/i })).toHaveAttribute('href', 'https://www.instagram.com/lougehrigfanclub/');
+    expect(within(region).getByRole('link', { name: /X \(Twitter\)/i })).toHaveAttribute('href', 'https://x.com/GehrigFanClub');
+    expect(within(region).getByRole('link', { name: /Pinterest/i })).toHaveAttribute('href', 'https://www.pinterest.com/lougehrigfanclub/');
+  });
+
+  it('shows the six social account icon links above the widget (#5631)', () => {
+    render(<SocialWall />);
+
+    const nav = screen.getByRole('navigation', { name: /social media accounts/i });
+    const links = within(nav).getAllByRole('link');
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      'https://www.facebook.com/LouGehrigFanClub/',
+      'https://www.facebook.com/groups/lougehrigfanclub/',
+      'https://www.instagram.com/lougehrigfanclub/',
+      'https://x.com/GehrigFanClub',
+      'https://www.pinterest.com/lougehrigfanclub/',
+      'https://linktr.ee/lougehrigfanclub',
+    ]);
+    for (const link of links) {
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    }
+    const widget = document.querySelector(`.${SOCIAL_WALL_WIDGET_ID}`);
+    expect(nav.compareDocumentPosition(widget!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('does not keep the fail-safe list up after Elfsight paints late', () => {
@@ -108,7 +130,8 @@ describe('SocialWall (#2044 / #4346)', () => {
       act(() => {
         vi.advanceTimersByTime(15000);
       });
-      expect(screen.getByRole('link', { name: /Facebook/i })).toBeInTheDocument();
+      const region = screen.getByRole('region', { name: /Follow the Lou Gehrig Fan Club/i });
+      expect(within(region).getByRole('link', { name: /Facebook/i })).toBeInTheDocument();
       vi.unstubAllGlobals();
     });
   });
