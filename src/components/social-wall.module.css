@@ -69,3 +69,29 @@
   line-height: 1.45;
   color: #6b7280;
 }
+
+.iconRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 0 16px 0;
+}
+
+.iconLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--lgfc-blue);
+  border: 1px solid currentColor;
+  background: transparent;
+}
+
+.iconLink:hover,
+.iconLink:focus-visible {
+  color: white;
+  background: var(--lgfc-blue);
+}
