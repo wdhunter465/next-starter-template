@@ -54,7 +54,9 @@ jobs:
       AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APP_KEY }}
       AWS_EC2_METADATA_DISABLED: true
-      OUT_DIR: ${{ runner.temp }}/reels
+      # OUT_DIR is intentionally unset. The runner context is not available in a job env
+      # block, so ${{ runner.temp }} fails the workflow before any job starts (#5614).
+      # scripts/ops/social-reel-render.mjs writes to $RUNNER_TEMP/reels when OUT_DIR is empty.
       REEL_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.reel_id || '' }}
       APPLY: ${{ github.event_name == 'schedule' && 'true' || (github.event_name == 'workflow_dispatch' && inputs.apply) || 'false' }}
     steps:

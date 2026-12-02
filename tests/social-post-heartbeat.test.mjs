@@ -19,6 +19,14 @@ const queue = (posts) => ({
   automation_starts_at: '2026-11-10T00:00:00-05:00',
   posts: posts.map((p) => ({ ...p, text: 'x\nf' })),
 });
+const reel = (over = {}) => ({
+  id: '2026-11-10-reel',
+  publish_at: '2026-11-10T10:00:00-05:00',
+  platforms: ['x', 'facebook', 'instagram'],
+  photo_post: 'replace',
+  status: 'approved',
+  ...over,
+});
 
 describe('social post heartbeat', () => {
   it('reads the New York date and hour across the clock change', () => {
@@ -43,6 +51,40 @@ describe('social post heartbeat', () => {
       evaluateHeartbeat([post()], { p1: { ledgerRows: [{ platform: 'x', status: 'failed', error: 'boom' }], imageOk: true } }).join(),
     ).toMatch(/last attempt failed: boom/);
     expect(evaluateHeartbeat([post()], { p1: { ledgerRows: [{ platform: 'x', status: 'posted' }], imageOk: false } })).toHaveLength(1);
+  });
+
+  it('expects the reel rows and suppresses replaced photo platforms when the reel is ready', () => {
+    const facts = {
+      p1: { ledgerRows: [], imageOk: true },
+      '2026-11-10-reel': {
+        videoOk: true,
+        ledgerRows: [
+          { platform: 'x', status: 'posted' },
+          { platform: 'facebook', status: 'handed_off' },
+          { platform: 'instagram', status: 'handed_off' },
+        ],
+      },
+    };
+    expect(evaluateHeartbeat([post()], facts, [reel()])).toEqual([]);
+    expect(evaluateHeartbeat([post()], { ...facts, '2026-11-10-reel': { videoOk: true, ledgerRows: [] } }, [reel()]).join()).toMatch(/reel ledger row/);
+  });
+
+  it('expects both the reel and photo rows when the reel is also', () => {
+    const facts = {
+      p1: { ledgerRows: [], imageOk: true },
+      '2026-11-10-reel': { videoOk: true, ledgerRows: [{ platform: 'x', status: 'posted' }] },
+    };
+    expect(evaluateHeartbeat([post({ platforms: ['x'] })], facts, [reel({ platforms: ['x'], photo_post: 'also' })]).join()).toMatch(/p1: X has no posted ledger row/);
+    expect(evaluateHeartbeat([post({ platforms: ['x'] })], { ...facts, p1: { ledgerRows: [{ platform: 'x', status: 'posted' }], imageOk: true } }, [reel({ platforms: ['x'], photo_post: 'also' })])).toEqual([]);
+  });
+
+  it('falls back to the photo expectations when the reel video is not ready', () => {
+    const facts = {
+      p1: { ledgerRows: [{ platform: 'x', status: 'posted' }], imageOk: true },
+      '2026-11-10-reel': { videoOk: false, ledgerRows: [] },
+    };
+    expect(evaluateHeartbeat([post({ platforms: ['x'] })], facts, [reel({ platforms: ['x'] })])).toEqual([]);
+    expect(evaluateHeartbeat([post({ platforms: ['x'] })], { ...facts, p1: { ledgerRows: [], imageOk: true } }, [reel({ platforms: ['x'] })]).join()).toMatch(/p1: X has no posted ledger row/);
   });
 
   it('does nothing before the deadline hour', async () => {

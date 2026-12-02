@@ -14,9 +14,10 @@
  *      HEARTBEAT_AFTER_HOUR (New York hour, default 12)
  */
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { DEFAULT_QUEUE, validateQueue } from './social-post-queue.mjs';
+import { DEFAULT_REEL_QUEUE, validateReelQueue } from './social-reel-queue.mjs';
 
 const LIVE_BASE_URL = 'https://www.lougehrigfanclub.com';
 
@@ -43,19 +44,61 @@ export function postsDueToday(queue, now) {
   );
 }
 
+export function reelsDueToday(reelQueue, queue, now) {
+  const start = queue.automation_starts_at ? Date.parse(queue.automation_starts_at) : 0;
+  const today = newYorkParts(now).date;
+  return (reelQueue?.reels ?? []).filter(
+    (r) => r.status === 'approved' && Date.parse(r.publish_at) >= start && newYorkParts(Date.parse(r.publish_at)).date === today,
+  );
+}
+
+export function loadReelQueue(deps = {}) {
+  if (deps.reelQueue !== undefined) return deps.reelQueue;
+  return existsSync(DEFAULT_REEL_QUEUE) ? JSON.parse(readFileSync(DEFAULT_REEL_QUEUE, 'utf8')) : { reels: [] };
+}
+
+const deliveredStatuses = new Set(['posted', 'handed_off']);
+const platformName = (platform) => (platform === 'x' ? 'X' : platform);
+const postDate = (post) => newYorkParts(Date.parse(post.publish_at)).date;
+
+function ledgerHasDelivered(rows, platform) {
+  return (rows ?? []).some((r) => r.platform === platform && deliveredStatuses.has(r.status));
+}
+
 /**
  * Problems found for one day. Pure: takes what was fetched.
  * facts[post.id] = { ledgerRows, imageOk }
  */
-export function evaluateHeartbeat(posts, facts) {
+export function evaluateHeartbeat(posts, facts, reels = []) {
   const problems = [];
+  const replaced = new Map();
+  for (const reel of reels) {
+    const f = facts[reel.id] ?? {};
+    const rows = f.ledgerRows ?? [];
+    if (f.videoOk) {
+      for (const platform of reel.platforms ?? []) {
+        if (!ledgerHasDelivered(rows, platform)) {
+          const failed = rows.find((r) => r.platform === platform && r.status === 'failed');
+          problems.push(`${reel.id}: ${platformName(platform)} has no posted reel ledger row${failed ? ` (last attempt failed: ${failed.error ?? 'no detail'})` : ''}`);
+        }
+      }
+      if (reel.photo_post === 'replace') {
+        const date = String(reel.id).slice(0, 10);
+        const platforms = replaced.get(date) ?? new Set();
+        for (const platform of reel.platforms ?? []) platforms.add(platform);
+        replaced.set(date, platforms);
+      }
+    }
+  }
   for (const post of posts) {
+    const expectedPlatforms = post.platforms.filter((platform) => !replaced.get(postDate(post))?.has(platform));
+    if (expectedPlatforms.length === 0) continue;
     const f = facts[post.id] ?? {};
-    if (post.platforms.includes('x') && !(f.ledgerRows ?? []).some((r) => r.platform === 'x' && r.status === 'posted')) {
+    if (expectedPlatforms.includes('x') && !(f.ledgerRows ?? []).some((r) => r.platform === 'x' && r.status === 'posted')) {
       const failed = (f.ledgerRows ?? []).find((r) => r.platform === 'x' && r.status === 'failed');
       problems.push(`${post.id}: X has no posted ledger row${failed ? ` (last attempt failed: ${failed.error ?? 'no detail'})` : ''}`);
     }
-    if (post.platforms.some((p) => p !== 'x')) {
+    if (expectedPlatforms.some((p) => p !== 'x')) {
       if (!f.imageOk) problems.push(`${post.id}: the image address did not return an image, so the Zaps cannot attach the photo`);
     }
   }
@@ -67,6 +110,9 @@ export async function run(env = process.env, deps = {}) {
   const queue = deps.queue ?? JSON.parse(readFileSync(DEFAULT_QUEUE, 'utf8'));
   const issues = validateQueue(queue);
   if (issues.length > 0) throw new Error(`queue is invalid: ${issues.join('; ')}`);
+  const reelQueue = loadReelQueue(deps);
+  const reelIssues = validateReelQueue(reelQueue, queue);
+  if (reelIssues.length > 0) throw new Error(`reel queue is invalid: ${reelIssues.join('; ')}`);
 
   const now = env.NOW ? Date.parse(env.NOW) : Date.now();
   const afterHour = Number(env.HEARTBEAT_AFTER_HOUR ?? 12);
@@ -81,7 +127,8 @@ export async function run(env = process.env, deps = {}) {
   const token = String(env.SCHEDULED_CONTENT_BRIDGE_TOKEN ?? '').trim();
   if (!token) throw new Error('SCHEDULED_CONTENT_BRIDGE_TOKEN is required (ledger)');
   const posts = postsDueToday(queue, now);
-  if (posts.length === 0) {
+  const reels = reelsDueToday(reelQueue, queue, now);
+  if (posts.length === 0 && reels.length === 0) {
     report.note = 'no automated post is dated today';
     return report;
   }
@@ -101,9 +148,23 @@ export async function run(env = process.env, deps = {}) {
     await image.body?.cancel?.();
     report.checked.push(post.id);
   }
-  report.problems = evaluateHeartbeat(posts, facts);
-  for (const post of posts) {
-    if (facts[post.id].ledgerError) report.problems.push(`${post.id}: the ledger could not be read (HTTP ${facts[post.id].ledgerError})`);
+  for (const reel of reels) {
+    const ledgerRes = await fetchImpl(`${baseUrl}/api/social/ledger?post_id=${encodeURIComponent(reel.id)}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const ledger = ledgerRes.ok ? await ledgerRes.json() : { rows: [] };
+    const video = await fetchImpl(`${baseUrl}/api/social/video/${reel.id}`, { headers: { Range: 'bytes=0-0' } });
+    facts[reel.id] = {
+      ledgerRows: ledger.rows ?? [],
+      videoOk: video.status === 200 || video.status === 206,
+    };
+    if (!ledgerRes.ok) facts[reel.id].ledgerError = ledgerRes.status;
+    await video.body?.cancel?.();
+    report.checked.push(reel.id);
+  }
+  report.problems = evaluateHeartbeat(posts, facts, reels);
+  for (const item of [...posts, ...reels]) {
+    if (facts[item.id]?.ledgerError) report.problems.push(`${item.id}: the ledger could not be read (HTTP ${facts[item.id].ledgerError})`);
   }
   report.note = 'Facebook, Instagram and Pinterest delivery by Zapier cannot be read from here; check the Zaps in Zapier if a platform shows no post.';
   return report;
