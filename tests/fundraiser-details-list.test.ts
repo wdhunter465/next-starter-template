@@ -82,6 +82,48 @@ describe('GET /api/fundraiser-details/list (#4253)', () => {
     });
   });
 
+  it('returns a stored B2 image as a signed link and leaves a row without an image unchanged (#5596)', async () => {
+    const stored = 'https://s3.us-east-005.backblazeb2.com/LouGehrigFanClub/fundraiser/day.jpg';
+    const db = makeScheduledContentDb([
+      publishedRow({
+        key: 'with-image',
+        published_at: '2027-02-02 15:00:00',
+        image_url: stored,
+        image_alt: 'The trophy',
+      }),
+      publishedRow({ key: 'plain', published_at: '2027-02-01 15:00:00' }),
+    ]);
+    const env = {
+      DB: db,
+      B2_ENDPOINT: 'https://s3.us-east-005.backblazeb2.com',
+      B2_BUCKET: 'LouGehrigFanClub',
+      B2_KEY_ID: 'test-key-id',
+      B2_APP_KEY: 'test-app-key',
+    };
+
+    const response = await listFundraiserDetails({ request: getRequest(), env });
+    const body = await response.json();
+    const signed = new URL(body.items[0].image_url);
+
+    expect(signed.origin + signed.pathname).toBe(stored);
+    expect(signed.searchParams.get('X-Amz-Expires')).toBe('3600');
+    expect(signed.searchParams.get('X-Amz-Signature')).toMatch(/^[0-9a-f]{64}$/);
+    expect(body.items[0].image_alt).toBe('The trophy');
+    expect(body.items[1].image_url).toBeNull();
+    expect(body.items[1].image_alt).toBeNull();
+  });
+
+  it('returns a stored B2 image unchanged when the B2 secrets are missing (#5596)', async () => {
+    const stored = 'https://s3.us-east-005.backblazeb2.com/LouGehrigFanClub/fundraiser/day.jpg';
+    const db = makeScheduledContentDb([publishedRow({ image_url: stored, image_alt: 'The trophy' })]);
+    const env = { DB: db };
+
+    const response = await listFundraiserDetails({ request: getRequest(), env });
+    const body = await response.json();
+    expect(body.items[0].image_url).toBe(stored);
+    expect(body.items[0].image_alt).toBe('The trophy');
+  });
+
   it('returns null image fields when no image was set', async () => {
     const db = makeScheduledContentDb([publishedRow()]);
     const env = { DB: db };

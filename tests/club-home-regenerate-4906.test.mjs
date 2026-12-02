@@ -59,11 +59,25 @@ describe('POST /api/scheduled-content/club-home-regenerate', () => {
     expect(vi.mocked(lib.regenerateClubHomeEdition).mock.calls[0][1].createdBy).toBe('scheduled-regenerate');
   });
 
-  it('skips with fewer than 7 eligible stories', async () => {
+  it('skips with fewer than the minimum (4) eligible stories', async () => {
     vi.mocked(pub.countPublishedInventoryForSection).mockResolvedValue(MIN_ELIGIBLE_STORIES - 1);
     const out = await (await call({ apply: true })).json();
-    expect(out).toMatchObject({ ok: true, applied: false, skipped: 'fewer_than_7_eligible' });
+    expect(out).toMatchObject({ ok: true, applied: false, skipped: 'fewer_than_4_eligible' });
     expect(lib.regenerateClubHomeEdition).not.toHaveBeenCalled();
+  });
+
+  it('the minimum is 4 so an agent can regenerate with the stories that exist (#5608)', async () => {
+    expect(MIN_ELIGIBLE_STORIES).toBe(4);
+    vi.mocked(pub.countPublishedInventoryForSection).mockResolvedValue(4);
+    const out = await (await call({ apply: true })).json();
+    expect(out.skipped).toBeUndefined();
+    expect(lib.regenerateClubHomeEdition).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses with 3 eligible and names the minimum (#5608)', async () => {
+    vi.mocked(pub.countPublishedInventoryForSection).mockResolvedValue(3);
+    const out = await (await call({ apply: true })).json();
+    expect(out).toMatchObject({ applied: false, skipped: 'fewer_than_4_eligible' });
   });
 
   it('skips on and after FREEZE_START with no coded end (#4764 / #4906)', async () => {
