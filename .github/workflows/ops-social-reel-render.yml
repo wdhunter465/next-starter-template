@@ -54,7 +54,6 @@ jobs:
       AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APP_KEY }}
       AWS_EC2_METADATA_DISABLED: true
-      OUT_DIR: ${{ runner.temp }}/reels
       REEL_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.reel_id || '' }}
       APPLY: ${{ github.event_name == 'schedule' && 'true' || (github.event_name == 'workflow_dispatch' && inputs.apply) || 'false' }}
     steps:
