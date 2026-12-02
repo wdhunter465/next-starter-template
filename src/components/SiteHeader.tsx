@@ -7,7 +7,7 @@ import FanClubHeader from './FanClubHeader';
 
 /**
  * Route-based header selection plus the one floating logo.
- * - /fanclub, /fanclub/** and /membership => FanClubHeader
+ * - /fanclub, /fanclub/** and /membership(/) => FanClubHeader
  * - everything else => Header
  *
  * Classic/locked behavior:
@@ -20,7 +20,10 @@ import FanClubHeader from './FanClubHeader';
 export default function SiteHeader() {
   const pathname = usePathname() || '/';
   const isFanClub =
-    pathname === '/fanclub' || pathname.startsWith('/fanclub/') || pathname === '/membership';
+    pathname === '/fanclub' ||
+    pathname.startsWith('/fanclub/') ||
+    pathname === '/membership' ||
+    pathname === '/membership/';
 
   return (
     <>
