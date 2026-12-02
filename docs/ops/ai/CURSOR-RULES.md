@@ -5,7 +5,7 @@ Authority Level: Agent-Specific
 Owns: Cursor product identity, the Cursor startup contract, background-service definitions, continuous-workflow orientation, and the keepalive statement
 Does Not Own: Agent-team policy, role assignment, PMO lifecycle, shared execution law, merge authority, or approval authority
 Canonical Reference: /docs/governance/AGENT-EXECUTION.md
-Related Issues: #3825, #4449, #4596, #4676, #4716, #4783, #4928, #4982, #4994, #5012, #5016, #5034, #5379, #3188, #5029, #5383, #5406, #5408, #5426, #5432, #5489, #5584
+Related Issues: #3825, #4449, #4596, #4676, #4716, #4783, #4928, #4982, #4994, #5012, #5016, #5034, #5379, #3188, #5029, #5383, #5406, #5408, #5426, #5432, #5489, #5587, #5584
 Last Reviewed: 2026-12-01
 ---
 
@@ -96,14 +96,24 @@ The local wake tick and the GitHub Actions runner are the two keepalives for thi
 `docs/governance/AGENT-EXECUTION.md` (Product startup framework) requires this file to carry the Cursor `run startup` contract. The shared steps in that framework are the contract. This section adds the connection check that framework names. It does not replace the framework or the session lifecycle.
 
 1. Report wake status. Run `~/.cursor/lgfc-wake-ctl.sh startup --session <this chat uuid>`, then `status`. From the doctor `repo_root`, run `scripts/cursor-wake/verify.sh` and report each file as match or drift. Do not rebind. Do not stop another session's loop. Do not start a second loop. If a live session is recorded and the loop is stopped or stalled, report it. Continue the open-Issue pass anyway (Assigned-queue continuation). When nothing can move and this chat is the recorded owner, start exactly one loop and report its PID (#5012). Owner restart applies to a stopped or aborted loop, not a halted one: a halt stays until Product Authority says resume (or "take over"), then the sequence is `resume`, `rebind --session <this chat uuid>`, start. When that owner is another chat, stay on standby for the loop, name the next command, and do not run it: `resume` when halted, then `rebind --session <this chat uuid>`. Read `~/.cursor/lgfc-wake-poll-inbox.json` as a keepalive record only.
-2. Read the mandatory full-read chain from the doctor `repo_root` as `docs/ops/ai/STARTUP-DIGEST.md` names it (same digest for Cursor and Claude Code), including this file. `docs/ops/ai/CORE-RULES.md` is a pointer, not the contract.
-3. Report each file as read.
+2. Read the mandatory full-read chain from the doctor `repo_root` as `docs/ops/ai/STARTUP-DIGEST.md` names it (same digest for Cursor and Claude Code), including this file. `docs/ops/ai/CORE-RULES.md` is a pointer, not the contract. Open every file in the `cursor` group of `.agents/startup/read-manifest.json` with the Read tool, start to end (#5587).
+3. Report each file as read, and copy the startup read receipt into the report (see Startup read gate below).
 4. Report Cursor's roles from `docs/governance/AGENT-TEAM.md`.
 5. Declare product Cursor and operating mode orientation only.
 6. Report that startup authorizes no Issue, pull request, or file edit.
 7. End startup. In the same turn (#5012 / #5383): review prior agent transcripts for open Issue/PR context, then begin Session lifecycle phase 2 — the continuous assigned-queue pass. Do not wait for Product Authority to name an Issue in this chat. A new session that only finishes orientation and goes quiet is a failure.
 
 Host bind is not startup and is not an assignment. Project and host hooks may inject the same reminder; they do not replace this contract.
+
+### Startup read gate (#5587)
+
+"Read" in the startup report is evidence, not a claim. The files in `.agents/startup/read-manifest.json` group `cursor` (the digest chain `docs/ops/ai/STARTUP-DIGEST.md` names for Cursor) must each be opened with the Read tool, start to end. The `pr` group is required before a pull request is opened. This is a convention backed by a named gate, as `docs/governance/REPOSITORY-AUTHORITY.md` (Top-down hierarchy, rule 4) requires:
+
+- **Ledger.** `scripts/agent-startup/cursor-record-read.mjs`, installed as the host `postToolUse` hook on `Read` (`scripts/cursor-wake/hooks/user-hooks.json` → `~/.cursor/hooks.json` via `scripts/cursor-wake/install.sh`), records the line ranges read per session. A file counts only when the ranges cover every line. When the group is complete it prints `STARTUP READ RECEIPT (cursor): N/N read in full [hash]`. `node scripts/agent-startup/cursor-record-read.mjs --receipt [pr]` prints it again.
+- **Gate.** `scripts/agent-startup/cursor-gate.mjs`, installed as host `preToolUse` / `beforeShellExecution` / `beforeMCPExecution` hooks, denies repository and GitHub changes until the `cursor` group is read in full, and pull-request creation until the `pr` group is too. It covers file edits inside the checkout, mutating `Shell`/`gh`/`git` commands, and GitHub MCP write tools. Reads, searches and writes outside the checkout are never blocked.
+- **Startup report** copies the receipt. If the receipt shows fewer files than the manifest, startup is not complete: read the missing files, then report.
+- **Limits.** The hook proves a file was opened in full, not that it was understood. It is a guardrail, not a sandbox, and it covers Cursor Local sessions that load the host hooks. An internal error fails open with a warning, so a broken script cannot block an Operations interrupt. Product Authority may set `LGFC_STARTUP_GATE=warn` (log, do not block) or `off` in a local settings file. An agent never sets either.
+- **Keeping it true.** `tests/startup-read-gate.test.mjs` fails when the `cursor` group and the digest chain drift apart. A change to what must be read starts with `docs/ops/ai/STARTUP-DIGEST.md` and `docs/governance/AGENT-EXECUTION.md`, then the manifest. After editing host hook sources, re-run `scripts/cursor-wake/install.sh` so `~/.cursor` matches.
 
 ## Wake commands (#5034)
 
