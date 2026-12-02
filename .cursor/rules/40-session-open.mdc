@@ -22,10 +22,11 @@ name an Issue is a **failure** (#5383).
    (and compaction INDEX / segments when present) for open Issue/PR
    state, blockers, and in-flight work. Do not ask Product Authority to
    re-explain background services vs continuous workflow.
-3. End startup. Begin the continuous assigned-queue pass immediately:
-   inbound checkpoint, then `~/.cursor/lgfc-ready-queue.txt`, then act
-   on the first Issue that can move. Do **not** require an Issue to be
-   named in this chat.
+3. End startup (include the `STARTUP READ RECEIPT (cursor)` from
+   `.agents/startup/read-manifest.json` / #5587). Begin the continuous
+   assigned-queue pass immediately: inbound checkpoint, then
+   `~/.cursor/lgfc-ready-queue.txt`, then act on the first Issue that
+   can move. Do **not** require an Issue to be named in this chat.
 
 ## Hard distinctions (do not re-litigate)
 
