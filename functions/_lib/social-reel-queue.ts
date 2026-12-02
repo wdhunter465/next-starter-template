@@ -62,23 +62,31 @@ export function selectDueReels(reels: SocialReel[] = allReels(), now: number = D
 }
 
 /**
- * Approved reels due within the next `hours` (publish_at in [now, now + hours]).
- * Used by the reel-sources route for the render job (#5605 / #5603).
+ * Approved reels the render job may still build: publish_at is within the next
+ * `hours`, or it has passed and is still inside `latenessHours` (same window as
+ * selectRenderableReels in scripts/ops/social-reel-queue.mjs, #5610).
  */
 export function selectRenderableReels(
   reels: SocialReel[] = allReels(),
   now: number = Date.now(),
   hours: number = 48,
+  latenessHours: number = 4,
 ): SocialReel[] {
-  const horizon = now + hours * 60 * 60 * 1000;
+  const ahead = hours * 60 * 60 * 1000;
+  const late = latenessHours * 60 * 60 * 1000;
   return reels.filter((r) => {
     if (r.status !== "approved") return false;
     const at = Date.parse(r.publish_at);
-    return !Number.isNaN(at) && at >= now && at <= horizon;
+    return !Number.isNaN(at) && at - now <= ahead && now - at <= late;
   });
 }
 
-/** True when this reel is approved and due within the forward window (for sources). */
-export function isReelRenderable(reel: SocialReel, now: number = Date.now(), hours: number = 48): boolean {
-  return selectRenderableReels([reel], now, hours).length === 1;
+/** True when this reel is approved and inside the render window (for sources). */
+export function isReelRenderable(
+  reel: SocialReel,
+  now: number = Date.now(),
+  hours: number = 48,
+  latenessHours: number = 4,
+): boolean {
+  return selectRenderableReels([reel], now, hours, latenessHours).length === 1;
 }

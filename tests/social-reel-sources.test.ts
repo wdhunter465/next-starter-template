@@ -93,11 +93,13 @@ describe('social reel-sources route (#5605)', () => {
     expect((await call(db, REEL_ID, null)).status).toBe(401);
   });
 
-  it('is renderable only inside the 48-hour forward window', () => {
+  it('is renderable from 48 hours before publish through 4 hours after', () => {
     const reel = fixtureReel();
     expect(isReelRenderable(reel, Date.parse('2026-12-08T10:00:00Z'))).toBe(false);
     expect(isReelRenderable(reel, Date.parse('2026-12-09T12:00:00Z'))).toBe(true);
-    expect(isReelRenderable(reel, Date.parse('2026-12-10T15:01:00Z'))).toBe(false);
+    // 10:20 ET is 20 minutes after the 10:00 ET publish time (15:00Z).
+    expect(isReelRenderable(reel, Date.parse('2026-12-10T15:20:00Z'))).toBe(true);
+    expect(isReelRenderable(reel, Date.parse('2026-12-10T19:01:00Z'))).toBe(false);
   });
 
   it('returns the 10 keys and alt texts for a valid reel', async () => {
@@ -128,6 +130,15 @@ describe('social reel-sources route (#5605)', () => {
     const res = await call(db, REEL_ID);
     expect(res.status).toBe(409);
     expect(await res.json()).toMatchObject({ ok: false, photo_id: 905 });
+  });
+
+  it('still serves sources 20 minutes after publish and 404s after 4 hours', async () => {
+    const { sqlite, db } = makeDb();
+    seedPhotos(sqlite);
+    vi.setSystemTime(new Date('2026-12-10T15:20:00Z'));
+    expect((await call(db, REEL_ID)).status).toBe(200);
+    vi.setSystemTime(new Date('2026-12-10T19:01:00Z'));
+    expect((await call(db, REEL_ID)).status).toBe(404);
   });
 
   it('returns 404 for a reel outside the 48-hour window or unknown', async () => {

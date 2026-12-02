@@ -89,7 +89,7 @@ describe('social video route (#5605)', () => {
     expect(ok.headers.get('Cache-Control')).toBe('no-store');
     expect(await ok.text()).toBe('MP4BYTES');
 
-    const signedUrl = String(fetchMock.mock.calls[0][0]);
+    const signedUrl = String((fetchMock.mock.calls[0] as unknown[])[0]);
     expect(signedUrl).toContain(reelVideoObjectKey(REEL_ID));
     expect(signedUrl).not.toContain('photos/');
     expect(signedUrl).not.toContain('other-object');
