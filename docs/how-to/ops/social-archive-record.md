@@ -6,7 +6,7 @@ Owns: How each daily social post is saved into the archive, what the saved row h
 Does Not Own: Which posts are sent (data/social-post-queue.json and the posting workflow), rights decisions, or approval to publish
 Canonical Reference: /docs/reference/operations/social-daily-post-automation-design.md
 Related Issues: #5097, #5143
-Last Reviewed: 2026-11-16
+Last Reviewed: 2026-12-02
 ---
 
 # Saving daily social posts to the archive
@@ -31,7 +31,10 @@ Automation sets no decision. Every row is `pending_review`, `not_ready` and `rig
 
 1. **Normal run.** The scheduled X posting workflow runs `scripts/ops/social-archive-sync.mjs` after the posting step, for posts from the last 3 days. The step is marked continue-on-error, so a failure here never blocks the post and nothing is posted twice. The next run catches up.
 2. **See what it would do.** With the bridge token in your environment: `node scripts/ops/social-archive-sync.mjs --dry-run`.
-3. **Back-fill** the posts already in the queue: `node scripts/ops/social-archive-sync.mjs --all`. It is idempotent, and a post not yet recorded as sent is skipped, not failed. This writes to the Production database through the site, so it needs a recorded Go on #5097 before it is run there.
+3. **Back-fill** the posts already in the queue: `node scripts/ops/social-archive-sync.mjs --all`. It is idempotent, and a post not yet recorded as sent is skipped, not failed. This writes to the Production database through the site, so it needs a recorded Go on #5097 before it is run there. The bridge token exists only as a repository secret, so run it from GitHub: Actions, **OPS — Social Archive Back-fill (#5097)**, Run workflow.
+   - **Dry run first (the default, `apply` = false).** It lists every post it would send and writes nothing. Read the list in the job summary.
+   - **Then one real run:** dispatch again from `main` with `apply` = true. A dispatch from any other branch is forced back to a dry run, so a branch cannot write to Production. The summary lists, per post, the row id and platforms, or why it was skipped or failed.
+   - Report the row ids on #5097. The Production write Go on #5097 (Product Authority, 2026-12-02) covers one real run after a clean dry run; any other Production write needs a new Go.
 4. **Read the result.** The report lists, per post, the row id and the platforms, or why it was skipped or failed. Exit code 1 means a call failed.
 
 ## Not covered
