@@ -8,6 +8,7 @@ describe('#2858 fanclub responsive completion', () => {
     expect(labels).toEqual([
       'Club Home',
       'My Profile',
+      'Membership',
       'Photo',
       'Library',
       'Memorabilia',
