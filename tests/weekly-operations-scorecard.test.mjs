@@ -238,6 +238,25 @@ describe('social posting counts by platform (#5198)', () => {
       verified,
       ...extra,
     });
+  const reelPost = { id: '2026-11-12-reel', publish_at: '2026-11-12T10:00:00-05:00', text: 'Reel text', photo_id: 1, alt_text: 'A reel video' };
+  const reel = {
+    id: reelPost.id,
+    publish_at: reelPost.publish_at,
+    platforms: ['x', 'facebook', 'instagram'],
+    photo_post: 'replace',
+    status: 'approved',
+  };
+  const reelRec = (platform, status, extra = {}) =>
+    buildEvidenceRecord({
+      post: reelPost,
+      platform,
+      status,
+      attempts: [status === 'confirmed' ? okAttempt : handedOff],
+      platformRecord: status === 'confirmed' ? { post_id: 'video1', url: null, created_at_utc: '2026-11-12T15:04:00Z' } : null,
+      photo: { ...photo, variant: 'reel-video', width: 1080, height: 1920 },
+      verified,
+      ...extra,
+    });
   const day = (...records) => records.reduce((doc, r) => appendToDay(doc, r), null);
   const days = [
     day(rec('2026-11-10-daily', 'x', 'confirmed'), rec('2026-11-10-daily', 'facebook', 'confirmed'), rec('2026-11-10-daily', 'instagram', 'confirmed'), rec('2026-11-10-daily', 'pinterest', 'confirmed')),
@@ -267,6 +286,35 @@ describe('social posting counts by platform (#5198)', () => {
     expect(week.x.not_logged).toBe(3);
   });
 
+  it('counts a replace reel once per platform and shows the video count', () => {
+    const week = socialWeek(
+      {
+        queue: { ...queue, reels: [reel] },
+        days: [day(reelRec('x', 'confirmed'), reelRec('facebook', 'handed_off'), reelRec('instagram', 'confirmed'), rec('2026-11-12-daily', 'pinterest', 'confirmed'))],
+        handoffs: [],
+      },
+      SWINDOW,
+      SNOW,
+    );
+    expect(week.x).toMatchObject({ planned: 3, video: 1, confirmed: 1 });
+    expect(week.facebook).toMatchObject({ planned: 3, video: 1, handed_off: 1 });
+    expect(week.instagram).toMatchObject({ planned: 2, video: 1, confirmed: 1, not_eligible: 1 });
+    expect(socialRows({ queue: { ...queue, reels: [reel] }, days: [day(reelRec('x', 'confirmed'))], handoffs: [] }, SWINDOW, SNOW)[0].value).toContain('1 video');
+  });
+
+  it('counts the photo fallback when a replace reel did not go out', () => {
+    const week = socialWeek(
+      {
+        queue: { ...queue, reels: [reel] },
+        days: [day(rec('2026-11-12-daily', 'x', 'confirmed'))],
+        handoffs: [],
+      },
+      SWINDOW,
+      SNOW,
+    );
+    expect(week.x).toMatchObject({ planned: 3, video: 0, confirmed: 1 });
+  });
+
   it('writes one row per platform with the counts and a red, amber or green status', () => {
     const rows = socialRows({ queue, days, handoffs }, SWINDOW, SNOW);
     expect(rows.map((r) => r.name)).toEqual(['Social posts: X', 'Social posts: Facebook Page', 'Social posts: Instagram', 'Social posts: Pinterest']);
@@ -294,14 +342,20 @@ describe('social posting counts by platform (#5198)', () => {
       if (u.includes('/contents/data/social-audit/2026/11/2026-11-10.json') && u.includes('ref=social-audit')) return text(200, JSON.stringify(dayDoc));
       if (u.includes('/contents/')) return text(404, '');
       if (u.includes('/search/issues')) {
-        return jsonResponse(200, { items: [{ number: 5183, title: 'https://www.lougehrigfanclub.com/api/social/image/2026-11-10-daily', labels: [{ name: 'social-post' }, { name: 'social:pinterest' }] }] });
+        return jsonResponse(200, { items: [
+          { number: 5183, title: 'https://www.lougehrigfanclub.com/api/social/image/2026-11-10-daily', labels: [{ name: 'social-post' }, { name: 'social:pinterest' }] },
+          { number: 5606, title: 'https://www.lougehrigfanclub.com/api/social/video/2026-11-12-reel', labels: [{ name: 'social-post' }, { name: 'social:facebook-reel' }] },
+        ] });
       }
       return jsonResponse(404, {});
     };
     const facts = await collectSocialFacts({ repository: 'o/r', headers: {}, branch: 'main', fetchImpl }, SWINDOW);
     expect(facts.queue.posts).toHaveLength(4);
     expect(facts.days).toHaveLength(1);
-    expect(facts.handoffs).toEqual([{ platform: 'pinterest', post_id: '2026-11-10-daily' }]);
+    expect(facts.handoffs).toEqual([
+      { platform: 'pinterest', post_id: '2026-11-10-daily' },
+      { platform: 'facebook', post_id: '2026-11-12-reel' },
+    ]);
 
     const down = async () => ({ status: 404, ok: false, text: async () => '', json: async () => ({}), headers: { get: () => '' } });
     await expect(collectSocialFacts({ repository: 'o/r', headers: {}, branch: 'main', fetchImpl: down }, SWINDOW)).rejects.toThrow(/queue was not found/);

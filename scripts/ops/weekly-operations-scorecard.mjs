@@ -147,6 +147,7 @@ export function queueSnapshot(openIssues, now) {
 export const SOCIAL_PLATFORMS = ['x', 'facebook', 'instagram', 'pinterest'];
 export const SOCIAL_PLATFORM_NAMES = { x: 'X', facebook: 'Facebook Page', instagram: 'Instagram', pinterest: 'Pinterest' };
 export const SOCIAL_QUEUE_PATH = 'data/social-post-queue.json';
+export const SOCIAL_REEL_QUEUE_PATH = 'data/social-reel-queue.json';
 export const SOCIAL_AUDIT_BRANCH = 'social-audit';
 export const SOCIAL_HANDOFF_LABEL = 'social-post';
 
@@ -172,6 +173,7 @@ export function windowDates(window) {
 export function socialWeek({ queue, days = [], handoffs = [] }, window, now = new Date()) {
   const lateMs = (Number(queue?.lateness_hours) > 0 ? Number(queue.lateness_hours) : 4) * HOUR_MS;
   const posts = (queue?.posts || []).filter((p) => p.status === 'approved' && p.publish_at >= window.start && Date.parse(p.publish_at) <= Date.parse(window.end));
+  const reels = (queue?.reels || []).filter((r) => r.status === 'approved' && r.publish_at >= window.start && Date.parse(r.publish_at) <= Date.parse(window.end));
   const latest = new Map();
   for (const day of days) {
     for (const record of latestRecords(day)) {
@@ -181,26 +183,52 @@ export function socialWeek({ queue, days = [], handoffs = [] }, window, now = ne
     }
   }
   const handed = new Set(handoffs.map((h) => `${h.post_id}|${h.platform}`));
-  const result = {};
-  for (const platform of SOCIAL_PLATFORMS) {
-    const c = { planned: 0, confirmed: 0, failed: 0, missing: 0, handed_off: 0, not_logged: 0, pending: 0, not_eligible: 0 };
+  const reelWentOut = (reel, platform) => latest.has(`${reel.id}|${platform}`) || handed.has(`${reel.id}|${platform}`);
+  const postWentOut = (post, platform) => latest.has(`${post.id}|${platform}`) || handed.has(`${post.id}|${platform}`);
+  const plannedItemsFor = (platform) => {
+    const items = [];
+    const activeReplacedDates = new Set();
+    for (const reel of reels) {
+      if (!reel.platforms?.includes(platform)) continue;
+      const date = String(reel.id).slice(0, 10);
+      const fallbackWentOut = posts.some((post) => newYorkDate(post.publish_at) === date && post.platforms.includes(platform) && postWentOut(post, platform));
+      const countsAsVideo = reel.photo_post !== 'replace' || reelWentOut(reel, platform) || !fallbackWentOut;
+      if (!countsAsVideo) continue;
+      items.push({ id: reel.id, platform, publish_at: reel.publish_at, kind: 'video' });
+      if (reel.photo_post === 'replace') activeReplacedDates.add(date);
+    }
     for (const post of posts) {
-      const key = `${post.id}|${platform}`;
-      const record = latest.get(key);
+      const date = newYorkDate(post.publish_at);
+      if (activeReplacedDates.has(date)) continue;
       if (!post.platforms.includes(platform)) {
-        if (platform === 'instagram') c.not_eligible += 1;
+        if (platform === 'instagram') items.push({ id: post.id, platform, publish_at: post.publish_at, notEligible: true });
         continue;
       }
+      items.push({ id: post.id, platform, publish_at: post.publish_at, kind: 'photo' });
+    }
+    return items;
+  };
+  const result = {};
+  for (const platform of SOCIAL_PLATFORMS) {
+    const c = { planned: 0, video: 0, confirmed: 0, failed: 0, missing: 0, handed_off: 0, not_logged: 0, pending: 0, not_eligible: 0 };
+    for (const item of plannedItemsFor(platform)) {
+      if (item.notEligible) {
+        c.not_eligible += 1;
+        continue;
+      }
+      const key = `${item.id}|${platform}`;
+      const record = latest.get(key);
       if (record?.status === 'not_eligible') {
         c.not_eligible += 1;
         continue;
       }
       c.planned += 1;
+      if (item.kind === 'video') c.video += 1;
       if (record?.status === 'confirmed') c.confirmed += 1;
       else if (record?.status === 'failed') c.failed += 1;
       else if (record?.status === 'missing') c.missing += 1;
       else if (record?.status === 'handed_off' || handed.has(key)) c.handed_off += 1;
-      else if (now.getTime() - Date.parse(post.publish_at) < lateMs) c.pending += 1;
+      else if (now.getTime() - Date.parse(item.publish_at) < lateMs) c.pending += 1;
       else c.not_logged += 1;
     }
     const due = c.planned - c.pending;
@@ -219,6 +247,7 @@ export function ragSocial(c) {
 export function socialValue(c) {
   if (c.planned === 0) return c.not_eligible > 0 ? `no posts planned (${c.not_eligible} left off: photo shape)` : 'no posts planned';
   const parts = [`${c.confirmed} of ${c.planned} confirmed`];
+  if (c.video) parts.push(`${c.video} video${c.video === 1 ? '' : 's'}`);
   if (c.failed) parts.push(`${c.failed} failed`);
   if (c.missing) parts.push(`${c.missing} missing`);
   if (c.handed_off) parts.push(`${c.handed_off} handed off, not verified`);
@@ -253,6 +282,7 @@ export function historyRows(week, window, recordedAt = new Date().toISOString())
       week_end: window.end.slice(0, 10),
       platform,
       planned: c.planned,
+      video: c.video ?? 0,
       confirmed: c.confirmed,
       failed: c.failed,
       missing: c.missing,
@@ -481,6 +511,8 @@ export async function collectSocialFacts(context, window) {
   const queueText = await readText(context, SOCIAL_QUEUE_PATH, context.branch || 'main');
   if (!queueText) throw new Error('the social post queue was not found');
   const queue = JSON.parse(queueText);
+  const reelQueueText = await readText(context, SOCIAL_REEL_QUEUE_PATH, context.branch || 'main');
+  const reelQueue = reelQueueText ? JSON.parse(reelQueueText) : { reels: [] };
   const days = [];
   for (const date of windowDates(window)) {
     const text = await readText(context, dayFilePath(date), SOCIAL_AUDIT_BRANCH);
@@ -488,12 +520,14 @@ export async function collectSocialFacts(context, window) {
   }
   const issues = await searchIssues(context, `repo:${context.repository} is:issue label:${SOCIAL_HANDOFF_LABEL} created:${window.start}..${window.end}`);
   const handoffs = issues
-    .map((issue) => ({
-      platform: labelNames(issue).find((name) => name.startsWith('social:'))?.slice('social:'.length),
-      post_id: String(issue.title || '').match(/\/api\/social\/image\/([^/?#\s]+)/)?.[1],
-    }))
+    .map((issue) => {
+      const label = labelNames(issue).find((name) => name.startsWith('social:'))?.slice('social:'.length);
+      const platform = label?.endsWith('-reel') ? label.slice(0, -'-reel'.length) : label;
+      const post_id = String(issue.title || '').match(/\/api\/social\/(?:image|video)\/([^/?#\s]+)/)?.[1];
+      return { platform, post_id };
+    })
     .filter((h) => h.platform && h.post_id);
-  return { queue: { lateness_hours: queue.lateness_hours, posts: queue.posts || [] }, days, handoffs };
+  return { queue: { lateness_hours: queue.lateness_hours, posts: queue.posts || [], reels: reelQueue.reels || [] }, days, handoffs };
 }
 
 export async function collectFacts(context, now = new Date(), { jobCheck } = {}) {
