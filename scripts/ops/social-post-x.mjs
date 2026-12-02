@@ -17,6 +17,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { BufferMcp, findFirst } from './buffer-mcp.mjs';
 import { DEFAULT_QUEUE, classifyPosts, validateQueue } from './social-post-queue.mjs';
+import { DEFAULT_REEL_QUEUE, selectDueReels, validateReelQueue } from './social-reel-queue.mjs';
 import { appendToDay, buildEvidenceRecord, dayFilePath, latestRecords, newYorkDate, nextVersion, rightsCheckFor } from './social-evidence.mjs';
 
 export const X_CHANNEL_ID = '6ae896c3e29c69a1713866ba';
@@ -81,6 +82,22 @@ export async function readBackBufferPost(client, postId, { tries = 5, waitMs = 2
   return node;
 }
 
+/** The rendered reel is always this size (social-reel-render.mjs), so the evidence record states it. */
+export const REEL_VIDEO_SIZE = { width: 1080, height: 1920 };
+export const REEL_VARIANT = 'reel-video';
+
+async function fetchVideoFacts(fetchImpl, baseUrl, reelId) {
+  const res = await fetchImpl(`${baseUrl}/api/social/video/${reelId}`);
+  if (!res.ok) throw new Error(`video address returned HTTP ${res.status}`);
+  const bytes = Buffer.from(await res.arrayBuffer());
+  return {
+    image_url: `${baseUrl}/api/social/video/${reelId}`,
+    image_sha256: createHash('sha256').update(bytes).digest('hex'),
+    bytes,
+    ...REEL_VIDEO_SIZE,
+  };
+}
+
 async function fetchImageFacts(fetchImpl, baseUrl, postId, node) {
   const res = await fetchImpl(`${baseUrl}/api/social/image/${postId}`);
   if (!res.ok) throw new Error(`image address returned HTTP ${res.status}`);
@@ -102,11 +119,12 @@ async function fetchImageFacts(fetchImpl, baseUrl, postId, node) {
  * attempt to the next version; an earlier version is never changed. Throws when the record cannot
  * be written, so the caller can fail loudly without posting again.
  */
-export async function recordXEvidence({ auditDir, post, status, attempt, bufferPostId, node, fetchImpl, baseUrl, nowMs, note, queue, platform = 'x', job = EVIDENCE_JOB }) {
+export async function recordXEvidence({ auditDir, post, status, attempt, bufferPostId, node, fetchImpl, baseUrl, nowMs, note, queue, platform = 'x', job = EVIDENCE_JOB, reel = false }) {
   const date = newYorkDate(post.publish_at);
   const day = readAuditDay(auditDir, date);
   const previous = latestRecords(day).find((r) => r.post_id === post.id && r.platform === platform);
-  const facts = await fetchImageFacts(fetchImpl, baseUrl, post.id, node);
+  // A reel's record carries the video's address, size and SHA-256 in the photo's image fields (variant reel-video).
+  const facts = reel ? await fetchVideoFacts(fetchImpl, baseUrl, post.id) : await fetchImageFacts(fetchImpl, baseUrl, post.id, node);
   const sentAt = node?.sentAt ? new Date(node.sentAt).toISOString() : null;
   const record = buildEvidenceRecord({
     post,
@@ -114,7 +132,7 @@ export async function recordXEvidence({ auditDir, post, status, attempt, bufferP
     status,
     attempts: [...(previous?.attempts ?? []), attempt],
     platformRecord: bufferPostId ? { post_id: bufferPostId, url: null, ...(status === 'confirmed' && sentAt ? { created_at_utc: sentAt } : {}) } : null,
-    photo: { image_url: facts.image_url, image_sha256: facts.image_sha256, image_bytes: facts.bytes.length, width: facts.width, height: facts.height },
+    photo: { ...(reel ? { variant: REEL_VARIANT } : {}), image_url: facts.image_url, image_sha256: facts.image_sha256, image_bytes: facts.bytes.length, width: facts.width, height: facts.height },
     verified: { on: newYorkDate(new Date(nowMs).toISOString()), by: job, method: 'Buffer get_post after create_post' },
     ...(queue ? { rightsCheck: rightsCheckFor(queue, post.photo_id, new Date(nowMs).toISOString().replace('Z', '+00:00')) } : {}),
     version: nextVersion(day, post.id, platform),
@@ -184,6 +202,80 @@ export async function recordLedger(fetchImpl, baseUrl, token, row, attempts = 3)
   return last;
 }
 
+// ---- Thursday reels (#5606, plan #5602) -----------------------------------------------------------------
+
+export const reelVideoUrl = (baseUrl, reel) => `${baseUrl}/api/social/video/${reel.id}`;
+
+/** The shape the evidence and ledger code expects of a post, for a reel (photo 1 stands for the reel). */
+export const reelAsPost = (reel) => ({
+  id: reel.id,
+  publish_at: reel.publish_at,
+  text: reel.caption,
+  photo_id: reel.photo_ids[0],
+  alt_text: reel.alt_texts[0],
+  platforms: reel.platforms,
+});
+
+export const reelDate = (reel) => String(reel.id).slice(0, 10);
+
+/** The reel queue: injected in tests, else data/social-reel-queue.json (an absent file means no reels). */
+export function loadReelQueue(deps = {}) {
+  if (deps.reelQueue !== undefined) return deps.reelQueue;
+  return existsSync(DEFAULT_REEL_QUEUE) ? JSON.parse(readFileSync(DEFAULT_REEL_QUEUE, 'utf8')) : { reels: [] };
+}
+
+/** True when the MP4 can be streamed. A one-byte ranged GET, because the video route answers GET and Range. */
+export async function reelIsReady(fetchImpl, baseUrl, reel) {
+  try {
+    const res = await fetchImpl(reelVideoUrl(baseUrl, reel), { headers: { Range: 'bytes=0-0' } });
+    return res.status === 200 || res.status === 206;
+  } catch {
+    return false;
+  }
+}
+
+/** Approved reels that are due, list `platform`, and whose MP4 exists. A reel without its MP4 is never sent (the photo is the fallback). */
+export async function selectReadyReels({ reelQueue, queue, now, platform, fetchImpl, baseUrl }) {
+  const problems = validateReelQueue(reelQueue, queue);
+  if (problems.length > 0) throw new Error(`reel queue is invalid: ${problems.join('; ')}`);
+  const ready = [];
+  for (const reel of selectDueReels(reelQueue, now, queue.lateness_hours)) {
+    if (!reel.platforms.includes(platform)) continue;
+    if (await reelIsReady(fetchImpl, baseUrl, reel)) ready.push(reel);
+  }
+  return ready;
+}
+
+/** The queue's photo posts for the reel's New York date that list `platform`. */
+export const photoPostsFor = (queue, reel, platform) =>
+  (queue.posts ?? []).filter((p) => newYorkDate(p.publish_at) === reelDate(reel) && p.platforms.includes(platform));
+
+/** Reads the ledger rows of a post. Returns null when the ledger cannot be read. */
+export async function ledgerRows(fetchImpl, baseUrl, token, postId) {
+  const res = await ledgerRequest(fetchImpl, baseUrl, token, `?post_id=${encodeURIComponent(postId)}`);
+  return res.status === 200 ? (res.body.rows ?? []) : null;
+}
+
+/** True when the ledger has a posted or handed-off row for the platform among these posts (the photo fallback went out). */
+export async function photoAlreadySent(fetchImpl, baseUrl, token, posts, platform) {
+  for (const p of posts) {
+    const rows = await ledgerRows(fetchImpl, baseUrl, token, p.id);
+    if (rows === null) return null;
+    if (rows.some((r) => r.platform === platform && (r.status === 'posted' || r.status === 'handed_off'))) return true;
+  }
+  return false;
+}
+
+export function buildReelCreatePostArgs(reel, channelId, baseUrl) {
+  return {
+    channelId,
+    schedulingType: 'automatic',
+    mode: 'shareNow',
+    text: reel.caption,
+    assets: [{ video: { url: reelVideoUrl(baseUrl, reel) } }],
+  };
+}
+
 export async function run(env = process.env, deps = {}) {
   const fetchImpl = deps.fetch ?? fetch;
   const queue = deps.queue ?? JSON.parse(readFileSync(DEFAULT_QUEUE, 'utf8'));
@@ -198,7 +290,7 @@ export async function run(env = process.env, deps = {}) {
   if (!token) throw new Error('SCHEDULED_CONTENT_BRIDGE_TOKEN is required (ledger)');
 
   const auditDir = String(env.AUDIT_DIR ?? '').trim();
-  const report = { mode: apply ? 'apply' : 'dry-run', considered: [], posted: [], skipped: [], failed: [], evidence: [] };
+  const report = { mode: apply ? 'apply' : 'dry-run', considered: [], posted: [], skipped: [], failed: [], evidence: [], reels: [] };
   const candidates = selectXPosts(queue, now);
   report.considered = candidates.map((p) => p.id);
 
@@ -211,7 +303,7 @@ export async function run(env = process.env, deps = {}) {
   const nowIso = () => new Date(now).toISOString();
 
   // Same-day evidence (#5202): one record per attempt, appended to the day file in auditDir.
-  const captureEvidence = async (post, bufferPostId, node, attemptDetail, note, reportFailure = true) => {
+  const captureEvidence = async (post, bufferPostId, node, attemptDetail, note, reportFailure = true, reel = false) => {
     const status = evidenceStatusFor(node);
     const attempt = {
       at_utc: nowIso(),
@@ -219,13 +311,97 @@ export async function run(env = process.env, deps = {}) {
       outcome: status === 'confirmed' ? 'ok' : status === 'failed' ? 'error' : 'handed_off',
       detail: attemptDetail ?? (status === 'confirmed' ? `Buffer reports the post sent at ${node.sentAt}` : status === 'failed' ? `Buffer error: ${describeBufferError(node.error)}` : `Buffer accepted the post; status ${node?.status ?? 'unknown'} after read-back`),
     };
-    const result = await recordXEvidence({ auditDir, post, status, attempt, bufferPostId, node, fetchImpl, baseUrl, nowMs: now, note, queue });
+    const result = await recordXEvidence({ auditDir, post, status, attempt, bufferPostId, node, fetchImpl, baseUrl, nowMs: now, note, queue, reel });
     report.evidence.push({ id: post.id, ...result });
     if (status === 'failed' && reportFailure) report.failed.push({ id: post.id, step: 'buffer-send', error: describeBufferError(node?.error) });
     return result;
   };
 
+  // Thursday reels (#5606): a ready reel goes out as a video post. If Buffer rejects the video, the day's photo
+  // post goes out in this same pass (never neither). When the reel replaces the photo and the video went out, the
+  // photo is not sent (never both). A rerun sends nothing twice.
+  const reelQueue = loadReelQueue(deps);
+  const readyReels = await selectReadyReels({ reelQueue, queue, now, platform: 'x', fetchImpl, baseUrl });
+  report.reels = readyReels.map((r) => r.id);
+  const replaced = new Set();
+  for (const reel of readyReels) {
+    const post = reelAsPost(reel);
+    const photos = photoPostsFor(queue, reel, 'x');
+    const suppress = () => {
+      if (reel.photo_post === 'replace') for (const p of photos) replaced.add(p.id);
+    };
+    const rows = await ledgerRows(fetchImpl, baseUrl, token, reel.id);
+    if (rows === null) {
+      report.failed.push({ id: reel.id, step: 'ledger-read' });
+      continue;
+    }
+    if (rows.some((r) => r.platform === 'x' && r.status === 'posted')) {
+      report.skipped.push({ id: reel.id, reason: 'already posted' });
+      suppress();
+      continue;
+    }
+    if (reel.photo_post === 'replace') {
+      const sent = await photoAlreadySent(fetchImpl, baseUrl, token, photos, 'x');
+      if (sent === null) {
+        report.failed.push({ id: reel.id, step: 'ledger-read' });
+        continue;
+      }
+      if (sent) {
+        report.skipped.push({ id: reel.id, reason: 'photo fallback already sent' });
+        continue;
+      }
+    }
+    if (!apply) {
+      report.skipped.push({ id: reel.id, reason: 'dry run', would_post: buildReelCreatePostArgs(reel, channelId, baseUrl) });
+      suppress();
+      continue;
+    }
+    let created = null;
+    try {
+      await getClient();
+      const result = await client.callTool('create_post', buildReelCreatePostArgs(reel, channelId, baseUrl));
+      const rejected = findFirst(result, 'error');
+      if (rejected) throw new Error(`Buffer rejected the video: ${describeBufferError(rejected)}`);
+      const platformPostId = String(findFirst(result, 'id') ?? '').slice(0, 200) || null;
+      created = { platformPostId };
+      const recorded = await recordLedger(fetchImpl, baseUrl, token, { post_id: reel.id, platform: 'x', status: 'posted', platform_post_id: platformPostId });
+      if (![200, 201, 409].includes(recorded.status)) {
+        report.failed.push({ id: reel.id, step: 'ledger-write-after-post', status: recorded.status, platform_post_id: platformPostId });
+      } else {
+        report.posted.push({ id: reel.id, platform_post_id: platformPostId, kind: 'video' });
+      }
+      suppress();
+    } catch (error) {
+      const message = String(error?.message ?? error).slice(0, 400);
+      await recordLedger(fetchImpl, baseUrl, token, { post_id: reel.id, platform: 'x', status: 'failed', error: message });
+      // Not a run failure: the photo post below is the fallback and goes out in this pass.
+      report.skipped.push({ id: reel.id, reason: 'video rejected, photo fallback follows', error: message });
+    }
+    if (auditDir && created) {
+      try {
+        let node = {};
+        let note;
+        if (created.platformPostId) {
+          try {
+            node = await readBackBufferPost(client, created.platformPostId, { sleep: deps.sleep });
+          } catch (readError) {
+            note = `Buffer read-back failed: ${String(readError?.message ?? readError).slice(0, 200)}`;
+          }
+        } else {
+          note = 'Buffer did not return a post id.';
+        }
+        await captureEvidence(post, created.platformPostId, node, undefined, note, true, true);
+      } catch (auditError) {
+        report.failed.push({ id: reel.id, step: 'audit-write', error: String(auditError?.message ?? auditError).slice(0, 300) });
+      }
+    }
+  }
+
   for (const post of candidates) {
+    if (replaced.has(post.id)) {
+      report.skipped.push({ id: post.id, reason: 'replaced by the reel' });
+      continue;
+    }
     const ledger = await ledgerRequest(fetchImpl, baseUrl, token, `?post_id=${encodeURIComponent(post.id)}`);
     if (ledger.status !== 200) {
       report.failed.push({ id: post.id, step: 'ledger-read', status: ledger.status });
