@@ -43,9 +43,11 @@ export const AGENTS_MD_EXCLUSIVE_CURSOR_STEP5 = /^\s*5\.\s*`?docs\/ops\/ai\/CURS
 
 export const AGENTS_MD_BOOTSTRAP_REPORT_REQUIRED = [
   'AGENTS.md: read',
+  'STARTUP-DIGEST.md: read',
   'REPOSITORY-AUTHORITY.md: read',
   'AGENT-TEAM.md: read',
-  'CORE-RULES.md: read',
+  'AGENT-EXECUTION.md: read',
+  'product pointer: read',
   'CURSOR-RULES.md: read',
 ];
 

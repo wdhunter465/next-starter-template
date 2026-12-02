@@ -28,16 +28,25 @@ describe('manifest', () => {
     for (const rel of [...startup, ...pr]) expect(existsSync(join(ROOT, rel)), rel).toBe(true);
   });
 
-  it('matches the mandatory chain named in AGENTS.md for Claude Code', () => {
+  it('matches the mandatory digest chain for Claude Code (#5584)', () => {
+    const digest = readFileSync(join(ROOT, 'docs/ops/ai/STARTUP-DIGEST.md'), 'utf8');
     const agents = readFileSync(join(ROOT, 'AGENTS.md'), 'utf8');
-    const chain = agents.slice(agents.indexOf('## Mandatory authority chain'), agents.indexOf('### First bootstrap report'));
-    const named = ['AGENTS.md', 'docs/governance/REPOSITORY-AUTHORITY.md', 'docs/governance/AGENT-TEAM.md', 'docs/governance/AGENT-EXECUTION.md',
-      'docs/ops/ai/CORE-RULES.md', 'docs/ops/ai/CLAUDE-CODE-RULES.md', 'context.md'];
+    const named = [
+      'AGENTS.md',
+      'docs/ops/ai/STARTUP-DIGEST.md',
+      'docs/governance/REPOSITORY-AUTHORITY.md',
+      'docs/governance/AGENT-TEAM.md',
+      'docs/governance/AGENT-EXECUTION.md',
+      'docs/ops/ai/CLAUDE-CODE-RULES.md',
+    ];
     for (const rel of named) {
       const base = rel.split('/').pop();
-      expect(chain.includes(base), `${base} named in AGENTS.md chain`).toBe(true);
+      expect(digest.includes(base) || digest.includes(rel), `${base} named in STARTUP-DIGEST`).toBe(true);
       expect(startup, `${rel} in manifest`).toContain(rel);
     }
+    expect(agents.includes('STARTUP-DIGEST.md')).toBe(true);
+    expect(startup).not.toContain('docs/ops/ai/CORE-RULES.md');
+    expect(startup).not.toContain('context.md');
     for (const rel of pr) expect(agents.includes(rel.split('/').pop())).toBe(true);
   });
 });
@@ -59,11 +68,11 @@ describe('coverage', () => {
 
   it('reports a partial read as missing and a full read as complete', () => {
     const partial = { sessionId: 's', root: ROOT, files: {} };
-    addRange(partial, 'AGENTS.md', [1, 30]);
-    expect(missingFiles(ROOT, manifest, partial, 'startup')).toContain('AGENTS.md');
+    addRange(partial, 'docs/ops/ai/STARTUP-DIGEST.md', [1, 30]);
+    expect(missingFiles(ROOT, manifest, partial, 'startup')).toContain('docs/ops/ai/STARTUP-DIGEST.md');
     expect(missingFiles(ROOT, manifest, fullLedger(startup), 'startup')).toEqual([]);
-    expect(receipt(ROOT, manifest, fullLedger(startup))).toMatch(/^STARTUP READ RECEIPT \(startup\): 7\/7 read in full \[[0-9a-f]{8}\]$/);
-    expect(receipt(ROOT, manifest, emptyLedger)).toBe('STARTUP READ RECEIPT (startup): 0/7 read in full');
+    expect(receipt(ROOT, manifest, fullLedger(startup))).toMatch(/^STARTUP READ RECEIPT \(startup\): 6\/6 read in full \[[0-9a-f]{8}\]$/);
+    expect(receipt(ROOT, manifest, emptyLedger)).toBe('STARTUP READ RECEIPT (startup): 0/6 read in full');
   });
 });
 
@@ -164,7 +173,7 @@ describe('hooks end to end', () => {
       const out = run('record-read.mjs', { ...base, hook_event_name: 'PostToolUse', tool_name: 'Read', tool_input: { file_path: join(ROOT, rel) }, tool_response: {} });
       last = JSON.parse(out.stdout).hookSpecificOutput.additionalContext;
     }
-    expect(last).toMatch(/7\/7 read in full \[[0-9a-f]{8}\]/);
+    expect(last).toMatch(/6\/6 read in full \[[0-9a-f]{8}\]/);
     expect(run('gate.mjs', editPayload).stdout).toBe('');
   });
 
