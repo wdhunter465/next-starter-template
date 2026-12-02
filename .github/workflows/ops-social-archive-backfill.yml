@@ -1,0 +1,75 @@
+name: OPS — Social Archive Back-fill (#5097)
+
+# One-off back-fill of the daily social posts already in data/social-post-queue.json into the archive
+# (content_items in D1), through the site's bridge route /api/social/archive. It runs the same script the
+# posting workflow runs after each post (scripts/ops/social-archive-sync.mjs --all). The route builds each row
+# on the server from the reviewed queue and the send ledger, never from this workflow, and it is idempotent:
+# a rerun refreshes the sent-post details and creates no duplicate.
+#
+# Manual only. The default is a DRY RUN: it lists the posts it would send and writes nothing. A real run
+# needs apply=true AND must be dispatched from main, so a branch can never write to Production. A real run
+# writes to the Production database and needs a recorded Production write Go on #5097 (Product Authority,
+# 2026-12-02: one apply run after a clean dry run). Rows are saved pending_review / not_ready with
+# rights_status unknown; automation approves nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Write to the archive for real (default false = dry run)
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+  pull_request:
+    paths:
+      - '.github/workflows/ops-social-archive-backfill.yml'
+      - 'scripts/ops/social-archive-sync.mjs'
+
+concurrency:
+  group: ops-social-archive-backfill
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    env:
+      # A real run only from a manual dispatch on main with apply=true; everything else is a dry run.
+      APPLY: ${{ github.event_name == 'workflow_dispatch' && inputs.apply == 'true' && github.ref == 'refs/heads/main' && 'true' || 'false' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Say which mode this is
+        run: |
+          if [ "$APPLY" = 'true' ]; then
+            echo "### Archive back-fill: REAL RUN (writes to the Production archive)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### Archive back-fill: DRY RUN (nothing is written)" >> "$GITHUB_STEP_SUMMARY"
+            if [ "${{ github.event_name }}" = 'workflow_dispatch' ] && [ "${{ inputs.apply }}" = 'true' ]; then
+              echo "apply=true was ignored: a real run must be dispatched from main (this ref is ${{ github.ref }})." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+
+      - name: List the posts that would be sent (dry run)
+        if: ${{ env.APPLY != 'true' }}
+        run: |
+          set -o pipefail
+          node scripts/ops/social-archive-sync.mjs --all --dry-run | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Save the posts to the archive (real run)
+        if: ${{ env.APPLY == 'true' }}
+        env:
+          SCHEDULED_CONTENT_BRIDGE_TOKEN: ${{ secrets.SCHEDULED_CONTENT_BRIDGE_TOKEN }}
+        run: |
+          set -o pipefail
+          node scripts/ops/social-archive-sync.mjs --all | tee -a "$GITHUB_STEP_SUMMARY"

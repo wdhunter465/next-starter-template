@@ -235,3 +235,44 @@ describe('the posting workflow runs the archive step safely (#5097)', () => {
     expect(archive).not.toMatch(/secrets\./);
   });
 });
+
+describe('the back-fill workflow cannot write to Production by accident (#5097)', () => {
+  const workflow = fs.readFileSync('.github/workflows/ops-social-archive-backfill.yml', 'utf8');
+  const steps = workflow.split(/\n      - name: /).slice(1);
+  const dryRun = steps.find((block) => block.startsWith('List the posts that would be sent'));
+  const real = steps.find((block) => block.startsWith('Save the posts to the archive (real run)'));
+
+  it('is manual or a pull-request dry run only: no schedule', () => {
+    expect(workflow).toMatch(/workflow_dispatch:/);
+    expect(workflow).not.toMatch(/\n  schedule:/);
+  });
+
+  it('defaults to a dry run', () => {
+    expect(workflow).toMatch(/apply:[\s\S]*?default: 'false'/);
+  });
+
+  it('applies only from a manual dispatch on main with apply=true', () => {
+    expect(workflow).toMatch(
+      /APPLY: \$\{\{ github\.event_name == 'workflow_dispatch' && inputs\.apply == 'true' && github\.ref == 'refs\/heads\/main' && 'true' \|\| 'false' \}\}/,
+    );
+  });
+
+  it('the dry-run step passes --dry-run, needs no secret and runs when not applying', () => {
+    expect(dryRun).toMatch(/--all --dry-run/);
+    expect(dryRun).toMatch(/env\.APPLY != 'true'/);
+    expect(dryRun).not.toMatch(/secrets\./);
+  });
+
+  it('only the real-run step has the bridge token, it runs only when applying, and it is not a dry run', () => {
+    expect(real).toMatch(/env\.APPLY == 'true'/);
+    expect(real).toMatch(/secrets\.SCHEDULED_CONTENT_BRIDGE_TOKEN/);
+    expect(real).toMatch(/social-archive-sync\.mjs --all \|/);
+    expect(real).not.toMatch(/--dry-run/);
+    expect((workflow.match(/secrets\./g) ?? []).length).toBe(1);
+  });
+
+  it('asks for read-only repository permissions and writes nothing back', () => {
+    expect(workflow).toMatch(/permissions:\n  contents: read\n/);
+    expect(workflow).not.toMatch(/contents: write|issues: write/);
+  });
+});
