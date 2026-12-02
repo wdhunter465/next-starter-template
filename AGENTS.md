@@ -5,8 +5,8 @@ Authority Level: Navigation
 Owns: Read order, authority routing, lane/profile identification, execution entry point
 Does Not Own: Role policy, execution rules, design authority, communication policy, delivery policy, or governance decisions
 Canonical Reference: /docs/governance/REPOSITORY-AUTHORITY.md
-Related Issues: #2640, #2641, #2686, #2690, #2794, #3052, #3138, #3142, #3693, #3755, #3815, #4126, #4173, #4716, #5584
-Last Reviewed: 2026-12-01
+Related Issues: #2640, #2641, #2686, #2690, #2794, #3052, #3138, #3142, #3693, #3755, #3815, #4126, #4173, #4716, #5584, #5029
+Last Reviewed: 2026-12-02
 ---
 
 # AGENTS.md
@@ -31,7 +31,7 @@ LGFC implementation defaults to local Cursor unless the source Issue explicitly 
 
 ### Cursor Cloud route (Cursor product only)
 
-Non-Cursor products must ignore this subsection. Cursor Local handoff is labels/status only (`agent:cursor` + `handoff:ready`). Primary wake is GitHub Actions `lgfc-cursor-dispatch` on runner label `lgfc-cursor`. Detail: `docs/governance/standards/CURSOR-RUNTIME-ROUTING.md`.
+Non-Cursor products must ignore this subsection. Cursor Local handoff is labels/status only (`agent:cursor` + `handoff:ready`); `handoff:ready` means ready to start work (`docs/governance/WORK-QUEUES-AND-COLLABORATION.md`, Queue-state labels). Primary wake is GitHub Actions `lgfc-cursor-dispatch` on runner label `lgfc-cursor`. Detail: `docs/governance/standards/CURSOR-RUNTIME-ROUTING.md`.
 
 ## Mandatory authority chain
 

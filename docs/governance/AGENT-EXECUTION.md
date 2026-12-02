@@ -6,7 +6,7 @@ Owns: Shared execution rules, enforcement model, PR discipline, stop conditions,
 Does Not Own: Design authority, platform configuration, tracker content, role mapping
 Canonical Reference: /docs/governance/REPOSITORY-AUTHORITY.md
 Related Issues: #3055, #3113, #3117, #3134, #3138, #3142, #3145, #3188, #3605, #3611, #3693, #3755, #3756, #3774, #4074, #4099, #4131, #4165, #4198, #4314, #4596, #4715, #4716, #4719, #4819, #4982, #4994, #5002, #5004, #5006, #5012, #5029, #5584
-Last Reviewed: 2026-12-01
+Last Reviewed: 2026-12-02
 ---
 
 This document is the canonical shared execution law. It moved here from `docs/ops/ai/CORE-RULES.md` under #4198. The old path is a compatibility pointer and is not a second policy.
@@ -92,9 +92,11 @@ Every tick also checks the agent's open authored PRs. A failing or pending gate 
 
 After packaging one assignment (PR opened, HOLD, or PACKAGE-INCOMPLETE recorded on the source Issue), immediately continue with the next item in the queue order above. One Issue → one PR; do not mix remaining queue items into the just-opened PR. `handoff:ready` is not website Go. Do not merge your own Production-tier PR: Product Authority or a CMO holder decides it (`docs/governance/REPOSITORY-AUTHORITY.md`, Merge authority).
 
-Waiting on independent review, merge approval, or another long-running process for a packaged assignment is still not idle (#3611). An item is *waiting* when its linked open authored PR has latest checks SUCCESS, or when it is `handoff:ready` (labels/status only), or when it carries a `wait:*` label. Keep waiting items for gate, reviewer, and post-merge follow-through, and immediately continue the next item that is not merely waiting. Do not occupy the session with standing-queue status while other work remains.
+Waiting on independent review, merge approval, or another long-running process for a packaged assignment is still not idle (#3611). An item is *waiting* when its linked open authored PR has latest checks SUCCESS, or when it carries a `wait:*` label. `handoff:ready` is not a waiting state: it means ready to start work (`docs/governance/WORK-QUEUES-AND-COLLABORATION.md`, Queue-state labels). Keep waiting items for gate, reviewer, and post-merge follow-through, and immediately continue the next item that is not merely waiting. Do not occupy the session with standing-queue status while other work remains.
 
 **Wake and poll ticks are keepalives (#4982).** The local poller, the GitHub runner dispatch and any tick message only keep the session connected to the repository. They are not assignments, not queue rankings and not stop signals. A tick or poll with no new events means: continue the next unfinished item in the queue order. A product file or a local script may repeat this rule but may not be its only home.
+
+**New Issues first, then resume (Product Authority, 2026-12-02, #5029).** At every tick each agent looks in the repository for new Issues and new events addressed to it. If there are any, it takes action on them in the queue order above. If there are none, it resumes the Issues it already holds. An agent is never idle while it holds an unfinished Issue, and an Issue never sits with no action: a tick on a held Issue ends with a change or a `wait:*` label (the stop rule below).
 
 **Continuous pass (#5012).** Every live role holder works the open Issues in the queue order above in the same session. For each Issue it completes the work, records one `wait:*` blocker and the event that releases it, or leaves a pull request prepared to ready-to-merge. Answering a person does not end that pass. A stopped wake loop is not a reason to idle. The wake loop only checks, after nothing left can move, whether new Issues, new assignments, or updates on existing Issues mean another pass should start. Protected stops still block the one action they name. The pass covers Issues in that order, including unclaimed ready work and unassigned Issues in the holder's primary and secondary queues; it does not authorize ignoring role order or protected stops.
 

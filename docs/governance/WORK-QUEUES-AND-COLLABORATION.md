@@ -5,8 +5,8 @@ Authority Level: Domain Policy
 Owns: Repository work-queue classification, queue ownership, team/agent claim semantics, queue-state transitions, Operations interrupt behavior, role-work-selection integration, Project Graduation routing, and universal collaboration
 Does Not Own: Product outcome, final Product priority decisions, PMO lifecycle/stage deliverables, implementation methods, recovery strategy, PR approval decisions, or Production authorization
 Canonical Reference: /docs/governance/REPOSITORY-AUTHORITY.md
-Related Issues: #3134, #3145, #3240, #3629, #3825, #4447, #4818, #4982, #5329, #5421, #5423
-Last Reviewed: 2026-11-21
+Related Issues: #3134, #3145, #3240, #3629, #3825, #4447, #4818, #4982, #5329, #5421, #5423, #5029
+Last Reviewed: 2026-12-02
 ---
 
 # Work Queues and Collaboration
@@ -141,7 +141,7 @@ These labels say whether an Issue can be worked now and, if not, what it waits o
 | `wait:review` | A pull request is open and waiting on review | The claim is released so the agent starts its next item |
 | `wait:dependency` | Blocked by a named Issue | Not eligible until that Issue closes |
 
-`handoff:ready` stays a routing signal that wakes the Cursor runner. It is not a Go and not an assignment on its own.
+`handoff:ready` means **ready to start work** (Product Authority, 2026-12-02, #5029). Agents created the label so an Issue can be completed before any agent takes ownership and begins. It is a routing signal that wakes the Cursor runner. It is not a Go, not an assignment on its own, and not a waiting state: an Issue with `agent:<product>`, `status:ready` and `handoff:ready` is work to start, not an item to skip. This is the only definition of the label; `AGENTS.md`, `docs/governance/AGENT-EXECUTION.md` and `docs/governance/standards/CURSOR-RUNTIME-ROUTING.md` point here.
 
 **Issues that take more than one pull request.** The post-merge closeout closes a source Issue after a merged pull request unless the Issue is titled PROJECT or PROGRAM, or the pull request body keeps it open. A pull request that does part of a larger Issue carries a line `POST-MERGE ISSUE DISPOSITION: keep #<Issue> open until <what remains>.` and the Issue carries `status:active` while work continues. Without that line the Issue closes after the first merge and drops out of the ready queue.
 
