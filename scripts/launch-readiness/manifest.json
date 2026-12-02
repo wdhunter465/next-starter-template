@@ -18,6 +18,7 @@
     "/login",
     "/logout",
     "/membership",
+    "/social",
     "/privacy",
     "/search",
     "/terms",
