@@ -5,7 +5,7 @@ Authority Level: Controlled
 Owns: The design for publishing the daily social posts from a scheduled GitHub Actions job without a Claude session: requirements, options, the recommended architecture, the queue and ledger data model, failure handling, rollout phases and the decisions Product Authority must make
 Does Not Own: The daily post recipe (recorded on #4416); the posts themselves (see /docs/reference/operations/social-daily-post-queue-2026-11.md); the Zapier payload contract for fundraiser posts (see /docs/reference/operations/social-crosspost-zapier-payload-contract.md); platform accounts, plans, costs and credentials; the 2026-12-01 and 2027-01-01 footer wording (see #2093)
 Canonical Reference: /docs/reference/operations/social-crosspost-zapier-payload-contract.md
-Related Issues: #5143, #5144, #5158, #5173, #4785, #4416, #4938, #4253, #4917, #5075, #2093, #5131, #5600
+Related Issues: #5143, #5144, #5158, #5173, #4785, #4416, #4938, #4253, #4917, #5075, #2093, #5131, #5600, #5606
 Last Reviewed: 2026-12-01
 ---
 
@@ -88,6 +88,10 @@ Phase 1 is a reviewed file in the repository, one entry per post, changed only b
 ### Ledger
 
 A record of what was sent: post id, platform, the platform's own post id, time, attempt count. It is what makes the job idempotent. The repository is protected from direct pushes, so the ledger lives in D1 behind a bounded bridge endpoint, the same pattern as `publish-due` (a credential that can only record a post, not edit anything). A GitHub issue comment per post is the fallback if a database change is not wanted.
+
+### Thursday reels (#5606, plan #5602)
+
+A reel is one video of 10 rights-cleared photos in `data/social-reel-queue.json`, rendered to an MP4 by `social-reel-render.mjs` and served by `/api/social/video/<reel id>`. The hand-off job (Facebook, Instagram) and the X job treat a reel as a post of its own, with the reel id as the ledger post id, once it is approved, due (inside the same lateness window) and its MP4 answers a ranged GET. The reel's `photo_post` decides the day's photo post: `replace` leaves that platform's photo post out, `also` keeps it. The photo is the fallback and is never skipped for a reel that is not ready, and never sent in addition to a replacing reel that went out: if the video is rejected, the photo goes in the same pass; once the photo has gone out, the reel is not sent. Pinterest has no reel and stays a photo. A reel's evidence record has the video's address, size and SHA-256 in the photo fields with variant `reel-video` and the fixed 1080 by 1920 size. The video Zaps stay off until Product Authority's test of the first reel.
 
 ### Schedule and lateness
 

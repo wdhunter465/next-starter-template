@@ -25,7 +25,7 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { DEFAULT_CALENDAR, DEFAULT_QUEUE, classifyPosts, validateMessaging, validateQueue } from './social-post-queue.mjs';
-import { LIVE_BASE_URL, recordLedger } from './social-post-x.mjs';
+import { LIVE_BASE_URL, loadReelQueue, photoAlreadySent, photoPostsFor, recordLedger, reelVideoUrl, selectReadyReels } from './social-post-x.mjs';
 
 export const ZAP_PLATFORMS = ['facebook', 'instagram'];
 export const POST_LABEL = 'social-post';
@@ -45,6 +45,17 @@ export function buildIssue(post, platform, baseUrl) {
     body: post.text,
     // team:operations and area:social keep every hand-off Issue in a queue and in the social view (#5263).
     labels: [POST_LABEL, platformLabel(platform), 'team:operations', 'area:social'],
+  };
+}
+
+export const reelLabel = (platform) => `social:${platform}-reel`;
+
+/** A Thursday reel's hand-off Issue (#5606): title = the video address, body = the caption. */
+export function buildReelIssue(reel, platform, baseUrl) {
+  return {
+    title: reelVideoUrl(baseUrl, reel),
+    body: reel.caption,
+    labels: [POST_LABEL, reelLabel(platform), 'team:operations', 'area:social'],
   };
 }
 
@@ -98,9 +109,84 @@ export async function run(env = process.env, deps = {}) {
     }
   }
 
-  const report = { mode: apply ? 'apply' : 'dry-run', considered: [], dispatched: [], skipped: [], failed: [] };
+  const report = { mode: apply ? 'apply' : 'dry-run', considered: [], dispatched: [], skipped: [], failed: [], reels: [] };
   const candidates = selectDispatchPosts(queue, now);
   report.considered = candidates.map((p) => p.id);
+
+  // Thursday reels (#5606): a ready reel (approved, due, its MP4 streams) is handed to the platform's video Zap.
+  // A reel that replaces the photo takes that platform's photo Issue's place; no MP4, or a platform the reel does not
+  // list, keeps the photo Issue (never neither). The photo is also kept when the photo was already handed off.
+  const reelQueue = loadReelQueue(deps);
+  const replaced = new Set(); // `${post id}|${platform}`
+  const openIssue = async (platform, issue) => {
+    const { repo, token: ghToken } = handoffTarget(env, platform);
+    const found = await gh(fetchImpl, ghToken, repo, `/issues?state=all&per_page=100&labels=${POST_LABEL},${issue.labels[1]}`);
+    if (found.status !== 200) throw new Error(`issue search failed (${found.status})`);
+    let existing = (found.body ?? []).find((i) => i.title === issue.title);
+    if (!existing) {
+      const created = await gh(fetchImpl, ghToken, repo, '/issues', { method: 'POST', body: JSON.stringify(issue) });
+      if (created.status !== 201) throw new Error(`issue create failed (${created.status})`);
+      existing = created.body;
+    }
+    return existing;
+  };
+  for (const platform of ZAP_PLATFORMS) {
+    const ready = await selectReadyReels({ reelQueue, queue, now, platform, fetchImpl, baseUrl });
+    for (const reel of ready) {
+      report.reels.push({ id: reel.id, platform });
+      const photos = photoPostsFor(queue, reel, platform);
+      const suppress = () => {
+        if (reel.photo_post === 'replace') for (const p of photos) replaced.add(`${p.id}|${platform}`);
+      };
+      const ledger = await ledgerRead(fetchImpl, baseUrl, ledgerToken, reel.id);
+      if (ledger.status !== 200) {
+        report.failed.push({ id: reel.id, platform, step: 'ledger-read', status: ledger.status });
+        continue;
+      }
+      const reelDone = (ledger.body.rows ?? []).some((r) => r.platform === platform && (r.status === 'posted' || r.status === 'handed_off'));
+      if (reelDone) {
+        report.skipped.push({ id: reel.id, platform, reason: 'already handed off' });
+        suppress();
+        continue;
+      }
+      if (reel.photo_post === 'replace') {
+        const sent = await photoAlreadySent(fetchImpl, baseUrl, ledgerToken, photos, platform);
+        if (sent === null) {
+          report.failed.push({ id: reel.id, platform, step: 'ledger-read' });
+          continue;
+        }
+        if (sent) {
+          report.skipped.push({ id: reel.id, platform, reason: 'photo already handed off' });
+          continue;
+        }
+      }
+      const issue = buildReelIssue(reel, platform, baseUrl);
+      if (!apply) {
+        report.skipped.push({ id: reel.id, platform, reason: 'dry run', would_open: issue, in_repo: handoffTarget(env, platform).repo || null });
+        suppress();
+        continue;
+      }
+      try {
+        const existing = await openIssue(platform, issue);
+        const recorded = await recordLedger(fetchImpl, baseUrl, ledgerToken, {
+          post_id: reel.id,
+          platform,
+          status: 'handed_off',
+          platform_post_id: `issue#${existing.number}`,
+        });
+        if (![200, 201, 409].includes(recorded.status)) {
+          report.failed.push({ id: reel.id, platform, step: 'ledger-write', status: recorded.status, issue: existing.number });
+        } else {
+          report.dispatched.push({ id: reel.id, platform, issue: existing.number, kind: 'video' });
+        }
+        suppress();
+      } catch (error) {
+        const message = String(error?.message ?? error).slice(0, 400);
+        await recordLedger(fetchImpl, baseUrl, ledgerToken, { post_id: reel.id, platform, status: 'failed', error: message });
+        report.failed.push({ id: reel.id, platform, step: 'github', error: message });
+      }
+    }
+  }
 
   for (const post of candidates) {
     const ledger = await ledgerRead(fetchImpl, baseUrl, ledgerToken, post.id);
@@ -112,6 +198,10 @@ export async function run(env = process.env, deps = {}) {
     for (const platform of ZAP_PLATFORMS.filter((pl) => post.platforms.includes(pl))) {
       if (done.has(platform)) {
         report.skipped.push({ id: post.id, platform, reason: 'already handed off' });
+        continue;
+      }
+      if (replaced.has(`${post.id}|${platform}`)) {
+        report.skipped.push({ id: post.id, platform, reason: 'replaced by the reel' });
         continue;
       }
       const issue = buildIssue(post, platform, baseUrl);
