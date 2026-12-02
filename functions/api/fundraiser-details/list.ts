@@ -3,6 +3,8 @@
 // newest first. No admin token required -- intended for the homepage teaser
 // section and the full /fundraiser-details history page. #4253.
 
+import { signB2UrlsDeep } from '../../_lib/b2-presign';
+
 function json(res: any, status = 200): Response {
   return new Response(JSON.stringify(res, null, 2), { status, headers: { 'Content-Type': 'application/json' } });
 }
@@ -48,7 +50,7 @@ export const onRequestGet = async (context: any): Promise<Response> => {
       published_at: row.published_at,
     }));
 
-    return json({ ok: true, items }, 200);
+    return json(await signB2UrlsDeep(env, { ok: true, items }), 200);
   } catch (err: any) {
     console.error('fundraiser-details list error:', err);
     return json({ ok: false, error: 'List failed.' }, 500);
