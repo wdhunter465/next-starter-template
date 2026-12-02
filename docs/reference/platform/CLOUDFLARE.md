@@ -5,8 +5,8 @@ Authority Level: Controlled
 Owns: Cloudflare Pages and D1 resource inventory facts as a supporting specification
 Does Not Own: Platform and Environment Domain Policy; delivery approval; incident response playbooks
 Canonical Reference: /docs/governance/PLATFORM-AND-ENVIRONMENT.md
-Related Issues: #2688, #3355, #3357, #3268, #4534, #4537, #4542
-Last Reviewed: 2026-11-07
+Related Issues: #2688, #3355, #3357, #3268, #4534, #4537, #4542, #5619
+Last Reviewed: 2026-12-02
 ---
 
 # CLOUDFLARE — Resource Inventory (LGFC)
@@ -108,6 +108,30 @@ This list is incomplete. Later migrations add tables not shown here (for example
 Dashboard-owned; not declared in `wrangler.toml`. `functions/api/_middleware.ts` uses `env.API_RATE_LIMITER` when present (`docs/how-to/website/api-rate-limiting.md`). Not verified live on 2026-10-10.
 
 ---
+
+## Domains and DNS design (2026-12-02, #5619)
+
+Both domains are registered with Cloudflare Registrar and their zones are on the free plan in the one Cloudflare account. `lougehrigfanclub.com` is the site. `lougehrigfanclub.org` (added 2026-12-02) is a redirect-only domain: it serves no content and sends no mail. Registration expiry, term and cost are in `docs/reference/platform/lgfc-asset-register.md` (`cf:registrar:*` rows).
+
+| Host | Record | Value | Proxied | Purpose |
+| --- | --- | --- | --- | --- |
+| `lougehrigfanclub.com` | A | `192.0.2.1` | yes | Placeholder that carries the redirect to `www` |
+| `www.lougehrigfanclub.com` | CNAME | `next-starter-template-6yr.pages.dev` | yes | The site (Pages custom domain) |
+| `lougehrigfanclub.com` | MX, TXT | Cloudflare Email Routing (3 MX); SPF, DKIM, DMARC (`p=none`), MailChannels, Google site verification | no | Club mail |
+| `lougehrigfanclub.org` | A | `192.0.2.1` | yes | Placeholder that carries the redirect |
+| `www.lougehrigfanclub.org` | CNAME | `next-starter-template-6yr.pages.dev` | yes | Matches `.com` `www`; the redirect answers before Pages |
+| `lougehrigfanclub.org` | MX | `.` (null MX, priority 0) | no | Domain accepts no mail |
+| `lougehrigfanclub.org` | TXT | `v=spf1 -all` | no | Domain sends no mail |
+| `_dmarc.lougehrigfanclub.org` | TXT | `v=DMARC1; p=reject; adkim=s; aspf=s` | no | Rejects spoofed mail |
+
+Redirects:
+
+- `.com` apex to `https://www.lougehrigfanclub.com/`: dashboard redirect rule (2026-10-12, #4542).
+- `.org` apex and `www.lougehrigfanclub.org`: one Cloudflare redirect ruleset (phase `http_request_dynamic_redirect`) on the `.org` zone, one rule on host `lougehrigfanclub.org` or `www.lougehrigfanclub.org`, 301 to `https://www.lougehrigfanclub.com` plus the request path, query string preserved (Product Authority Go, 2026-12-02, #5619).
+
+Rules for changes: a DNS or redirect change is a Production write and needs an explicit Go and a source Issue (`docs/ops/ai/CLAUDE-CODE-RULES.md`, Cloudflare). `.org` email routing is not set up; adding it replaces the null MX, SPF and DMARC records above and needs its own Issue. The daily watch (`docs/how-to/ops/cert-dns-watch.md`) checks the certificates and the three redirects.
+
+Rollback for `.org`: delete the five records above and the redirect ruleset in the `.org` zone.
 
 ## Reconciliation status (2026-10-13)
 

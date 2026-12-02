@@ -1,6 +1,7 @@
 // Read-only certificate and redirect watch for the public site (#4688).
 // Opens one Operations Issue when a certificate expires within 30 days or
-// the apex stops redirecting to www. No DNS or Cloudflare change.
+// the apex or a lougehrigfanclub.org host stops redirecting to www. No DNS or
+// Cloudflare change.
 
 import tls from 'node:tls';
 import dns from 'node:dns/promises';
@@ -15,12 +16,22 @@ export const HOSTS = [
   { name: 'www', host: 'www.lougehrigfanclub.com' },
   { name: 'apex', host: 'lougehrigfanclub.com' },
   { name: 'pages.dev', host: 'next-starter-template-6yr.pages.dev' },
+  { name: 'org', host: 'lougehrigfanclub.org' },
+  { name: 'org-www', host: 'www.lougehrigfanclub.org' },
 ];
 
 export const APEX_REDIRECT = {
   url: 'https://lougehrigfanclub.com/',
   expectHost: 'www.lougehrigfanclub.com',
 };
+
+// Redirects that must land on www.lougehrigfanclub.com (#5619). The .org apex
+// and www are redirect-only hosts; Cloudflare holds the rule.
+export const REDIRECTS = [
+  { label: 'apex-redirect', url: APEX_REDIRECT.url, expectHost: APEX_REDIRECT.expectHost },
+  { label: 'org-apex-redirect', url: 'https://lougehrigfanclub.org/', expectHost: APEX_REDIRECT.expectHost },
+  { label: 'org-www-redirect', url: 'https://www.lougehrigfanclub.org/', expectHost: APEX_REDIRECT.expectHost },
+];
 
 export function certificateFinding(host, notAfter, now = new Date(), withinDays = WARN_WITHIN_DAYS) {
   const expiry = notAfter instanceof Date ? notAfter : new Date(notAfter);
@@ -34,19 +45,19 @@ export function certificateFinding(host, notAfter, now = new Date(), withinDays 
   return { host, ok: true, reason: '' };
 }
 
-export function redirectFinding(status, location, expectHost) {
+export function redirectFinding(status, location, expectHost, label = 'apex-redirect', baseUrl = APEX_REDIRECT.url) {
   let host = '';
   try {
-    host = location ? new URL(location, APEX_REDIRECT.url).host : '';
+    host = location ? new URL(location, baseUrl).host : '';
   } catch {
     host = '';
   }
   const redirected = status >= 300 && status < 400 && status !== 304 && host === expectHost;
-  if (redirected) return { host: 'apex-redirect', ok: true, reason: '' };
+  if (redirected) return { host: label, ok: true, reason: '' };
   return {
-    host: 'apex-redirect',
+    host: label,
     ok: false,
-    reason: `apex returned HTTP ${status} to ${location || 'no location'}; expected a redirect to ${expectHost}`,
+    reason: `${label} returned HTTP ${status} to ${location || 'no location'}; expected a redirect to ${expectHost}`,
   };
 }
 
@@ -57,8 +68,8 @@ export function dnsFinding(host, addresses) {
   return { host: `${host} dns`, ok: true, reason: '' };
 }
 
-export function collectFindings({ certificates, dns, redirect }) {
-  return [...certificates, ...(dns || []), redirect].filter((finding) => finding && !finding.ok);
+export function collectFindings({ certificates, dns, redirect, redirects }) {
+  return [...certificates, ...(dns || []), ...(redirects || []), redirect].filter((finding) => finding && !finding.ok);
 }
 
 export function renderIssueBody(findings) {
@@ -70,7 +81,7 @@ export function renderIssueBody(findings) {
     '',
     ...lines,
     '',
-    'Read-only check of www, the apex, and the pages.dev host (#4688). A certificate inside 30 days, or an apex response that is not a redirect to www, opens this Issue. A later failure comments here. Operations closes it once the cause is fixed or accepted.',
+    'Read-only check of www, the apex, the pages.dev host and the lougehrigfanclub.org hosts (#4688, #5619). A certificate inside 30 days, or an apex or .org response that is not a redirect to www.lougehrigfanclub.com, opens this Issue. A later failure comments here. Operations closes it once the cause is fixed or accepted.',
   ].join('\n');
 }
 
@@ -155,12 +166,16 @@ async function main() {
     }
     dnsFindings.push(dnsFinding(entry.host, addresses));
   }
-  const redirect = await readRedirect(APEX_REDIRECT.url);
+  const redirects = [];
+  for (const entry of REDIRECTS) {
+    const response = await readRedirect(entry.url);
+    redirects.push(redirectFinding(response.status, response.location, entry.expectHost, entry.label, entry.url));
+  }
   const result = await handleCertDnsWatch({
     findings: {
       certificates,
       dns: dnsFindings,
-      redirect: redirectFinding(redirect.status, redirect.location, APEX_REDIRECT.expectHost),
+      redirects,
     },
     api: makeApi(GH_TOKEN),
     repo: REPO,
