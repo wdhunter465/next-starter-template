@@ -32,6 +32,7 @@ export const HAMBURGER_MENU_ITEMS: Record<HamburgerMenuVariant, MenuItem[]> = {
   fanclub: [
     { kind: 'link', label: 'Club Home', href: '/fanclub' },
     { kind: 'link', label: 'My Profile', href: '/fanclub/myprofile' },
+    { kind: 'link', label: 'Membership', href: '/membership' },
     { kind: 'link', label: 'Photo', href: '/fanclub/photo' },
     { kind: 'link', label: 'Library', href: '/fanclub/library' },
     { kind: 'link', label: 'Memorabilia', href: '/fanclub/memorabilia' },
