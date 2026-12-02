@@ -1,0 +1,97 @@
+name: OPS — Render the Thursday reel (#5604)
+
+# Builds the Thursday reel's MP4 ahead of its publish time (plan #5602). For each approved reel in
+# data/social-reel-queue.json due within the next 48 hours, it asks the sources route for the 10 photos, fits each
+# inside 1080 x 1920 without cropping, joins them with ffmpeg and stores social-reels/<reel id>.mp4 in B2, where
+# /api/social/video/<reel id> serves it once the reel's time arrives. Additive only: it never overwrites an existing
+# object and never deletes anything. With no approved reel in the window it does nothing.
+#
+# A manual run is a DRY RUN unless apply=true: it still builds the MP4 so it can be watched, and uploads nothing.
+# Every run attaches the MP4 as a workflow artifact, so Product Authority can watch the video before a reel is
+# approved. A scheduled run applies (an approved reel is the approval).
+#
+# Cron: every day at 12:00 UTC (07:00 in New York in winter, 08:00 in summer).
+on:
+  schedule:
+    - cron: '0 12 * * *'
+  workflow_dispatch:
+    inputs:
+      reel_id:
+        description: Render one reel only (for example 2026-12-10-reel). Empty means every reel in the window.
+        required: false
+        default: ''
+        type: string
+      apply:
+        description: Upload to B2 for real (default false = build and attach only)
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+  pull_request:
+    paths:
+      - 'scripts/ops/social-reel-render.mjs'
+      - 'scripts/ops/social-reel-queue.mjs'
+      - '.github/workflows/ops-social-reel-render.yml'
+
+concurrency:
+  group: ops-social-reel-render
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SCHEDULED_CONTENT_BRIDGE_TOKEN: ${{ secrets.SCHEDULED_CONTENT_BRIDGE_TOKEN }}
+      B2_ENDPOINT: ${{ secrets.B2_ENDPOINT }}
+      B2_BUCKET: ${{ secrets.B2_BUCKET }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APP_KEY }}
+      AWS_EC2_METADATA_DISABLED: true
+      OUT_DIR: ${{ runner.temp }}/reels
+      REEL_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.reel_id || '' }}
+      APPLY: ${{ github.event_name == 'schedule' && 'true' || (github.event_name == 'workflow_dispatch' && inputs.apply) || 'false' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install ffmpeg and the image library
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          npm install --no-save --no-package-lock sharp@0.33.5
+
+      - name: Render the reel (dry run unless apply)
+        run: node scripts/ops/social-reel-render.mjs
+
+      - name: Attach the video for review
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel-preview
+          path: ${{ runner.temp }}/reels/*.mp4
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Open or update an Operations Issue on failure
+        if: ${{ failure() && github.event_name == 'schedule' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          OPS_ESCALATION_WORKFLOW: OPS — Render the Thursday reel
+          OPS_ESCALATION_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          OPS_ESCALATION_DETAILS: The scheduled render of a Thursday reel failed (the sources route, a photo no longer cleared, ffmpeg, the size limit or the B2 upload). Open the run log. Nothing was published; the day's photo post is the fallback.
+          OPS_ESCALATION_LABELS: ops-runtime-failure
+        run: node scripts/ci/ops_runtime_escalation.mjs
