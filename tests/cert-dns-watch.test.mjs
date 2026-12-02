@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import {
   EXCEPTION_LABELS,
+  HOSTS,
+  REDIRECTS,
+  collectFindings,
   certificateFinding,
   dnsFinding,
   handleCertDnsWatch,
@@ -42,6 +45,27 @@ describe('certificate and apex redirect watch (#4688)', () => {
     expect(redirectFinding(301, 'https://www.lougehrigfanclub.com/', 'www.lougehrigfanclub.com').ok).toBe(true);
     expect(redirectFinding(200, null, 'www.lougehrigfanclub.com').ok).toBe(false);
     expect(redirectFinding(301, 'https://example.com/', 'www.lougehrigfanclub.com').ok).toBe(false);
+  });
+
+  it('watches the .org hosts and redirects them to www.lougehrigfanclub.com (#5619)', () => {
+    const hosts = HOSTS.map((entry) => entry.host);
+    expect(hosts).toContain('lougehrigfanclub.org');
+    expect(hosts).toContain('www.lougehrigfanclub.org');
+    expect(REDIRECTS.map((entry) => entry.url)).toEqual([
+      'https://lougehrigfanclub.com/',
+      'https://lougehrigfanclub.org/',
+      'https://www.lougehrigfanclub.org/',
+    ]);
+    expect(REDIRECTS.every((entry) => entry.expectHost === 'www.lougehrigfanclub.com')).toBe(true);
+  });
+
+  it('names the failing .org redirect and keeps the others quiet', () => {
+    const ok = redirectFinding(301, 'https://www.lougehrigfanclub.com/', 'www.lougehrigfanclub.com', 'org-apex-redirect', 'https://lougehrigfanclub.org/');
+    const bad = redirectFinding(200, null, 'www.lougehrigfanclub.com', 'org-www-redirect', 'https://www.lougehrigfanclub.org/');
+    expect(ok).toEqual({ host: 'org-apex-redirect', ok: true, reason: '' });
+    expect(bad.host).toBe('org-www-redirect');
+    expect(bad.reason).toContain('org-www-redirect returned HTTP 200');
+    expect(collectFindings({ certificates: [], redirects: [ok, bad] })).toEqual([bad]);
   });
 
   it('opens one Operations Issue when a certificate or the redirect fails', async () => {
