@@ -1,10 +1,12 @@
-// Startup read gate (#5583): shared logic for the Claude Code hooks.
+// Startup read gate (#5583 / #5587): shared logic for Claude Code and Cursor hooks.
 //
 // record-read.mjs (PostToolUse on Read) records which line ranges of each
-// manifest file the session has read. gate.mjs (PreToolUse) denies repository
-// and GitHub changes until the startup group is read in full (and the PR group
-// before a pull request is opened). This is a guardrail, not a sandbox: it
-// proves a file was opened in full, not that it was understood.
+// manifest file the session has read. gate.mjs / cursor-gate.mjs (PreToolUse)
+// deny repository and GitHub changes until the product's primary group is read
+// in full (and the PR group before a pull request is opened). Claude Code uses
+// group `startup`; Cursor Local uses group `cursor` (#5587). This is a
+// guardrail, not a sandbox: it proves a file was opened in full, not that it
+// was understood.
 
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -272,26 +274,54 @@ export function classifyBash(command, root, cwd) {
   return best;
 }
 
+export function primaryGroup(product = process.env.LGFC_STARTUP_PRODUCT) {
+  return String(product || '').toLowerCase() === 'cursor' ? 'cursor' : 'startup';
+}
+
+export function issueRefFor(product = process.env.LGFC_STARTUP_PRODUCT) {
+  return String(product || '').toLowerCase() === 'cursor' ? '#5587' : '#5583';
+}
+
+export function toolPath(input) {
+  return input?.file_path || input?.path || input?.notebook_path || input?.target_notebook || null;
+}
+
 export function classifyTool(toolName, input, root, cwd) {
-  if (toolName === 'Edit' || toolName === 'Write' || toolName === 'MultiEdit' || toolName === 'NotebookEdit') {
-    const p = input?.file_path || input?.notebook_path;
-    return p && relInRoot(root, p) ? { kind: 'repo', reason: `${toolName} ${relInRoot(root, p)}` } : null;
+  const name = String(toolName || '');
+  if (
+    name === 'Edit' || name === 'Write' || name === 'MultiEdit' || name === 'NotebookEdit'
+    || name === 'StrReplace' || name === 'Delete' || name === 'EditNotebook'
+  ) {
+    const p = toolPath(input);
+    return p && relInRoot(root, p) ? { kind: 'repo', reason: `${name} ${relInRoot(root, p)}` } : null;
   }
-  if (toolName === 'Bash') return classifyBash(input?.command, root, cwd);
-  const m = /^mcp__((?:(?!__).)+)__(.+)$/.exec(toolName || '');
+  if (name === 'Bash' || name === 'Shell') return classifyBash(input?.command, root, cwd);
+  const m = /^mcp__((?:(?!__).)+)__(.+)$/.exec(name);
   if (m && /github/i.test(m[1])) {
-    const name = m[2];
-    if (name === 'create_pull_request') return { kind: 'pr', reason: name };
-    if (MCP_WRITE.test(name)) return { kind: 'github', reason: name };
+    const mcpName = m[2];
+    if (mcpName === 'create_pull_request') return { kind: 'pr', reason: mcpName };
+    if (MCP_WRITE.test(mcpName)) return { kind: 'github', reason: mcpName };
+  }
+  // Cursor MCP tools arrive as MCP:<tool_name> (docs/hooks).
+  if (/^MCP:/i.test(name)) {
+    const mcpName = name.slice(4);
+    if (/create_pull_request|pull_request.*create|create.*pull/i.test(mcpName)) return { kind: 'pr', reason: mcpName };
+    if (MCP_WRITE.test(mcpName) || /^(create_|add_|update_|delete_|merge_|close_|submit_)/i.test(mcpName)) {
+      return { kind: 'github', reason: mcpName };
+    }
   }
   return null;
 }
 
-export function decide({ root, manifest, ledger, toolName, input, cwd, mode = 'enforce' }) {
+export function decide({
+  root, manifest, ledger, toolName, input, cwd, mode = 'enforce',
+  product = process.env.LGFC_STARTUP_PRODUCT,
+}) {
   if (mode === 'off') return { allow: true };
   const c = classifyTool(toolName, input, root, cwd);
   if (!c) return { allow: true };
-  const groups = c.kind === 'pr' ? ['startup', 'pr'] : ['startup'];
+  const primary = primaryGroup(product);
+  const groups = c.kind === 'pr' ? [primary, 'pr'] : [primary];
   const lines = [];
   for (const g of groups) {
     const miss = missingFiles(root, manifest, ledger, g);
@@ -301,6 +331,6 @@ export function decide({ root, manifest, ledger, toolName, input, cwd, mode = 'e
   const message =
     `STARTUP READ GATE: ${c.reason} changes the repository or GitHub, and the required files have not all been read in full this session. ` +
     `Read each missing file with the Read tool, start to end (no offset or limit that stops early), then retry. Missing: ${lines.join('; ')}. ` +
-    'Reading, searching and writing outside the checkout are not blocked. (#5583)';
+    `Reading, searching and writing outside the checkout are not blocked. (${issueRefFor(product)})`;
   return mode === 'warn' ? { allow: true, warn: message } : { allow: false, message };
 }

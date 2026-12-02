@@ -1,8 +1,9 @@
 // @vitest-environment node
-// Startup read gate (#5583): ledger coverage, tool classification, gate decisions,
-// the hook scripts end to end, and drift between the manifest and AGENTS.md.
+// Startup read gate (#5583 / #5587): ledger coverage, tool classification, gate
+// decisions, the hook scripts end to end, and drift between the manifest and
+// the digest chain (Claude `startup` group and Cursor `cursor` group).
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -14,6 +15,7 @@ import {
 const ROOT = resolve(import.meta.dirname, '..');
 const manifest = loadManifest(ROOT);
 const startup = manifest.groups.startup;
+const cursor = manifest.groups.cursor;
 const pr = manifest.groups.pr;
 
 function fullLedger(files) {
@@ -25,7 +27,7 @@ const emptyLedger = { sessionId: 's', root: ROOT, files: {} };
 
 describe('manifest', () => {
   it('lists only files that exist', () => {
-    for (const rel of [...startup, ...pr]) expect(existsSync(join(ROOT, rel)), rel).toBe(true);
+    for (const rel of [...startup, ...cursor, ...pr]) expect(existsSync(join(ROOT, rel)), rel).toBe(true);
   });
 
   it('matches the mandatory digest chain for Claude Code (#5584)', () => {
@@ -48,6 +50,28 @@ describe('manifest', () => {
     expect(startup).not.toContain('docs/ops/ai/CORE-RULES.md');
     expect(startup).not.toContain('context.md');
     for (const rel of pr) expect(agents.includes(rel.split('/').pop())).toBe(true);
+  });
+
+  it('matches the mandatory digest chain for Cursor (#5587)', () => {
+    const digest = readFileSync(join(ROOT, 'docs/ops/ai/STARTUP-DIGEST.md'), 'utf8');
+    const named = [
+      'AGENTS.md',
+      'docs/ops/ai/STARTUP-DIGEST.md',
+      'docs/governance/REPOSITORY-AUTHORITY.md',
+      'docs/governance/AGENT-TEAM.md',
+      'docs/governance/AGENT-EXECUTION.md',
+      'docs/ops/ai/CURSOR-RULES.md',
+    ];
+    for (const rel of named) {
+      expect(cursor, `${rel} in cursor group`).toContain(rel);
+      const base = rel.split('/').pop();
+      expect(digest.includes(base) || digest.includes(rel), `${base} named in STARTUP-DIGEST`).toBe(true);
+    }
+    expect(cursor).not.toContain('docs/ops/ai/CLAUDE-CODE-RULES.md');
+    expect(cursor).not.toContain('docs/ops/ai/CORE-RULES.md');
+    expect(cursor).not.toContain('context.md');
+    expect(existsSync(join(ROOT, 'scripts/agent-startup/cursor-gate.mjs'))).toBe(true);
+    expect(existsSync(join(ROOT, 'scripts/cursor-wake/hooks/lgfc-startup-gate.sh'))).toBe(true);
   });
 });
 
@@ -115,6 +139,17 @@ describe('classification', () => {
     expect(classifyTool('mcp__ClaudeAI-GitHub_Connector__list_issues', {}, ROOT, cwd)).toBeNull();
     expect(classifyTool('mcp__Gmail__create_draft', {}, ROOT, cwd)).toBeNull();
   });
+
+  it('classifies Cursor Local tool names (#5587)', () => {
+    expect(classifyTool('Write', { path: join(ROOT, 'AGENTS.md') }, ROOT, cwd)?.kind).toBe('repo');
+    expect(classifyTool('StrReplace', { path: join(ROOT, 'AGENTS.md') }, ROOT, cwd)?.kind).toBe('repo');
+    expect(classifyTool('Delete', { path: join(ROOT, 'AGENTS.md') }, ROOT, cwd)?.kind).toBe('repo');
+    expect(classifyTool('Shell', { command: 'gh issue comment 1 -b hi' }, ROOT, cwd)?.kind).toBe('github');
+    expect(classifyTool('Shell', { command: 'git status' }, ROOT, cwd)).toBeNull();
+    expect(classifyTool('MCP:create_pull_request', {}, ROOT, cwd)?.kind).toBe('pr');
+    expect(classifyTool('MCP:add_issue_comment', {}, ROOT, cwd)?.kind).toBe('github');
+    expect(classifyTool('MCP:list_issues', {}, ROOT, cwd)).toBeNull();
+  });
 });
 
 describe('decide', () => {
@@ -155,6 +190,25 @@ describe('decide', () => {
     expect(w.warn).toContain('STARTUP READ GATE');
     expect(decide({ ...edit, ledger: emptyLedger, mode: 'off' })).toEqual({ allow: true });
   });
+
+  it('uses the cursor group for Cursor Local (#5587)', () => {
+    const write = {
+      toolName: 'Write',
+      input: { path: join(ROOT, 'AGENTS.md') },
+      cwd: ROOT,
+      root: ROOT,
+      manifest,
+      product: 'cursor',
+    };
+    const denied = decide({ ...write, ledger: emptyLedger });
+    expect(denied.allow).toBe(false);
+    expect(denied.message).toContain('CURSOR-RULES.md');
+    expect(denied.message).toContain('#5587');
+    expect(decide({ ...write, ledger: fullLedger(cursor) }).allow).toBe(true);
+    const pull = { ...write, toolName: 'Shell', input: { command: 'gh pr create --title x' } };
+    expect(decide({ ...pull, ledger: fullLedger(cursor) }).allow).toBe(false);
+    expect(decide({ ...pull, ledger: fullLedger([...cursor, ...pr]) }).allow).toBe(true);
+  });
 });
 
 describe('hooks end to end', () => {
@@ -186,5 +240,57 @@ describe('hooks end to end', () => {
       env: { ...env, LGFC_STARTUP_GATE: 'off' }, encoding: 'utf8',
     });
     expect(off.stdout).toBe('');
+  });
+});
+
+describe('cursor hooks end to end (#5587)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lgfc-cursor-gate-'));
+  const env = { ...process.env, LGFC_STARTUP_LEDGER_DIR: dir, LGFC_STARTUP_GATE: 'enforce', LGFC_STARTUP_PRODUCT: 'cursor' };
+  const run = (script, payload) => spawnSync('node', [join(ROOT, 'scripts/agent-startup', script)], {
+    input: JSON.stringify(payload), env, encoding: 'utf8',
+  });
+  const base = { conversation_id: 'cursor-e2e', cwd: ROOT };
+
+  it('denies a Write, accepts Reads, then allows the Write', () => {
+    const writePayload = {
+      ...base,
+      hook_event_name: 'preToolUse',
+      tool_name: 'Write',
+      tool_input: { path: join(ROOT, 'docs/ops/ai/CURSOR-RULES.md') },
+    };
+    const denied = JSON.parse(run('cursor-gate.mjs', writePayload).stdout);
+    expect(denied.permission).toBe('deny');
+    expect(denied.agent_message).toContain('#5587');
+
+    let last = '';
+    for (const rel of cursor) {
+      const out = run('cursor-record-read.mjs', {
+        ...base,
+        hook_event_name: 'postToolUse',
+        tool_name: 'Read',
+        tool_input: { path: join(ROOT, rel) },
+        tool_output: '{}',
+      });
+      last = JSON.parse(out.stdout || '{}').additional_context || '';
+    }
+    expect(last).toMatch(/6\/6 read in full \[[0-9a-f]{8}\]/);
+    expect(JSON.parse(run('cursor-gate.mjs', writePayload).stdout).permission).toBe('allow');
+  });
+
+  it('host wrappers resolve the checkout and deny before the ledger is full', () => {
+    const gateSh = join(ROOT, 'scripts/cursor-wake/hooks/lgfc-startup-gate.sh');
+    chmodSync(gateSh, 0o755);
+    const denied = spawnSync(gateSh, {
+      input: JSON.stringify({
+        conversation_id: 'wrapper-e2e',
+        cwd: ROOT,
+        tool_name: 'Shell',
+        tool_input: { command: 'gh issue comment 1 -b hi' },
+      }),
+      env: { ...env, LGFC_STARTUP_LEDGER_DIR: mkdtempSync(join(tmpdir(), 'lgfc-cursor-wrap-')) },
+      encoding: 'utf8',
+    });
+    expect(denied.status).toBe(0);
+    expect(JSON.parse(denied.stdout).permission).toBe('deny');
   });
 });

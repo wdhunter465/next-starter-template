@@ -12,6 +12,32 @@
         "command": "./hooks/lgfc-session-end-release.sh",
         "timeout": 15
       }
+    ],
+    "preToolUse": [
+      {
+        "command": "./hooks/lgfc-startup-gate.sh",
+        "timeout": 15,
+        "matcher": "Shell|Write|StrReplace|Delete|EditNotebook|MCP:.*"
+      }
+    ],
+    "beforeShellExecution": [
+      {
+        "command": "./hooks/lgfc-startup-gate.sh",
+        "timeout": 15
+      }
+    ],
+    "beforeMCPExecution": [
+      {
+        "command": "./hooks/lgfc-startup-gate.sh",
+        "timeout": 15
+      }
+    ],
+    "postToolUse": [
+      {
+        "command": "./hooks/lgfc-startup-record-read.sh",
+        "timeout": 15,
+        "matcher": "Read"
+      }
     ]
   }
 }

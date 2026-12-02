@@ -12,4 +12,6 @@
 0644  lgfc-ready-queue.txt                      lgfc-ready-queue.txt
 0755  hooks/lgfc-session-start-bind.sh          hooks/lgfc-session-start-bind.sh
 0755  hooks/lgfc-session-end-release.sh         hooks/lgfc-session-end-release.sh
+0755  hooks/lgfc-startup-gate.sh                hooks/lgfc-startup-gate.sh
+0755  hooks/lgfc-startup-record-read.sh         hooks/lgfc-startup-record-read.sh
 0644  hooks/user-hooks.json                     hooks.json
