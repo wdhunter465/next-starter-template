@@ -5,7 +5,7 @@ Authority Level: Operational Authority
 Owns: Operator-facing GitHub Actions inventory routing and current workflow disposition summary
 Does Not Own: CI domain policy, merge-protection settings, workflow YAML implementation, or competing check classification
 Canonical Reference: /docs/governance/CI-AND-VERIFICATION.md
-Related Issues: #2769, #3746, #2469, #2175, #2208, #4263, #5097
+Related Issues: #2769, #3746, #2469, #2175, #2208, #4263, #5097, #5651
 Last Reviewed: 2026-12-02
 ---
 
@@ -260,6 +260,7 @@ Every current `.github/workflows/*` file as of 2026-09-14 (`HEAD` at inventory r
 | `ops-buffer-check.yml` | OPS — Buffer API Check (#5157) |
 | `ops-social-post-x.yml` | OPS — Social Post to X (#5157) |
 | `ops-social-archive-backfill.yml` | OPS — Social Archive Back-fill (#5097) |
+| `ops-remove-photos.yml` | OPS — Remove photos (#5651) |
 | `ops-social-post-dispatch.yml` | OPS — Social Post Hand-off to Zapier (#5173) |
 | `ops-social-post-heartbeat.yml` | OPS — Social Post Heartbeat (#5159) |
 | `ops-social-monthly-check.yml` | OPS — Social Monthly Check Reminder (#5143) |
