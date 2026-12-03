@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useId, useRef } from 'react';
+import { memberFacingTags } from '@/lib/photoTags';
 
 export type PhotoDetailItem = {
   id: number;
@@ -151,7 +152,9 @@ export default function PhotoDetailPanel({
             {item.description ? <p style={{ marginTop: 12, opacity: 0.9 }}>{item.description}</p> : null}
             {credit ? <p style={{ marginTop: 8, fontSize: 13, opacity: 0.8 }}>Credit: {credit}</p> : null}
             {item.rights_owner ? <p style={{ marginTop: 4, fontSize: 13, opacity: 0.75 }}>Rights: {item.rights_owner}</p> : null}
-            {item.tags ? <p style={{ marginTop: 4, fontSize: 13, opacity: 0.75 }}>Tags: {item.tags}</p> : null}
+            {memberFacingTags(item.tags).length > 0 ? (
+              <p style={{ marginTop: 4, fontSize: 13, opacity: 0.75 }}>Tags: {memberFacingTags(item.tags).join(', ')}</p>
+            ) : null}
             <div style={{ display: 'flex', gap: 8, marginTop: 14, flexWrap: 'wrap' }}>
               <button
                 type="button"

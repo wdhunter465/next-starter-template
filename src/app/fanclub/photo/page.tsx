@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useMemberSession } from '@/hooks/useMemberSession';
+import { memberFacingTags, isInternalPhotoTag } from '@/lib/photoTags';
 import { buildFanclubPhotoDetailHref, buildFanclubPhotoListApiUrl } from '@/lib/fanclubApi';
 import { fanclubThreeColumnGridClassName } from '@/components/fanclub/fanclubGridStyles';
 import PhotoDetailPanel, { type PhotoDetailItem } from '@/components/fanclub/PhotoDetailPanel';
@@ -50,7 +51,9 @@ export default function FanclubPhotoGalleryPage() {
       const res = await fetch('/api/fanclub/photos/tags', { credentials: 'include', cache: 'no-store' });
       const json = await res.json().catch(() => ({}));
       if (res.ok && json?.ok && Array.isArray(json.tags)) {
-        setAvailableTags(json.tags.filter((tag: unknown) => typeof tag === 'string' && tag.trim()));
+        setAvailableTags(
+          json.tags.filter((tag: unknown) => typeof tag === 'string' && tag.trim() && !isInternalPhotoTag(tag)),
+        );
       }
     } catch {
       setAvailableTags([]);
@@ -148,6 +151,7 @@ export default function FanclubPhotoGalleryPage() {
           />
         </label>
 
+        {availableTags.length > 0 && (
         <div style={{ marginTop: 12 }}>
           <div style={{ fontSize: 13, opacity: 0.85, marginBottom: 8 }}>Tag filters</div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -179,6 +183,7 @@ export default function FanclubPhotoGalleryPage() {
             })}
           </div>
         </div>
+        )}
 
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 12 }}>
           <button
@@ -199,6 +204,7 @@ export default function FanclubPhotoGalleryPage() {
             const photoUrl = p.thumbnail_url || p.url;
             const title = p.title || p.description || `Photo #${p.id}`;
             const credit = p.credit_line || p.uploaded_by || null;
+            const visibleTags = memberFacingTags(p.tags);
 
             return (
               <button
@@ -229,7 +235,7 @@ export default function FanclubPhotoGalleryPage() {
                 <div style={{ padding: 12 }}>
                   <div style={{ fontWeight: 600 }}>{title}</div>
                   {p.description && p.description !== title ? <p style={{ margin: '8px 0 0', opacity: 0.85 }}>{p.description}</p> : null}
-                  {p.tags ? <div style={{ marginTop: 8, opacity: 0.72, fontSize: 13 }}>Tags: {p.tags}</div> : null}
+                  {visibleTags.length > 0 ? <div style={{ marginTop: 8, opacity: 0.72, fontSize: 13 }}>Tags: {visibleTags.join(', ')}</div> : null}
                   {credit ? <div style={{ marginTop: 6, opacity: 0.72, fontSize: 13 }}>Credit: {credit}</div> : null}
                 </div>
               </button>
