@@ -177,8 +177,11 @@ describe('social image route', () => {
 
     expect((await call(db, POST, '?for=tiktok')).status).toBe(404);
 
+    // #5680: a missing variant (B2 unavailable) now serves the membership card, marked as a failover, instead of a 502.
     fetchMock.mockImplementationOnce(async () => new Response('missing', { status: 404 }));
-    expect((await call(db, POST, '?for=facebook')).status).toBe(502);
+    const failover = await call(db, POST, '?for=facebook');
+    expect(failover.status).toBe(200);
+    expect(failover.headers.get('X-Social-Image')).toBe('failover');
 
     sqlite.prepare("UPDATE photos SET rights_status = 'blocked' WHERE id = 858").run();
     expect((await call(db, POST, '?for=facebook')).status).toBe(404);

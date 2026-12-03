@@ -5,7 +5,7 @@ Authority Level: Controlled
 Owns: The design for publishing the daily social posts from a scheduled GitHub Actions job without a Claude session: requirements, options, the recommended architecture, the queue and ledger data model, failure handling, rollout phases and the decisions Product Authority must make
 Does Not Own: The daily post recipe (recorded on #4416); the posts themselves (see /docs/reference/operations/social-daily-post-queue-2026-11.md); the Zapier payload contract for fundraiser posts (see /docs/reference/operations/social-crosspost-zapier-payload-contract.md); platform accounts, plans, costs and credentials; the 2026-12-01 and 2027-01-01 footer wording (see #2093)
 Canonical Reference: /docs/reference/operations/social-crosspost-zapier-payload-contract.md
-Related Issues: #5143, #5144, #5158, #5173, #4785, #4416, #4938, #4253, #4917, #5075, #2093, #5131, #5600, #5606
+Related Issues: #5143, #5144, #5158, #5173, #4785, #4416, #4938, #4253, #4917, #5075, #2093, #5131, #5600, #5606, #5680
 Last Reviewed: 2026-12-01
 ---
 
@@ -92,6 +92,10 @@ A record of what was sent: post id, platform, the platform's own post id, time, 
 ### Thursday reels (#5606, plan #5602)
 
 A reel is one video of 10 rights-cleared photos in `data/social-reel-queue.json`, rendered to an MP4 by `social-reel-render.mjs` and served by `/api/social/video/<reel id>`. The hand-off job (Facebook, Instagram) and the X job treat a reel as a post of its own, with the reel id as the ledger post id, once it is approved, due (inside the same lateness window) and its MP4 answers a ranged GET. The reel's `photo_post` decides the day's photo post: `replace` leaves that platform's photo post out, `also` keeps it. The photo is the fallback and is never skipped for a reel that is not ready, and never sent in addition to a replacing reel that went out: if the video is rejected, the photo goes in the same pass; once the photo has gone out, the reel is not sent. Pinterest has no reel and stays a photo. A reel's evidence record has the video's address, size and SHA-256 in the photo fields with variant `reel-video` and the fixed 1080 by 1920 size. The video Zaps stay off until Product Authority's test of the first reel.
+
+### Image failover (#5680)
+
+The posts' image address, `/api/social/image/<post id>`, reads the photo from the private B2 bucket. When B2 is unavailable (a refusal such as the daily download cap, an error, or an empty or non-image reply), the route serves the fan club membership card, `public/membercard-front.jpg` (1050 x 600, a JPEG derived from `public/membercard-front.png`), from the site's own static assets instead of returning 502, so the day's posts still go out on every platform. Product Authority chose the card (2026-12-03). The failover reply carries `X-Social-Image: failover` and `Cache-Control: no-store`, so the real photo is served as soon as B2 works. It never replaces a 404: an unknown post, an unpublished post and a photo that is not rights-cleared still return 404. The X and Pinterest jobs record a failover reply in the evidence record as `photo.variant` `failover-card`, so the audit trail says the card was sent and never claims the original photo was. The card's 1.75:1 shape is inside Instagram's feed range, so it needs no padded variant. If B2 is down for the posting jobs but not for the site, nothing changes.
 
 ### Schedule and lateness
 

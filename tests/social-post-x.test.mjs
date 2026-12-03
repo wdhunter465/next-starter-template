@@ -133,6 +133,28 @@ describe('X same-day evidence capture (#5202)', () => {
     rmSync(dir, { recursive: true });
   });
 
+  it('records a failover reply (the membership card served while B2 is unavailable) as variant failover-card (#5680)', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'audit-'));
+    const inner = site();
+    const fetchImpl = async (url, init) => {
+      if (String(url).includes('/api/social/image/')) {
+        return new Response(bytes, { status: 200, headers: { 'content-type': 'image/jpeg', 'x-social-image': 'failover' } });
+      }
+      return inner.fetchImpl(url, init);
+    };
+    const report = await runApply(dir, { fetch: fetchImpl, client: buffer() });
+    expect(report.failed).toEqual([]);
+    const r = readDay(dir).records[0];
+    expect(validateEvidenceRecord(r)).toEqual([]);
+    expect(r.photo.variant).toBe('failover-card');
+    // a normal reply keeps the original variant
+    const dir2 = mkdtempSync(join(tmpdir(), 'audit-'));
+    await runApply(dir2, { fetch: site().fetchImpl, client: buffer() });
+    expect(readDay(dir2).records[0].photo.variant).toBe('original');
+    rmSync(dir, { recursive: true });
+    rmSync(dir2, { recursive: true });
+  });
+
   it('records a failed attempt, and the retry becomes version 2 keeping the failed attempt', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'audit-'));
     const s = site();
