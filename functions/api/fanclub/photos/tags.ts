@@ -1,5 +1,6 @@
 import { requireMember } from '../../../_lib/session';
 import { rightsClearedClause } from '../../../_lib/rights-hold';
+import { isInternalPhotoTag } from '../../../../src/lib/photoTags';
 
 function parseTagsField(raw: unknown): string[] {
   const text = String(raw || '').trim();
@@ -33,7 +34,7 @@ export const onRequestGet = async (context: any): Promise<Response> => {
     const tagSet = new Set<string>();
     for (const row of rows.results || []) {
       for (const tag of parseTagsField((row as any).tags)) {
-        tagSet.add(tag);
+        if (!isInternalPhotoTag(tag)) tagSet.add(tag);
       }
     }
 
