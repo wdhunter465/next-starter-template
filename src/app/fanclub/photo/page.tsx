@@ -10,6 +10,9 @@ import PhotoDetailPanel, { type PhotoDetailItem } from '@/components/fanclub/Pho
 
 type PhotoItem = PhotoDetailItem;
 
+// Server PAGE_SIZE in functions/api/fanclub/photos.ts; response page_size wins when present.
+const PAGE_SIZE = 24;
+
 const pillBase: React.CSSProperties = {
   padding: '6px 12px',
   borderRadius: 999,
@@ -43,6 +46,9 @@ export default function FanclubPhotoGalleryPage() {
   const [submittedQuery, setSubmittedQuery] = useState('');
   const [submittedTags, setSubmittedTags] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(PAGE_SIZE);
+  const [total, setTotal] = useState(0);
   const [activeId, setActiveId] = useState<number | null>(null);
   const { isLoading, isAuthenticated } = useMemberSession({ redirectTo: '/' });
 
@@ -64,20 +70,25 @@ export default function FanclubPhotoGalleryPage() {
     setLoading(true);
     setErr('');
     try {
-      const res = await fetch(buildFanclubPhotoListApiUrl({ limit: 60, q: submittedQuery, tags: submittedTags }), {
-        credentials: 'include',
-        cache: 'no-store',
-      });
+      const res = await fetch(
+        buildFanclubPhotoListApiUrl({ page, q: submittedQuery, tags: submittedTags }),
+        {
+          credentials: 'include',
+          cache: 'no-store',
+        },
+      );
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json?.ok) throw new Error(json?.error || 'list_failed');
       setItems(json.items || []);
+      setTotal(Number(json.total) || 0);
+      setPageSize(Number(json.page_size) > 0 ? Number(json.page_size) : PAGE_SIZE);
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : String(e);
       setErr(msg);
     } finally {
       setLoading(false);
     }
-  }, [submittedQuery, submittedTags]);
+  }, [submittedQuery, submittedTags, page]);
 
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
@@ -119,6 +130,12 @@ export default function FanclubPhotoGalleryPage() {
   }, []);
 
   const tagCsv = useMemo(() => selectedTags.join(','), [selectedTags]);
+  const totalPages = Math.max(1, Math.ceil(total / pageSize) || 1);
+  const rangeFrom = total === 0 ? 0 : (page - 1) * pageSize + 1;
+  const rangeTo = Math.min(page * pageSize, total);
+  const goToPage = useCallback((next: number) => {
+    setPage(next);
+  }, []);
   const unavailable = Boolean(activeId && !loading && !items.some((item) => item.id === activeId));
 
   if (isLoading || !isAuthenticated) {
@@ -137,6 +154,7 @@ export default function FanclubPhotoGalleryPage() {
           event.preventDefault();
           setSubmittedQuery(query);
           setSubmittedTags(tagCsv);
+          setPage(1);
           setRefreshKey((value) => value + 1);
         }}
         style={{ marginTop: 14, padding: 14, borderRadius: 16, border: '1px solid rgba(255,255,255,0.14)' }}
@@ -247,6 +265,24 @@ export default function FanclubPhotoGalleryPage() {
             </div>
           )}
         </div>
+      )}
+
+      {!loading && !err && (
+        <nav
+          aria-label="Photo pages"
+          data-testid="photo-pager"
+          style={{ display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', marginTop: 18 }}
+        >
+          <button type="button" style={pillBase} disabled={page <= 1} onClick={() => goToPage(page - 1)}>
+            Previous
+          </button>
+          <span aria-live="polite" data-testid="photo-page-status">
+            Showing {rangeFrom} to {rangeTo} of {total} photos
+          </span>
+          <button type="button" style={pillBase} disabled={page >= totalPages} onClick={() => goToPage(page + 1)}>
+            Next
+          </button>
+        </nav>
       )}
 
       <p style={{ marginTop: 18, opacity: 0.9 }}>
