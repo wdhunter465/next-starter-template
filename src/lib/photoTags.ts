@@ -1,9 +1,9 @@
 /**
  * Photo tags that the system writes for its own bookkeeping (bulk-upload batch id,
- * perceptual hash for duplicate detection). They are stored in `photos.tags` but mean
+ * perceptual hash for duplicate detection, screenshot check flag). They are stored in `photos.tags` but mean
  * nothing to members, so the gallery never shows them (#5663).
  */
-const INTERNAL_TAG_PREFIXES = ['phash:', 'bulk_batch:'] as const;
+const INTERNAL_TAG_PREFIXES = ['phash:', 'bulk_batch:', 'screenshot:'] as const;
 
 export function isInternalPhotoTag(tag: string): boolean {
   const value = tag.trim().toLowerCase();
