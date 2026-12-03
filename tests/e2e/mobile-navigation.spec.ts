@@ -7,6 +7,7 @@ const publicGuestItems = ['Join', 'Search', 'Store', 'Login', 'About', 'Contact'
 const fanclubItems = [
   'Club Home',
   'My Profile',
+  'Membership',
   'Photo',
   'Library',
   'Memorabilia',
