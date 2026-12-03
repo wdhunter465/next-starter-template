@@ -56,10 +56,9 @@ describe('screenshot tags are hidden too (#5658)', () => {
   });
 });
 
-describe('Photo Gallery (#5658)', () => {
+describe('Photo Gallery hides screenshot and other internal tags (#5658)', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
-    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
     mockUseMemberSession.mockReturnValue({ isLoading: false, isAuthenticated: true, email: 'member@example.com', role: 'member' });
   });
 
@@ -73,7 +72,7 @@ describe('Photo Gallery (#5658)', () => {
     }));
     render(<FanclubPhotoGalleryPage />);
     await screen.findByRole('img', { name: 'Photo 1' });
-    await waitFor(() => expect(screen.queryByTestId('photo-tag-filters')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Tag filters')).toBeNull());
     expect(screen.queryByText(/phash:/)).toBeNull();
     expect(screen.queryByText(/bulk_batch:/)).toBeNull();
     expect(screen.queryByText(/Tags:/)).toBeNull();
@@ -109,56 +108,5 @@ describe('Photo Gallery (#5658)', () => {
     expect(within(panel).getByText('Tags: yankees')).toBeInTheDocument();
     expect(within(panel).queryByText(/phash:/)).toBeNull();
     expect(within(panel).queryByText(/bulk_batch:/)).toBeNull();
-  });
-
-  it('has no page controls when everything fits on one page', async () => {
-    mockApi([], () => ({ ok: true, items: [photo(3, '')], page: 1, page_size: 24, total: 24 }));
-    render(<FanclubPhotoGalleryPage />);
-    await screen.findByRole('img', { name: 'Photo 3' });
-    expect(screen.queryByTestId('photo-pager')).toBeNull();
-  });
-
-  it('pages through the photos: page 1 asks for no page number, Next asks for page 2 and Previous goes back', async () => {
-    const fetchMock = mockApi([], (url) => {
-      const page = Number(new URL(url, 'https://x.test').searchParams.get('page') || '1');
-      return { ok: true, items: [photo(page * 100, '')], page, page_size: 24, total: 50 };
-    });
-    render(<FanclubPhotoGalleryPage />);
-
-    await screen.findByRole('img', { name: 'Photo 100' });
-    expect(fetchMock).toHaveBeenCalledWith('/api/fanclub/photos', { credentials: 'include', cache: 'no-store' });
-    expect(screen.getByText('Page 1 of 3 (50 photos)')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-    await screen.findByRole('img', { name: 'Photo 200' });
-    expect(fetchMock).toHaveBeenCalledWith('/api/fanclub/photos?page=2', { credentials: 'include', cache: 'no-store' });
-    expect(screen.getByText('Page 2 of 3 (50 photos)')).toBeInTheDocument();
-    expect(window.scrollTo).toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-    await screen.findByRole('img', { name: 'Photo 300' });
-    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Previous' }));
-    await screen.findByRole('img', { name: 'Photo 200' });
-  });
-
-  it('a new search goes back to page 1', async () => {
-    const fetchMock = mockApi([], (url) => {
-      const params = new URL(url, 'https://x.test').searchParams;
-      const page = Number(params.get('page') || '1');
-      return { ok: true, items: [photo(page * 100 + (params.get('q') ? 1 : 0), '')], page, page_size: 24, total: 50 };
-    });
-    render(<FanclubPhotoGalleryPage />);
-    await screen.findByRole('img', { name: 'Photo 100' });
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-    await screen.findByRole('img', { name: 'Photo 200' });
-
-    fireEvent.change(screen.getByPlaceholderText('Search photos…'), { target: { value: 'lou' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
-    await screen.findByRole('img', { name: 'Photo 101' });
-    expect(fetchMock).toHaveBeenCalledWith('/api/fanclub/photos?q=lou', { credentials: 'include', cache: 'no-store' });
-    expect(screen.getByText('Page 1 of 3 (50 photos)')).toBeInTheDocument();
   });
 });

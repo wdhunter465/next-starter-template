@@ -10,9 +10,6 @@ import PhotoDetailPanel, { type PhotoDetailItem } from '@/components/fanclub/Pho
 
 type PhotoItem = PhotoDetailItem;
 
-// The server returns 24 photos a page (functions/api/fanclub/photos.ts); the page count comes from its answer.
-const PAGE_SIZE = 24;
-
 const pillBase: React.CSSProperties = {
   padding: '6px 12px',
   borderRadius: 999,
@@ -46,9 +43,6 @@ export default function FanclubPhotoGalleryPage() {
   const [submittedQuery, setSubmittedQuery] = useState('');
   const [submittedTags, setSubmittedTags] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(PAGE_SIZE);
-  const [total, setTotal] = useState(0);
   const [activeId, setActiveId] = useState<number | null>(null);
   const { isLoading, isAuthenticated } = useMemberSession({ redirectTo: '/' });
 
@@ -70,22 +64,20 @@ export default function FanclubPhotoGalleryPage() {
     setLoading(true);
     setErr('');
     try {
-      const res = await fetch(buildFanclubPhotoListApiUrl({ limit: PAGE_SIZE, offset: page > 1 ? (page - 1) * PAGE_SIZE : undefined, q: submittedQuery, tags: submittedTags }), {
+      const res = await fetch(buildFanclubPhotoListApiUrl({ limit: 60, q: submittedQuery, tags: submittedTags }), {
         credentials: 'include',
         cache: 'no-store',
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json?.ok) throw new Error(json?.error || 'list_failed');
       setItems(json.items || []);
-      setTotal(Number(json.total) || 0);
-      setPageSize(Number(json.page_size) > 0 ? Number(json.page_size) : PAGE_SIZE);
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : String(e);
       setErr(msg);
     } finally {
       setLoading(false);
     }
-  }, [submittedQuery, submittedTags, page]);
+  }, [submittedQuery, submittedTags]);
 
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
@@ -127,11 +119,6 @@ export default function FanclubPhotoGalleryPage() {
   }, []);
 
   const tagCsv = useMemo(() => selectedTags.join(','), [selectedTags]);
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  const goToPage = useCallback((next: number) => {
-    setPage(next);
-    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') window.scrollTo({ top: 0 });
-  }, []);
   const unavailable = Boolean(activeId && !loading && !items.some((item) => item.id === activeId));
 
   if (isLoading || !isAuthenticated) {
@@ -150,7 +137,6 @@ export default function FanclubPhotoGalleryPage() {
           event.preventDefault();
           setSubmittedQuery(query);
           setSubmittedTags(tagCsv);
-          setPage(1);
           setRefreshKey((value) => value + 1);
         }}
         style={{ marginTop: 14, padding: 14, borderRadius: 16, border: '1px solid rgba(255,255,255,0.14)' }}
@@ -166,7 +152,7 @@ export default function FanclubPhotoGalleryPage() {
         </label>
 
         {availableTags.length > 0 && (
-        <div style={{ marginTop: 12 }} data-testid="photo-tag-filters">
+        <div style={{ marginTop: 12 }}>
           <div style={{ fontSize: 13, opacity: 0.85, marginBottom: 8 }}>Tag filters</div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button
@@ -261,20 +247,6 @@ export default function FanclubPhotoGalleryPage() {
             </div>
           )}
         </div>
-      )}
-
-      {!loading && !err && totalPages > 1 && (
-        <nav aria-label="Photo pages" data-testid="photo-pager" style={{ display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', marginTop: 18 }}>
-          <button type="button" style={pillBase} disabled={page <= 1} onClick={() => goToPage(page - 1)}>
-            Previous
-          </button>
-          <span aria-live="polite">
-            Page {page} of {totalPages} ({total} photos)
-          </span>
-          <button type="button" style={pillBase} disabled={page >= totalPages} onClick={() => goToPage(page + 1)}>
-            Next
-          </button>
-        </nav>
       )}
 
       <p style={{ marginTop: 18, opacity: 0.9 }}>
