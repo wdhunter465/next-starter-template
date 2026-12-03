@@ -28,33 +28,46 @@ jobs:
         uses: actions/github-script@v7
         with:
           script: |
+            // Commit-to-PR association can lag after merge (#5659).
+            // Retry window: 9 attempts × 10s = 90s (same as enforce-pr-only.yml).
             const sha = context.sha;
             const actor = context.actor;
-            
+            const attempts = 9;
+            const delayMs = 10000;
+
             console.log(`Checking commit: ${sha}`);
             console.log(`Actor: ${actor}`);
-            
-            // Search for PRs that were merged with this commit
-            const { data: prs } = await github.rest.repos.listPullRequestsAssociatedWithCommit({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              commit_sha: sha
-            });
-            
-            const mergedPRs = prs.filter(pr => pr.merged_at);
-            
-            if (mergedPRs.length > 0) {
-              const pr = mergedPRs[0];
-              console.log(`✅ Commit is from merged PR #${pr.number}: ${pr.title}`);
+            console.log(`PR lookup retry window: ${attempts} × ${delayMs / 1000}s`);
+
+            let mergedPR = null;
+            for (let attempt = 1; attempt <= attempts; attempt++) {
+              const { data: prs } = await github.rest.repos.listPullRequestsAssociatedWithCommit({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                commit_sha: sha
+              });
+              const mergedPRs = prs.filter(pr => pr.merged_at);
+              if (mergedPRs.length > 0) {
+                mergedPR = mergedPRs[0];
+                console.log(`✅ Commit is from merged PR #${mergedPR.number}: ${mergedPR.title} (attempt ${attempt}/${attempts})`);
+                break;
+              }
+              if (attempt < attempts) {
+                console.log(`No merged PR for ${sha} yet (attempt ${attempt}/${attempts}); retrying in ${delayMs / 1000}s.`);
+                await new Promise((resolve) => setTimeout(resolve, delayMs));
+              }
+            }
+
+            if (mergedPR) {
               core.setOutput('is_pr_merge', 'true');
-              core.setOutput('pr_number', pr.number);
-              core.setOutput('pr_title', pr.title);
-              core.setOutput('pr_url', pr.html_url);
+              core.setOutput('pr_number', mergedPR.number);
+              core.setOutput('pr_title', mergedPR.title);
+              core.setOutput('pr_url', mergedPR.html_url);
             } else {
-              console.log(`⚠️  Commit is NOT from a merged PR`);
+              console.log(`⚠️  Commit is NOT from a merged PR after ${attempts} attempts`);
               core.setOutput('is_pr_merge', 'false');
             }
-            
+
             core.setOutput('sha', sha);
             core.setOutput('actor', actor);
       
