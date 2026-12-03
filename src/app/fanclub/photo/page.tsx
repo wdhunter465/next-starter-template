@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useMemberSession } from '@/hooks/useMemberSession';
+import { memberFacingTags, isInternalPhotoTag } from '@/lib/photoTags';
 import { buildFanclubPhotoDetailHref, buildFanclubPhotoListApiUrl } from '@/lib/fanclubApi';
-import { isMachineTag, visibleTagText } from '@/lib/photoTags';
 import { fanclubThreeColumnGridClassName } from '@/components/fanclub/fanclubGridStyles';
 import PhotoDetailPanel, { type PhotoDetailItem } from '@/components/fanclub/PhotoDetailPanel';
 
@@ -57,7 +57,9 @@ export default function FanclubPhotoGalleryPage() {
       const res = await fetch('/api/fanclub/photos/tags', { credentials: 'include', cache: 'no-store' });
       const json = await res.json().catch(() => ({}));
       if (res.ok && json?.ok && Array.isArray(json.tags)) {
-        setAvailableTags(json.tags.filter((tag: unknown) => typeof tag === 'string' && tag.trim() && !isMachineTag(tag)));
+        setAvailableTags(
+          json.tags.filter((tag: unknown) => typeof tag === 'string' && tag.trim() && !isInternalPhotoTag(tag)),
+        );
       }
     } catch {
       setAvailableTags([]);
@@ -126,8 +128,6 @@ export default function FanclubPhotoGalleryPage() {
 
   const tagCsv = useMemo(() => selectedTags.join(','), [selectedTags]);
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  // The detail panel prints an item's tags as given, so hand it the readable ones only.
-  const detailItems = useMemo(() => items.map((item) => ({ ...item, tags: visibleTagText(item.tags) })), [items]);
   const goToPage = useCallback((next: number) => {
     setPage(next);
     if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') window.scrollTo({ top: 0 });
@@ -218,6 +218,7 @@ export default function FanclubPhotoGalleryPage() {
             const photoUrl = p.thumbnail_url || p.url;
             const title = p.title || p.description || `Photo #${p.id}`;
             const credit = p.credit_line || p.uploaded_by || null;
+            const visibleTags = memberFacingTags(p.tags);
 
             return (
               <button
@@ -248,7 +249,7 @@ export default function FanclubPhotoGalleryPage() {
                 <div style={{ padding: 12 }}>
                   <div style={{ fontWeight: 600 }}>{title}</div>
                   {p.description && p.description !== title ? <p style={{ margin: '8px 0 0', opacity: 0.85 }}>{p.description}</p> : null}
-                  {visibleTagText(p.tags) ? <div style={{ marginTop: 8, opacity: 0.72, fontSize: 13 }}>Tags: {visibleTagText(p.tags)}</div> : null}
+                  {visibleTags.length > 0 ? <div style={{ marginTop: 8, opacity: 0.72, fontSize: 13 }}>Tags: {visibleTags.join(', ')}</div> : null}
                   {credit ? <div style={{ marginTop: 6, opacity: 0.72, fontSize: 13 }}>Credit: {credit}</div> : null}
                 </div>
               </button>
@@ -284,7 +285,7 @@ export default function FanclubPhotoGalleryPage() {
       </p>
 
       <PhotoDetailPanel
-        items={detailItems}
+        items={items}
         activeId={activeId}
         unavailable={unavailable}
         onClose={closeDetail}

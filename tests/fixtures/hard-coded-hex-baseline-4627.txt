@@ -36,7 +36,7 @@ src/components/calendar/EventsMonth.tsx:172:#dddddd
 src/components/fanclub/ClubHomeAlStandings.tsx:37:#4a4238
 src/components/fanclub/ClubHomeGehrigBoxScore.tsx:34:#4a4238
 src/components/fanclub/MembershipCardSection.tsx:59:#8a1f1f
-src/components/fanclub/PhotoDetailPanel.tsx:113:#0f172a
+src/components/fanclub/PhotoDetailPanel.tsx:114:#0f172a
 src/components/fanclub/clubHomeStyles.ts:105:#d3c3a5
 src/components/fanclub/clubHomeStyles.ts:105:#d3c3a5
 src/components/fanclub/clubHomeStyles.ts:105:#ded0b8

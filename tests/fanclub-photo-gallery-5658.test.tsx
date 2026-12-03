@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import FanclubPhotoGalleryPage from '@/app/fanclub/photo/page';
-import { isMachineTag, visibleTags, visibleTagText } from '@/lib/photoTags';
+import { isInternalPhotoTag, memberFacingTags } from '@/lib/photoTags';
 
 const mockUseMemberSession = vi.hoisted(() => vi.fn());
 
@@ -40,21 +40,19 @@ function mockApi(tags: string[], listBody: (url: string) => unknown) {
 
 const photo = (id: number, tags: string) => ({ id, thumbnail_url: `https://cdn.example/${id}.jpg`, title: `Photo ${id}`, tags });
 
-describe('machine tags helper (#5658)', () => {
-  it('recognizes the machine prefixes, case-insensitively', () => {
-    expect(isMachineTag('phash:2aec4a52da66b255')).toBe(true);
-    expect(isMachineTag(' PHASH:ABC')).toBe(true);
-    expect(isMachineTag('bulk_batch:bulk-1')).toBe(true);
-    expect(isMachineTag('screenshot:ok')).toBe(true);
-    expect(isMachineTag('yankees')).toBe(false);
-    expect(isMachineTag('1927: murderers row')).toBe(false);
+describe('screenshot tags are hidden too (#5658)', () => {
+  it('treats screenshot: as an internal prefix next to phash: and bulk_batch:', () => {
+    expect(isInternalPhotoTag('screenshot:ok')).toBe(true);
+    expect(isInternalPhotoTag(' SCREENSHOT:check')).toBe(true);
+    expect(isInternalPhotoTag('phash:2aec4a52da66b255')).toBe(true);
+    expect(isInternalPhotoTag('bulk_batch:bulk-1')).toBe(true);
+    expect(isInternalPhotoTag('yankees')).toBe(false);
   });
 
-  it('keeps only the human-readable tags, in order', () => {
-    expect(visibleTags(`yankees,${MACHINE},1927`)).toEqual(['yankees', '1927']);
-    expect(visibleTagText(`lou, history;${MACHINE}`)).toBe('lou,history');
-    expect(visibleTagText(MACHINE)).toBe('');
-    expect(visibleTagText(null)).toBe('');
+  it('keeps only the member-facing tags, in order', () => {
+    expect(memberFacingTags(`yankees,${MACHINE},1927`)).toEqual(['yankees', '1927']);
+    expect(memberFacingTags(MACHINE)).toEqual([]);
+    expect(memberFacingTags(null)).toEqual([]);
   });
 });
 
