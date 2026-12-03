@@ -18,10 +18,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          # The commit-to-PR lookup can lag for a few seconds after a merge,
-          # so retry before concluding the push was direct (#4633).
-          attempts=6
-          delay=5
+          # The commit-to-PR lookup can lag after a merge, so retry before
+          # concluding the push was direct (#4633 / #5659). Window: 9×10s = 90s.
+          attempts=9
+          delay=10
           pr_number=""
           for attempt in $(seq 1 "$attempts"); do
             pr_number="$(gh api "repos/${GH_REPO}/commits/${GITHUB_SHA}/pulls" \
