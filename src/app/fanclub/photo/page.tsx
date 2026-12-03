@@ -126,6 +126,8 @@ export default function FanclubPhotoGalleryPage() {
 
   const tagCsv = useMemo(() => selectedTags.join(','), [selectedTags]);
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  // The detail panel prints an item's tags as given, so hand it the readable ones only.
+  const detailItems = useMemo(() => items.map((item) => ({ ...item, tags: visibleTagText(item.tags) })), [items]);
   const goToPage = useCallback((next: number) => {
     setPage(next);
     if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') window.scrollTo({ top: 0 });
@@ -282,7 +284,7 @@ export default function FanclubPhotoGalleryPage() {
       </p>
 
       <PhotoDetailPanel
-        items={items}
+        items={detailItems}
         activeId={activeId}
         unavailable={unavailable}
         onClose={closeDetail}

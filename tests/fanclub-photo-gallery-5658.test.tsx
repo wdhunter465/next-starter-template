@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -94,6 +94,23 @@ describe('Photo Gallery (#5658)', () => {
     expect(await screen.findByRole('button', { name: 'yankees' })).toBeInTheDocument();
     expect(screen.getByText('Tags: yankees')).toBeInTheDocument();
     expect(screen.queryByText(/phash:/)).toBeNull();
+  });
+
+  it('the photo detail panel also hides the machine tags', async () => {
+    mockApi(['yankees'], () => ({
+      ok: true,
+      items: [photo(4, `yankees,${MACHINE}`)],
+      page: 1,
+      page_size: 24,
+      total: 1,
+    }));
+    render(<FanclubPhotoGalleryPage />);
+    await screen.findByRole('img', { name: 'Photo 4' });
+    fireEvent.click(screen.getByRole('button', { name: 'Open Photo 4' }));
+    const panel = await screen.findByTestId('photo-detail-panel');
+    expect(within(panel).getByText('Tags: yankees')).toBeInTheDocument();
+    expect(within(panel).queryByText(/phash:/)).toBeNull();
+    expect(within(panel).queryByText(/bulk_batch:/)).toBeNull();
   });
 
   it('has no page controls when everything fits on one page', async () => {
