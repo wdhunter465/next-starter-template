@@ -1,13 +1,19 @@
 export function buildFanclubPhotoListApiUrl(options?: {
   limit?: number;
   offset?: number;
+  page?: number;
   memorabilia?: boolean;
   q?: string;
   tags?: string;
 }): string {
   const params = new URLSearchParams();
 
-  if (typeof options?.offset === 'number' && Number.isFinite(options.offset)) {
+  if (typeof options?.page === 'number' && Number.isFinite(options.page) && options.page >= 1) {
+    // Page 1 is the API default; omit it so existing callers keep a bare list URL.
+    if (options.page > 1) {
+      params.set('page', String(Math.floor(options.page)));
+    }
+  } else if (typeof options?.offset === 'number' && Number.isFinite(options.offset)) {
     const page = Math.floor(options.offset / (options?.limit || 24)) + 1;
     params.set('page', String(Math.max(1, page)));
   }
