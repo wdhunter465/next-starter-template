@@ -73,7 +73,8 @@ test.describe('public mobile navigation responsiveness', () => {
     await expect(menu.getByRole('link', { name: 'Store' })).toHaveAttribute('target', '_blank');
     await expect(menu.getByRole('link', { name: 'Admin' })).toHaveCount(0);
     await expect(menu.getByRole('link', { name: 'Support' })).toHaveCount(0);
-    await expect(menu.getByRole('link', { name: 'Members' })).toHaveCount(0);
+    // exact: true — substring "Members" must not match "Membership" (#5653)
+    await expect(menu.getByRole('link', { name: 'Members', exact: true })).toHaveCount(0);
     await assertNoHorizontalOverflow(page);
 
     await page.getByRole('button', { name: 'Open menu' }).first().click();
@@ -115,7 +116,8 @@ test.describe('fanclub mobile navigation responsiveness', () => {
     await expect(menu.getByRole('link', { name: 'Store' })).toHaveAttribute('href', STORE_URL);
     await expect(menu.getByRole('link', { name: 'Admin' })).toHaveCount(0);
     await expect(menu.getByRole('link', { name: 'Support' })).toHaveCount(0);
-    await expect(menu.getByRole('link', { name: 'Members' })).toHaveCount(0);
+    // exact: true — substring "Members" must not match "Membership" (#5653)
+    await expect(menu.getByRole('link', { name: 'Members', exact: true })).toHaveCount(0);
     await assertNoHorizontalOverflow(page);
 
     await page.getByRole('button', { name: 'Open menu' }).first().click();
