@@ -85,6 +85,7 @@ export async function readBackBufferPost(client, postId, { tries = 5, waitMs = 2
 /** The rendered reel is always this size (social-reel-render.mjs), so the evidence record states it. */
 export const REEL_VIDEO_SIZE = { width: 1080, height: 1920 };
 export const REEL_VARIANT = 'reel-video';
+export const FAILOVER_VARIANT = 'failover-card';
 
 async function fetchVideoFacts(fetchImpl, baseUrl, reelId) {
   const res = await fetchImpl(`${baseUrl}/api/social/video/${reelId}`);
@@ -111,6 +112,8 @@ async function fetchImageFacts(fetchImpl, baseUrl, postId, node) {
     bytes,
     width: size.width,
     height: size.height,
+    // #5680: when B2 was unavailable the route served the membership card; the record says so.
+    ...(res.headers?.get?.('x-social-image') === 'failover' ? { variant: FAILOVER_VARIANT } : {}),
   };
 }
 
@@ -132,7 +135,7 @@ export async function recordXEvidence({ auditDir, post, status, attempt, bufferP
     status,
     attempts: [...(previous?.attempts ?? []), attempt],
     platformRecord: bufferPostId ? { post_id: bufferPostId, url: null, ...(status === 'confirmed' && sentAt ? { created_at_utc: sentAt } : {}) } : null,
-    photo: { ...(reel ? { variant: REEL_VARIANT } : {}), image_url: facts.image_url, image_sha256: facts.image_sha256, image_bytes: facts.bytes.length, width: facts.width, height: facts.height },
+    photo: { ...(reel ? { variant: REEL_VARIANT } : facts.variant ? { variant: facts.variant } : {}), image_url: facts.image_url, image_sha256: facts.image_sha256, image_bytes: facts.bytes.length, width: facts.width, height: facts.height },
     verified: { on: newYorkDate(new Date(nowMs).toISOString()), by: job, method: 'Buffer get_post after create_post' },
     ...(queue ? { rightsCheck: rightsCheckFor(queue, post.photo_id, new Date(nowMs).toISOString().replace('Z', '+00:00')) } : {}),
     version: nextVersion(day, post.id, platform),
