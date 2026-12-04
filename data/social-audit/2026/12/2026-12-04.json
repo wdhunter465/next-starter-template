@@ -1,0 +1,96 @@
+{
+  "schema": "social_audit_day/1",
+  "date": "2026-12-04",
+  "records": [
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-04-daily",
+      "platform": "x",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-04T10:00:00-05:00",
+      "text": "In 1927 Babe Ruth hit 60 home runs and Lou Gehrig hit 47: 107 between them. Our website has more Gehrig history.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "text_sha256": "d445c428ce4a1127ad57b76595463f7875b20a2a12954fda484c4a7cbf6a9237",
+      "photo": {
+        "photo_id": 858,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-04-daily",
+        "image_sha256": "952d6db96f72f0f698decb7dd8a289f40df6c95a411900c63e43f3f2cd681fc1",
+        "image_bytes": 1762737,
+        "width": 1858,
+        "height": 2914,
+        "alt_text": "Souvenir program with a decorative border. It reads \"Busting Babes vs. Larruping Lous\" above a halftone photo of Babe Ruth and Lou Gehrig in Yankees uniforms, each resting a hand on a bat, with \"Oakland Baseball Park, Sunday, October 23, 1927\" below.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-04T15:03:43.493+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-04T15:03:43.493Z",
+          "by": "GitHub job \"Social Post to X\"",
+          "outcome": "ok",
+          "detail": "Buffer reports the post sent at 2026-12-04T15:03:49.279Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b12d65297aa6e49f079e887",
+        "url": null,
+        "created_at_utc": "2026-12-04T15:03:49.279Z",
+        "created_at_new_york": "2026-12-04T10:03:49-05:00"
+      },
+      "verified": {
+        "on": "2026-12-04",
+        "by": "GitHub job \"Social Post to X\"",
+        "method": "Buffer get_post after create_post"
+      }
+    },
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-04-daily",
+      "platform": "pinterest",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-04T10:00:00-05:00",
+      "text": "In 1927 Babe Ruth hit 60 home runs and Lou Gehrig hit 47: 107 between them. Our website has more Gehrig history.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "text_sha256": "d445c428ce4a1127ad57b76595463f7875b20a2a12954fda484c4a7cbf6a9237",
+      "photo": {
+        "photo_id": 858,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-04-daily",
+        "image_sha256": "952d6db96f72f0f698decb7dd8a289f40df6c95a411900c63e43f3f2cd681fc1",
+        "image_bytes": 1762737,
+        "width": 1858,
+        "height": 2914,
+        "alt_text": "Souvenir program with a decorative border. It reads \"Busting Babes vs. Larruping Lous\" above a halftone photo of Babe Ruth and Lou Gehrig in Yankees uniforms, each resting a hand on a bat, with \"Oakland Baseball Park, Sunday, October 23, 1927\" below.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-04T15:03:50.792+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-04T15:03:50.792Z",
+          "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+          "outcome": "ok",
+          "detail": "Buffer reports the pin sent at 2026-12-04T15:03:54.417Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b12d65797aa6e49f079ea9c",
+        "url": null,
+        "created_at_utc": "2026-12-04T15:03:54.417Z",
+        "created_at_new_york": "2026-12-04T10:03:54-05:00"
+      },
+      "verified": {
+        "on": "2026-12-04",
+        "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+        "method": "Buffer get_post after create_post"
+      }
+    }
+  ]
+}
