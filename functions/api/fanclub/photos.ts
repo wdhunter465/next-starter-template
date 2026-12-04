@@ -1,6 +1,6 @@
 import { requireMember } from '../../_lib/session';
 import { normalizePhotoUrl } from '../../_lib/photo-url';
-import { signB2UrlsDeep } from '../../_lib/b2-presign';
+import { photoMediaUrl } from '../../_lib/photo-media-url';
 import { rightsClearedClause } from '../../_lib/rights-hold';
 
 const PAGE_SIZE = 24;
@@ -70,8 +70,8 @@ export const onRequestGet = async (context: any): Promise<Response> => {
 
     const items = (rows.results || []).map((row: any) => ({
       id: row.id,
-      b2_key: row.photo_id || row.url || null,
-      thumbnail_url: normalizePhotoUrl({ rawUrl: row?.url, request: context.request, publicB2BaseUrl: context.env.PUBLIC_B2_BASE_URL }),
+      b2_key: row.photo_id || null,
+      thumbnail_url: photoMediaUrl(row?.id) ?? normalizePhotoUrl({ rawUrl: row?.url, request: context.request, publicB2BaseUrl: context.env.PUBLIC_B2_BASE_URL }),
       title: row.title || null,
       description: row.description || null,
       tags: row.tags || null,
@@ -80,7 +80,7 @@ export const onRequestGet = async (context: any): Promise<Response> => {
     }));
 
     return new Response(
-      JSON.stringify(await signB2UrlsDeep(context.env, { ok: true, items, page, page_size: PAGE_SIZE, total }), null, 2),
+      JSON.stringify({ ok: true, items, page, page_size: PAGE_SIZE, total }, null, 2),
       { status: 200, headers: { 'Content-Type': 'application/json' } }
     );
   } catch (err: any) {
