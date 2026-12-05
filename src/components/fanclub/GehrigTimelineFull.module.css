@@ -1,21 +1,22 @@
 /*
   Alternating two-sided full timeline (#5702).
   Tone cycle: coral / slate blue / dark brown / mint.
-  Dark brown uses Club Home accent (#8a3324); the other three are sampled
-  from Product Authority's layout example (no nearer Club tokens).
+  Dark brown uses Club Home accent; the other three are sampled from
+  Product Authority's layout example (no nearer Club tokens yet).
+  Hex appears only as var(--token, #hex) fallbacks (#4627).
 */
 
 .wrap {
-  --tone-0: #d4725a;
-  --tone-0-ring: #f0c4b8;
-  --tone-1: #5a7a9c;
-  --tone-1-ring: #c5d2e0;
-  --tone-2: #8a3324;
-  --tone-2-ring: #d4b0a4;
-  --tone-3: #6b9b8a;
-  --tone-3-ring: #c5ddd4;
-  --line: #2a2620;
-  --card-bg: #ececec;
+  --tone-0: var(--lgfc-timeline-coral, #d4725a);
+  --tone-0-ring: var(--lgfc-timeline-coral-ring, #f0c4b8);
+  --tone-1: var(--lgfc-timeline-slate, #5a7a9c);
+  --tone-1-ring: var(--lgfc-timeline-slate-ring, #c5d2e0);
+  --tone-2: var(--lgfc-club-accent, #8a3324);
+  --tone-2-ring: var(--lgfc-timeline-brown-ring, #d4b0a4);
+  --tone-3: var(--lgfc-timeline-mint, #6b9b8a);
+  --tone-3-ring: var(--lgfc-timeline-mint-ring, #c5ddd4);
+  --line: var(--lgfc-timeline-ink, #2a2620);
+  --card-bg: var(--lgfc-timeline-card, #ececec);
 
   position: relative;
 }
@@ -121,7 +122,7 @@
   writing-mode: vertical-rl;
   transform: rotate(180deg);
   background: var(--tone);
-  color: #fff;
+  color: var(--lgfc-bg-card, #ffffff);
   font-weight: 700;
   font-size: 0.85rem;
   letter-spacing: 0.12em;
@@ -145,25 +146,25 @@
   margin: 0;
   font-size: 1rem;
   line-height: 1.45;
-  color: #2a2620;
+  color: var(--lgfc-timeline-ink, #2a2620);
   font-weight: 700;
 }
 
 .typeLabel {
   font-weight: 400;
-  color: #4a4238;
+  color: var(--lgfc-timeline-muted, #4a4238);
 }
 
 .narrative {
   margin: 0;
-  color: #4a4238;
+  color: var(--lgfc-timeline-muted, #4a4238);
   line-height: 1.55;
   font-size: 0.9rem;
 }
 
 .source {
   font-size: 0.85em;
-  color: #0b2545;
+  color: var(--lgfc-timeline-link, #0b2545);
 }
 
 .arrow {
