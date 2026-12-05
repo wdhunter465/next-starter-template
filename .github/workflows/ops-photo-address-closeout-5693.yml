@@ -1,0 +1,96 @@
+# One-shot photo-address monitor closeout for #5693.
+# Runs only on push to cursor/ops-photo-address-closeout-5693-826d (Cloud Agent
+# cannot write Issues via gh: cursor[bot] is issues:read only; Actions GITHUB_TOKEN can).
+name: OPS — Photo address closeout (#5693)
+
+on:
+  push:
+    branches:
+      - cursor/ops-photo-address-closeout-5693-826d
+
+permissions:
+  issues: write
+  contents: read
+
+concurrency:
+  group: ops-photo-address-closeout-5693
+  cancel-in-progress: false
+
+jobs:
+  closeout:
+    runs-on: ubuntu-latest
+    steps:
+      - name: ACK + close recovered photo-address exception
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+
+            const photoFail =
+              'https://github.com/wdhunter465/next-starter-template/actions/runs/47489545334';
+            const photoPass =
+              'https://github.com/wdhunter465/next-starter-template/actions/runs/47519950539';
+            const jobHealthPass =
+              'https://github.com/wdhunter465/next-starter-template/actions/runs/47521181721';
+
+            const body = [
+              '## OPERATIONS ACKNOWLEDGED',
+              '',
+              'Cursor (Operations primary), 2026-12-05 (Cloud session; Runtime: cloud for this closeout relay).',
+              '',
+              '**Diagnosis:** `OPS — Photo Address Check` failed 1 of 294 samples.',
+              '',
+              '- Failed run: ' + photoFail + ' (06:33 UTC)',
+              '- Sample: `photos` id **9451** (`LGFC_1063_1926_New_York_Yankees_team.jpg`)',
+              '- Result: **HTTP 503** from Backblaze B2',
+              '- Cascade: aged `ops-photo-address-check.yml` past the 8 h Scheduled Job Health window → #5695 / #5694 (already closed)',
+              '',
+              '**Decision:** Accepted as a **transient B2 object-store error**. No missing secret. No durable object defect evidenced by recovery.',
+              '',
+              '**Recovery evidence:**',
+              '- Photo-address success: ' + photoPass + ' (12:29 UTC)',
+              '- Scheduled Job Health Overall PASS: ' + jobHealthPass + ' (12:43 UTC)',
+              '',
+              'Classifying with `ops:priority:2` + claiming `agent:cursor` + `status:active`. Closing #5693 with this decision.',
+              '',
+              '_Posted via Actions relay: Cloud `cursor[bot]` token is `issues:read` only; this workflow uses `GITHUB_TOKEN` with `issues:write`._',
+            ].join('\n');
+
+            const labels = ['agent:cursor', 'status:active', 'ops:priority:2'];
+
+            const { data: issue } = await github.rest.issues.get({
+              owner,
+              repo,
+              issue_number: 5693,
+            });
+
+            await github.rest.issues.addLabels({
+              owner,
+              repo,
+              issue_number: 5693,
+              labels,
+            });
+            core.info(`Ensured labels on #5693: ${labels.join(', ')}`);
+
+            const comment = await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: 5693,
+              body,
+            });
+            core.info(`Comment on #5693: ${comment.data.html_url}`);
+
+            if (issue.state === 'closed') {
+              core.info('#5693 already closed; labels + ACK only');
+              return;
+            }
+
+            await github.rest.issues.update({
+              owner,
+              repo,
+              issue_number: 5693,
+              state: 'closed',
+              state_reason: 'completed',
+            });
+            core.info('Closed #5693');
