@@ -5,7 +5,7 @@ Authority Level: Domain Policy
 Owns: Durable LGFC agent roles, recognized agent products, current member mapping, role work-selection order, approval authority, protected stops, and role-transition state
 Does Not Own: PMO lifecycle/stage semantics, detailed queue-label implementation, delivery-profile mechanics, CI implementation, or Production recovery procedure
 Canonical Reference: /docs/governance/REPOSITORY-AUTHORITY.md
-Related Issues: #5419, #3240, #3629, #3693, #3825, #4074, #4134, #4165, #4173, #4174, #4399, #4447, #4449, #4982, #5221, #5324, #5370, #5391, #5392, #5696
+Related Issues: #5419, #3240, #3629, #3693, #3825, #4074, #4134, #4165, #4173, #4174, #4399, #4447, #4449, #4982, #5221, #5324, #5370, #5391, #5392, #5696, #5698
 Last Reviewed: 2026-12-05
 ---
 
@@ -166,8 +166,8 @@ The operating rules for this role are in `docs/ops/ai/GROK-BOT-RULES.md`.
 | --- | --- |
 | Bill | Product Authority; **CMO** (human); Day-2 Operations; Production merge approval |
 | Retired member (#4173) | **Retired.** No current team role, wake path, PMO authority, Governance authority, review authority, or implementation authority. Historical record only (see #4173). |
-| Claude Code | **PMO** (primary); **Engineering** (primary); **PMO Admin** (primary); Operations and Governance (secondary); authorized implementation; PR Approver only for work Claude Code did not implement; **CMO alternate** (primary), for any Pull Request it did not implement |
-| Cursor (on Chromebook) | **Operations** (primary); **Governance** (primary); Engineering and PMO Admin (secondary); authorized implementation; PR Approver only for work Cursor did not implement; **CMO alternate** (secondary), for any Pull Request it did not implement |
+| Claude Code | **PMO** (primary); **Engineering** (primary); **CMO alternate** (primary); **PMO Admin** (primary); Operations and Governance (secondary); directs Cursor's implementation priority (#5698); authorized implementation; PR Approver only for work Claude Code did not implement; **CMO alternate** (primary), for any Pull Request it did not implement |
+| Cursor (on Chromebook) | **Operations** (primary, first responder to Operations Issues); implements the `stream:immediate` worklist in the priority order Claude Code sets (#5698); **Governance** (primary); Engineering and PMO Admin (secondary); authorized implementation; PR Approver only for work Cursor did not implement; **CMO alternate** (secondary), for any Pull Request it did not implement |
 | Retired member (#4165) | **Retired.** No current team role, wake path, or implementation authority. Historical record only (see #4165). |
 | GitHub Copilot | Pull Request review only; not a durable role holder |
 | Grok Bot | **Documentation maintenance** (primary), pilot 2026-11-30 to 2026-12-11 (#5370, postponed by Product Authority 2026-11-25, #5377); documentation-only pull requests; never code; no PR Approver authority; no merge authority. Claim label: `agent:grok-bot`. Renamed from the prior "Grok (through Cursor)" wording under #5391 so it is not confused with Grok (AI Agent). |
@@ -218,6 +218,14 @@ Scripts, workflows, dashboards and documents refer to **role names** (Engineerin
 ## Retirement record — #4165
 
 Product Authority permanently terminated the member covered by this record as an LGFC agent on 2026-09-19 (#4165). That member holds no current Operations, implementation, review, or wake/dispatch authority. Historical Issue comments, PR authorship, and prior decisions attributing work to that member remain truthful records and are not rewritten.
+
+## Operating model (Product Authority, 2026-12-05, #5698)
+
+Continuous workflow runs 24x7. Product Authority directed the following.
+
+- **Cursor** is first responder to Operations Issues and implements from the actionable worklist (`stream:immediate` with `handoff:ready`). Anything Cursor works on is at the direction of Claude Code, which sets the priority order.
+- **Claude Code** holds Engineering, CMO alternate and PMO. It keeps the worklist in priority order and keeps work moving 24x7. The CMO alternate limits above are unchanged: it may not approve or merge its own implementation.
+- **Three work streams** account for every open Issue: `stream:immediate` (active implementation assigned to Cursor), `stream:blocked` (reviewed in the daily blocked review), and `stream:postponed` (deferred work not tied to the 2027-01-01 website launch or the 2027-02-01 fundraiser). Daily turnover and the blocked review: `docs/governance/AGENT-EXECUTION.md` (Daily turnover and work streams).
 
 ## PMO Admin and CMO holders
 
