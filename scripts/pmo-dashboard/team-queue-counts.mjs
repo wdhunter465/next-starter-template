@@ -33,7 +33,7 @@ const APPROVED_TEAMS = new Set([
 /** Post-merge / closeout exception labels that count toward Operations (no team:* required). */
 const OPERATIONS_EXCEPTION_LABELS = ['ops-pr-escalation', 'post-merge-failure'];
 
-const PARENT_REF_PATTERN = /^\s*(?:[-*]\s*)?(?:Parent(?:\s+(?:program|project|issue))?)\s*:?\s*#?(\d+)\b/im;
+const PARENT_REF_PATTERN = /^\s*(?:[-*]\s*)?(?:Parent(?:\s+(?:program|project|issue))?)\s*:\s*#?(\d+)\b/im;
 const CHILD_PROJECT_PATTERN = /^PROJECT:\s*(\d+):(\d+)\s*\|\s*(.+)$/i;
 
 /** A project child is a task label or a parent link. Team queues count standalone work only (#4981). */
