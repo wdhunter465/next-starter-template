@@ -11,7 +11,7 @@ vi.mock('@/hooks/useMemberSession', () => ({ useMemberSession: vi.fn() }));
 const mockedApiGet = vi.mocked(apiGet);
 const mockedSession = vi.mocked(useMemberSession);
 
-describe('/fanclub/timeline full timeline page (#5068)', () => {
+describe('/fanclub/timeline full timeline page (#5068 / #5702)', () => {
   beforeEach(() => {
     mockedApiGet.mockReset();
     mockedSession.mockReset();
@@ -42,11 +42,17 @@ describe('/fanclub/timeline full timeline page (#5068)', () => {
       expect(screen.getByText(/June 1, 1925: Begins the historic consecutive-games streak/)).toBeInTheDocument();
     });
     expect(screen.getByRole('heading', { level: 1, name: 'Gehrig Timeline' })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Full Gehrig timeline' })).toBeInTheDocument();
     expect(screen.getByText('Longer, well-researched narrative for members.')).toBeInTheDocument();
     expect(screen.getByText(/· Career/)).toBeInTheDocument();
     expect(screen.getByText('Source')).toHaveAttribute('href', 'https://sabr.org/bioproj/person/lou-gehrig/');
     expect(screen.getByText(/1939: Farewell/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Back to Club Home/ })).toHaveAttribute('href', '/fanclub');
+    // Alternating layout year tabs (#5702); decorative, so queried by text content.
+    expect(screen.getByText('1925')).toBeInTheDocument();
+    expect(screen.getByText('1939')).toBeInTheDocument();
+    const entries = screen.getAllByRole('listitem');
+    expect(entries).toHaveLength(2);
   });
 
   it('shows fail-closed copy when the API is unavailable', async () => {
