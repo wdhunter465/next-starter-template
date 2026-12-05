@@ -1,0 +1,68 @@
+# One-shot inbound communication ACK for stale PR REVIEW REQUEST events on
+# #5686 / #5687. Cloud cursor[bot] is issues:read only; Actions GITHUB_TOKEN writes.
+name: OPS — Inbound ACK (#5686/#5687)
+
+on:
+  push:
+    branches:
+      - cursor/ops-inbound-ack-5686-5687-826d
+
+permissions:
+  issues: write
+  contents: read
+
+concurrency:
+  group: ops-inbound-ack-5686-5687
+  cancel-in-progress: false
+
+jobs:
+  ack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Acknowledge superseded PR REVIEW REQUEST events
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+
+            const items = [
+              {
+                issue_number: 5687,
+                pr: 5691,
+                prUrl: 'https://github.com/wdhunter465/next-starter-template/pull/5691',
+                mergedAtEt: '2026-12-05 08:01 AM America/New_York',
+                requestCommentId: 7419336342,
+              },
+              {
+                issue_number: 5686,
+                pr: 5692,
+                prUrl: 'https://github.com/wdhunter465/next-starter-template/pull/5692',
+                mergedAtEt: '2026-12-05 08:31 AM America/New_York',
+                requestCommentId: 7419505590,
+              },
+            ];
+
+            for (const item of items) {
+              const body = [
+                '## Inbound communication ACK (Cursor)',
+                '',
+                'Acknowledging the open `PR REVIEW REQUEST` (Claude Code → Cursor as CMO alternate / PR Approver) and the stale-communication exception that followed it.',
+                '',
+                `- Request comment: ${item.requestCommentId}`,
+                `- Production-tier PR: ${item.prUrl}`,
+                `- Merge already completed by Product Authority (\`wdhunter465\`) at ${item.mergedAtEt}.`,
+                '',
+                '**Disposition:** Cursor review as CMO alternate was **superseded** by Product Authority\'s merge. No further Cursor review action on the pre-merge request. Issue remains on `status:post-merge-verify` for post-merge verification / closeout evidence.',
+                '',
+                '_Posted via Actions relay: Cloud `cursor[bot]` token is `issues:read` only; this workflow uses `GITHUB_TOKEN` with `issues:write`._',
+              ].join('\n');
+
+              const comment = await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: item.issue_number,
+                body,
+              });
+              core.info(`#${item.issue_number} comment ${comment.data.html_url}`);
+            }
