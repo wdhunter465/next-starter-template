@@ -148,6 +148,88 @@ export async function signB2UrlsDeep<T>(env: B2Env, value: T, expiresSeconds: nu
   return (await visit(value)) as T;
 }
 
+const ERROR_TEXT_MAX = 200;
+const SECRETISH = /(?:AKIA|b2[A-Za-z0-9]{10,}|[A-Za-z0-9+/]{40,}={0,2}|X-Amz-[A-Za-z0-9-]+|https?:\/\/\S+)/g;
+
+/**
+ * Pull a short, safe B2 error Message from an S3 XML or JSON body (#5674).
+ * Never returns URLs, signature parameters, or long opaque tokens.
+ */
+export function sanitizeB2ErrorMessage(raw: string | null | undefined, maxLen = ERROR_TEXT_MAX): string | null {
+  if (!raw) return null;
+  const text = String(raw);
+  const xmlMessage = text.match(/<Message>([^<]{1,500})<\/Message>/i)?.[1];
+  const jsonMessage = (() => {
+    try {
+      const parsed = JSON.parse(text) as { message?: unknown; Message?: unknown };
+      const m = parsed.message ?? parsed.Message;
+      return typeof m === "string" ? m : null;
+    } catch {
+      return null;
+    }
+  })();
+  const candidate = (xmlMessage || jsonMessage || text.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+  if (!candidate) return null;
+  const cleaned = candidate.replace(SECRETISH, "[redacted]").trim();
+  if (!cleaned) return null;
+  return cleaned.length > maxLen ? `${cleaned.slice(0, maxLen - 1)}…` : cleaned;
+}
+
+/** Classify a B2 refusal from the sanitized message / code (#5674). */
+export function classifyB2Refusal(code: string | null | undefined, message: string | null | undefined): "download_cap" | "permission" | "other" {
+  const blob = `${code ?? ""} ${message ?? ""}`.toLowerCase();
+  if (/cap|quota|download.?limit|bandwidth|too many download/.test(blob)) return "download_cap";
+  if (/accessdenied|unauthorized|forbidden|not authorized|permission/.test(blob)) return "permission";
+  return "other";
+}
+
+export type B2KeyScope = {
+  capabilities: string[];
+  bucket_name: string | null;
+  name_prefix: string | null;
+};
+
+/**
+ * Native B2 authorize_account: returns capability names and bucket limit only (#5674).
+ * Never returns the authorization token, account id, or API URLs.
+ */
+export async function diagnoseB2KeyScope(
+  env: B2Env,
+  fetchImpl: typeof fetch = fetch,
+): Promise<{ ok: true; scope: B2KeyScope } | { ok: false; error: string }> {
+  const e = (env ?? {}) as Record<string, unknown>;
+  const readKeyId = String(e.B2_READ_KEY_ID ?? "").trim();
+  const readAppKey = String(e.B2_READ_APP_KEY ?? "").trim();
+  const useRead = readKeyId.length > 0 && readAppKey.length > 0;
+  const keyId = useRead ? readKeyId : String(e.B2_KEY_ID ?? "").trim();
+  const appKey = useRead ? readAppKey : String(e.B2_APP_KEY ?? "").trim();
+  if (!keyId || !appKey) return { ok: false, error: "B2 key not configured" };
+  const basic = btoa(`${keyId}:${appKey}`);
+  let res: Response;
+  try {
+    res = await fetchImpl("https://api.backblazeb2.com/b2api/v2/b2_authorize_account", {
+      method: "GET",
+      headers: { Authorization: `Basic ${basic}` },
+    });
+  } catch {
+    return { ok: false, error: "B2 authorize unreachable" };
+  }
+  if (!res.ok) return { ok: false, error: "B2 authorize refused" };
+  let body: any;
+  try {
+    body = await res.json();
+  } catch {
+    return { ok: false, error: "B2 authorize response unreadable" };
+  }
+  const allowed = body?.allowed ?? {};
+  const capabilities = Array.isArray(allowed.capabilities)
+    ? allowed.capabilities.filter((c: unknown) => typeof c === "string").map((c: string) => c.slice(0, 64))
+    : [];
+  const bucketName = typeof allowed.bucketName === "string" ? allowed.bucketName.slice(0, 128) : null;
+  const namePrefix = typeof allowed.namePrefix === "string" ? allowed.namePrefix.slice(0, 256) : null;
+  return { ok: true, scope: { capabilities, bucket_name: bucketName, name_prefix: namePrefix } };
+}
+
 /**
  * Why signing is or is not active, as yes/no facts only (#5131). Never returns a key,
  * key id or secret. The region and the expected bucket name are not secrets.
