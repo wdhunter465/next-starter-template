@@ -1,0 +1,96 @@
+{
+  "schema": "social_audit_day/1",
+  "date": "2026-12-05",
+  "records": [
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-05-daily",
+      "platform": "x",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-05T10:00:00-05:00",
+      "text": "Have a question about Lou Gehrig or the club? Send it with the Ask a Question form on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "text_sha256": "477bbae5a958deddb8f317e222b4fc333c74f85da93ae9292487883fd0f0774d",
+      "photo": {
+        "photo_id": 859,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-05-daily",
+        "image_sha256": "c45b3d44ca254e3b33d3b59f850ab1ba9b6cdde3b79f9dfd8a9b5d63f4e5846a",
+        "image_bytes": 379403,
+        "width": 1024,
+        "height": 768,
+        "alt_text": "Black-and-white photo of four baseball players standing side by side in a ballpark. The two in the middle wear Yankees jerseys and the two on the ends wear jerseys with a large \"A\". The third player from the left holds a glove.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-05T15:04:04.833+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-05T15:04:04.833Z",
+          "by": "GitHub job \"Social Post to X\"",
+          "outcome": "ok",
+          "detail": "Buffer reports the post sent at 2026-12-05T15:04:08.206Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b1427e6a0f36ef161ea3fcf",
+        "url": null,
+        "created_at_utc": "2026-12-05T15:04:08.206Z",
+        "created_at_new_york": "2026-12-05T10:04:08-05:00"
+      },
+      "verified": {
+        "on": "2026-12-05",
+        "by": "GitHub job \"Social Post to X\"",
+        "method": "Buffer get_post after create_post"
+      }
+    },
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-05-daily",
+      "platform": "pinterest",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-05T10:00:00-05:00",
+      "text": "Have a question about Lou Gehrig or the club? Send it with the Ask a Question form on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "text_sha256": "477bbae5a958deddb8f317e222b4fc333c74f85da93ae9292487883fd0f0774d",
+      "photo": {
+        "photo_id": 859,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-05-daily",
+        "image_sha256": "c45b3d44ca254e3b33d3b59f850ab1ba9b6cdde3b79f9dfd8a9b5d63f4e5846a",
+        "image_bytes": 379403,
+        "width": 1024,
+        "height": 768,
+        "alt_text": "Black-and-white photo of four baseball players standing side by side in a ballpark. The two in the middle wear Yankees jerseys and the two on the ends wear jerseys with a large \"A\". The third player from the left holds a glove.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-05T15:04:09.331+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-05T15:04:09.331Z",
+          "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+          "outcome": "ok",
+          "detail": "Buffer reports the pin sent at 2026-12-05T15:04:11.469Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b1427e913cbf22499fbbe83",
+        "url": null,
+        "created_at_utc": "2026-12-05T15:04:11.469Z",
+        "created_at_new_york": "2026-12-05T10:04:11-05:00"
+      },
+      "verified": {
+        "on": "2026-12-05",
+        "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+        "method": "Buffer get_post after create_post"
+      }
+    }
+  ]
+}
