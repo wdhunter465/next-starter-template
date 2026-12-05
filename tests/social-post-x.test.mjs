@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { validateEvidenceRecord } from '../scripts/ops/social-evidence.mjs';
-import { buildCreatePostArgs, jpegSize, pngSize, recordLedger, run, selectXPosts } from '../scripts/ops/social-post-x.mjs';
+import { buildCreatePostArgs, jpegSize, ledgerStatusForReadBack, pngSize, recordLedger, run, selectXPosts } from '../scripts/ops/social-post-x.mjs';
 
 const real = JSON.parse(readFileSync('data/social-post-queue.json', 'utf8'));
 const T = (s) => Date.parse(s);
@@ -50,7 +50,13 @@ describe('X posting', () => {
 
   it('posts once, records the ledger, and a post already in the ledger is not sent again', async () => {
     const calls = [];
-    const client = { callTool: async (name, args) => (calls.push({ name, args }), { id: 'buf-1' }) };
+    const client = {
+      callTool: async (name, args) => {
+        calls.push({ name, args });
+        if (name === 'get_post') return { post: { id: 'buf-1', status: 'sent', sentAt: '2026-11-10T15:04:04.649Z' } };
+        return { id: 'buf-1' };
+      },
+    };
     const first = fakeSite();
     const r1 = await run({ ...env, APPLY: 'true', NOW: '2026-11-10T15:30:00Z' }, { fetch: first.fetchImpl, client });
     expect(r1.posted).toEqual([{ id: '2026-11-10-daily', platform_post_id: 'buf-1' }]);
@@ -59,7 +65,7 @@ describe('X posting', () => {
     const second = fakeSite({ '2026-11-10-daily': [{ platform: 'x', status: 'posted' }] });
     const r2 = await run({ ...env, APPLY: 'true', NOW: '2026-11-10T15:45:00Z' }, { fetch: second.fetchImpl, client });
     expect(r2.skipped[0].reason).toBe('already posted');
-    expect(calls).toHaveLength(1);
+    expect(calls.filter((c) => c.name === 'create_post')).toHaveLength(1);
   });
 
   it('records a failed row and reports the failure when Buffer errors', async () => {
@@ -181,8 +187,39 @@ describe('X same-day evidence capture (#5202)', () => {
     const s = site();
     const report = await runApply(dir, { fetch: s.fetchImpl, client: buffer({ statuses: ['error'] }) });
     expect(report.failed).toEqual([{ id: POST_ID, step: 'buffer-send', error: 'Rejected by X' }]);
+    expect(s.writes[0]).toMatchObject({ post_id: POST_ID, platform: 'x', status: 'failed' });
     expect(readDay(dir).records[0]).toMatchObject({ status: 'failed' });
     rmSync(dir, { recursive: true });
+  });
+
+  it('#5318: Buffer error read-back leaves ledger failed so the next tick retries once', async () => {
+    expect(ledgerStatusForReadBack({ status: 'error', error: 'Rejected by X' })).toBe('failed');
+    expect(ledgerStatusForReadBack({ status: 'sent', sentAt: '2026-11-10T15:04:04.649Z' })).toBe('posted');
+    expect(ledgerStatusForReadBack({ status: 'sending' })).toBe('posted');
+
+    const client = buffer({ statuses: ['error'] });
+    const first = site();
+    const r1 = await run({ ...env, APPLY: 'true', NOW: '2026-11-10T15:30:00Z' }, { fetch: first.fetchImpl, client, sleep });
+    expect(first.writes[0]).toMatchObject({ status: 'failed', platform: 'x' });
+    expect(r1.posted).toEqual([]);
+    expect(client.calls.filter((c) => c === 'create_post')).toHaveLength(1);
+
+    const retry = site({ [POST_ID]: [{ platform: 'x', status: 'failed' }] });
+    const r2 = await run({ ...env, APPLY: 'true', NOW: '2026-11-10T15:45:00Z' }, { fetch: retry.fetchImpl, client: buffer(), sleep });
+    expect(retry.writes[0]).toMatchObject({ status: 'posted', platform: 'x' });
+    expect(r2.posted).toEqual([{ id: POST_ID, platform_post_id: BUF }]);
+  });
+
+  it('#5318: still-sending read-back records posted (no second create_post)', async () => {
+    const client = buffer({ statuses: ['sending', 'sending', 'sending', 'sending', 'sending'] });
+    const s = site();
+    const report = await run({ ...env, APPLY: 'true', NOW: '2026-11-10T15:30:00Z' }, { fetch: s.fetchImpl, client, sleep });
+    expect(s.writes[0]).toMatchObject({ status: 'posted' });
+    expect(report.posted).toHaveLength(1);
+
+    const again = site({ [POST_ID]: [{ platform: 'x', status: 'posted' }] });
+    await run({ ...env, APPLY: 'true', NOW: '2026-11-10T15:45:00Z' }, { fetch: again.fetchImpl, client, sleep });
+    expect(client.calls.filter((c) => c === 'create_post')).toHaveLength(1);
   });
 
   it('records handed_off when Buffer is still sending, and the next tick confirms it as version 2', async () => {

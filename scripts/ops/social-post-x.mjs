@@ -3,7 +3,9 @@
  * social-post-x.mjs (#5157, design #5143)
  *
  * Posts the due, approved posts of the reviewed queue to X through Buffer, once each.
- * Order for each post: check the ledger, create the Buffer post, record the ledger row.
+ * Order for each post: check the ledger, create the Buffer post, read Buffer back, then
+ * record the ledger row from that read-back (#5318). A Buffer `error` → ledger `failed`
+ * (retryable). Confirmed send or still-sending/unknown → ledger `posted` (no second create).
  * A post already 'posted' in the ledger is never sent again. Posts earlier than the queue's
  * automation_starts_at are left to the manual process. Dry run unless APPLY=true.
  *
@@ -169,6 +171,11 @@ export function evidenceStatusFor(node) {
   if (node?.status === 'sent' && node?.sentAt) return 'confirmed';
   if (node?.status === 'error') return 'failed';
   return 'handed_off';
+}
+
+/** Ledger row from a Buffer read-back (#5318). Only a Buffer error is retryable (`failed`). */
+export function ledgerStatusForReadBack(node) {
+  return evidenceStatusFor(node) === 'failed' ? 'failed' : 'posted';
 }
 
 /** Due posts for X that automation owns: approved, on X, time arrived, inside the window, after the start date. */
@@ -360,6 +367,7 @@ export async function run(env = process.env, deps = {}) {
       continue;
     }
     let created = null;
+    let readBack = { node: {}, note: undefined };
     try {
       await getClient();
       const result = await client.callTool('create_post', buildReelCreatePostArgs(reel, channelId, baseUrl));
@@ -367,13 +375,31 @@ export async function run(env = process.env, deps = {}) {
       if (rejected) throw new Error(`Buffer rejected the video: ${describeBufferError(rejected)}`);
       const platformPostId = String(findFirst(result, 'id') ?? '').slice(0, 200) || null;
       created = { platformPostId };
-      const recorded = await recordLedger(fetchImpl, baseUrl, token, { post_id: reel.id, platform: 'x', status: 'posted', platform_post_id: platformPostId });
+      if (platformPostId) {
+        try {
+          readBack.node = await readBackBufferPost(client, platformPostId, { sleep: deps.sleep });
+        } catch (readError) {
+          readBack.note = `Buffer read-back failed: ${String(readError?.message ?? readError).slice(0, 200)}`;
+        }
+      } else {
+        readBack.note = 'Buffer did not return a post id.';
+      }
+      const ledgerStatus = ledgerStatusForReadBack(readBack.node);
+      const recorded = await recordLedger(fetchImpl, baseUrl, token, {
+        post_id: reel.id,
+        platform: 'x',
+        status: ledgerStatus,
+        platform_post_id: platformPostId,
+        ...(ledgerStatus === 'failed' ? { error: describeBufferError(readBack.node?.error) || readBack.note || 'Buffer read-back error' } : {}),
+      });
       if (![200, 201, 409].includes(recorded.status)) {
         report.failed.push({ id: reel.id, step: 'ledger-write-after-post', status: recorded.status, platform_post_id: platformPostId });
-      } else {
+      } else if (ledgerStatus === 'posted') {
         report.posted.push({ id: reel.id, platform_post_id: platformPostId, kind: 'video' });
+        suppress();
+      } else {
+        report.failed.push({ id: reel.id, step: 'buffer-send', error: describeBufferError(readBack.node?.error) || readBack.note || 'Buffer read-back error' });
       }
-      suppress();
     } catch (error) {
       const message = String(error?.message ?? error).slice(0, 400);
       await recordLedger(fetchImpl, baseUrl, token, { post_id: reel.id, platform: 'x', status: 'failed', error: message });
@@ -382,18 +408,7 @@ export async function run(env = process.env, deps = {}) {
     }
     if (auditDir && created) {
       try {
-        let node = {};
-        let note;
-        if (created.platformPostId) {
-          try {
-            node = await readBackBufferPost(client, created.platformPostId, { sleep: deps.sleep });
-          } catch (readError) {
-            note = `Buffer read-back failed: ${String(readError?.message ?? readError).slice(0, 200)}`;
-          }
-        } else {
-          note = 'Buffer did not return a post id.';
-        }
-        await captureEvidence(post, created.platformPostId, node, undefined, note, true, true);
+        await captureEvidence(post, created.platformPostId, readBack.node, undefined, readBack.note, true, true);
       } catch (auditError) {
         report.failed.push({ id: reel.id, step: 'audit-write', error: String(auditError?.message ?? auditError).slice(0, 300) });
       }
@@ -437,21 +452,35 @@ export async function run(env = process.env, deps = {}) {
       continue;
     }
     let created = null;
+    let readBack = { node: {}, note: undefined };
     try {
       await getClient();
       const result = await client.callTool('create_post', buildCreatePostArgs(post, channelId, baseUrl));
       const platformPostId = String(findFirst(result, 'id') ?? '').slice(0, 200) || null;
       created = { platformPostId };
+      if (platformPostId) {
+        try {
+          readBack.node = await readBackBufferPost(client, platformPostId, { sleep: deps.sleep });
+        } catch (readError) {
+          readBack.note = `Buffer read-back failed: ${String(readError?.message ?? readError).slice(0, 200)}`;
+        }
+      } else {
+        readBack.note = 'Buffer did not return a post id.';
+      }
+      const ledgerStatus = ledgerStatusForReadBack(readBack.node);
       const recorded = await recordLedger(fetchImpl, baseUrl, token, {
         post_id: post.id,
         platform: 'x',
-        status: 'posted',
+        status: ledgerStatus,
         platform_post_id: platformPostId,
+        ...(ledgerStatus === 'failed' ? { error: describeBufferError(readBack.node?.error) || readBack.note || 'Buffer read-back error' } : {}),
       });
       if (![200, 201, 409].includes(recorded.status)) {
         report.failed.push({ id: post.id, step: 'ledger-write-after-post', status: recorded.status, platform_post_id: platformPostId });
-      } else {
+      } else if (ledgerStatus === 'posted') {
         report.posted.push({ id: post.id, platform_post_id: platformPostId });
+      } else {
+        report.failed.push({ id: post.id, step: 'buffer-send', error: describeBufferError(readBack.node?.error) || readBack.note || 'Buffer read-back error' });
       }
     } catch (error) {
       const message = String(error?.message ?? error).slice(0, 400);
@@ -467,18 +496,9 @@ export async function run(env = process.env, deps = {}) {
     }
     if (auditDir && created) {
       try {
-        let node = {};
-        let note;
-        if (created.platformPostId) {
-          try {
-            node = await readBackBufferPost(client, created.platformPostId, { sleep: deps.sleep });
-          } catch (readError) {
-            note = `Buffer read-back failed: ${String(readError?.message ?? readError).slice(0, 200)}`;
-          }
-        } else {
-          note = 'Buffer did not return a post id.';
-        }
-        await captureEvidence(post, created.platformPostId, node, undefined, note);
+        // reportFailure false when ledger already recorded buffer-send failure above
+        const alreadyFailed = ledgerStatusForReadBack(readBack.node) === 'failed';
+        await captureEvidence(post, created.platformPostId, readBack.node, undefined, readBack.note, !alreadyFailed);
       } catch (auditError) {
         report.failed.push({ id: post.id, step: 'audit-write', error: String(auditError?.message ?? auditError).slice(0, 300) });
       }
