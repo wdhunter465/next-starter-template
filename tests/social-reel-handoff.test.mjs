@@ -163,7 +163,18 @@ describe('reel readiness', () => {
 });
 
 describe('reel video on X', () => {
-  const okClient = (calls) => ({ callTool: async (name, args) => (calls.push({ name, args }), { id: `buf-${calls.length}` }) });
+  // #5318: sendX reads Buffer back via get_post after create_post. Tests inject a no-op sleep
+  // and treat get_post as an immediate `sent` (or pass through create errors) so call counts
+  // stay about create_post only where the assertion cares about assets.
+  const sleep = async () => {};
+  const createCalls = (calls) => calls.filter((c) => (c.name ?? 'create_post') === 'create_post' || c.assets);
+  const okClient = (calls) => ({
+    callTool: async (name, args) => {
+      if (name === 'get_post') return { status: 'sent', id: args.postId };
+      calls.push({ name, args });
+      return { id: `buf-${calls.length}` };
+    },
+  });
 
   it('builds a Buffer post with the video asset and the caption', () => {
     const args = buildReelCreatePostArgs(reel(), 'c1', BASE);
@@ -174,7 +185,7 @@ describe('reel video on X', () => {
   it('sends the video, records <reel id> posted on x, and skips the photo under replace (never both)', async () => {
     const calls = [];
     const w = world();
-    const r = await sendX(xEnv, { fetch: w.fetchImpl, queue, client: okClient(calls), reelQueue: { reels: [reel()] } });
+    const r = await sendX(xEnv, { fetch: w.fetchImpl, queue, client: okClient(calls), sleep, reelQueue: { reels: [reel()] } });
     expect(r.failed).toEqual([]);
     expect(calls).toHaveLength(1);
     expect(calls[0].args.assets[0]).toHaveProperty('video');
@@ -185,39 +196,52 @@ describe('reel video on X', () => {
   it('under also, sends the video and the photo', async () => {
     const calls = [];
     const w = world();
-    await sendX(xEnv, { fetch: w.fetchImpl, queue, client: okClient(calls), reelQueue: { reels: [reel({ photo_post: 'also' })] } });
+    await sendX(xEnv, { fetch: w.fetchImpl, queue, client: okClient(calls), sleep, reelQueue: { reels: [reel({ photo_post: 'also' })] } });
     expect(calls.map((c) => Object.keys(c.args.assets[0])[0])).toEqual(['video', 'image']);
   });
 
   it('when Buffer rejects the video the photo goes out in the same pass (never neither)', async () => {
     const calls = [];
-    const client = { callTool: async (name, args) => { calls.push(args); if (args.assets[0].video) throw new Error('video too long'); return { id: 'buf-photo' }; } };
+    const client = {
+      callTool: async (name, args) => {
+        if (name === 'get_post') return { status: 'sent', id: args.postId };
+        calls.push(args);
+        if (args.assets[0].video) throw new Error('video too long');
+        return { id: 'buf-photo' };
+      },
+    };
     const w = world();
-    const r = await sendX(xEnv, { fetch: w.fetchImpl, queue, client, reelQueue: { reels: [reel()] } });
-    expect(calls.map((a) => Object.keys(a.assets[0])[0])).toEqual(['video', 'image']);
+    const r = await sendX(xEnv, { fetch: w.fetchImpl, queue, client, sleep, reelQueue: { reels: [reel()] } });
+    expect(createCalls(calls).map((a) => Object.keys(a.assets[0])[0])).toEqual(['video', 'image']);
     expect(r.failed).toEqual([]);
     expect(w.ledger.map((l) => [l.post_id, l.status])).toEqual([['2026-12-10-reel', 'failed'], [THURSDAY_PHOTO, 'posted']]);
   });
 
   it('a result carrying an error counts as a rejection', async () => {
     const calls = [];
-    const client = { callTool: async (name, args) => (calls.push(args), args.assets[0].video ? { error: { message: 'bad video' } } : { id: 'buf-photo' }) };
+    const client = {
+      callTool: async (name, args) => {
+        if (name === 'get_post') return { status: 'sent', id: args.postId };
+        calls.push(args);
+        return args.assets[0].video ? { error: { message: 'bad video' } } : { id: 'buf-photo' };
+      },
+    };
     const w = world();
-    await sendX(xEnv, { fetch: w.fetchImpl, queue, client, reelQueue: { reels: [reel()] } });
-    expect(calls).toHaveLength(2);
+    await sendX(xEnv, { fetch: w.fetchImpl, queue, client, sleep, reelQueue: { reels: [reel()] } });
+    expect(createCalls(calls)).toHaveLength(2);
   });
 
   it('with no MP4 only the photo is sent', async () => {
     const calls = [];
     const w = world({ mp4: false });
-    await sendX(xEnv, { fetch: w.fetchImpl, queue, client: okClient(calls), reelQueue: { reels: [reel()] } });
+    await sendX(xEnv, { fetch: w.fetchImpl, queue, client: okClient(calls), sleep, reelQueue: { reels: [reel()] } });
     expect(calls.map((c) => Object.keys(c.args.assets[0])[0])).toEqual(['image']);
   });
 
   it('a rerun sends nothing twice: video already posted, photo stays replaced', async () => {
     const calls = [];
     const w = world({ rows: { '2026-12-10-reel': [{ platform: 'x', status: 'posted' }] } });
-    const r = await sendX(xEnv, { fetch: w.fetchImpl, queue, client: okClient(calls), reelQueue: { reels: [reel()] } });
+    const r = await sendX(xEnv, { fetch: w.fetchImpl, queue, client: okClient(calls), sleep, reelQueue: { reels: [reel()] } });
     expect(calls).toEqual([]);
     expect(r.skipped.map((s) => s.reason)).toEqual(['already posted', 'replaced by the reel']);
   });
@@ -225,7 +249,7 @@ describe('reel video on X', () => {
   it('after a photo fallback, a rerun does not send the video as well (never both)', async () => {
     const calls = [];
     const w = world({ rows: { '2026-12-10-reel': [{ platform: 'x', status: 'failed' }], [THURSDAY_PHOTO]: [{ platform: 'x', status: 'posted' }] } });
-    const r = await sendX(xEnv, { fetch: w.fetchImpl, queue, client: okClient(calls), reelQueue: { reels: [reel()] } });
+    const r = await sendX(xEnv, { fetch: w.fetchImpl, queue, client: okClient(calls), sleep, reelQueue: { reels: [reel()] } });
     expect(calls).toEqual([]);
     expect(r.skipped.map((s) => s.reason)).toContain('photo fallback already sent');
   });
