@@ -124,34 +124,35 @@ describe('signB2UrlsDeep (#5131)', () => {
   });
 });
 
-describe('endpoints return signed image links (#5131)', () => {
+describe('photo endpoints return same-origin addresses (#5686, was signed links in #5131)', () => {
   const row = { id: 9, url: stored, is_memorabilia: 0, description: '', created_at: '2026-11-08' };
   const db = { prepare: () => ({ bind: () => ({ all: async () => ({ results: [row] }), first: async () => row }) }) };
   const request = new Request('https://www.lougehrigfanclub.com/api/photos/list?limit=1');
 
-  it('/api/photos/list signs the stored address', async () => {
+  it('/api/photos/list returns /api/photo-media/<id>, never a B2 address', async () => {
     const { onRequestGet } = await import('../functions/api/photos/list');
     const res = await onRequestGet({ env: { ...env, DB: db }, request });
     const body = (await res.json()) as { items: Array<{ url: string }> };
     expect(res.status).toBe(200);
-    expect(body.items[0].url).toContain('X-Amz-Signature=');
-    expect(body.items[0].url.startsWith(stored)).toBe(true);
+    expect(body.items[0].url).toBe('/api/photo-media/9');
+    expect(JSON.stringify(body)).not.toContain('backblazeb2');
   });
 
-  it('/api/photos/get signs the stored address', async () => {
+  it('/api/photos/get returns /api/photo-media/<id>, never a B2 address', async () => {
     const { onRequestGet } = await import('../functions/api/photos/get');
     const res = await onRequestGet({
       env: { ...env, DB: db },
       request: new Request('https://www.lougehrigfanclub.com/api/photos/get?id=9'),
     });
     const body = (await res.json()) as { item: { url: string } };
-    expect(body.item.url).toContain('X-Amz-Signature=');
+    expect(body.item.url).toBe('/api/photo-media/9');
+    expect(JSON.stringify(body)).not.toContain('backblazeb2');
   });
 
-  it('/api/photos/list still returns the plain address when B2 secrets are absent', async () => {
+  it('/api/photos/list returns the same-origin address when B2 secrets are absent too', async () => {
     const { onRequestGet } = await import('../functions/api/photos/list');
     const res = await onRequestGet({ env: { DB: db }, request });
     const body = (await res.json()) as { items: Array<{ url: string }> };
-    expect(body.items[0].url).toBe(stored);
+    expect(body.items[0].url).toBe('/api/photo-media/9');
   });
 });

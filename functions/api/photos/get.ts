@@ -1,5 +1,5 @@
 import { normalizePhotoUrl } from "../../_lib/photo-url";
-import { signB2UrlsDeep } from "../../_lib/b2-presign";
+import { photoMediaUrl } from "../../_lib/photo-media-url";
 import { rightsClearedClause } from "../../_lib/rights-hold";
 
 export const onRequestGet = async (context: any): Promise<Response> => {
@@ -32,10 +32,10 @@ export const onRequestGet = async (context: any): Promise<Response> => {
 
     const item = {
       ...row,
-      url: normalizePhotoUrl({ rawUrl: row.url, request, publicB2BaseUrl: env.PUBLIC_B2_BASE_URL }),
+      url: photoMediaUrl(row.id) ?? normalizePhotoUrl({ rawUrl: row.url, request, publicB2BaseUrl: env.PUBLIC_B2_BASE_URL }),
     };
 
-    const body = await signB2UrlsDeep(env, { ok: true, item });
+    const body = { ok: true, item };
     return new Response(JSON.stringify(body, null, 2), {
       status: 200,
       headers: { "Content-Type": "application/json" },

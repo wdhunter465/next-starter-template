@@ -324,7 +324,7 @@ describe('public photos read contract', () => {
     };
   }
 
-  it('returns normalized photo URLs from the list endpoint', async () => {
+  it('returns same-origin photo addresses from the list endpoint (#5686)', async () => {
     const response = await photosListGet({
       request: new Request('https://www.lougehrigfanclub.com/api/photos/list?limit=10'),
       env: {
@@ -346,7 +346,7 @@ describe('public photos read contract', () => {
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({
       ok: true,
-      items: [{ id: 1, url: 'https://cdn.example.com/lgfc/photos/lou.jpg' }],
+      items: [{ id: 1, url: '/api/photo-media/1' }], // #5686: same-origin through Cloudflare
     });
   });
 
@@ -364,7 +364,7 @@ describe('public photos read contract', () => {
     });
   });
 
-  it('returns a normalized photo from the get endpoint', async () => {
+  it('returns a photo with a same-origin address from the get endpoint (#5686)', async () => {
     const response = await photosGet({
       request: new Request('https://www.lougehrigfanclub.com/api/photos/get?id=2'),
       env: {
@@ -387,7 +387,7 @@ describe('public photos read contract', () => {
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({
       ok: true,
-      item: { id: 2, url: 'https://cdn.example.com/lgfc/photos/eleanor.jpg' },
+      item: { id: 2, url: '/api/photo-media/2' },
     });
   });
 });
