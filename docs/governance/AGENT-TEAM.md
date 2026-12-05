@@ -5,8 +5,8 @@ Authority Level: Domain Policy
 Owns: Durable LGFC agent roles, recognized agent products, current member mapping, role work-selection order, approval authority, protected stops, and role-transition state
 Does Not Own: PMO lifecycle/stage semantics, detailed queue-label implementation, delivery-profile mechanics, CI implementation, or Production recovery procedure
 Canonical Reference: /docs/governance/REPOSITORY-AUTHORITY.md
-Related Issues: #5419, #3240, #3629, #3693, #3825, #4074, #4134, #4165, #4173, #4174, #4399, #4447, #4449, #4982, #5221, #5324, #5370, #5391, #5392
-Last Reviewed: 2026-11-21
+Related Issues: #5419, #3240, #3629, #3693, #3825, #4074, #4134, #4165, #4173, #4174, #4399, #4447, #4449, #4982, #5221, #5324, #5370, #5391, #5392, #5696
+Last Reviewed: 2026-12-05
 ---
 
 # Agent Team
@@ -145,7 +145,7 @@ Documentation maintenance responsibilities:
 
 - keep in-scope documents accurate against the repository as built: design documents, diagrams, testing documentation, how-to guides and operational support documentation;
 - fix stale cross-references, broken links and references to retired roles or tools, and keep document headers and DIATAXIS folder placement valid;
-- move legacy-framework documents into the DIATAXIS structure, archiving rather than deleting, with links fixed, as part of reaching DIATAXIS before the end of 2026;
+- move legacy-framework documents into the DIATAXIS structure, archiving rather than deleting, with links fixed, as part of completing the DIATAXIS migration and the full archival of all retired legacy folders by 2027-09-01; the work resumes on 2027-03-01 (Product Authority, 2026-12-05; hold recorded on #4856, 2026-11-07);
 - propose each change on its source Issue, obtain the verifying agent's recorded agreement, and only then open a pull request.
 
 Documentation maintenance never does the following:
