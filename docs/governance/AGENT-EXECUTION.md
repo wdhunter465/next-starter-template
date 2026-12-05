@@ -5,8 +5,8 @@ Authority Level: Domain Policy
 Owns: Shared execution rules, enforcement model, PR discipline, stop conditions, shared product-startup framework
 Does Not Own: Design authority, platform configuration, tracker content, role mapping
 Canonical Reference: /docs/governance/REPOSITORY-AUTHORITY.md
-Related Issues: #3055, #3113, #3117, #3134, #3138, #3142, #3145, #3188, #3605, #3611, #3693, #3755, #3756, #3774, #4074, #4099, #4131, #4165, #4198, #4314, #4596, #4715, #4716, #4719, #4819, #4982, #4994, #5002, #5004, #5006, #5012, #5029, #5584
-Last Reviewed: 2026-12-02
+Related Issues: #3055, #3113, #3117, #3134, #3138, #3142, #3145, #3188, #3605, #3611, #3693, #3755, #3756, #3774, #4074, #4099, #4131, #4165, #4198, #4314, #4596, #4715, #4716, #4719, #4819, #4982, #4994, #5002, #5004, #5006, #5012, #5029, #5584, #5698
+Last Reviewed: 2026-12-05
 ---
 
 This document is the canonical shared execution law. It moved here from `docs/ops/ai/CORE-RULES.md` under #4198. The old path is a compatibility pointer and is not a second policy.
@@ -530,6 +530,18 @@ A working session has three phases, in this order. This section is the only stat
    - when assigned work is resolved, closed, or at a stop point (a PR waiting on review, a `wait:*` state, or a HOLD), it continues down the queue order, including the unassigned Issues it takes ownership of (Assigned-queue continuation). Queue-state labels are defined in `docs/governance/WORK-QUEUES-AND-COLLABORATION.md`;
    - **the Operations interrupt is always on** from the end of startup and takes precedence over all other work because Production services are expected to be affected;
    - the run ends only when no eligible assigned or unassigned work remains, Product Authority says stop, or a protected stop or evidence-specific `HOLD` covers what is left. A protected stop blocks that one action, not the rest of the queue.
+
+## Daily turnover and work streams (#5698)
+
+Product Authority directed this on 2026-12-05. It adds to the session lifecycle above and does not replace it.
+
+1. **Daily turnover.** Each morning Product Authority starts a new session for each agent and closes all prior sessions. Before a session closes, its agent posts a turnover session summary: what was completed, what is in flight with Issue and PR numbers, what is blocked and why, and the next step. The new session reads the latest summary during startup and continues without waiting for a new topic.
+2. **Three work streams.** Every open Issue carries exactly one of `stream:immediate`, `stream:blocked` or `stream:postponed`.
+   - `stream:immediate`: active implementation. Cursor works these (with `agent:cursor` and `handoff:ready`) in the priority order Claude Code records on the worklist Issue. Cursor works at Claude Code's direction and asks Claude Code about scope. Operations interrupts still come first.
+   - `stream:blocked`: waiting on a decision, dependency, review or hold. Each carries one blocker label (`wait:product`, `wait:dependency`, `wait:review` or `status:hold`).
+   - `stream:postponed`: deferred and not tied to the 2027-01-01 website launch or the 2027-02-01 fundraiser. Also carries `post-launch`.
+3. **Daily blocked review.** Claude Code and Product Authority review the blocked stream every day, in a list Claude Code prioritizes by how soon each Issue should enter the immediate worklist (launch date impact first, then days waiting). For each Issue the outcome is one of: unblocked and moved to `stream:immediate` with its place in the order; kept blocked with the blocker, the resumption event or date, and a revised due date; or moved to `stream:postponed` with the reason. Claude Code records each outcome on the Issue.
+4. **Moving between streams.** Claude Code changes stream labels. Cursor comments on the Issue with the exact decision it needs, and Claude Code moves the Issue to `stream:blocked`.
 
 ## Continuous parent-level execution (#3055 / #3145)
 
