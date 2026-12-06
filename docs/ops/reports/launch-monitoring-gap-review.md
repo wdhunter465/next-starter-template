@@ -6,7 +6,7 @@ Owns: The 2027 launch monitoring review: website capabilities against repository
 Does Not Own: Workflow changes, alert thresholds, Production authorization, or the closing changes for any gap
 Canonical Reference: /docs/governance/OPERATIONS-AND-RECOVERY.md
 Related Issues: #4657, #4439, #4468, #4444, #4414, #5704
-Last Reviewed: 2026-12-05
+Last Reviewed: 2026-12-06
 ---
 
 # Launch monitoring gap review
@@ -41,10 +41,10 @@ First slice of #4657 (Claude Code, 2026-12-05, at Product Authority's direction)
 | Rank | Gap | Why it matters before 2027-01-01 | Proposed closing change | Owner role |
 | --- | --- | --- | --- | --- |
 | 1 | **Daily post gap detection.** Missing daily post Issues on 12-03 went to a missed public post. No check says "a post Issue exists for today" before the heartbeat window | Public posts are the launch's main visible activity | Root cause under #5704; add a check that today's `social-post` Issues exist by 15:30 UTC and that Facebook and Instagram posts follow | Operations |
-| 2 | **Zapier health is invisible.** The Zaps' `last_run` field is stale, the connector's default Facebook and Instagram connections are gone, and no Pinterest Zap exists although the checklist expects three | A failed Meta token stops posting with nothing in the repository to see | Add a Facebook and Instagram "post exists within 30 minutes" read to the heartbeat, replacing reliance on Zapier status; reconcile the Zap list with the checklist in #5586 | Operations, then PMO |
+| 2 | **Zapier health is invisible.** The Zaps' `last_run` field is stale, the connector's default Facebook and Instagram connections were gone (saved again 2026-12-06), and the checklist still expects three Zaps although Zapier now carries two (Facebook Page, Instagram) and Buffer carries two (X, Pinterest) | A failed Meta token stops posting with nothing in the repository to see | Add a Facebook and Instagram "post exists within 30 minutes" read to the heartbeat, replacing reliance on Zapier status; reconcile the Zap list with the checklist in #5586 | Operations, then PMO |
 | 3 | **Fundraiser page and Givebutter.** Publish date 2027-02-01; no monitoring of campaign status, widget or donate page | A broken donate path during the fundraiser window costs money and trust | Add a public-page probe for the campaign and widget URLs once published; add API checks when the key arrives | Engineering |
 | 4 | **Email delivery.** Join, verify and welcome emails not confirmed as tested end to end | Members who never receive a verify email silently fail to join | Confirm what the synthetic sign-in covers; if email is not covered, add a test-mailbox check | Engineering |
-| 5 | **B2 download cap.** B2 daily cap and the 3x allowance are not monitored; #5686 and #5687 reduce the risk but add no alert | A capped bucket takes down photos site-wide | Add a daily cap-usage read to the B2 smoke test and alert at 70 percent | Operations |
+| 5 | **B2 download cap.** B2 daily cap and the 3x allowance are not monitored; #5686 and #5687 reduce the risk but add no alert | A capped bucket takes down photos site-wide | Add a daily cap-usage read to the B2 smoke test and alert at 70 percent. **Status 2026-12-06:** PR #5730 (#5704) adds this check and waits for Product Authority | Operations |
 | 6 | **Admin area probe.** No check that the admin dashboard loads | Admin tasks fail unnoticed | Add an authenticated admin probe using the existing synthetic account | Engineering |
 | 7 | **Analytics and traffic.** No monitoring of traffic anomalies | Lower urgency; useful in the fundraiser window | Decide whether the club wants it; defer if not | Product Authority |
 
@@ -60,3 +60,5 @@ First slice of #4657 (Claude Code, 2026-12-05, at Product Authority's direction)
 ## 4. Next steps
 
 Gap-closing changes are separate Issues, one pull request each, in the order above. Gaps 1 and 2 are covered by #5704. Workflow changes need Product Authority approval and independent review (#4657).
+
+Status 2026-12-06: the Zapier connection gap is closed for Facebook and Instagram; the weekly social performance history (#5721) records weekly post counts and engagement where the source gives them, but is not a failure alert, so gap 2's heartbeat read is still open.
