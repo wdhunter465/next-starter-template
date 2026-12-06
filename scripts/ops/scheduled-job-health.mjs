@@ -27,6 +27,7 @@ export const JOBS = [
   { file: 'snapshot.yml', maxAgeHours: 30 },
   { file: 'b2-d1-daily-sync.yml', maxAgeHours: 30 },
   { file: 'b2-s3-smoke-test.yml', maxAgeHours: 30 },
+  { file: 'ops-b2-cap-usage-check.yml', maxAgeHours: 20 },
   { file: 'ops-assess.yml', maxAgeHours: 30 },
   { file: 'ops-design-compliance-audit.yml', maxAgeHours: 30 },
   { file: 'ops-post-merge-self-healing.yml', maxAgeHours: 30 },
