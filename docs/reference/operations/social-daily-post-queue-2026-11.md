@@ -17,7 +17,7 @@ Holds the next daily posts, written and checked ahead of time, so a post does no
 
 ## How a post goes out
 
-Send at **10:00 AM America/New_York** on its date, to X (Buffer), the Facebook Page "Lou Gehrig Fan Club", Instagram and the Pinterest board "lougehrigfanclub", under the standing authorization of 2026-11-04. The photo address from `/api/photos/list` is a signed link that expires after one hour, so fetch it immediately before posting. Post the same text on every platform. Instagram and Pinterest take the photo only; do not post to the other Page on the same Meta login.
+Send at **10:00 AM America/New_York** on its date, to X and the Pinterest board "lougehrigfanclub" (both through Buffer), the Facebook Page "Lou Gehrig Fan Club" and Instagram (both through Zapier), under the standing authorization of 2026-11-04. The photo address from `/api/photos/list` is a signed link that expires after one hour, so fetch it immediately before posting. Post the same text on every platform. Instagram and Pinterest take the photo only; do not post to the other Page on the same Meta login.
 
 Footer (until 2026-11-30; it changes from 2026-12-01, see #2093): the last two lines of every text are `Explore his story with the Lou Gehrig Fan Club:` and `https://lougehrigfanclub.com`.
 
@@ -50,4 +50,4 @@ Footer (until 2026-11-30; it changes from 2026-12-01, see #2093): the last two l
 - **Photo supply (updated 2026-11-12):** Product Authority allowed the five cleared photos to repeat with new text, so 2026-11-13 to 2026-11-30 are queued as website-launch posts in `data/social-post-queue.json` (messaging calendar in `data/social-messaging-calendar.json`). The posts from 2026-12-01 wait for the new footer wording (#2093). The earlier note follows: after 2026-11-12 the only unused public rights-cleared photo is 862 (Gehrig and Ruth in "Larrupin' Lous" and "Bustin' Babes" jerseys, same tour as 2026-11-09, so held for a different topic). Photo 856 is flagged as a near-duplicate and held. More days need more cleared photos (#4791, #4794) or Product Authority relaxing the never-reuse rule after a set number of days.
 - **Instagram:** photo 864 is taller than Instagram's 4:5 limit. The posting job pads it to 1080x1350; nothing is cropped (#5196).
 - **Facebook size limit:** a photo must be under 4 MB; photo 864 is about 3.2 MB.
-- **Zapier cost:** each day uses 3 of the 100 free monthly tasks (Facebook Page, Instagram, Pinterest); X goes through Buffer.
+- **Zapier cost:** each day uses 2 of the 100 free monthly tasks (Facebook Page, Instagram); X and Pinterest go through Buffer.
