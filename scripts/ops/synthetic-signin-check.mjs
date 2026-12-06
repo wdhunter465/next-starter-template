@@ -116,6 +116,21 @@ const fail = (name, detail) => ({ name, status: 'fail', detail });
 const skip = (name, detail) => ({ name, status: 'skipped', detail });
 const warn = (name, detail) => ({ name, status: 'warn', detail });
 
+/**
+ * Stable, non-secret suffix for a failed /api/login response.
+ * Prefers an explicit `code`. Otherwise maps known public error strings so ops
+ * can tell "row missing" (404 email_not_found) from other refusals without
+ * printing the test address.
+ */
+export function signInFailureSuffix(data) {
+  if (data?.code) return ` (${data.code})`;
+  const error = String(data?.error ?? '').trim().toLowerCase();
+  if (error === 'email not found.') return ' (email_not_found)';
+  if (error.includes('too many failed attempts')) return ' (rate_limited)';
+  if (error.includes('verify your email')) return ' (email_not_verified)';
+  return '';
+}
+
 async function guarded(name, fn) {
   try {
     return await fn();
@@ -141,7 +156,7 @@ export async function runChecks({ baseUrl, memberEmail, adminEmail, memberOnly =
     const name = `${label}_sign_in`;
     const result = await guarded(name, async () => {
       const r = await request(fetchFn, at('/api/login'), { method: 'POST', json: { email } });
-      if (r.status !== 200 || r.data?.ok !== true) return fail(name, `sign-in answered ${r.status}${r.data?.code ? ` (${r.data.code})` : ''}`);
+      if (r.status !== 200 || r.data?.ok !== true) return fail(name, `sign-in answered ${r.status}${signInFailureSuffix(r.data)}`);
       const session = sessionFromSetCookie(r.setCookie);
       if (!session) return fail(name, 'sign-in succeeded but set no session cookie');
       return { ...pass(name, 'signed in, session cookie set'), session };
