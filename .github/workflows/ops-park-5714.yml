@@ -1,0 +1,35 @@
+name: OPS — Park #5714 wait:review for scaffold PR
+
+on:
+  push:
+    branches: [cursor/ops-park-5714-826d]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  park:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner, repo = context.repo.repo;
+            await github.rest.issues.addLabels({
+              owner, repo, issue_number: 5714, labels: ['wait:review'],
+            });
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: 5714,
+              body: [
+                '## QUEUE NOTE',
+                '',
+                'Cursor, 2026-12-06.',
+                '',
+                'Scaffold PR https://github.com/wdhunter465/next-starter-template/pull/5729 is open (CI green after rebase). Labeling `wait:review` for independent review / merge.',
+                '',
+                'Content deliverables 1–3/6 still need Claude Code (collaboration request already posted). Inventory draft support waits on that direction after merge.',
+                '',
+                '_Posted via Actions relay._',
+              ].join('\n'),
+            });
