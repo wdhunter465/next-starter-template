@@ -9,6 +9,7 @@ import {
   renderReport,
   runChecks,
   sessionFromSetCookie,
+  signInFailureSuffix,
 } from '../scripts/ops/synthetic-signin-check.mjs';
 
 const BASE = 'https://dev.example.pages.dev';
@@ -118,6 +119,18 @@ describe('synthetic sign-in check (#4682): each failure path', () => {
     expect(byName(results, 'admin_endpoint')[0].status).toBe('pass');
     expect(calls.filter((c) => c.key === 'POST /api/login')).toHaveLength(2);
     expect(exitCodeFor(results)).toBe(EXIT.FAIL);
+  });
+
+  it('maps Production "Email not found." 404 to email_not_found without a code field', async () => {
+    expect(signInFailureSuffix({ ok: false, error: 'Email not found.' })).toBe(' (email_not_found)');
+    const { results } = await run({
+      'POST /api/login': () =>
+        new Response(JSON.stringify({ ok: false, error: 'Email not found.' }), {
+          status: 404,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+    });
+    expect(byName(results, 'member_sign_in')[0].detail).toBe('sign-in answered 404 (email_not_found)');
   });
 
   it('sign-in works but sets no session cookie', async () => {
