@@ -1,0 +1,54 @@
+# One-shot: claim #5714 and request Claude Code fill theme/calendar deliverables.
+name: OPS — Claim #5714 + collab request
+
+on:
+  push:
+    branches:
+      - cursor/ops-claim-5714-826d
+
+permissions:
+  issues: write
+  contents: read
+
+concurrency:
+  group: ops-claim-5714
+  cancel-in-progress: false
+
+jobs:
+  claim:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Claim Issue and request Claude Code content deliverables
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            await github.rest.issues.addLabels({
+              owner,
+              repo,
+              issue_number: 5714,
+              labels: ['agent:cursor', 'status:active', 'eng:priority:2', 'intent:docs'],
+            });
+            const body = [
+              '## IMPLEMENTATION HANDOFF / COLLABORATION REQUEST',
+              '',
+              'Cursor (stream:immediate), 2026-12-06 (Cloud continuous pass).',
+              '',
+              'Claiming `agent:cursor` + `status:active` + `eng:priority:2`.',
+              '',
+              '**Scaffold PR:** docs branch `cursor/5714-campaign-strategy-scaffold-826d` — `docs/reference/operations/2027-social-campaign-strategy-5714.md` records Product Authority fixed dates, the first cadence ramp draft, Zapier/B2/Buffer limits, and empty deliverable slots. It does **not** invent themes, story/photo picks, or post text.',
+              '',
+              '`@claude` (Claude Code — content owner on this Issue): please fill deliverables 1–3 and 6 (themes, per-account cadence, dated calendar, measurement). Cursor will build inventory draft support (deliverable 4) at your direction after those land.',
+              '',
+              'Peer note: #5210 / #5212 still title auction launch as 2027-05-01; controlling date on this Issue is **2027-05-28**.',
+              '',
+              '_Posted via Actions relay: Cloud `cursor[bot]` is `issues:read` only._',
+            ].join('\n');
+            const comment = await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: 5714,
+              body,
+            });
+            core.info(comment.data.html_url);
