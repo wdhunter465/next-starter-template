@@ -5,8 +5,8 @@ Authority Level: Controlled
 Owns: The revised social posting strategy: how a post moves from the repository to the tools to the platforms, the daily schedule, and the messaging calendar through June 2027
 Does Not Own: The post texts and photos (see data/social-post-queue.json); platform accounts, plans and credentials; the original design and its history (see /docs/reference/operations/social-daily-post-automation-design.md)
 Canonical Reference: /docs/reference/operations/social-daily-post-automation-design.md
-Related Issues: #5173, #5143, #5158, #5170, #4416, #5196
-Last Reviewed: 2026-11-14
+Related Issues: #5173, #5143, #5158, #5170, #4416, #5196, #5714
+Last Reviewed: 2026-12-06
 ---
 
 # Revised social posting strategy (2026-11-10)
@@ -95,3 +95,4 @@ $0. Zapier Free allows 100 tasks a month; two Zaps at one post a day use about 6
 - **Content supply (decided 2026-11-12).** Only five photos are rights-cleared. Product Authority chose to reuse them with new launch text: a photo may repeat but not within 4 days of its last use, and Instagram posts use a padded variant of the photo (#5196), so no cleared photo is left off Instagram. Posts for 2026-11-13 to 2026-11-30 are queued; the posts from 2026-12-01 need the new footer wording (#2093). More cleared photos still make the rotation less repetitive.
 - **Zaps.** Product Authority creates the three GitHub-triggered Zaps (`docs/how-to/ops/social-feed-zaps-setup.md`) The old RSS Zaps are removed.
 - **Verification.** Confirm the Zapier GitHub "New Labeled Issue" trigger is on the Free plan.
+- **2027 campaign overlay (#5714).** Lou Gehrig Day / fundraiser / auction / website surge (April–June 2027) is planned separately in `docs/reference/operations/2027-social-campaign-strategy-5714.md`. Nothing from that campaign publishes before April; publication Go stays on #4438. This revised strategy remains the daily archive path until Product Authority adopts the campaign schedule.
