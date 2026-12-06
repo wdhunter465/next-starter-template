@@ -1353,6 +1353,950 @@
       ],
       "sources": "Club website (lougehrigfanclub.com)",
       "status": "approved"
+    },
+    {
+      "id": "2027-02-01-daily",
+      "publish_at": "2027-02-01T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 862,
+      "alt_text": "Sepia photo of four men standing in front of a crowd behind chicken-wire fencing. One wears a \"Larrupin' Lous\" jersey and one wears a \"Bustin' Babes\" jersey and a bowler hat. Between them a man in an overcoat and a cap marked \"LL\" holds a baseball, and at the left a man wears a white cardigan and a bow tie.",
+      "text": "Sportswriters called Gehrig the Iron Horse for the way he played every day. Explore more of his story on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Iron Horse nickname",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-02-02-daily",
+      "publish_at": "2027-02-02T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 858,
+      "alt_text": "Souvenir program with a decorative border. It reads \"Busting Babes vs. Larruping Lous\" above a halftone photo of Babe Ruth and Lou Gehrig in Yankees uniforms, each resting a hand on a bat, with \"Oakland Baseball Park, Sunday, October 23, 1927\" below.",
+      "text": "Gehrig took over first base for the Yankees in June 1925 and held it for years. Explore more of his career on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "1925 first-base takeover",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-02-03-daily",
+      "publish_at": "2027-02-03T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 859,
+      "alt_text": "Black-and-white photo of four baseball players standing side by side in a ballpark. The two in the middle wear Yankees jerseys and the two on the ends wear jerseys with a large \"A\". The third player from the left holds a glove.",
+      "text": "In the 1927 World Series the Yankees swept Pittsburgh; Gehrig hit .308 with a home run. Explore the championship years on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "1927 World Series sweep",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-02-04-daily",
+      "publish_at": "2027-02-04T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 860,
+      "alt_text": "Black-and-white newspaper photo of baseball players at home plate, one raising a leg in a small kick toward another. The printed caption reads: \"Lou Gehrig congratulates Ruth with a little kick after the Babe had made his second homer.\"",
+      "text": "Gehrig hit .529 in the 1932 World Series as the Yankees swept the Cubs. Explore more Series moments on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "1932 Series batting tear",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-02-05-daily",
+      "publish_at": "2027-02-05T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 864,
+      "alt_text": "Black-and-white printed portrait of Lou Gehrig in a cap and baseball jersey, smiling slightly. The page prints \"Henry Louis 'Lou' Gehrig. Idol of all American League fans and one of the greatest first basemen of all time. International News Photo.\"",
+      "text": "Gehrig drove in seven runs in the 1936 World Series against the Giants. Explore more of his postseason play on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "1936 Series RBI surge",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-02-06-daily",
+      "publish_at": "2027-02-06T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 862,
+      "alt_text": "Sepia photo of four men standing in front of a crowd behind chicken-wire fencing. One wears a \"Larrupin' Lous\" jersey and one wears a \"Bustin' Babes\" jersey and a bowler hat. Between them a man in an overcoat and a cap marked \"LL\" holds a baseball, and at the left a man wears a white cardigan and a bow tie.",
+      "text": "The Yankees beat the Giants again in 1937; Gehrig hit .400 in the Series. Explore more championship notes on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "1937 Series .400",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-02-07-daily",
+      "publish_at": "2027-02-07T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 858,
+      "alt_text": "Souvenir program with a decorative border. It reads \"Busting Babes vs. Larruping Lous\" above a halftone photo of Babe Ruth and Lou Gehrig in Yankees uniforms, each resting a hand on a bat, with \"Oakland Baseball Park, Sunday, October 23, 1927\" below.",
+      "text": "Gehrig's last World Series was 1938, another Yankees sweep of the Cubs. Explore that season on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "1938 Series finale",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-02-08-daily",
+      "publish_at": "2027-02-08T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 859,
+      "alt_text": "Black-and-white photo of four baseball players standing side by side in a ballpark. The two in the middle wear Yankees jerseys and the two on the ends wear jerseys with a large \"A\". The third player from the left holds a glove.",
+      "text": "Gehrig won the American League MVP award in 1927. Explore more awards and seasons on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "MVP award 1927",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-02-09-daily",
+      "publish_at": "2027-02-09T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 860,
+      "alt_text": "Black-and-white newspaper photo of baseball players at home plate, one raising a leg in a small kick toward another. The printed caption reads: \"Lou Gehrig congratulates Ruth with a little kick after the Babe had made his second homer.\"",
+      "text": "Gehrig won his second American League MVP award in 1936. Explore more of that season on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "MVP award 1936",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-02-10-daily",
+      "publish_at": "2027-02-10T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 864,
+      "alt_text": "Black-and-white printed portrait of Lou Gehrig in a cap and baseball jersey, smiling slightly. The page prints \"Henry Louis 'Lou' Gehrig. Idol of all American League fans and one of the greatest first basemen of all time. International News Photo.\"",
+      "text": "In 1934 Gehrig won the Triple Crown: .363 average, 49 home runs, 165 RBI. Explore that season on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Triple Crown season 1934",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-02-11-daily",
+      "publish_at": "2027-02-11T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 862,
+      "alt_text": "Sepia photo of four men standing in front of a crowd behind chicken-wire fencing. One wears a \"Larrupin' Lous\" jersey and one wears a \"Bustin' Babes\" jersey and a bowler hat. Between them a man in an overcoat and a cap marked \"LL\" holds a baseball, and at the left a man wears a white cardigan and a bow tie.",
+      "text": "Gehrig drove in 184 runs in 1931, still a single-season American League mark. Explore more records on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "184 RBI in 1931",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-02-12-daily",
+      "publish_at": "2027-02-12T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 858,
+      "alt_text": "Souvenir program with a decorative border. It reads \"Busting Babes vs. Larruping Lous\" above a halftone photo of Babe Ruth and Lou Gehrig in Yankees uniforms, each resting a hand on a bat, with \"Oakland Baseball Park, Sunday, October 23, 1927\" below.",
+      "text": "Gehrig's consecutive-games streak began on June 1, 1925. Explore how the streak grew on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Streak begins June 1925",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-02-13-daily",
+      "publish_at": "2027-02-13T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 859,
+      "alt_text": "Black-and-white photo of four baseball players standing side by side in a ballpark. The two in the middle wear Yankees jerseys and the two on the ends wear jerseys with a large \"A\". The third player from the left holds a glove.",
+      "text": "Gehrig's streak ended at 2,130 games when he sat out on May 2, 1939. Explore that day on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Streak ends May 1939",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-02-14-daily",
+      "publish_at": "2027-02-14T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 860,
+      "alt_text": "Black-and-white newspaper photo of baseball players at home plate, one raising a leg in a small kick toward another. The printed caption reads: \"Lou Gehrig congratulates Ruth with a little kick after the Babe had made his second homer.\"",
+      "text": "Before the Yankees, Gehrig starred for Columbia University. Explore more of his early path on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Columbia Lions years",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-02-15-daily",
+      "publish_at": "2027-02-15T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 864,
+      "alt_text": "Black-and-white printed portrait of Lou Gehrig in a cap and baseball jersey, smiling slightly. The page prints \"Henry Louis 'Lou' Gehrig. Idol of all American League fans and one of the greatest first basemen of all time. International News Photo.\"",
+      "text": "Gehrig's high-school years at Commerce shaped the hitter he became. Explore more early years on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Commerce High sandlots",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-02-16-daily",
+      "publish_at": "2027-02-16T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 862,
+      "alt_text": "Sepia photo of four men standing in front of a crowd behind chicken-wire fencing. One wears a \"Larrupin' Lous\" jersey and one wears a \"Bustin' Babes\" jersey and a bowler hat. Between them a man in an overcoat and a cap marked \"LL\" holds a baseball, and at the left a man wears a white cardigan and a bow tie.",
+      "text": "Wally Pipp's absence in 1925 opened first base for Gehrig. Explore how the lineup changed on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Wally Pipp opening",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-02-17-daily",
+      "publish_at": "2027-02-17T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 858,
+      "alt_text": "Souvenir program with a decorative border. It reads \"Busting Babes vs. Larruping Lous\" above a halftone photo of Babe Ruth and Lou Gehrig in Yankees uniforms, each resting a hand on a bat, with \"Oakland Baseball Park, Sunday, October 23, 1927\" below.",
+      "text": "Babe Ruth and Lou Gehrig formed one of baseball's great mid-lineup pairs. Explore more of that era on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Ruth-Gehrig mid-order",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-02-18-daily",
+      "publish_at": "2027-02-18T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 859,
+      "alt_text": "Black-and-white photo of four baseball players standing side by side in a ballpark. The two in the middle wear Yankees jerseys and the two on the ends wear jerseys with a large \"A\". The third player from the left holds a glove.",
+      "text": "The 1927 Yankees Murderers' Row lineup featured Ruth and Gehrig back to back. Explore that club on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Murderers Row middle",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-02-19-daily",
+      "publish_at": "2027-02-19T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 860,
+      "alt_text": "Black-and-white newspaper photo of baseball players at home plate, one raising a leg in a small kick toward another. The printed caption reads: \"Lou Gehrig congratulates Ruth with a little kick after the Babe had made his second homer.\"",
+      "text": "Gehrig was a left-handed first baseman known for scooping throws in the dirt. Explore more fielding notes on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Scoop throws at first",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-02-20-daily",
+      "publish_at": "2027-02-20T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 864,
+      "alt_text": "Black-and-white printed portrait of Lou Gehrig in a cap and baseball jersey, smiling slightly. The page prints \"Henry Louis 'Lou' Gehrig. Idol of all American League fans and one of the greatest first basemen of all time. International News Photo.\"",
+      "text": "On July 4, 1939, Yankee Stadium filled for Lou Gehrig Appreciation Day. Explore that afternoon on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Appreciation Day crowd",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-02-21-daily",
+      "publish_at": "2027-02-21T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 862,
+      "alt_text": "Sepia photo of four men standing in front of a crowd behind chicken-wire fencing. One wears a \"Larrupin' Lous\" jersey and one wears a \"Bustin' Babes\" jersey and a bowler hat. Between them a man in an overcoat and a cap marked \"LL\" holds a baseball, and at the left a man wears a white cardigan and a bow tie.",
+      "text": "Gehrig told the crowd he considered himself the luckiest man on the face of the earth. Explore the speech on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Luckiest man on earth",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-02-22-daily",
+      "publish_at": "2027-02-22T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 858,
+      "alt_text": "Souvenir program with a decorative border. It reads \"Busting Babes vs. Larruping Lous\" above a halftone photo of Babe Ruth and Lou Gehrig in Yankees uniforms, each resting a hand on a bat, with \"Oakland Baseball Park, Sunday, October 23, 1927\" below.",
+      "text": "A monument to Gehrig stands in Monument Park at Yankee Stadium. Explore more memorials on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Monument Park memorial",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-02-23-daily",
+      "publish_at": "2027-02-23T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 859,
+      "alt_text": "Black-and-white photo of four baseball players standing side by side in a ballpark. The two in the middle wear Yankees jerseys and the two on the ends wear jerseys with a large \"A\". The third player from the left holds a glove.",
+      "text": "The Yankees retired Gehrig's number 4; he was the first player so honored by the club. Explore more on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Retired number four",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-02-24-daily",
+      "publish_at": "2027-02-24T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 860,
+      "alt_text": "Black-and-white newspaper photo of baseball players at home plate, one raising a leg in a small kick toward another. The printed caption reads: \"Lou Gehrig congratulates Ruth with a little kick after the Babe had made his second homer.\"",
+      "text": "Gehrig was elected to the Baseball Hall of Fame in 1939. Explore more honors on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Hall election 1939",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-02-25-daily",
+      "publish_at": "2027-02-25T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 864,
+      "alt_text": "Black-and-white printed portrait of Lou Gehrig in a cap and baseball jersey, smiling slightly. The page prints \"Henry Louis 'Lou' Gehrig. Idol of all American League fans and one of the greatest first basemen of all time. International News Photo.\"",
+      "text": "Gehrig often hit cleanup behind Babe Ruth in the Yankees order. Explore more lineup notes on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Cleanup behind Ruth",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-02-26-daily",
+      "publish_at": "2027-02-26T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 862,
+      "alt_text": "Sepia photo of four men standing in front of a crowd behind chicken-wire fencing. One wears a \"Larrupin' Lous\" jersey and one wears a \"Bustin' Babes\" jersey and a bowler hat. Between them a man in an overcoat and a cap marked \"LL\" holds a baseball, and at the left a man wears a white cardigan and a bow tie.",
+      "text": "In 1928 Gehrig hit .545 with four home runs as the Yankees swept St. Louis. Explore that Series on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "1928 Series power",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-02-27-daily",
+      "publish_at": "2027-02-27T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 858,
+      "alt_text": "Souvenir program with a decorative border. It reads \"Busting Babes vs. Larruping Lous\" above a halftone photo of Babe Ruth and Lou Gehrig in Yankees uniforms, each resting a hand on a bat, with \"Oakland Baseball Park, Sunday, October 23, 1927\" below.",
+      "text": "Gehrig held the career grand-slam record for decades after his playing days. Explore more power notes on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Career grand slam mark",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-02-28-daily",
+      "publish_at": "2027-02-28T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 859,
+      "alt_text": "Black-and-white photo of four baseball players standing side by side in a ballpark. The two in the middle wear Yankees jerseys and the two on the ends wear jerseys with a large \"A\". The third player from the left holds a glove.",
+      "text": "Gehrig hit .379 in 1930 while chasing another big RBI year. Explore that season on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "1930 .379 season",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-01-daily",
+      "publish_at": "2027-03-01T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 860,
+      "alt_text": "Black-and-white newspaper photo of baseball players at home plate, one raising a leg in a small kick toward another. The printed caption reads: \"Lou Gehrig congratulates Ruth with a little kick after the Babe had made his second homer.\"",
+      "text": "Gehrig played in the first All-Star Game in 1933 at Comiskey Park. Explore more All-Star notes on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "First All-Star Game",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-02-daily",
+      "publish_at": "2027-03-02T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 864,
+      "alt_text": "Black-and-white printed portrait of Lou Gehrig in a cap and baseball jersey, smiling slightly. The page prints \"Henry Louis 'Lou' Gehrig. Idol of all American League fans and one of the greatest first basemen of all time. International News Photo.\"",
+      "text": "Gehrig started at first base for the American League in the 1934 All-Star Game. Explore more on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "1934 All-Star start",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-03-daily",
+      "publish_at": "2027-03-03T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 862,
+      "alt_text": "Sepia photo of four men standing in front of a crowd behind chicken-wire fencing. One wears a \"Larrupin' Lous\" jersey and one wears a \"Bustin' Babes\" jersey and a bowler hat. Between them a man in an overcoat and a cap marked \"LL\" holds a baseball, and at the left a man wears a white cardigan and a bow tie.",
+      "text": "Writers praised Gehrig for playing through the long road schedule without a break. Explore more Iron Horse notes on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Iron Horse road days",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-04-daily",
+      "publish_at": "2027-03-04T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 858,
+      "alt_text": "Souvenir program with a decorative border. It reads \"Busting Babes vs. Larruping Lous\" above a halftone photo of Babe Ruth and Lou Gehrig in Yankees uniforms, each resting a hand on a bat, with \"Oakland Baseball Park, Sunday, October 23, 1927\" below.",
+      "text": "Gehrig spent many springs with the Yankees in Florida preparing for another season. Explore more spring notes on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Florida spring camps",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-05-daily",
+      "publish_at": "2027-03-05T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 859,
+      "alt_text": "Black-and-white photo of four baseball players standing side by side in a ballpark. The two in the middle wear Yankees jerseys and the two on the ends wear jerseys with a large \"A\". The third player from the left holds a glove.",
+      "text": "Teammates remembered Gehrig as quiet, steady leadership in the Yankees clubhouse. Explore more character notes on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Quiet clubhouse lead",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-06-daily",
+      "publish_at": "2027-03-06T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 860,
+      "alt_text": "Black-and-white newspaper photo of baseball players at home plate, one raising a leg in a small kick toward another. The printed caption reads: \"Lou Gehrig congratulates Ruth with a little kick after the Babe had made his second homer.\"",
+      "text": "Even in a down year for the Yankees in 1935, Gehrig kept producing at first base. Explore that season on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "1935 steady bat",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-07-daily",
+      "publish_at": "2027-03-07T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 864,
+      "alt_text": "Black-and-white printed portrait of Lou Gehrig in a cap and baseball jersey, smiling slightly. The page prints \"Henry Louis 'Lou' Gehrig. Idol of all American League fans and one of the greatest first basemen of all time. International News Photo.\"",
+      "text": "Gehrig started countless 3-6-3 double plays from first base. Explore more defensive notes on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "3-6-3 double plays",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-08-daily",
+      "publish_at": "2027-03-08T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 862,
+      "alt_text": "Sepia photo of four men standing in front of a crowd behind chicken-wire fencing. One wears a \"Larrupin' Lous\" jersey and one wears a \"Bustin' Babes\" jersey and a bowler hat. Between them a man in an overcoat and a cap marked \"LL\" holds a baseball, and at the left a man wears a white cardigan and a bow tie.",
+      "text": "Gehrig answered writers patiently on press days and rarely chased headlines. Explore more press notes on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Patient with writers",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-09-daily",
+      "publish_at": "2027-03-09T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 858,
+      "alt_text": "Souvenir program with a decorative border. It reads \"Busting Babes vs. Larruping Lous\" above a halftone photo of Babe Ruth and Lou Gehrig in Yankees uniforms, each resting a hand on a bat, with \"Oakland Baseball Park, Sunday, October 23, 1927\" below.",
+      "text": "Gehrig made a home in New Rochelle during his Yankees years. Explore more personal history on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "New Rochelle home years",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-10-daily",
+      "publish_at": "2027-03-10T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 859,
+      "alt_text": "Black-and-white photo of four baseball players standing side by side in a ballpark. The two in the middle wear Yankees jerseys and the two on the ends wear jerseys with a large \"A\". The third player from the left holds a glove.",
+      "text": "Gehrig's parents, Henry and Christina, supported his path from sandlots to the Yankees. Explore more on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Henry and Christina",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-11-daily",
+      "publish_at": "2027-03-11T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 860,
+      "alt_text": "Black-and-white newspaper photo of baseball players at home plate, one raising a leg in a small kick toward another. The printed caption reads: \"Lou Gehrig congratulates Ruth with a little kick after the Babe had made his second homer.\"",
+      "text": "Eleanor Twitchell married Lou Gehrig in 1933 and remained a guardian of his legacy. Explore more on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Eleanor Twitchell Gehrig",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-12-daily",
+      "publish_at": "2027-03-12T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 864,
+      "alt_text": "Black-and-white printed portrait of Lou Gehrig in a cap and baseball jersey, smiling slightly. The page prints \"Henry Louis 'Lou' Gehrig. Idol of all American League fans and one of the greatest first basemen of all time. International News Photo.\"",
+      "text": "The Pride of the Yankees brought Gehrig's story to film audiences in 1942. Explore more cultural notes on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Pride of the Yankees 1942",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-13-daily",
+      "publish_at": "2027-03-13T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 862,
+      "alt_text": "Sepia photo of four men standing in front of a crowd behind chicken-wire fencing. One wears a \"Larrupin' Lous\" jersey and one wears a \"Bustin' Babes\" jersey and a bowler hat. Between them a man in an overcoat and a cap marked \"LL\" holds a baseball, and at the left a man wears a white cardigan and a bow tie.",
+      "text": "Gary Cooper portrayed Gehrig in The Pride of the Yankees. Explore more film history on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Cooper on screen",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-14-daily",
+      "publish_at": "2027-03-14T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 858,
+      "alt_text": "Souvenir program with a decorative border. It reads \"Busting Babes vs. Larruping Lous\" above a halftone photo of Babe Ruth and Lou Gehrig in Yankees uniforms, each resting a hand on a bat, with \"Oakland Baseball Park, Sunday, October 23, 1927\" below.",
+      "text": "For years Gehrig's position was first base at Yankee Stadium, day after day. Explore more ballpark notes on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Everyday first base",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-15-daily",
+      "publish_at": "2027-03-15T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 859,
+      "alt_text": "Black-and-white photo of four baseball players standing side by side in a ballpark. The two in the middle wear Yankees jerseys and the two on the ends wear jerseys with a large \"A\". The third player from the left holds a glove.",
+      "text": "Gehrig's first World Series was 1926 against St. Louis. Explore more early postseason notes on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "1926 first Series",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-16-daily",
+      "publish_at": "2027-03-16T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 860,
+      "alt_text": "Black-and-white newspaper photo of baseball players at home plate, one raising a leg in a small kick toward another. The printed caption reads: \"Lou Gehrig congratulates Ruth with a little kick after the Babe had made his second homer.\"",
+      "text": "Gehrig's peak seasons posted elite slugging marks alongside Ruth. Explore more offense notes on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Peak slugging years",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-17-daily",
+      "publish_at": "2027-03-17T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 864,
+      "alt_text": "Black-and-white printed portrait of Lou Gehrig in a cap and baseball jersey, smiling slightly. The page prints \"Henry Louis 'Lou' Gehrig. Idol of all American League fans and one of the greatest first basemen of all time. International News Photo.\"",
+      "text": "Gehrig drew walks at a high rate for a power hitter of his era. Explore more plate approach notes on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Patient walk rates",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-18-daily",
+      "publish_at": "2027-03-18T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 862,
+      "alt_text": "Sepia photo of four men standing in front of a crowd behind chicken-wire fencing. One wears a \"Larrupin' Lous\" jersey and one wears a \"Bustin' Babes\" jersey and a bowler hat. Between them a man in an overcoat and a cap marked \"LL\" holds a baseball, and at the left a man wears a white cardigan and a bow tie.",
+      "text": "For a slugger, Gehrig struck out relatively rarely in his prime years. Explore more contact notes on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Low strikeout slugger",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-19-daily",
+      "publish_at": "2027-03-19T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 858,
+      "alt_text": "Souvenir program with a decorative border. It reads \"Busting Babes vs. Larruping Lous\" above a halftone photo of Babe Ruth and Lou Gehrig in Yankees uniforms, each resting a hand on a bat, with \"Oakland Baseball Park, Sunday, October 23, 1927\" below.",
+      "text": "Gehrig took infield practice seriously even after he was a star. Explore more preparation notes on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Extra infield work",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-20-daily",
+      "publish_at": "2027-03-20T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 859,
+      "alt_text": "Black-and-white photo of four baseball players standing side by side in a ballpark. The two in the middle wear Yankees jerseys and the two on the ends wear jerseys with a large \"A\". The third player from the left holds a glove.",
+      "text": "Yankees teammates told stories of Gehrig's calm on long train trips between cities. Explore more club notes on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Calm on long trains",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-21-daily",
+      "publish_at": "2027-03-21T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 860,
+      "alt_text": "Black-and-white newspaper photo of baseball players at home plate, one raising a leg in a small kick toward another. The printed caption reads: \"Lou Gehrig congratulates Ruth with a little kick after the Babe had made his second homer.\"",
+      "text": "Gehrig made public appearances for youth and charity causes in New York. Explore more community notes on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Youth charity days",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-22-daily",
+      "publish_at": "2027-03-22T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 864,
+      "alt_text": "Black-and-white printed portrait of Lou Gehrig in a cap and baseball jersey, smiling slightly. The page prints \"Henry Louis 'Lou' Gehrig. Idol of all American League fans and one of the greatest first basemen of all time. International News Photo.\"",
+      "text": "Gehrig played only eight games in 1939 before stepping away. Explore that final season on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Eight games in 1939",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-23-daily",
+      "publish_at": "2027-03-23T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 862,
+      "alt_text": "Sepia photo of four men standing in front of a crowd behind chicken-wire fencing. One wears a \"Larrupin' Lous\" jersey and one wears a \"Bustin' Babes\" jersey and a bowler hat. Between them a man in an overcoat and a cap marked \"LL\" holds a baseball, and at the left a man wears a white cardigan and a bow tie.",
+      "text": "On May 2, 1939, Babe Dahlgren started at first base in Gehrig's place. Explore that lineup card on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Dahlgren starts May 2",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-24-daily",
+      "publish_at": "2027-03-24T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 858,
+      "alt_text": "Souvenir program with a decorative border. It reads \"Busting Babes vs. Larruping Lous\" above a halftone photo of Babe Ruth and Lou Gehrig in Yankees uniforms, each resting a hand on a bat, with \"Oakland Baseball Park, Sunday, October 23, 1927\" below.",
+      "text": "Fans lined up early at Yankee Stadium to see Gehrig play first base. Explore more fan notes on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Early gate crowds",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-25-daily",
+      "publish_at": "2027-03-25T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 859,
+      "alt_text": "Black-and-white photo of four baseball players standing side by side in a ballpark. The two in the middle wear Yankees jerseys and the two on the ends wear jerseys with a large \"A\". The third player from the left holds a glove.",
+      "text": "Collectors still seek scorecards from Gehrig's big Series days. Explore more memorabilia notes on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Series scorecard finds",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-26-daily",
+      "publish_at": "2027-03-26T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 860,
+      "alt_text": "Black-and-white newspaper photo of baseball players at home plate, one raising a leg in a small kick toward another. The printed caption reads: \"Lou Gehrig congratulates Ruth with a little kick after the Babe had made his second homer.\"",
+      "text": "Gehrig's Hall of Fame plaque summarizes a career of power and durability. Explore more Cooperstown notes on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Plaque at Cooperstown",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-27-daily",
+      "publish_at": "2027-03-27T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 864,
+      "alt_text": "Black-and-white printed portrait of Lou Gehrig in a cap and baseball jersey, smiling slightly. The page prints \"Henry Louis 'Lou' Gehrig. Idol of all American League fans and one of the greatest first basemen of all time. International News Photo.\"",
+      "text": "For much of the 1930s Gehrig was the American League's standard at first base. Explore more on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "AL first-base standard",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-28-daily",
+      "publish_at": "2027-03-28T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 862,
+      "alt_text": "Sepia photo of four men standing in front of a crowd behind chicken-wire fencing. One wears a \"Larrupin' Lous\" jersey and one wears a \"Bustin' Babes\" jersey and a bowler hat. Between them a man in an overcoat and a cap marked \"LL\" holds a baseball, and at the left a man wears a white cardigan and a bow tie.",
+      "text": "Writers called Gehrig an RBI machine for the way he drove runners home. Explore more offense notes on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "RBI machine praise",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-29-daily",
+      "publish_at": "2027-03-29T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 858,
+      "alt_text": "Souvenir program with a decorative border. It reads \"Busting Babes vs. Larruping Lous\" above a halftone photo of Babe Ruth and Lou Gehrig in Yankees uniforms, each resting a hand on a bat, with \"Oakland Baseball Park, Sunday, October 23, 1927\" below.",
+      "text": "Gehrig joined Yankees exhibition tours that took baseball to new towns. Explore more tour notes on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Exhibition tour stops",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-30-daily",
+      "publish_at": "2027-03-30T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 859,
+      "alt_text": "Black-and-white photo of four baseball players standing side by side in a ballpark. The two in the middle wear Yankees jerseys and the two on the ends wear jerseys with a large \"A\". The third player from the left holds a glove.",
+      "text": "Team photos from the 1920s and 1930s often place Gehrig near Ruth. Explore more image notes on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Team photo with Ruth",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
+    },
+    {
+      "id": "2027-03-31-daily",
+      "publish_at": "2027-03-31T10:00:00-05:00",
+      "status": "approved",
+      "platforms": [
+        "x",
+        "facebook",
+        "instagram",
+        "pinterest"
+      ],
+      "photo_id": 860,
+      "alt_text": "Black-and-white newspaper photo of baseball players at home plate, one raising a leg in a small kick toward another. The printed caption reads: \"Lou Gehrig congratulates Ruth with a little kick after the Babe had made his second homer.\"",
+      "text": "Thanks for reading along with the Lou Gehrig Fan Club this February. Explore more stories on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "February reading thanks",
+      "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
     }
   ],
   "photo_reuse_min_gap_days": 4,
