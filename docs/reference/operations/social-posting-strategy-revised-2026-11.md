@@ -23,12 +23,13 @@ queue + messaging calendar in the repository (reviewed in a pull request)
         v
 OPS jobs (ledger prevents a second send)
    X ............ Buffer API, channel GehrigFanClub                  (ops-social-post-x.yml)
-   Facebook Page, Instagram, Pinterest:
+   Pinterest .... Buffer API, channel lougehrigfanclub (since #5600)  (ops-social-post-x.yml)
+   Facebook Page, Instagram:
         one GitHub Issue per platform, labelled social-post + social:<platform>
         title = image address, body = the post text exactly         (ops-social-post-dispatch.yml)
         |
         v
-one Zap per platform, trigger GitHub "New Labeled Issue", then the platform action
+one Zap per platform (Facebook Page, Instagram), trigger GitHub "New Labeled Issue", then the platform action
 ```
 
 The Zap maps only two fields: Issue Body to the message, caption or description, and Issue Title to the photo address. Nothing else is mapped, so there is little to get wrong. Each platform keeps the simple connection it already has in Zapier and Buffer. The photo address is the existing site route `/api/social/image/<id>`, public only from the post's publish time.
@@ -87,7 +88,7 @@ Held in `data/social-messaging-calendar.json` and enforced by the queue checker 
 
 ## Cost and limits
 
-$0. Zapier Free allows 100 tasks a month; three Zaps at one post a day use about 90, and the June double-posting week adds about 24 more. Buffer Free holds 10 queued posts; the job sends each post at once, so the queue limit does not apply. Zapier's GitHub trigger polls about every 15 minutes on the Free plan, so Facebook, Instagram and Pinterest can post up to about 15 minutes after 10:00.
+$0. Zapier Free allows 100 tasks a month; two Zaps at one post a day use about 60 (three before Pinterest moved to Buffer, about 90), and the June double-posting week adds about 24 more. Buffer Free holds 10 queued posts; the job sends each post at once, so the queue limit does not apply. Zapier's GitHub trigger polls about every 15 minutes on the Free plan, so Facebook and Instagram can post up to about 15 minutes after 10:00 (X and Pinterest are sent by the job at once).
 
 ## Open items
 

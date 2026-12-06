@@ -42,8 +42,8 @@ Records a design so the daily post goes out on time whether or not anyone has a 
 | --- | --- |
 | `ops-scheduled-content-publish.yml` | A cron job (14:00 and 15:00 UTC, which is 10:00 in New York across the clock change) that calls `POST /api/scheduled-content/publish-due`, idempotent, authenticated by a bounded bridge token. It publishes website content blocks and then posts a payload to one Zapier webhook. |
 | Zapier webhook | `SCHEDULED_CONTENT_ZAPIER_WEBHOOK_URL` is not provisioned. Webhooks by Zapier is likely a premium app, not on the Free plan (#4785, to be confirmed on Zapier's pricing page). |
-| Buffer | X channel `GehrigFanClub` connected. Free plan: 10 queued posts at a time. The API key or token route for an unattended caller is not confirmed. |
-| Zapier actions | Facebook Pages "Create Page Post", Instagram for Business "Publish Photo(s)" and Pinterest "Create Pin" work through Claude's connector only. |
+| Buffer | X channel `GehrigFanClub` and Pinterest channel `lougehrigfanclub` connected (verified 2026-12-06; one free slot left). Free plan: 10 queued posts at a time. The API key or token route for an unattended caller is not confirmed. |
+| Zapier actions | Facebook Pages "Create Page Post" and Instagram for Business "Publish Photo(s)" work through Claude's connector only. Pinterest moved to Buffer (#5600). |
 | Daily queue | `social-daily-post-queue-2026-11.md` holds four days of posts, written by hand. |
 
 ## Options
