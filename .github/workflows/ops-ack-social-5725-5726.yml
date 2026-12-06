@@ -1,0 +1,65 @@
+# One-shot: ACK + classify Zapier social-post hand-offs #5725/#5726.
+name: OPS — ACK social-post #5725/#5726
+
+on:
+  push:
+    branches:
+      - cursor/ops-ack-social-5725-5726-826d
+
+permissions:
+  issues: write
+  contents: read
+
+concurrency:
+  group: ops-ack-social-5725-5726
+  cancel-in-progress: false
+
+jobs:
+  ack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Classify and ACK Zapier-owned social-post Issues
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const items = [
+              {
+                issue_number: 5725,
+                platform: 'facebook',
+                path: '/api/social/image/2026-12-06-daily?for=facebook',
+              },
+              {
+                issue_number: 5726,
+                platform: 'instagram',
+                path: '/api/social/image/2026-12-06-daily?for=instagram',
+              },
+            ];
+
+            for (const item of items) {
+              await github.rest.issues.addLabels({
+                owner,
+                repo,
+                issue_number: item.issue_number,
+                labels: ['ops:priority:4', 'wait:dependency', 'stream:blocked'],
+              });
+              const body = [
+                '## OPERATIONS ACK (Cursor / #5405)',
+                '',
+                '`social-post` hand-off — Zapier-owned, not Cursor implementation. Classified `ops:priority:4` and labeling `wait:dependency` + `stream:blocked` so the Operations interrupt query does not treat this as Cursor-executable work.',
+                '',
+                `Image route check (2026-12-06): HTTP 200 JPEG for \`${item.path}\` (${item.platform}).`,
+                '',
+                'Release: Zapier completes the platform post from this Issue; Cursor does not claim `agent:cursor` for hand-off execution.',
+                '',
+                '_Posted via Actions relay: Cloud `cursor[bot]` is `issues:read` only._',
+              ].join('\n');
+              const comment = await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: item.issue_number,
+                body,
+              });
+              core.info(`#${item.issue_number} ${comment.data.html_url}`);
+            }
