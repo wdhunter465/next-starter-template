@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  absolutePhotoUrl,
   checkAddress,
   collectAddresses,
   failingMarker,
+  mapPool,
   renderReport,
   runAddressCheck,
 } from '../scripts/ops/photo-address-check.mjs';
@@ -32,6 +34,25 @@ function fakeFetch({ photos = [], matchup = [], photoList, matchupList, address 
 
 const fast = { retryDelayMs: 0 };
 
+describe('absolutePhotoUrl', () => {
+  it('resolves same-origin relative photo routes against the site base (#5713)', () => {
+    expect(absolutePhotoUrl(BASE, '/api/photo-media/9705')).toBe(`${BASE}/api/photo-media/9705`);
+    expect(absolutePhotoUrl(BASE, img('a'))).toBe(img('a'));
+  });
+});
+
+describe('mapPool', () => {
+  it('runs work with a concurrency limit and preserves order', async () => {
+    const seen = [];
+    const out = await mapPool([1, 2, 3, 4], 2, async (n) => {
+      seen.push(n);
+      return n * 10;
+    });
+    expect(out).toEqual([10, 20, 30, 40]);
+    expect(seen.sort((a, b) => a - b)).toEqual([1, 2, 3, 4]);
+  });
+});
+
 describe('collectAddresses', () => {
   it('takes addresses from the public photo list and the current matchup, each address once', async () => {
     const fetchImpl = fakeFetch({ photos: [img('a'), img('b')], matchup: [img('b'), img('c')] });
@@ -39,6 +60,15 @@ describe('collectAddresses', () => {
     expect(addresses.map((item) => item.url)).toEqual([img('a'), img('b'), img('c')]);
     expect(addresses.find((item) => item.url === img('b')).source).toBe('photos');
     expect(listErrors).toEqual([]);
+  });
+
+  it('absolutizes relative /api/photo-media URLs so Node fetch can probe them', async () => {
+    const fetchImpl = fakeFetch({ photos: ['/api/photo-media/1'], matchup: ['/api/photo-media/2'] });
+    const { addresses } = await collectAddresses(BASE, { fetchImpl });
+    expect(addresses.map((item) => item.url)).toEqual([
+      `${BASE}/api/photo-media/1`,
+      `${BASE}/api/photo-media/2`,
+    ]);
   });
 
   it('records a list that cannot be read instead of throwing', async () => {
