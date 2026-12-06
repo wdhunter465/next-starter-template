@@ -42,6 +42,7 @@ A metric a source cannot supply is stored as `null`, never `0`.
 
 - Raw counts only. No names, no account handles beyond the platform, no secrets.
 - An account that cannot be read is listed as **not tracked** on the dashboard, with the reason. It is not filled by hand.
+- Pins the account owner saves from other Pinterest accounts show as "via network" in Pinterest. They are not sent through Buffer, so they are not in these numbers (Product Authority, 2026-12-06).
 - A trend needs three weeks of data. Until then the dashboard says "not enough history".
 - Interactions per post is reactions + comments + clicks + saves + reposts divided by posts. Sources report different interactions, so compare accounts with care.
 
