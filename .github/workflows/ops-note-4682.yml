@@ -1,0 +1,63 @@
+# One-shot: record Production probe evidence on #4682 and park Local-only step.
+name: OPS — #4682 probe note + wait:dependency
+
+on:
+  push:
+    branches:
+      - cursor/ops-note-4682-826d
+
+permissions:
+  issues: write
+  contents: read
+
+concurrency:
+  group: ops-note-4682
+  cancel-in-progress: false
+
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record probe; wait:dependency for Local member-row create
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const body = [
+              '## PROGRESS — Production probe (Cloud continuous pass)',
+              '',
+              'Cursor, 2026-12-06.',
+              '',
+              '**Probe:** `scripts/ops/synthetic-signin-check.mjs --member-only --allow-production` against `https://www.lougehrigfanclub.com` using the public design address.',
+              '',
+              '| Check | Result |',
+              '| --- | --- |',
+              '| join_page | pass |',
+              '| member_sign_in | FAIL — `sign-in answered 404 (email_not_found)` |',
+              '| dependent checks | skipped |',
+              '',
+              '**Meaning:** Production `/api/login` returns Email not found for the synthetic member address — the verified Production member row from Product Authority 2026-12-05 proceed **is not present yet** (or is soft-deleted). Join page is healthy; this is not a site outage.',
+              '',
+              '**Bounded Cloud fix:** https://github.com/wdhunter465/next-starter-template/pull/5728 maps that public error to a stable `email_not_found` detail for Ops.',
+              '',
+              '**Still Local-only (Ops Cursor Local):** create the Production member row through admin tooling with `email_verified_at` set and `email_opt_in` off; exclude from counts/mail; one manual `--allow-production` run; then arm `SYNTHETIC_SIGNIN_READY=yes`.',
+              '',
+              'Labeling `wait:dependency` for the Local Production write / enablement steps. Cloud will not invent admin-session writes.',
+              '',
+              '_Posted via Actions relay._',
+            ].join('\n');
+
+            await github.rest.issues.addLabels({
+              owner,
+              repo,
+              issue_number: 4682,
+              labels: ['wait:dependency'],
+            });
+            const comment = await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: 4682,
+              body,
+            });
+            core.info(`#4682 ${comment.data.html_url}`);
