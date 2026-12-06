@@ -1,0 +1,77 @@
+# One-shot: dispatch Photo Address Check on main after #5727 merge; update cascade Issues.
+name: OPS — Dispatch photo-address + cascade note (#5713)
+
+on:
+  push:
+    branches:
+      - cursor/ops-dispatch-photo-address-826d
+
+permissions:
+  actions: write
+  issues: write
+  contents: read
+
+concurrency:
+  group: ops-dispatch-photo-address-5713
+  cancel-in-progress: false
+
+jobs:
+  dispatch-and-note:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch OPS — Photo Address Check on main
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            await github.rest.actions.createWorkflowDispatch({
+              owner,
+              repo,
+              workflow_id: 'ops-photo-address-check.yml',
+              ref: 'main',
+            });
+            core.info('Dispatched ops-photo-address-check.yml on main');
+
+            const body = [
+              '## RECOVERY IN PROGRESS',
+              '',
+              'Cursor (Operations), 2026-12-06 (Cloud continuous pass).',
+              '',
+              'Fix **merged:** https://github.com/wdhunter465/next-starter-template/pull/5727 → `main` @ 47304743 (2026-12-06 17:35 UTC). Parent exception #5713 closed on merge.',
+              '',
+              '**Live evidence (Cloud runner, not yet an Actions success row):** `node scripts/ops/photo-address-check.mjs` against production → **PASS** (296 addresses, 0 failed) at 2026-12-06T17:40:00Z.',
+              '',
+              '**Actions:** dispatched `ops-photo-address-check.yml` on `main` via this relay (Cloud token cannot `workflow_dispatch`). Scheduled Job Health still shows last photo-address success 2026-12-05 until that run completes green; Edge Health monitor liveness follows Job Health.',
+              '',
+              'Removing obsolete `wait:review` (fix PR merged). Keep open until a successful Actions photo-address run (and then Job/Edge Health) is recorded; then close with recovery evidence.',
+              '',
+              '_Posted via Actions relay._',
+            ].join('\n');
+
+            for (const issue_number of [5718, 5712, 5717]) {
+              try {
+                await github.rest.issues.removeLabel({ owner, repo, issue_number, name: 'wait:review' });
+              } catch (e) {
+                core.warning(`remove wait:review #${issue_number}: ${e.message}`);
+              }
+              await github.rest.issues.addLabels({
+                owner, repo, issue_number, labels: ['status:active'],
+              });
+              const comment = await github.rest.issues.createComment({ owner, repo, issue_number, body });
+              core.info(`#${issue_number} ${comment.data.html_url}`);
+            }
+
+            // Note on closed parent for the trail
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: 5713,
+              body: [
+                '## POST-MERGE RECOVERY',
+                '',
+                'Cursor, 2026-12-06.',
+                '',
+                'Live photo-address check PASS (296/296) after merge. Dispatched scheduled workflow `ops-photo-address-check.yml` on `main` so Job Health can clear the 8 h window. Cascade Issues #5718 / #5712 / #5717 remain open until Actions success + monitor recovery.',
+                '',
+                '_Posted via Actions relay._',
+              ].join('\n'),
+            });
