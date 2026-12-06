@@ -16,6 +16,13 @@ const PMO_TASK_QUEUE = {
   taskLabel: 'pmo:task'
 };
 
+/** Three work streams: every open Issue carries exactly one (AGENT-EXECUTION.md / #5698). */
+const STREAM_QUEUE_ORDER = [
+  { id: 'streamImmediate', title: 'Stream: Immediate', streamLabel: 'stream:immediate' },
+  { id: 'streamBlocked', title: 'Stream: Blocked', streamLabel: 'stream:blocked' },
+  { id: 'streamPostponed', title: 'Stream: Postponed', streamLabel: 'stream:postponed' }
+];
+
 const APPROVED_TEAMS = new Set([
   'team:operations',
   'team:pmo',
@@ -103,6 +110,15 @@ export function classifyOpenIssuePartition(issue) {
   return 'other';
 }
 
+/** Return the single stream id for an open issue, or null if none/ambiguous. */
+export function classifyStream(issue) {
+  if (!isOpenIssue(issue)) return null;
+  const labels = normalizeLabels(issue.labels);
+  const streams = STREAM_QUEUE_ORDER.filter((q) => labels.includes(q.streamLabel));
+  if (streams.length === 1) return streams[0].id;
+  return null;
+}
+
 function issueSearchUrl(owner, repo, queue) {
   // is:issue excludes pull requests so the link matches classifyTeamQueue (which omits PRs).
   const query = ['is:open', 'is:issue'];
@@ -112,6 +128,8 @@ function issueSearchUrl(owner, repo, queue) {
     query.push('-label:pmo:task');
   } else if (queue.taskLabel) {
     query.push(`label:${queue.taskLabel}`);
+  } else if (queue.streamLabel) {
+    query.push(`label:${queue.streamLabel}`);
   } else if (queue.id === 'other') {
     // Approximate residual set for operator drill-down (not a perfect partition filter).
     query.push('-label:team:operations');
@@ -149,7 +167,7 @@ function totalOpenSearchUrl(owner, repo) {
 
 export function buildTeamQueueCounts(issues, { owner, repo } = {}) {
   const counts = Object.fromEntries(
-    [...TEAM_QUEUE_ORDER, ...PMO_QUEUE_ORDER].map((queue) => [queue.id, 0])
+    [...TEAM_QUEUE_ORDER, ...PMO_QUEUE_ORDER, ...STREAM_QUEUE_ORDER].map((queue) => [queue.id, 0])
   );
   counts.pmoTasks = 0;
   counts.other = 0;
@@ -175,6 +193,9 @@ export function buildTeamQueueCounts(issues, { owner, repo } = {}) {
     if (partition && Object.prototype.hasOwnProperty.call(breakout, partition)) {
       breakout[partition] += 1;
     }
+
+    const streamId = classifyStream(issue);
+    if (streamId) counts[streamId] += 1;
   }
 
   counts.pmoTracked = counts.pmoPipeline + counts.pmoActive;
@@ -202,15 +223,20 @@ export function buildTeamQueueCounts(issues, { owner, repo } = {}) {
     queues: queuePayload(TEAM_QUEUE_ORDER, counts, owner, repo),
     pmoOrder: PMO_QUEUE_ORDER.map((queue) => queue.id),
     pmoQueues: queuePayload(PMO_QUEUE_ORDER, counts, owner, repo),
+    streamOrder: STREAM_QUEUE_ORDER.map((queue) => queue.id),
+    streamQueues: queuePayload(STREAM_QUEUE_ORDER, counts, owner, repo),
     pmoTaskQueue: pmoTaskPayload,
     otherQueue: otherPayload,
     breakout: {
       ...breakout,
       totalOpenIssues,
       // Convenience: parents from exclusive PMO parent classification.
-      pmoParentsFromTiles: counts.pmoTracked
+      pmoParentsFromTiles: counts.pmoTracked,
+      streamImmediate: counts.streamImmediate,
+      streamBlocked: counts.streamBlocked,
+      streamPostponed: counts.streamPostponed
     }
   };
 }
 
-export { TEAM_QUEUE_ORDER, PMO_QUEUE_ORDER, PMO_TASK_QUEUE };
+export { TEAM_QUEUE_ORDER, PMO_QUEUE_ORDER, PMO_TASK_QUEUE, STREAM_QUEUE_ORDER };

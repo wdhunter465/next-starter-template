@@ -1,4 +1,4 @@
-import { buildTeamQueueCounts, classifyTeamQueue, classifyOpenIssuePartition } from './team-queue-counts.mjs';
+import { buildTeamQueueCounts, classifyTeamQueue, classifyOpenIssuePartition, classifyStream } from './team-queue-counts.mjs';
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -97,24 +97,35 @@ assert(
   'parent-linked child counts as a task, not engineering'
 );
 
+// Stream classification (#5711 / #5698)
+assert(classifyStream(issue(200, { labels: ['stream:immediate'] })) === 'streamImmediate', 'stream immediate');
+assert(classifyStream(issue(201, { labels: ['stream:blocked', 'wait:product'] })) === 'streamBlocked', 'stream blocked');
+assert(classifyStream(issue(202, { labels: ['stream:postponed', 'post-launch'] })) === 'streamPostponed', 'stream postponed');
+assert(classifyStream(issue(203, { labels: [] })) === null, 'no stream label');
+assert(
+  classifyStream(issue(204, { labels: ['stream:immediate', 'stream:blocked'] })) === null,
+  'ambiguous multi-stream omitted from exclusive count'
+);
+assert(classifyStream(issue(205, { state: 'closed', labels: ['stream:immediate'] })) === null, 'closed stream omitted');
+
 const counts = buildTeamQueueCounts(
   [
-    issue(1, { labels: ['team:operations'] }),
-    issue(2, { labels: ['team:operations'] }),
-    issue(3, { labels: ['team:pmo', 'pmo:active'] }),
-    issue(4, { labels: ['team:engineering'] }),
-    issue(5, { labels: ['team:governance'] }),
-    issue(6, { labels: ['team:pmo', 'pmo:pipeline'] }),
-    issue(7, { labels: ['team:pmo', 'pmo:pipeline'] }),
-    issue(8, { labels: ['team:pmo', 'pmo:pipeline'] }),
-    issue(9, { state: 'closed', labels: ['team:operations'] }),
-    issue(10, { labels: ['team:operations', 'team:engineering'] }),
-    issue(14, { labels: ['team:pmo', 'pmo:active', 'pmo:task'] }),
-    issue(15, { labels: ['ops-pr-escalation'] }),
-    issue(16, { labels: ['ops-pr-escalation', 'post-merge-failure'] }),
-    issue(18, { labels: ['post-merge-failure', 'status:active', 'agent:claude'] }),
-    issue(21, { labels: ['pmo:task'] }),
-    issue(22, { labels: ['random-label'] })
+    issue(1, { labels: ['team:operations', 'stream:immediate'] }),
+    issue(2, { labels: ['team:operations', 'stream:blocked'] }),
+    issue(3, { labels: ['team:pmo', 'pmo:active', 'stream:immediate'] }),
+    issue(4, { labels: ['team:engineering', 'stream:postponed'] }),
+    issue(5, { labels: ['team:governance', 'stream:blocked'] }),
+    issue(6, { labels: ['team:pmo', 'pmo:pipeline', 'stream:postponed'] }),
+    issue(7, { labels: ['team:pmo', 'pmo:pipeline', 'stream:immediate'] }),
+    issue(8, { labels: ['team:pmo', 'pmo:pipeline', 'stream:blocked'] }),
+    issue(9, { state: 'closed', labels: ['team:operations', 'stream:immediate'] }),
+    issue(10, { labels: ['team:operations', 'team:engineering', 'stream:immediate'] }),
+    issue(14, { labels: ['team:pmo', 'pmo:active', 'pmo:task', 'stream:immediate'] }),
+    issue(15, { labels: ['ops-pr-escalation', 'stream:blocked'] }),
+    issue(16, { labels: ['ops-pr-escalation', 'post-merge-failure', 'stream:immediate'] }),
+    issue(18, { labels: ['post-merge-failure', 'status:active', 'agent:claude', 'stream:blocked'] }),
+    issue(21, { labels: ['pmo:task', 'stream:postponed'] }),
+    issue(22, { labels: ['random-label', 'stream:postponed'] })
   ],
   { owner: 'wdhunter465', repo: 'next-starter-template' }
 );
@@ -148,6 +159,24 @@ assert(
 );
 assert(b.totalOpenIssues === counts.totalOpenIssues, 'breakout total matches top-level');
 
+// Stream counts: every open fixture issue has exactly one stream label
+assert(counts.streamOrder.join(',') === 'streamImmediate,streamBlocked,streamPostponed', 'stream order');
+assert(
+  counts.streamQueues.map((q) => q.title).join(',') === 'Stream: Immediate,Stream: Blocked,Stream: Postponed',
+  'stream titles'
+);
+// immediate: 1,3,7,10,14,16 = 6
+// blocked: 2,5,8,15,18 = 5
+// postponed: 4,6,21,22 = 4
+// sum 15
+assert(counts.streamQueues.map((q) => q.count).join(',') === '6,5,4', 'stream open counts');
+assert(
+  counts.streamQueues[0].count + counts.streamQueues[1].count + counts.streamQueues[2].count ===
+    counts.totalOpenIssues,
+  'stream counts sum to totalOpenIssues'
+);
+assert(b.streamImmediate === 6 && b.streamBlocked === 5 && b.streamPostponed === 4, 'breakout stream fields');
+
 const expectedOpsQuery = encodeURIComponent(
   'is:open is:issue label:team:operations,ops-pr-escalation,post-merge-failure -label:pmo:task'
 );
@@ -158,7 +187,13 @@ assert(
 );
 
 // Every queue search must exclude PRs (is:issue) so links match classifyTeamQueue.
-for (const queue of [...counts.queues, ...counts.pmoQueues, counts.pmoTaskQueue, counts.otherQueue]) {
+for (const queue of [
+  ...counts.queues,
+  ...counts.pmoQueues,
+  ...counts.streamQueues,
+  counts.pmoTaskQueue,
+  counts.otherQueue
+]) {
   assert(
     queue.issueSearchUrl.includes('is%3Aissue'),
     `${queue.id} search URL must include is:issue`
@@ -195,6 +230,18 @@ assert(
 assert(
   counts.totalOpenIssuesUrl.includes('is%3Aopen') && counts.totalOpenIssuesUrl.includes('is%3Aissue'),
   'total open issues search URL'
+);
+assert(
+  counts.streamQueues[0].issueSearchUrl.includes('label%3Astream%3Aimmediate'),
+  'stream immediate search'
+);
+assert(
+  counts.streamQueues[1].issueSearchUrl.includes('label%3Astream%3Ablocked'),
+  'stream blocked search'
+);
+assert(
+  counts.streamQueues[2].issueSearchUrl.includes('label%3Astream%3Apostponed'),
+  'stream postponed search'
 );
 
 console.log('team-queue count contract passed');
