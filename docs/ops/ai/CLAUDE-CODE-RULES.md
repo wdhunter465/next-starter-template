@@ -189,18 +189,18 @@ To run a workflow from a session, use the REST dispatch, because `gh workflow ru
 
 These routes do not widen authority. A Production write still needs an explicit Go from Product Authority and an authorizing source Issue, and a workflow's dry run (`apply=false`) runs first. Record management goes through the ingestion and evaluation tools or an Issue-labelled workflow, never hand-edited rows (Product Authority, 2026-11-05, #5098).
 
-### Buffer (X)
+### Buffer (X, Pinterest)
 
 - **Tools:** `mcp__Buffer__*` (load with ToolSearch). Start with `get_account` (organization LGFC, account timezone America/New_York, free plan: 3 channels, 10 scheduled posts) and pass the organization id to the other tools; then `list_channels`. Never guess a channel id.
-- **Channel:** one channel is connected, the X profile `GehrigFanClub`. Facebook, Instagram and Pinterest are not in Buffer; they go through Zapier.
+- **Channels (verified 2026-12-06):** two channels are connected: the X profile `GehrigFanClub` (personal account) and the Pinterest business account `lougehrigfanclub`. One free channel slot is left (limit 3). The Facebook Page and Instagram are not in Buffer; they go through Zapier. The split is two and two (Product Authority, 2026-12-06, #5722): Zapier first held Facebook, Instagram and Pinterest and Buffer held X; Pinterest moved to Buffer in #5600. Buffer's free plan returns aggregate post analytics for the last 31 days only (`get_aggregated_post_metrics`).
 - **Posting:** `create_post` publishes or schedules. A post is a public, outward-facing act. Post only what the posting rules authorize, `docs/reference/operations/social-daily-post-queue-2026-11.md` (the standing authorization of 2026-11-04, text, photo, 10:00 America/New_York) and `docs/reference/operations/social-posting-strategy-revised-2026-11.md`. This file does not change them. Use `get_account`'s `currentTime`; a post is never scheduled in the past.
 - A connector or key failure is reported with the exact error, not as "no access".
 
-### Zapier (Facebook Page, Instagram, Pinterest)
+### Zapier (Facebook Page, Instagram)
 
 - **Tools:** `mcp__Zapier__*` (load with ToolSearch). The connector runs actions; it cannot list Zaps or switch them on or off, which Product Authority does in Zapier. Always call `inspect_zapier_actions` first (no arguments lists the enabled apps; then pass an app's `selected_api`, then `tool_name` for the parameter schema), then `execute_zapier_write_action`. Gmail and Google Calendar are listed but have no connection; do not use them.
-- **Enabled and connected (2026-11-12):** Facebook Pages (`Create Page Post`, `Create Page Photo`, `Create Page Post as Draft`), Instagram for Business (`Publish Photo(s)`), Pinterest (`Create Pin`). Each app has one default connection. Do not switch connections without a reason, and do not post to the other Page on the same Meta login.
-- **Posting rules** are in the social docs named above and are not restated here. Instagram and Pinterest take the photo only. The photo address is a signed link that expires after one hour, so fetch it immediately before posting. Use `Create Page Post as Draft` to test a call; `Test action` and any write action post for real.
+- **Enabled and connected (2026-11-12):** Facebook Pages (`Create Page Post`, `Create Page Photo`, `Create Page Post as Draft`), Instagram for Business (`Publish Photo(s)`). Pinterest is no longer sent through Zapier (it is in Buffer, #5600). Each app has one default connection; on 2026-12-06 Zapier reported both defaults as missing, so calls need the remaining connection id until a default is saved. Do not switch connections without a reason, and do not post to the other Page on the same Meta login.
+- **Posting rules** are in the social docs named above and are not restated here. Instagram takes the photo only (Pinterest too, through Buffer). The photo address is a signed link that expires after one hour, so fetch it immediately before posting. Use `Create Page Post as Draft` to test a call; `Test action` and any write action post for real.
 - **Zapier is also driven from GitHub.** The 10:00 hand-off job opens Issues labelled `social-post` and `social:<platform>` that Zaps watch (`docs/how-to/ops/social-feed-zaps-setup.md`). That route does not need a Claude session. A session posting by connector is the fallback.
 
 ## Final
