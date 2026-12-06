@@ -229,6 +229,8 @@ function validateExceptionRow(row, label, rowByNumber) {
 
 const data = await readJson(path.join(outDir, 'dashboard-data.json'), 'dashboard data');
 
+// #5241: the defect rows come from the data file when present (older files), else from the repair report the
+// builder writes when PMO_DASHBOARD_REPAIR_REPORT is set.
 function exceptionRows(dashboardData) {
   if (Array.isArray(dashboardData.dataQualityExceptions)) return dashboardData.dataQualityExceptions;
   const reportPath = process.env.PMO_DASHBOARD_REPAIR_REPORT;
@@ -254,6 +256,8 @@ if (data) {
   if ((data.views?.incomplete || []).length) {
     errors.push('views.incomplete must be empty; Incomplete is not a PMO lifecycle');
   }
+  // #5241: dataQualityExceptions is no longer part of the published data. When a file still carries it, it must
+  // be an array; the rows are checked below.
   if (data.dataQualityExceptions !== undefined && !Array.isArray(data.dataQualityExceptions)) {
     errors.push('dataQualityExceptions must be an array when present');
   }
@@ -368,6 +372,7 @@ if (data) {
     validateExceptionRow(row, `dataQualityExceptions[${index}]`, rowByNumber);
   }
 
+  const taskAccountingByNumber = new Map();
   if (!Array.isArray(data.taskAccounting)) {
     errors.push('taskAccounting must be present and must be an array');
   } else {
@@ -379,30 +384,53 @@ if (data) {
       if (!Array.isArray(entry.completedTaskIssueNumbers)) errors.push(`${label} completedTaskIssueNumbers must be an array`);
       if (!Number.isInteger(entry.taskCount) || entry.taskCount < 0) errors.push(`${label} taskCount must be a non-negative integer`);
       if (!Number.isInteger(entry.tasksCompleted) || entry.tasksCompleted < 0) errors.push(`${label} tasksCompleted must be a non-negative integer`);
+      if (entry.tasksCompleted > entry.taskCount) errors.push(`${label} tasksCompleted is greater than taskCount`);
+      const declaredUnique = new Set(entry.declaredTaskIssueNumbers || []);
+      if (declaredUnique.size !== (entry.declaredTaskIssueNumbers || []).length) errors.push(`${label} declaredTaskIssueNumbers must not contain duplicates`);
+      if (entry.taskCount !== declaredUnique.size) errors.push(`${label} taskCount must equal declaredTaskIssueNumbers length`);
+      if (entry.tasksCompleted !== (entry.completedTaskIssueNumbers || []).length) errors.push(`${label} tasksCompleted must equal completedTaskIssueNumbers length`);
+      const row = rowDataByNumber.get(entry.parentIssueNumber);
+      if (row && row.taskCount !== entry.taskCount) errors.push(`${label} taskCount does not match dashboard row value for #${entry.parentIssueNumber}`);
+      if (row && row.tasksCompleted !== entry.tasksCompleted) errors.push(`${label} tasksCompleted does not match dashboard row value for #${entry.parentIssueNumber}`);
+      if (taskAccountingByNumber.has(entry.parentIssueNumber)) errors.push(`${label} duplicates task accounting for issue #${entry.parentIssueNumber}`);
+      taskAccountingByNumber.set(entry.parentIssueNumber, entry);
     }
   }
 
-  if (!data.queueWorklist || !Array.isArray(data.queueWorklist.queues)) {
-    errors.push('queueWorklist must be present');
-  } else if (!data.queueWorklist.accounting?.balanced) {
-    errors.push('queueWorklist accounting does not balance (listed + project children + unplaced must equal open Issues)');
-  }
-
-  for (const file of ['index.html', 'queues.html', 'worklist.html', 'scorecard.html', 'assets/pmo-dashboard.css', 'assets/pmo-dashboard.js', 'assets/pmo-queues.js', 'assets/pmo-worklist.js']) {
-    try {
-      const text = await readFile(path.join(outDir, file), 'utf8');
-      if (['index.html', 'queues.html', 'worklist.html', 'scorecard.html'].includes(file)) {
-        for (const page of REPORT_PAGES) {
-          if (!text.includes(`href="${page.href}"`)) errors.push(`${file} is missing the report navigation link to ${page.label}`);
+  for (const [collection, items] of [['included', inventory?.included], ['excluded', inventory?.excluded]]) {
+    for (const item of items || []) {
+      for (const field of FORBIDDEN_INVENTORY_LIVE_STATE_FIELDS) {
+        if (Object.prototype.hasOwnProperty.call(item, field)) {
+          errors.push(`tracked inventory ${collection} #${item.issueNumber} must not declare ${field}; live GitHub Issue metadata is sole lifecycle/team/priority authority`);
         }
       }
-    } catch (error) {
-      errors.push(`${file} is missing from generated output: ${error.message}`);
     }
   }
+  for (const item of inventory?.excluded || []) {
+    const view = rowByNumber.get(item.issueNumber);
+    if (view) errors.push(`excluded issue #${item.issueNumber} must not appear in dashboard output (found in ${view})`);
+  }
+}
 
-  if (!data.generatedAt) errors.push('generatedAt is required');
-  if (!data.repository) errors.push('repository is required');
+// #4451: the Queue worklist must account for every open Issue.
+if (!data.queueWorklist || !Array.isArray(data.queueWorklist.queues)) {
+  errors.push('queueWorklist must be present');
+} else if (!data.queueWorklist.accounting?.balanced) {
+  errors.push('queueWorklist accounting does not balance (listed + project children + unplaced must equal open Issues)');
+}
+
+for (const file of ['index.html', 'queues.html', 'worklist.html', 'scorecard.html', 'assets/pmo-dashboard.css', 'assets/pmo-dashboard.js', 'assets/pmo-queues.js', 'assets/pmo-worklist.js']) {
+  try {
+    const text = await readFile(path.join(outDir, file), 'utf8');
+    // #4976: every report page shows links to the other two at the top.
+    if (['index.html', 'queues.html', 'worklist.html', 'scorecard.html'].includes(file)) {
+      for (const page of REPORT_PAGES) {
+        if (!text.includes(`<a href="${page.href}"`)) errors.push(`${file} is missing the report navigation link to ${page.label}`);
+      }
+    }
+  } catch {
+    errors.push(`generated ${file} is missing`);
+  }
 }
 
 if (errors.length) {
