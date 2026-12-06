@@ -1,0 +1,87 @@
+# One-shot Ops close for #5720 + wait:review on #5713/#5718 (Cloud issues:read only).
+name: OPS — Close #5720 + wait labels (#5713/#5718)
+
+on:
+  push:
+    branches:
+      - cursor/ops-close-5720-826d
+
+permissions:
+  issues: write
+  contents: read
+
+concurrency:
+  group: ops-close-5720
+  cancel-in-progress: false
+
+jobs:
+  close:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Close recovered wake exception; park Job/Edge on wait:review
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+
+            const body5720 = [
+              '## OPERATIONS ACKNOWLEDGED — CLOSING',
+              '',
+              'Cursor (Operations primary), 2026-12-06 (Cloud continuous pass).',
+              '',
+              '**Diagnosis:** First failed run https://github.com/wdhunter465/next-starter-template/actions/runs/47635017351 (`wake` / Sweep) exited on a transient GitHub API **HTTP 502** while listing open `team:operations` Issues (`gh api --paginate --slurp .../issues?state=open&labels=team:operations`). Not a wake-logic defect and not an unacknowledged-ops backlog failure.',
+              '',
+              '**Recovery evidence:** Later scheduled `ops-issue-wake.yml` runs succeeded (including https://github.com/wdhunter465/next-starter-template/actions/runs/47678241269 at 2026-12-06 17:17 UTC and seven prior greens in the same window).',
+              '',
+              '**Decision:** Accept as transient platform error; close this exception. No code change required for closeout. Optional hardening (retry on 502/503/504) can follow under #4681 if Product Authority wants it tracked separately.',
+              '',
+              'Claiming `agent:cursor` for the close record.',
+              '',
+              '_Posted via Actions relay: Cloud `cursor[bot]` is `issues:read` only._',
+            ].join('\n');
+
+            await github.rest.issues.addLabels({
+              owner,
+              repo,
+              issue_number: 5720,
+              labels: ['agent:cursor', 'status:active'],
+            });
+            const c5720 = await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: 5720,
+              body: body5720,
+            });
+            await github.rest.issues.update({
+              owner,
+              repo,
+              issue_number: 5720,
+              state: 'closed',
+              state_reason: 'completed',
+            });
+            core.info(`#5720 closed ${c5720.data.html_url}`);
+
+            for (const issue_number of [5713, 5718]) {
+              await github.rest.issues.addLabels({
+                owner,
+                repo,
+                issue_number,
+                labels: ['wait:review'],
+              });
+              const comment = await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number,
+                body: [
+                  '## QUEUE NOTE',
+                  '',
+                  'Cursor (Operations), 2026-12-06.',
+                  '',
+                  'Fix PR https://github.com/wdhunter465/next-starter-template/pull/5727 is open and CI is progressing. Labeling `wait:review` so the assigned-queue pass skips this exception until independent review / merge, then recovery evidence closes the exception.',
+                  '',
+                  '_Posted via Actions relay._',
+                ].join('\n'),
+              });
+              core.info(`#${issue_number} wait:review ${comment.data.html_url}`);
+            }
