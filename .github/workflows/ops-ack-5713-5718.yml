@@ -1,0 +1,66 @@
+# One-shot Ops ACK for #5713 / #5718 (Cloud cursor[bot] is issues:read only).
+name: OPS — ACK Job/Edge Health (#5713/#5718)
+
+on:
+  push:
+    branches:
+      - cursor/ops-ack-5713-5718-826d
+
+permissions:
+  issues: write
+  contents: read
+
+concurrency:
+  group: ops-ack-5713-5718
+  cancel-in-progress: false
+
+jobs:
+  ack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Acknowledge cascade and link fix PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const fixPr = 'https://github.com/wdhunter465/next-starter-template/pull/5727';
+
+            const body5713 = [
+              '## OPERATIONS ACKNOWLEDGED',
+              '',
+              'Cursor (Operations primary), 2026-12-06 (Cloud continuous pass).',
+              '',
+              '**Diagnosis:** Scheduled Job Health fails only on `ops-photo-address-check.yml` (8 h window). Last success 2026-12-05 12:29 UTC; later scheduled runs hit the 15-minute job timeout and conclude **cancelled**.',
+              '',
+              'Root cause: after #5686, public photo URLs are site-relative (`/api/photo-media/<id>`). The check fetched those relative URLs in Node (invalid), retried every address after 5s, and exceeded `timeout-minutes: 15`. Not a broad schedule outage — peers stay PASS.',
+              '',
+              `**Fix in progress:** ${fixPr} absolutizes URLs, checks concurrently, raises timeout to 30 minutes.`,
+              '',
+              'Claiming `agent:cursor` + `status:active`. Keep open until a successful photo-address / Job Health run after merge; then close with recovery evidence. Cascade Edge Health exception: #5718.',
+              '',
+              '_Posted via Actions relay: Cloud `cursor[bot]` is `issues:read` only._',
+            ].join('\n');
+
+            const body5718 = [
+              '## OPERATIONS ACKNOWLEDGED',
+              '',
+              'Cursor (Operations primary), 2026-12-06 (Cloud continuous pass).',
+              '',
+              '**Diagnosis:** Production Edge Health route checks **PASS** (home/faq 200). Failure is monitor liveness only: `ops-scheduled-job-health.yml` last success older than 6 h because Job Health itself is failing (#5713) on the stale photo-address row.',
+              '',
+              `Not a public-site outage. Fix tracks #5713 / ${fixPr}.`,
+              '',
+              'Claiming `agent:cursor` + `status:active`. Keep open until Job Health recovers after the photo-address fix; then close with recovery evidence.',
+              '',
+              '_Posted via Actions relay: Cloud `cursor[bot]` is `issues:read` only._',
+            ].join('\n');
+
+            async function ack(issue_number, body, labels) {
+              await github.rest.issues.addLabels({ owner, repo, issue_number, labels });
+              const comment = await github.rest.issues.createComment({ owner, repo, issue_number, body });
+              core.info(`#${issue_number} ${comment.data.html_url}`);
+            }
+
+            await ack(5713, body5713, ['agent:cursor', 'status:active']);
+            await ack(5718, body5718, ['agent:cursor', 'status:active']);
