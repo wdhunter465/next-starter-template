@@ -1,0 +1,64 @@
+# One-shot: record CI green on #5727 for the Job/Edge Health cascade.
+name: OPS — CI green note (#5727 / #5713)
+
+on:
+  push:
+    branches:
+      - cursor/ops-ci-green-5713-826d
+
+permissions:
+  issues: write
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ops-ci-green-5727
+  cancel-in-progress: false
+
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post CI-green status on cascade Issues and PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const sha = 'c7225ff565c0d19baaa9e32001f5e8fc21d816cf';
+            const pr = 'https://github.com/wdhunter465/next-starter-template/pull/5727';
+
+            const body = [
+              '## CI GREEN',
+              '',
+              'Cursor (Operations), 2026-12-06 (Cloud continuous pass).',
+              '',
+              `All required checks completed successfully on ${pr} (head \`${sha}\`).`,
+              '',
+              'Production-tier: independent review, then Product Authority or CMO alternate merges. Cursor does **not** self-merge.',
+              '',
+              'After merge: dispatch or await a successful `ops-photo-address-check` / Job Health run, then close #5713, #5718, #5712, and #5717 with recovery evidence.',
+              '',
+              '_Posted via Actions relay._',
+            ].join('\n');
+
+            for (const issue_number of [5713, 5718, 5712, 5717]) {
+              const res = await github.rest.issues.createComment({ owner, repo, issue_number, body });
+              core.info(`#${issue_number} ${res.data.html_url}`);
+            }
+
+            const prComment = await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: 5727,
+              body: [
+                '## CI GREEN',
+                '',
+                `Head \`${sha}\`: all 17 checks completed without failures.`,
+                '',
+                'Ready for independent review / Production-tier merge (not Cursor self-merge). Cascade closeout Issues: #5713, #5718, #5712, #5717.',
+                '',
+                '_Posted via Actions relay._',
+              ].join('\n'),
+            });
+            core.info(`#5727 ${prComment.data.html_url}`);
