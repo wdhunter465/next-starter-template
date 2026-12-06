@@ -20,6 +20,16 @@ export async function listMatchupPhotos(base, { fetchImpl = fetch, timeoutMs = 2
   return (Array.isArray(body?.items) ? body.items : []).filter((item) => item?.url);
 }
 
+/** Turn a site-relative photo URL into an absolute URL for Node fetch (#5713). */
+export function absolutePhotoUrl(base, url) {
+  if (!url) return url;
+  try {
+    return new URL(url, base.endsWith('/') ? base : `${base}/`).href;
+  } catch {
+    return url;
+  }
+}
+
 // Addresses come from the live public list and the current matchup, each address once.
 export async function collectAddresses(base, options = {}) {
   const addresses = new Map();
@@ -31,7 +41,9 @@ export async function collectAddresses(base, options = {}) {
   for (const [source, load] of sources) {
     try {
       for (const item of await load()) {
-        if (item?.url && !addresses.has(item.url)) addresses.set(item.url, { source, id: item.id ?? null, url: item.url });
+        if (!item?.url) continue;
+        const url = absolutePhotoUrl(base, item.url);
+        if (!addresses.has(url)) addresses.set(url, { source, id: item.id ?? null, url });
       }
     } catch (error) {
       listErrors.push({ source, reason: error?.name === 'TimeoutError' ? 'timeout' : String(error?.message || error) });
@@ -51,10 +63,25 @@ export async function checkAddress(address, { attempts = 2, retryDelayMs = 5_000
   return { ...address, ok: result.ok, status: result.status, reason: result.reason };
 }
 
+/** Run async work over items with a fixed concurrency limit. */
+export async function mapPool(items, concurrency, worker) {
+  const results = new Array(items.length);
+  let next = 0;
+  const runners = Array.from({ length: Math.min(concurrency, items.length) || 0 }, async () => {
+    while (next < items.length) {
+      const index = next;
+      next += 1;
+      results[index] = await worker(items[index], index);
+    }
+  });
+  await Promise.all(runners);
+  return results;
+}
+
 export async function runAddressCheck(base = DEFAULT_BASE, options = {}) {
-  const { addresses, listErrors } = await collectAddresses(base, options);
-  const results = [];
-  for (const address of addresses) results.push(await checkAddress(address, options));
+  const { concurrency = 12, ...checkOptions } = options;
+  const { addresses, listErrors } = await collectAddresses(base, checkOptions);
+  const results = await mapPool(addresses, concurrency, (address) => checkAddress(address, checkOptions));
   const failed = results.filter((result) => !result.ok);
   return { base, total: results.length, ok: failed.length === 0 && listErrors.length === 0, failed, listErrors };
 }
