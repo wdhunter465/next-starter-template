@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { REPORT_PAGES } from './report-nav.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TEAM_QUEUE_ORDER, PMO_QUEUE_ORDER } from './team-queue-counts.mjs';
+import { TEAM_QUEUE_ORDER, PMO_QUEUE_ORDER, STREAM_QUEUE_ORDER } from './team-queue-counts.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const outDir = process.argv[2] || process.env.PMO_DASHBOARD_OUT_DIR || 'site/pmo-dashboard';
@@ -284,6 +284,12 @@ if (data) {
         errors.push('teamQueues.pmoQueues tracked count must equal Pipeline plus Active');
       }
     }
+    validateQueueRow(errors, data.teamQueues.streamOrder, data.teamQueues.streamQueues, STREAM_QUEUE_ORDER, {
+      orderPath: 'teamQueues.streamOrder',
+      queuesPath: 'teamQueues.streamQueues'
+    });
+    // Stream sum vs total is enforced in unit tests and shown on the page.
+    // Live data may lag while stream:* labels are applied; structure is required always.
     if (!Number.isInteger(data.teamQueues.totalOpenIssues) || data.teamQueues.totalOpenIssues < 0) {
       errors.push('teamQueues.totalOpenIssues must be a non-negative integer');
     }
