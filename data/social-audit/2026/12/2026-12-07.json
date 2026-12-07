@@ -1,0 +1,96 @@
+{
+  "schema": "social_audit_day/1",
+  "date": "2026-12-07",
+  "records": [
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-07-daily",
+      "platform": "x",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-07T10:00:00-05:00",
+      "text": "Gehrig scored 100 or more runs in 13 straight seasons, 1926 to 1938. Browse more Gehrig history on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "text_sha256": "71150c210a0869331ce5426be7397fd09b29410bbda4511fc61faa0a4d6eafaf",
+      "photo": {
+        "photo_id": 864,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-07-daily",
+        "image_sha256": "fe22aad5087af18efb0e499f835b4fef44268dbeb9d524e037c2524c9ea431d1",
+        "image_bytes": 3287027,
+        "width": 2424,
+        "height": 3397,
+        "alt_text": "Black-and-white printed portrait of Lou Gehrig in a cap and baseball jersey, smiling slightly. The page prints \"Henry Louis 'Lou' Gehrig. Idol of all American League fans and one of the greatest first basemen of all time. International News Photo.\"",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-07T15:04:02.502+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-07T15:04:02.502Z",
+          "by": "GitHub job \"Social Post to X\"",
+          "outcome": "ok",
+          "detail": "Buffer reports the post sent at 2026-12-07T15:04:09.462Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b16cae547b9bc0d1dce5eca",
+        "url": null,
+        "created_at_utc": "2026-12-07T15:04:09.462Z",
+        "created_at_new_york": "2026-12-07T10:04:09-05:00"
+      },
+      "verified": {
+        "on": "2026-12-07",
+        "by": "GitHub job \"Social Post to X\"",
+        "method": "Buffer get_post after create_post"
+      }
+    },
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-07-daily",
+      "platform": "pinterest",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-07T10:00:00-05:00",
+      "text": "Gehrig scored 100 or more runs in 13 straight seasons, 1926 to 1938. Browse more Gehrig history on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "text_sha256": "71150c210a0869331ce5426be7397fd09b29410bbda4511fc61faa0a4d6eafaf",
+      "photo": {
+        "photo_id": 864,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-07-daily",
+        "image_sha256": "fe22aad5087af18efb0e499f835b4fef44268dbeb9d524e037c2524c9ea431d1",
+        "image_bytes": 3287027,
+        "width": 2424,
+        "height": 3397,
+        "alt_text": "Black-and-white printed portrait of Lou Gehrig in a cap and baseball jersey, smiling slightly. The page prints \"Henry Louis 'Lou' Gehrig. Idol of all American League fans and one of the greatest first basemen of all time. International News Photo.\"",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-07T15:04:11.209+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-07T15:04:11.209Z",
+          "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+          "outcome": "ok",
+          "detail": "Buffer reports the pin sent at 2026-12-07T15:04:15.929Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b16caecd4e0b52ed992accc",
+        "url": null,
+        "created_at_utc": "2026-12-07T15:04:15.929Z",
+        "created_at_new_york": "2026-12-07T10:04:15-05:00"
+      },
+      "verified": {
+        "on": "2026-12-07",
+        "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+        "method": "Buffer get_post after create_post"
+      }
+    }
+  ]
+}
