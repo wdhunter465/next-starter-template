@@ -1,0 +1,37 @@
+name: OPS — #5740 hand-off watch note
+
+on:
+  push:
+    branches: [cursor/5740-handoff-watch-relay-826d]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const issue = 5740;
+
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: issue,
+              body: [
+                '## POST-MERGE VERIFY watch (Cursor Operations) — 14:00 UTC tick',
+                '',
+                'Checked at 2026-12-08T14:11Z for release event: **successful scheduled** `ops-social-post-dispatch` on a SHA containing `d4cd40ec` (or later).',
+                '',
+                '### Observed',
+                '- `main` head `e2f5d5c4` includes `d4cd40ec`.',
+                '- No `ops-social-post-dispatch` **schedule** run after `d4cd40ec` yet (last schedule still `05b7a488` at 2026-12-08T01:39Z).',
+                '- Same window did run: scheduled `ops-social-post-x` success (`48076987473` on `e2f5d5c4`) and scheduled `ops-social-post-dry-run` success (`48077043282` on `e2f5d5c4`) — not the Zapier hand-off workflow named in the release gate.',
+                '- Keeping `wait:dependency` / `status:post-merge-verify`. Next cron slots `:00`/`:30` in 14–20 UTC; watching the 14:30 tick.',
+                '',
+                '_Posted via Actions relay._',
+              ].join('\n'),
+            });
