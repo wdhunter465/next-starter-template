@@ -61,12 +61,27 @@ export function instagramFrameOk(frame) {
     && frame.width >= INSTAGRAM.minWidth && frame.width <= INSTAGRAM.maxWidth;
 }
 
-/** Renders the Instagram variant: a JPEG buffer. Needs `sharp`. */
-export async function renderInstagramVariant(input, loadSharp = () => import('sharp')) {
+/**
+ * Apply a #5765 crop box with sharp.extract after rotate. `crop` is pixels on the
+ * upright original. Returns a buffer; when crop is null/undefined, returns input unchanged.
+ */
+export async function applyPhotoCrop(input, crop, loadSharp = () => import('sharp')) {
+  if (!crop) return input;
+  const { x, y, width, height } = crop;
+  if (![x, y, width, height].every((n) => Number.isInteger(n) && n >= 0) || width <= 0 || height <= 0) {
+    throw new Error('invalid crop box');
+  }
   const sharp = (await loadSharp()).default;
-  const meta = await sharp(input).rotate().metadata();
+  return sharp(input).rotate().extract({ left: x, top: y, width, height }).toBuffer();
+}
+
+/** Renders the Instagram variant: a JPEG buffer. Needs `sharp`. Optional crop (#5765) first. */
+export async function renderInstagramVariant(input, loadSharp = () => import('sharp'), crop = null) {
+  const sharp = (await loadSharp()).default;
+  const cropped = await applyPhotoCrop(input, crop, loadSharp);
+  const meta = await sharp(cropped).rotate().metadata();
   const g = instagramGeometry(meta.width, meta.height);
-  const resized = await sharp(input)
+  const resized = await sharp(cropped)
     .rotate()
     .resize(g.photo.width, g.photo.height, { fit: 'fill' })
     .toBuffer();

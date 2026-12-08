@@ -1,5 +1,6 @@
 import { rightsClearedClause } from "./rights-hold";
 import { putB2Object, requireB2, type B2Bindings } from "./b2";
+import { isValidCropBox, type PhotoCropBox } from "./photo-crop";
 
 export const MEDIA_ROLES = new Set([
   "primary_image",
@@ -403,8 +404,35 @@ export function validatePersistedRenditionDimensions(input: {
   source_height: number;
   width_px: number;
   height_px: number;
+  /** When set, source_width/height must equal the crop box (cropped source) (#5765). */
+  crop?: PhotoCropBox | null;
+  /** Full original size; required when crop is set so the box can be checked. */
+  original_width?: number | null;
+  original_height?: number | null;
 }): { ok: true } | { ok: false; error: string } {
-  const expected = computeRenditionDimensions(input.source_width, input.source_height, input.size);
+  let sourceWidth = input.source_width;
+  let sourceHeight = input.source_height;
+
+  if (input.crop) {
+    const ow = Math.trunc(Number(input.original_width || 0));
+    const oh = Math.trunc(Number(input.original_height || 0));
+    if (!(ow > 0 && oh > 0)) {
+      return { ok: false, error: "original_width and original_height are required when a crop is set." };
+    }
+    if (!isValidCropBox(ow, oh, input.crop)) {
+      return { ok: false, error: "Crop box is outside the original or has no area." };
+    }
+    if (sourceWidth !== input.crop.width || sourceHeight !== input.crop.height) {
+      return {
+        ok: false,
+        error: `Declared source ${sourceWidth}x${sourceHeight} must equal crop ${input.crop.width}x${input.crop.height}.`,
+      };
+    }
+    sourceWidth = input.crop.width;
+    sourceHeight = input.crop.height;
+  }
+
+  const expected = computeRenditionDimensions(sourceWidth, sourceHeight, input.size);
   if ("ok" in expected && expected.ok === false) return expected;
   const dims = expected as { width: number; height: number };
   if (input.width_px !== dims.width || input.height_px !== dims.height) {

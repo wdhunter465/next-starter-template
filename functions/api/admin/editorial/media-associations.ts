@@ -24,6 +24,7 @@ import {
 } from "../../../_lib/content-inventory-media";
 import { jsonResponse, requireD1, requireTables } from "../../../_lib/d1";
 import { signB2UrlsDeep } from "../../../_lib/b2-presign";
+import { normalizeCropBox } from "../../../_lib/photo-crop";
 
 function asInt(value: unknown): number {
   const n = typeof value === "number" ? value : Number(value);
@@ -126,12 +127,35 @@ async function persistRenditions(context: { request: Request; env: Record<string
       return jsonResponse({ ok: false, error: `content_type must be ${RENDITION_OUTPUT_CONTENT_TYPE}.` }, 400);
     }
 
+    // When the photo has a saved crop (#5765), declared source size must be the crop box.
+    let cropForValidate: { x: number; y: number; width: number; height: number } | null = null;
+    let originalWidth: number | null = null;
+    let originalHeight: number | null = null;
+    try {
+      const photoRow = await db
+        .prepare(
+          `SELECT crop_decision, crop_x, crop_y, crop_w, crop_h FROM photos WHERE id = ? LIMIT 1`,
+        )
+        .bind(mediaId)
+        .first();
+      if (photoRow && String((photoRow as any).crop_decision || '') === 'cropped') {
+        cropForValidate = normalizeCropBox(photoRow as any);
+        originalWidth = asInt(item?.original_width) || asInt(item?.natural_width);
+        originalHeight = asInt(item?.original_height) || asInt(item?.natural_height);
+      }
+    } catch {
+      /* photos table without crop columns still validates on declared source size */
+    }
+
     const dimCheck = validatePersistedRenditionDimensions({
       size,
       source_width: sourceWidth,
       source_height: sourceHeight,
       width_px: widthPx,
       height_px: heightPx,
+      crop: cropForValidate,
+      original_width: originalWidth,
+      original_height: originalHeight,
     });
     if (!dimCheck.ok) {
       return jsonResponse({ ok: false, error: dimCheck.error }, 400);
