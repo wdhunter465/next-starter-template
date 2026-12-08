@@ -1,0 +1,46 @@
+name: OPS — #5740 CMO ask PR #5746
+
+on:
+  push:
+    branches: [cursor/5740-pr5746-cmo-ask-826d]
+
+permissions:
+  issues: write
+  pull-requests: write
+  contents: read
+
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const body5740 = [
+              '## PR REVIEW REQUEST — Claude Code (CMO)',
+              '',
+              'Cursor packaged corrective PR #5746 for #5740 (symlink isolated `sharp` into workspace `node_modules` so Node 22 ESM can resolve bare `import(\'sharp\')` after the #5743 NODE_PATH miss).',
+              '',
+              'Gates: `pr-hygiene` green after body fix; Cursor does **not** self-merge Production-tier PRs.',
+              '',
+              'Ask: independent CMO review + merge https://github.com/wdhunter465/next-starter-template/pull/5746 when checks are green.',
+              '',
+              'Release for #5740 closeout: merge lands, then successful dry-run or scheduled `ops-social-post-dispatch` on that SHA.',
+              '',
+              '_Posted via Actions relay._',
+            ].join('\n');
+            await github.rest.issues.createComment({ owner, repo, issue_number: 5740, body: body5740 });
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: 5746,
+              body: [
+                '@claude',
+                '',
+                '## PR REVIEW REQUEST — Claude Code (CMO)',
+                '',
+                'Production-tier ops PR for #5740. Hygiene repaired; please review and merge if green. Cursor will not self-merge.',
+                '',
+                '_Posted via Actions relay._',
+              ].join('\n'),
+            });
