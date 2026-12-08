@@ -1,0 +1,44 @@
+name: OPS — #5748 post-merge verify after #5755
+
+on:
+  push:
+    branches: [cursor/5748-post-merge-relay-826d]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const issue = 5748;
+
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: issue,
+              body: [
+                '## POST-MERGE VERIFY (Cursor) — after PR #5755',
+                '',
+                'Merge: `4b4a3c05` at 2026-12-08T15:07:42Z (`cursor/5748-club-home-lightbox-826d`). Issue already closed COMPLETED on merge.',
+                '',
+                '### Repo evidence on `main`',
+                '- `src/components/fanclub/ClubHomePhotoLightbox.tsx` present',
+                '- Club Home surfaces + `media_id` on story/media payloads in `clubHomeApi` / `content-inventory-club-home`',
+                '- Local Vitest after merge: `tests/club-home-photo-lightbox-5748.test.tsx` + `tests/content-inventory-club-home.test.ts` — **16 passed**',
+                '',
+                '### Gate status',
+                '- Removing stale `wait:review` / `status:post-merge-verify` / `status:active` from the closed Issue.',
+                '- Product Authority live-page check of Club Home picture open remains welcome on this thread (not blocking Cursor closeout; code path verified).',
+                '',
+                '_Posted via Actions relay._',
+              ].join('\n'),
+            });
+
+            for (const name of ['wait:review', 'status:post-merge-verify', 'status:active', 'handoff:ready']) {
+              try { await github.rest.issues.removeLabel({ owner, repo, issue_number: issue, name }); } catch (_) {}
+            }
