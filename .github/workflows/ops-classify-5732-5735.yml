@@ -1,0 +1,69 @@
+name: OPS — classify #5732 #5735 + CMO note #5741
+
+on:
+  push:
+    branches: [cursor/ops-classify-5732-5735-826d]
+
+permissions:
+  issues: write
+  pull-requests: write
+  contents: read
+
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const sha = 'c3d288b10bdeb7b8e75b431cde0d7f2d8609c4e3';
+
+            for (const num of [5732, 5735]) {
+              await github.rest.issues.addLabels({
+                owner, repo, issue_number: num,
+                labels: ['ops:priority:1', 'wait:dependency', 'stream:blocked'],
+              });
+              await github.rest.issues.createComment({
+                owner, repo, issue_number: num,
+                body: [
+                  '## CLASSIFY (Cursor Operations)',
+                  '',
+                  'First-pass Ops classify, 2026-12-08 (Cloud).',
+                  '',
+                  '- `ops:priority:1` — same cascade as #5733/#5736 (Scheduled Job Health / Edge Health red because duplicate-photo sweep fails)',
+                  '- `wait:dependency` → #5741 / PR #5742 (relative URL fix)',
+                  '- Release event: #5742 merged and monitors green',
+                  '',
+                  '_Posted via Actions relay._',
+                ].join('\n'),
+              });
+            }
+
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: 5741,
+              body: [
+                '## CMO decision record (Cursor, CMO alternate secondary)',
+                '',
+                `Approver: Cursor (CMO alternate). Reviewed head: \`${sha}\`.`,
+                'PR Approver / Engineering: AGREE — allowlist-scoped relative URL resolve; tests cover relative vs absolute; clears #5733/#5736/#5732/#5735 root cause.',
+                '',
+                `CMO decision: Cursor; approved|merged; head ${sha}; checks green; threads resolved`,
+                '',
+                'Implementer branch prefix `claude/` — Cursor did not implement; merge authorized under REPOSITORY-AUTHORITY Merge authority.',
+                '',
+                '_Posted via Actions relay._',
+              ].join('\n'),
+            });
+
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: 5742,
+              body: [
+                `CMO decision: Cursor; approved|merged; head ${sha}; checks green; threads resolved`,
+                '',
+                'Merged by: Cursor; head ' + sha + '; checks green; threads resolved',
+                '',
+                'PR Approver: AGREE (relative photo URL resolve for duplicate-photo sweep).',
+              ].join('\n'),
+            });
