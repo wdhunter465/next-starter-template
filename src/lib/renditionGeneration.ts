@@ -5,6 +5,10 @@
 // validates these dimensions from the declared source size
 // (validatePersistedRenditionDimensions), so a mismatch here fails closed
 // server-side rather than silently persisting wrong dimensions.
+import { effectiveSourceDimensions, isValidCropBox, type PhotoCropBox } from '@/lib/photoCrop';
+
+export type { PhotoCropBox };
+
 export const RENDITION_SIZES = ['thumbnail', 'small', 'medium', 'large'] as const;
 export type RenditionSize = (typeof RENDITION_SIZES)[number];
 export const RENDITION_LONG_EDGE_PX: Record<RenditionSize, number> = {
@@ -29,7 +33,7 @@ function loadImageElement(url: string): Promise<HTMLImageElement> {
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error('Could not load the source image (check CORS / B2 public access).'));
+    img.onerror = () => reject(new Error('Could not load the source image (use same-origin /api/photo-media/<id>).'));
     img.src = url;
   });
 }
@@ -60,7 +64,17 @@ export type RenditionPayloadItem = {
  * from the declared source_width/source_height - this function cannot make
  * the server accept mismatched dimensions, only fail to match them.
  */
-export async function buildRenditionPayload(mediaId: number, url: string): Promise<{ ok: true; items: RenditionPayloadItem[] } | { ok: false; error: string }> {
+/**
+ * Browser-side Canvas resize. Optional crop (#5765) is applied as the drawImage
+ * source rectangle; declared source_width/height are the cropped size so they
+ * match validatePersistedRenditionDimensions. Load `url` via same-origin
+ * `/api/photo-media/<id>` only (never a direct B2 address — #5765 Cloudflare rule).
+ */
+export async function buildRenditionPayload(
+  mediaId: number,
+  url: string,
+  crop?: PhotoCropBox | null,
+): Promise<{ ok: true; items: RenditionPayloadItem[] } | { ok: false; error: string }> {
   let img: HTMLImageElement;
   try {
     img = await loadImageElement(url);
@@ -68,11 +82,20 @@ export async function buildRenditionPayload(mediaId: number, url: string): Promi
     return { ok: false, error: err instanceof Error ? err.message : 'Could not load source image.' };
   }
 
-  const sourceWidth = img.naturalWidth;
-  const sourceHeight = img.naturalHeight;
-  if (!sourceWidth || !sourceHeight) {
+  const naturalWidth = img.naturalWidth;
+  const naturalHeight = img.naturalHeight;
+  if (!naturalWidth || !naturalHeight) {
     return { ok: false, error: 'Source image has no usable dimensions.' };
   }
+
+  const effective = effectiveSourceDimensions(naturalWidth, naturalHeight, crop ?? null);
+  if ('ok' in effective && effective.ok === false) {
+    return { ok: false, error: effective.error };
+  }
+  const sourceWidth = (effective as { width: number; height: number }).width;
+  const sourceHeight = (effective as { height: number; width: number }).height;
+  const sx = crop && isValidCropBox(naturalWidth, naturalHeight, crop) ? crop.x : 0;
+  const sy = crop && isValidCropBox(naturalWidth, naturalHeight, crop) ? crop.y : 0;
 
   const items: RenditionPayloadItem[] = [];
   for (const size of RENDITION_SIZES) {
@@ -86,7 +109,7 @@ export async function buildRenditionPayload(mediaId: number, url: string): Promi
     }
     let bytesBase64: string;
     try {
-      ctx.drawImage(img, 0, 0, width, height);
+      ctx.drawImage(img, sx, sy, sourceWidth, sourceHeight, 0, 0, width, height);
       bytesBase64 = canvasToJpegBase64(canvas);
     } catch (err) {
       // e.g. a SecurityError from a tainted canvas, or another toDataURL failure.
