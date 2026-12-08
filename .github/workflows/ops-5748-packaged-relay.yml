@@ -1,0 +1,64 @@
+name: OPS — #5748 packaged wait:review
+
+on:
+  push:
+    branches: [cursor/5748-packaged-relay-826d]
+
+permissions:
+  issues: write
+  pull-requests: write
+  contents: read
+
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const pr = 5755;
+            const issue = 5748;
+
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: issue,
+              body: [
+                '## Allowlist correction + packaged (#5748)',
+                '',
+                'Issue body allowlist was frontend-only. Corrected before edit to include the Club Home payload `media_id` and page wiring so full-size opens through same-origin `/api/photo-media/<id>` (#5686) without prefetching B2:',
+                '',
+                '- `src/components/fanclub/ClubHomeArchiveSpotlight.tsx`',
+                '- `src/components/fanclub/ClubHomeStaticStory.tsx`',
+                '- `src/components/fanclub/ClubHomeMediaFeature.tsx`',
+                '- `src/components/fanclub/ClubHomePhotoLightbox.tsx` (shared; PhotoLightboxGrid prototype left unused)',
+                '- `src/app/fanclub/page.tsx`',
+                '- `src/lib/clubHomeApi.ts`',
+                '- `functions/_lib/content-inventory-club-home.ts`',
+                '- matching tests',
+                '',
+                `PR: https://github.com/${owner}/${repo}/pull/${pr}`,
+                '',
+                'Labeled `wait:review`. No self-merge (Production / CMO).',
+                '',
+                '_Posted via Actions relay._',
+              ].join('\n'),
+            });
+
+            try { await github.rest.issues.removeLabel({ owner, repo, issue_number: issue, name: 'status:ready' }); } catch (_) {}
+            try { await github.rest.issues.removeLabel({ owner, repo, issue_number: issue, name: 'handoff:ready' }); } catch (_) {}
+            await github.rest.issues.addLabels({
+              owner, repo, issue_number: issue,
+              labels: ['wait:review', 'status:active'],
+            });
+
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: pr,
+              body: [
+                '## Packaging note (Cursor)',
+                '',
+                'Source Issue #5748 is labeled `wait:review`. Independent review / CMO merge when checks are green. Product Authority live-page review after merge.',
+                '',
+                '_Posted via Actions relay._',
+              ].join('\n'),
+            });
