@@ -38,10 +38,12 @@ type ClubHomePhotoButtonProps = {
   photo: ClubHomeLightboxPhoto;
   style?: CSSProperties;
   imgStyle?: CSSProperties;
+  /** When the preview image fails to load (e.g. bad CDN URL), hide the frame instead of a broken icon (#5761). */
+  onPreviewError?: () => void;
 };
 
 /** Clickable Club Home picture that opens a single-slide full-size lightbox. */
-export default function ClubHomePhotoButton({ photo, style, imgStyle }: ClubHomePhotoButtonProps) {
+export default function ClubHomePhotoButton({ photo, style, imgStyle, onPreviewError }: ClubHomePhotoButtonProps) {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -78,7 +80,7 @@ export default function ClubHomePhotoButton({ photo, style, imgStyle }: ClubHome
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo.previewUrl} alt={photo.alt} style={imgStyle} />
+        <img src={photo.previewUrl} alt={photo.alt} style={imgStyle} onError={onPreviewError} />
       </button>
       <Lightbox
         open={open}

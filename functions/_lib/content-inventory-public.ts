@@ -8,14 +8,13 @@ import {
   type RotationRow,
 } from './content-inventory-rotation';
 import {
-  getMediaRendition,
   listStoryMediaAssociations,
-  readyRenditionUrl,
   type RenditionSize,
 } from './content-inventory-media';
-import { normalizePhotoUrl } from './photo-url';
+import { photoMediaUrl } from './photo-media-url';
 import { rightsClearedClause } from './rights-hold';
 
+/** Nominal size label on article payloads; browsers load via same-origin photo-media (#5761). */
 const LIBRARY_ARTICLE_RENDITION: RenditionSize = 'medium';
 
 export const LIBRARY_SECTION = 'library';
@@ -185,8 +184,8 @@ export type LibraryNeighborRef = {
 async function attachLibraryStoryImage(
   db: any,
   story: ReturnType<typeof mapLibraryInventoryItem>,
-  request: Request,
-  publicB2BaseUrl?: unknown,
+  _request: Request,
+  _publicB2BaseUrl?: unknown,
 ): Promise<LibraryStoryImage | null> {
   try {
     if (!(await tableExists(db, 'content_inventory_media')) || !(await tableExists(db, 'photos'))) {
@@ -198,12 +197,8 @@ async function attachLibraryStoryImage(
     if (!primary) return null;
 
     const mediaId = Number((primary as { media_id?: number }).media_id || 0);
-    if (!Number.isFinite(mediaId) || mediaId <= 0) return null;
-
-    const rendition = await getMediaRendition(db, mediaId, LIBRARY_ARTICLE_RENDITION);
-    const raw = readyRenditionUrl(rendition || undefined);
-    if (!raw) return null;
-    const url = normalizePhotoUrl({ rawUrl: raw, request, publicB2BaseUrl });
+    // Same-origin photo route (#5686): browser never fetches B2/rendition URLs directly (#5761 PROBLEM FOUND).
+    const url = photoMediaUrl(mediaId);
     if (!url) return null;
 
     const alt =

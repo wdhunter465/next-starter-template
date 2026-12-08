@@ -145,6 +145,7 @@ Tabular or list-based view for written content.
 
 - Members only; unknown or unpublished id shows “Story not found” with a Library link
 - Shows full text, credit/source/year/date, associated picture (full-size open when rights allow), bibliographic source
+- Article picture `url` is same-origin `/api/photo-media/<photos.id>` (#5686 / #5761); never a raw B2 or rendition address in the browser. If the preview fails, hide the frame and keep the text.
 - “Next in the Library” / “Previous” move between article pages in Library ranking order without loading the full list payload
 - Club Home teasers use the same article URLs
 
