@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import {
   clubHomeColors,
   clubHomeHeadlineFontFamily,
@@ -26,6 +27,8 @@ type ClubHomeStaticStoryProps = {
   sourceName?: string | null;
   /** Zone-sized image for this posting space — large hero framing when !compact, a small thumbnail when compact (#4180). */
   image?: ClubHomeStaticStoryImage | null;
+  /** Optional Library deep link for this story (#5747). */
+  href?: string | null;
 };
 
 /** Splits a summary into a dek (first sentence) and body, for the lead story's dual-headline treatment. */
@@ -46,8 +49,18 @@ export default function ClubHomeStaticStory({
   credit,
   sourceName,
   image,
+  href,
 }: ClubHomeStaticStoryProps) {
   const { dek, body } = compact ? { dek: '', body: summary } : splitDek(summary);
+  const linkHref = href && href.trim() ? href.trim() : null;
+
+  const headlineNode = linkHref ? (
+    <Link href={linkHref} style={{ color: 'inherit', textDecoration: 'none' }}>
+      {headline}
+    </Link>
+  ) : (
+    headline
+  );
 
   const headlineBlock = (
     <>
@@ -61,7 +74,7 @@ export default function ClubHomeStaticStory({
           color: clubHomeColors.navy,
         }}
       >
-        {headline}
+        {headlineNode}
       </h3>
       {dek ? (
         <p
@@ -82,20 +95,35 @@ export default function ClubHomeStaticStory({
     </>
   );
 
+  const hero = !compact ? (
+    image ? (
+      linkHref ? (
+        <Link href={linkHref} style={{ display: 'block', marginBottom: 14 }}>
+          <img src={image.url} alt={image.alt} style={clubHomeStoryHeroImage} />
+        </Link>
+      ) : (
+        <img src={image.url} alt={image.alt} style={{ ...clubHomeStoryHeroImage, marginBottom: 14 }} />
+      )
+    ) : (
+      <div aria-hidden="true" style={{ ...clubHomePhotoPlaceholder(300), marginBottom: 14 }}>
+        [ Photo — {headline || 'Club Home lead story'} ]
+      </div>
+    )
+  ) : null;
+
   return (
     <article aria-label={ariaLabel} style={bare ? undefined : clubHomeSectionCard}>
       {bare ? null : <h2 style={{ ...clubHomeSectionTitle, fontSize: compact ? 12 : 13 }}>{title}</h2>}
-      {!compact &&
-        (image ? (
-          <img src={image.url} alt={image.alt} style={{ ...clubHomeStoryHeroImage, marginBottom: 14 }} />
-        ) : (
-          <div aria-hidden="true" style={{ ...clubHomePhotoPlaceholder(300), marginBottom: 14 }}>
-            [ Photo — {headline || 'Club Home lead story'} ]
-          </div>
-        ))}
+      {hero}
       {compact && image ? (
         <div style={{ display: 'flex', gap: 10, marginBottom: 4 }}>
-          <img src={image.url} alt={image.alt} style={clubHomeStoryThumbImage()} />
+          {linkHref ? (
+            <Link href={linkHref} style={{ display: 'block', flex: '0 0 auto' }}>
+              <img src={image.url} alt={image.alt} style={clubHomeStoryThumbImage()} />
+            </Link>
+          ) : (
+            <img src={image.url} alt={image.alt} style={clubHomeStoryThumbImage()} />
+          )}
           <div style={{ minWidth: 0 }}>{headlineBlock}</div>
         </div>
       ) : (

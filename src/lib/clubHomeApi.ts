@@ -52,3 +52,10 @@ export async function fetchClubHome(): Promise<ClubHomeApiResponse> {
   }
   return data;
 }
+
+/** Library deep-link for one Club Home story (#5747). Matches server `libraryStoryDestination`. */
+export function clubHomeLibraryHref(storyId?: number | null): string {
+  const id = Number(storyId);
+  if (!Number.isFinite(id) || id <= 0) return '/fanclub/library';
+  return `/fanclub/library?story=${Math.trunc(id)}`;
+}
