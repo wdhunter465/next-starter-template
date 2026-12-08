@@ -1,0 +1,55 @@
+name: OPS — close #5130 accepted advisory
+
+on:
+  push:
+    branches: [cursor/5130-accept-advisory-826d]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  close:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const num = 5130;
+
+            await github.rest.issues.addLabels({
+              owner, repo, issue_number: num,
+              labels: ['agent:cursor', 'status:active'],
+            });
+            try { await github.rest.issues.removeLabel({ owner, repo, issue_number: num, name: 'wait:dependency' }); } catch (_) {}
+
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: num,
+              body: [
+                '## ACCEPTED ADVISORY STATE — close (Cursor Operations primary), 2026-12-08 America/New_York',
+                '',
+                'Claimed `agent:cursor`. This advisory keeps reopening on non-executable children; that is not a Production outage.',
+                '',
+                '### Current findings (latest body / comments)',
+                '- #5451 / #5179 — `pmo:task` + `wait:dependency` / post-merge-verify (not package-ready executable work)',
+                '- #4527 — status register; `agent:claude` + `wait:product` (Claude owns claim release / package)',
+                '- #3544 / #3527 — `status:hold` + `stream:postponed` (Chatterbox deferred to mid-2027)',
+                '',
+                'Claude Code already remediating queue-label hygiene (2026-11-25) and offered accepted-advisory close for the residual noise. Ops primary accepts that disposition.',
+                '',
+                '**Close:** accepted standing advisory. A future *new* executable-child defect may open a fresh exception. No Production write. No validator script change in this pass (would need its own Issue + Go).',
+                '',
+                '_Posted via Actions relay._',
+              ].join('\n'),
+            });
+
+            await github.rest.issues.update({
+              owner, repo, issue_number: num,
+              state: 'closed',
+              state_reason: 'completed',
+            });
+            for (const name of ['status:active', 'stream:blocked', 'stream:immediate', 'wait:dependency']) {
+              try { await github.rest.issues.removeLabel({ owner, repo, issue_number: num, name }); } catch (_) {}
+            }
