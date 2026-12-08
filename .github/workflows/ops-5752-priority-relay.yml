@@ -1,0 +1,38 @@
+name: OPS — #5752 classify ops:priority
+
+on:
+  push:
+    branches: [cursor/5752-ops-priority-relay-826d]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const issue = 5752;
+
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: issue,
+              body: [
+                '## OPS classification (Cursor Operations) — first-pass tick',
+                '',
+                'Open `team:operations` Issue had no `ops:priority:*`. Classified **`ops:priority:3`**: durable Claude Code / Production D1 process rule (docs), not an active outage or posting-cap interrupt (those stay #5704 / #5734).',
+                '',
+                'Held by `agent:claude` — Cursor does not claim. No other movable Cursor Issue this pass (owned PRs #5754/#5755 are `wait:review`; #5740 still `wait:dependency` on scheduled `ops-social-post-dispatch` after `d4cd40ec`).',
+                '',
+                '_Posted via Actions relay._',
+              ].join('\n'),
+            });
+
+            await github.rest.issues.addLabels({
+              owner, repo, issue_number: issue,
+              labels: ['ops:priority:3'],
+            });
