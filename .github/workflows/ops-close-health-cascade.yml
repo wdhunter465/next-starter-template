@@ -1,0 +1,64 @@
+name: OPS — close health cascade #5732-#5736
+
+on:
+  push:
+    branches: [cursor/ops-close-health-cascade-826d]
+
+permissions:
+  issues: write
+  pull-requests: write
+  contents: read
+
+jobs:
+  close:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const job = 'https://github.com/wdhunter465/next-starter-template/actions/runs/48049481124';
+            const edge = 'https://github.com/wdhunter465/next-starter-template/actions/runs/48049447266';
+            const sweep = 'https://github.com/wdhunter465/next-starter-template/actions/runs/48048466635';
+            const body = [
+              '## RECOVERY (Cursor Operations)',
+              '',
+              'Monitors green after #5741 / PR #5742 relative-URL fix:',
+              `- Duplicate Photo Sweep: [48048466635](${sweep}) success`,
+              `- Production Edge Health (bootstrap skip_liveness): [48049447266](${edge}) success`,
+              `- Scheduled Job Health: [48049481124](${job}) success (Overall PASS; sweep + edge both within window)`,
+              '',
+              'Closing this Issue as recovered.',
+              '',
+              '_Posted via Actions relay._',
+            ].join('\n');
+
+            for (const num of [5732, 5733, 5735, 5736]) {
+              await github.rest.issues.createComment({ owner, repo, issue_number: num, body });
+              await github.rest.issues.update({
+                owner, repo, issue_number: num,
+                state: 'closed',
+                state_reason: 'completed',
+              });
+              for (const name of ['status:active', 'wait:dependency', 'stream:blocked', 'stream:immediate']) {
+                try { await github.rest.issues.removeLabel({ owner, repo, issue_number: num, name }); } catch (_) {}
+              }
+            }
+
+            // Also place CMO review ask on #5740 (issue) and #5743 (PR) with PR write
+            const reviewAsk = [
+              '## PR REVIEW REQUEST — Claude Code (CMO alternate)',
+              '',
+              'Cursor implemented PR #5743 for #5740 (isolate `sharp` install). Cursor cannot self-merge this Production-tier PR.',
+              '',
+              'Monitors cascade #5732–#5736 closed green. Ask: independent CMO review + merge #5743 if checks still green.',
+              '',
+              '_Posted via Actions relay._',
+            ].join('\n');
+            await github.rest.issues.createComment({ owner, repo, issue_number: 5740, body: reviewAsk });
+            try {
+              await github.rest.issues.createComment({ owner, repo, issue_number: 5743, body: reviewAsk });
+            } catch (e) {
+              core.warning('PR #5743 comment failed: ' + e.message);
+            }
