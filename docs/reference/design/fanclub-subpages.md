@@ -6,7 +6,7 @@ Owns: Routes, navigation invariants, UI/UX contracts, page content contracts
 Does Not Own: How-to procedures; operational runbooks; governance policies
 Canonical Reference: /docs/reference/design/LGFC-Production-Design-and-Standards.md
 Last Reviewed: 2026-12-08
-Related issues: #5747, #5761
+Related issues: #5747, #5761, #5765
 ---
 
 # FanClub Sub-Page Specifications — LGFC
@@ -50,6 +50,8 @@ All pages:
 **Purpose:** Thumbnail gallery of approved fan club photos. Tag-based and keyword searchable. Members can submit photos for admin approval.
 
 **D1 source of truth:** `photos`
+
+**Per-photo crop (#5765):** optional `crop_x/y/w/h` and `crop_decision` (`cropped` | `none_needed`) on `photos`. The original B2 object is never modified. Crop is applied when building renditions (browser canvas source rectangle) and when regenerating social pad/reel frames (`sharp.extract`). `/api/photo-media/<id>` stays on the Cloudflare path and, when `crop_decision=cropped`, prefers a ready large/medium rendition. Admin crop UI, cleanup list, and iOS status-bar detection are follow-on PRs on the same Issue. Every read for this work uses `/api/photo-media/<id>`, never a direct B2 download URL.
 
 ## Page Layout
 

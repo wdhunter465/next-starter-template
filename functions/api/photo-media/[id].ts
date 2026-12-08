@@ -38,12 +38,40 @@ export const onRequestGet = async (context: any): Promise<Response> => {
   }
 
   try {
-    const row = await env.DB.prepare(`SELECT url FROM photos WHERE id = ? AND ${rightsClearedClause()} LIMIT 1;`)
-      .bind(Number(idText))
+    const photoId = Number(idText);
+    const row = await env.DB.prepare(
+      `SELECT url, crop_decision, crop_x, crop_y, crop_w, crop_h FROM photos WHERE id = ? AND ${rightsClearedClause()} LIMIT 1;`,
+    )
+      .bind(photoId)
       .first();
     if (!row?.url) return plain(404, "Not found");
 
-    const stored = normalizePhotoUrl({ rawUrl: row.url, request, publicB2BaseUrl: env.PUBLIC_B2_BASE_URL });
+    // When a crop is saved, prefer a ready large/medium rendition (already cropped at
+    // generation time, #5765 PR1). Worker-side pixel crop of the original lands with
+    // admin regen + later Cloudflare transform work; this keeps serving on the CF path.
+    let stored = normalizePhotoUrl({ rawUrl: row.url, request, publicB2BaseUrl: env.PUBLIC_B2_BASE_URL });
+    if (String((row as { crop_decision?: string }).crop_decision || "") === "cropped") {
+      try {
+        const rendition = await env.DB.prepare(
+          `SELECT url FROM content_inventory_media_renditions
+            WHERE media_id = ? AND status = 'ready' AND size IN ('large', 'medium')
+            ORDER BY CASE size WHEN 'large' THEN 0 WHEN 'medium' THEN 1 ELSE 2 END
+            LIMIT 1`,
+        )
+          .bind(photoId)
+          .first();
+        if (rendition?.url) {
+          stored = normalizePhotoUrl({
+            rawUrl: String(rendition.url),
+            request,
+            publicB2BaseUrl: env.PUBLIC_B2_BASE_URL,
+          });
+        }
+      } catch {
+        /* fall through to the original object */
+      }
+    }
+
     const signed = await signB2Url(env, stored);
     // Fail closed: only an address in our bucket is fetched, and never an unsigned one.
     if (signed === stored || !/^https:\/\/[^/]*backblazeb2\.com\//.test(stored)) return plain(404, "Not found");

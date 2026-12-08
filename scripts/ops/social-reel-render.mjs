@@ -91,11 +91,17 @@ export async function fetchSources(fetchImpl, baseUrl, token, reelId) {
   return body.photos;
 }
 
-/** One 1080 x 1920 frame: the photo fitted inside, never cropped, over a blurred, darkened copy of itself. */
-export async function renderFrame(buffer, sharpImpl) {
+/**
+ * One 1080 x 1920 frame: the photo fitted inside over a blurred, darkened copy of itself.
+ * Optional per-photo crop (#5765) is applied before fit; the platform frame itself still never
+ * trims the (already cropped) picture to fill.
+ */
+export async function renderFrame(buffer, sharpImpl, crop = null) {
   const sharp = sharpImpl ?? (await import('sharp')).default;
-  const background = await sharp(buffer).rotate().resize(FRAME_WIDTH, FRAME_HEIGHT, { fit: 'cover' }).blur(40).modulate({ brightness: 0.5 }).jpeg().toBuffer();
-  const photo = await sharp(buffer).rotate().resize(FRAME_WIDTH, FRAME_HEIGHT, { fit: 'inside' }).toBuffer();
+  const { applyPhotoCrop } = await import('./social-pad-variant.mjs');
+  const cropped = await applyPhotoCrop(buffer, crop, async () => ({ default: sharp }));
+  const background = await sharp(cropped).rotate().resize(FRAME_WIDTH, FRAME_HEIGHT, { fit: 'cover' }).blur(40).modulate({ brightness: 0.5 }).jpeg().toBuffer();
+  const photo = await sharp(cropped).rotate().resize(FRAME_WIDTH, FRAME_HEIGHT, { fit: 'inside' }).toBuffer();
   return sharp(background).composite([{ input: photo, gravity: 'centre' }]).jpeg({ quality: 90 }).toBuffer();
 }
 

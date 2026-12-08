@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { INSTAGRAM, instagramFrameOk, instagramGeometry, renderInstagramVariant, variantKey } from '../scripts/ops/social-pad-variant.mjs';
+import { INSTAGRAM, applyPhotoCrop, instagramFrameOk, instagramGeometry, renderInstagramVariant, variantKey } from '../scripts/ops/social-pad-variant.mjs';
 
 describe('instagram padding geometry (#5196)', () => {
   it('pads photo 864 (2424x3397, ratio 0.71) to 1080x1350 without cropping or distorting', () => {
@@ -55,6 +55,19 @@ describe('instagram padding geometry (#5196)', () => {
   it('names the variant object by platform and photo id', () => {
     expect(variantKey('instagram', 864)).toBe('social-variants/instagram/864.jpg');
     expect(INSTAGRAM.maxBytes).toBe(8388608);
+  });
+});
+
+describe('photo crop before pad (#5765)', () => {
+  it('extracts the crop box with sharp when available', async () => {
+    let sharpMod;
+    try { sharpMod = await import('sharp'); } catch { return; }
+    const sharp = sharpMod.default;
+    const src = await sharp({ create: { width: 400, height: 300, channels: 3, background: '#112233' } }).png().toBuffer();
+    const cropped = await applyPhotoCrop(src, { x: 0, y: 40, width: 400, height: 260 });
+    const meta = await sharp(cropped).metadata();
+    expect(meta.width).toBe(400);
+    expect(meta.height).toBe(260);
   });
 });
 
