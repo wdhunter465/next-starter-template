@@ -1,8 +1,22 @@
 // Shared read helpers for published content_inventory public/member surfaces.
 
 import { permissionGateWhere } from './content-inventory-permission-gate';
-import { fetchRotationRankedInventory } from './content-inventory-rotation';
+import { permissionStatusSelect, passesPermissionGate } from './content-inventory-permission-gate';
+import {
+  fetchRotationRankedInventory,
+  sortRotationRows,
+  type RotationRow,
+} from './content-inventory-rotation';
+import {
+  getMediaRendition,
+  listStoryMediaAssociations,
+  readyRenditionUrl,
+  type RenditionSize,
+} from './content-inventory-media';
+import { normalizePhotoUrl } from './photo-url';
 import { rightsClearedClause } from './rights-hold';
+
+const LIBRARY_ARTICLE_RENDITION: RenditionSize = 'medium';
 
 export const LIBRARY_SECTION = 'library';
 export const CLUB_HOME_SECTION = 'club_home';
@@ -99,11 +113,12 @@ export function librarySearchDestination(q?: string): string {
   return `/fanclub/library?q=${encodeURIComponent(needle)}`;
 }
 
-/** Club Home / deep-link destination for one inventory story on the Library page (#5747). */
+/** Dedicated member article page for one inventory story (#5761; supersedes #5747 list deep-link). */
 export function libraryStoryDestination(storyId?: number | null): string {
   const id = Number(storyId);
-  if (!Number.isFinite(id) || id <= 0) return '/fanclub/library';
-  return `/fanclub/library?story=${Math.trunc(id)}`;
+  if (!Number.isFinite(id) || id <= 0) return '/fanclub/library/';
+  // Match client Club Home hrefs; static export serves `/fanclub/library/article/`.
+  return `/fanclub/library/article?id=${Math.trunc(id)}`;
 }
 
 export async function fetchLibraryDeepLinkStory(
@@ -147,6 +162,126 @@ export function mapLibraryInventoryItem(row: InventoryRow) {
     source_name: sourceName,
     source_url: sanitizePublicHttpUrl(row.source_url),
   };
+}
+
+export type LibraryStoryImage = {
+  url: string;
+  alt: string;
+  credit_line: string | null;
+  source_name: string | null;
+  rendition_size: RenditionSize;
+  media_id: number | null;
+};
+
+export type LibraryArticleItem = ReturnType<typeof mapLibraryInventoryItem> & {
+  image: LibraryStoryImage | null;
+};
+
+export type LibraryNeighborRef = {
+  id: number;
+  title: string | null;
+};
+
+async function attachLibraryStoryImage(
+  db: any,
+  story: ReturnType<typeof mapLibraryInventoryItem>,
+  request: Request,
+  publicB2BaseUrl?: unknown,
+): Promise<LibraryStoryImage | null> {
+  try {
+    if (!(await tableExists(db, 'content_inventory_media')) || !(await tableExists(db, 'photos'))) {
+      return null;
+    }
+    const associations = await listStoryMediaAssociations(db, [story.id]);
+    const rows = associations.get(story.id) || [];
+    const primary = rows.find((row) => String((row as { media_role?: string }).media_role || '') === 'primary_image') || rows[0];
+    if (!primary) return null;
+
+    const mediaId = Number((primary as { media_id?: number }).media_id || 0);
+    if (!Number.isFinite(mediaId) || mediaId <= 0) return null;
+
+    const rendition = await getMediaRendition(db, mediaId, LIBRARY_ARTICLE_RENDITION);
+    const raw = readyRenditionUrl(rendition || undefined);
+    if (!raw) return null;
+    const url = normalizePhotoUrl({ rawUrl: raw, request, publicB2BaseUrl });
+    if (!url) return null;
+
+    const alt =
+      (typeof (primary as { alt_text?: string }).alt_text === 'string' && (primary as { alt_text?: string }).alt_text!.trim()) ||
+      (typeof (primary as { caption?: string }).caption === 'string' && (primary as { caption?: string }).caption!.trim()) ||
+      story.title ||
+      'Library photo';
+
+    return {
+      url,
+      alt,
+      credit_line:
+        (typeof (primary as { credit_line?: string }).credit_line === 'string' &&
+          (primary as { credit_line?: string }).credit_line!.trim()) ||
+        story.author,
+      source_name:
+        (typeof (primary as { source_name?: string }).source_name === 'string' &&
+          (primary as { source_name?: string }).source_name!.trim()) ||
+        story.source_name,
+      rendition_size: LIBRARY_ARTICLE_RENDITION,
+      media_id: mediaId,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Ranked Library ids only (ranking columns, no story body) for prev/next (#5761). */
+export async function fetchLibraryRankedNeighborIds(db: any): Promise<number[]> {
+  const rows = await db
+    .prepare(
+      `SELECT id, title, priority, canonical, event_date, event_year, rotation_group,
+              last_featured, usage_count, feature_weight, allowed_sections, status,
+              source_name, credit_line, updated_at${permissionStatusSelect()}
+       FROM content_inventory
+       WHERE ${publishedInventoryWhere(LIBRARY_SECTION)}`,
+    )
+    .all();
+  const eligible = ((rows.results ?? []) as RotationRow[]).filter((row) => passesPermissionGate(row));
+  return sortRotationRows(eligible).map((row) => Number(row.id));
+}
+
+export async function fetchLibraryArticleBundle(
+  db: any,
+  storyId: number,
+  options: { request: Request; publicB2BaseUrl?: unknown },
+): Promise<{
+  story: LibraryArticleItem | null;
+  previous: LibraryNeighborRef | null;
+  next: LibraryNeighborRef | null;
+}> {
+  const mapped = await fetchLibraryDeepLinkStory(db, storyId);
+  if (!mapped) {
+    return { story: null, previous: null, next: null };
+  }
+
+  const image = await attachLibraryStoryImage(db, mapped, options.request, options.publicB2BaseUrl);
+  const story: LibraryArticleItem = { ...mapped, image };
+
+  const rankedIds = await fetchLibraryRankedNeighborIds(db);
+  const index = rankedIds.indexOf(story.id);
+  let previous: LibraryNeighborRef | null = null;
+  let next: LibraryNeighborRef | null = null;
+
+  if (index >= 0) {
+    const prevId = index > 0 ? rankedIds[index - 1] : null;
+    const nextId = index < rankedIds.length - 1 ? rankedIds[index + 1] : null;
+    if (prevId) {
+      const prevStory = await fetchLibraryDeepLinkStory(db, prevId);
+      previous = prevStory ? { id: prevStory.id, title: prevStory.title } : { id: prevId, title: null };
+    }
+    if (nextId) {
+      const nextStory = await fetchLibraryDeepLinkStory(db, nextId);
+      next = nextStory ? { id: nextStory.id, title: nextStory.title } : { id: nextId, title: null };
+    }
+  }
+
+  return { story, previous, next };
 }
 
 const tableExistsCache = new Map<string, boolean>();

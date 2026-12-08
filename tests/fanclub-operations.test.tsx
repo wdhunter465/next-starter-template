@@ -255,10 +255,12 @@ describe('Fan Club operational pages', () => {
     expect(screen.getByText(/source and credit attribution/i)).toBeInTheDocument();
     expect(screen.getByText(/Credit: Lou Gehrig/)).toBeInTheDocument();
     expect(screen.getByText(/Source: Simon & Schuster/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Bibliographic source' })).toHaveAttribute(
+    // List titles open the dedicated article page (#5761); bibliographic link lives there.
+    expect(screen.getByRole('link', { name: 'Luckiest Man' })).toHaveAttribute(
       'href',
-      'https://books.google.com/books/about/Luckiest_Man.html?id=7SgyXXadMIYC',
+      '/fanclub/library/article?id=3',
     );
+    expect(screen.queryByRole('link', { name: 'Bibliographic source' })).not.toBeInTheDocument();
     expect(screen.getByRole('searchbox', { name: 'Search' })).toBeInTheDocument();
   });
 
