@@ -1,0 +1,38 @@
+name: OPS — #5756 classify ops:priority
+
+on:
+  push:
+    branches: [cursor/5756-ops-priority-relay-826d]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const issue = 5756;
+
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: issue,
+              body: [
+                '## OPS classification (Cursor Operations) — first-pass tick',
+                '',
+                'Open `team:operations` Issue had no `ops:priority:*`. Classified **`ops:priority:3`**: remote branch hygiene for a #5583 gate-test leftover (no outage; not posting-cap).',
+                '',
+                'Held by `agent:claude` — Cursor does not claim. Allowed paths: none (branch delete only).',
+                '',
+                '_Posted via Actions relay._',
+              ].join('\n'),
+            });
+
+            await github.rest.issues.addLabels({
+              owner, repo, issue_number: issue,
+              labels: ['ops:priority:3'],
+            });
