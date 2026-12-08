@@ -1,0 +1,48 @@
+name: OPS — #5751 post-merge verify after #5754
+
+on:
+  push:
+    branches: [cursor/5751-post-merge-relay-826d]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const issue = 5751;
+
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: issue,
+              body: [
+                '## POST-MERGE VERIFY (Cursor) — after PR #5754',
+                '',
+                'Merge: `f476bb35` at 2026-12-08T13:28:03Z (`cursor/5751-lougehrig-com-blurb-826d`).',
+                '',
+                '### Repo evidence on `main`',
+                '- `migrations/0108_update_friends_lougehrig_com_blurb_5751.sql` — PA-confirmed legacy Society blurb; no memorabilia wording',
+                '- `tests/friends-lougehrig-com-blurb-5751.test.mjs` — local Vitest PASS after merge',
+                '- `docs/reference/design/home-friends.md` — notes #5751 legacy Society association text',
+                '',
+                '### Gate status',
+                '- Removed `wait:review` and `status:post-merge-verify` (repository slice verified).',
+                '- Added `wait:product` for **Production D1** apply of migration 0108 — Product Authority Go still required (explicit on Issue; Cursor will not write Production D1 without it).',
+                '- Issue stays open until Production `friends` row `LouGehrig.com` reflects the approved blurb (or PA closes after live confirm).',
+                '',
+                '_Posted via Actions relay._',
+              ].join('\n'),
+            });
+
+            try { await github.rest.issues.removeLabel({ owner, repo, issue_number: issue, name: 'wait:review' }); } catch (_) {}
+            try { await github.rest.issues.removeLabel({ owner, repo, issue_number: issue, name: 'status:post-merge-verify' }); } catch (_) {}
+            await github.rest.issues.addLabels({
+              owner, repo, issue_number: issue,
+              labels: ['wait:product', 'status:active'],
+            });
