@@ -192,6 +192,6 @@ Weekly, read-only, no member data. Reuse the weekly social metrics run (`data/so
 2. Whether the campaign schedule replaces or sits beside the revised-strategy June double-post window.
 3. Confirmation that auction public start is 2027-05-28 (and #5210 / #5212 titles should move off 2027-05-01).
 4. Pinterest cadence cap (1 to 4 a day instead of the full ramp), as proposed above.
-5. UTM tags (`utm_source`, `utm_campaign=lgd2027`) on every post link so site visits can be attributed to a platform.
+5. UTM tags (`utm_source`, `utm_campaign=lgd2027`) on every post link so site visits can be attributed to a platform. Note: the queue checker requires every post to end with the exact footer in `data/social-post-queue.json` (`footer_required`, `https://lougehrigfanclub.com`; `scripts/ops/social-post-queue.mjs`), so UTM tags need either a change to that footer or a second link, which is a separate decision and PR.
 6. Hourly posting on 06-02 for Facebook and Instagram, given the up-to-15-minute lag on the Free plan and the need for about 15 distinct posts.
 7. Givebutter end time: the draft campaign ends 2027-06-07 at 11:45 PM ET, but the decision is 11:59 PM ET (#4430).
