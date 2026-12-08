@@ -1,0 +1,49 @@
+name: OPS — #5748 unblock after #5750
+
+on:
+  push:
+    branches: [cursor/5748-unblock-relay-826d]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: 5747,
+              body: [
+                '## POST-MERGE VERIFY (Cursor) — after PR #5750',
+                '',
+                'Merge: `554d5c49` at 2026-12-08T13:03:41Z. Club Home → Library deep links are on `main`.',
+                '',
+                'Issue already closed; removing stale `wait:review`. Product Authority live-page review can still be noted here if desired.',
+                '',
+                '_Posted via Actions relay._',
+              ].join('\n'),
+            });
+            try { await github.rest.issues.removeLabel({ owner, repo, issue_number: 5747, name: 'wait:review' }); } catch (_) {}
+
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: 5748,
+              body: [
+                '## Dependency released — #5747 / PR #5750 merged',
+                '',
+                'Removing `wait:dependency`. Cursor will implement Club Home full-size picture open next (`status:ready` / `handoff:ready` retained).',
+                '',
+                '_Posted via Actions relay._',
+              ].join('\n'),
+            });
+            try { await github.rest.issues.removeLabel({ owner, repo, issue_number: 5748, name: 'wait:dependency' }); } catch (_) {}
+            await github.rest.issues.addLabels({
+              owner, repo, issue_number: 5748,
+              labels: ['status:ready', 'status:active', 'handoff:ready', 'stream:immediate'],
+            });
