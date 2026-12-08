@@ -4,12 +4,15 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import PageShell from '@/components/PageShell';
 import AdminNav from '@/components/admin/AdminNav';
 import AdminStatusText from '@/components/admin/AdminStatusText';
+import PhotoCropEditor from '@/components/admin/PhotoCropEditor';
 import { adminJson } from '@/lib/adminClient';
+import type { PhotoCropBox, PhotoCropDecision } from '@/lib/photoCrop';
 
 // #5471: takedown path for the 2026-11-23 decision that every B2 photo is public unless it is
 // blocked or copyright_restricted (#5467). Block removes a photo from every public surface at
 // once; Restore moves a blocked photo back to unreviewed. A copyright_restricted photo cannot be
 // restored here.
+// #5765 PR2: Needs crop review filter + per-photo crop editor (original B2 untouched).
 
 type PhotoRow = {
   id: number;
@@ -25,9 +28,12 @@ type PhotoRow = {
   display_filename?: string | null;
   preview_url?: string | null;
   processed_at?: string | null;
+  crop?: PhotoCropBox | null;
+  crop_decision?: PhotoCropDecision | null;
+  crop_reviewed_at?: string | null;
 };
 
-type ListFilter = 'all' | 'blocked' | 'unprocessed';
+type ListFilter = 'all' | 'blocked' | 'unprocessed' | 'uncropped';
 type ListResponse = { ok: true; total: number; items: PhotoRow[] };
 type BlockResponse = { ok: true; id: number; rights_status: string };
 
@@ -36,6 +42,7 @@ const FILTER_LABELS: Record<ListFilter, string> = {
   all: 'All photos',
   blocked: 'Blocked / restricted',
   unprocessed: 'Not yet processed',
+  uncropped: 'Needs crop review',
 };
 
 function statusOf(photo: PhotoRow): string {
@@ -47,6 +54,12 @@ function lastNote(photo: PhotoRow): string {
   return notes[notes.length - 1] || '';
 }
 
+function cropLabel(photo: PhotoRow): string {
+  if (photo.crop_decision === 'cropped') return 'cropped';
+  if (photo.crop_decision === 'none_needed') return 'no crop needed';
+  return 'needs crop review';
+}
+
 export default function AdminPhotosPage() {
   const [filter, setFilter] = useState<ListFilter>('all');
   const [offset, setOffset] = useState(0);
@@ -56,6 +69,7 @@ export default function AdminPhotosPage() {
   const [status, setStatus] = useState('Idle.');
   const [reasons, setReasons] = useState<Record<number, string>>({});
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [cropOpenId, setCropOpenId] = useState<number | null>(null);
   const loadRequestRef = useRef(0);
 
   const load = useCallback(async () => {
@@ -83,7 +97,9 @@ export default function AdminPhotosPage() {
           ? 'No blocked photos.'
           : filter === 'unprocessed'
             ? 'No unprocessed photos.'
-            : 'No photos found.',
+            : filter === 'uncropped'
+              ? 'No photos waiting for a crop decision.'
+              : 'No photos found.',
     );
     setLoading(false);
   }, [filter, offset]);
@@ -122,12 +138,12 @@ export default function AdminPhotosPage() {
   return (
     <PageShell
       title="Photos: Block / Restore"
-      subtitle="Every B2 photo is public unless blocked. Use Not yet processed for the reformat / crop backlog (#5766). Block one on a rights holder's request; restore it if the request is withdrawn."
+      subtitle="Every B2 photo is public unless blocked. Use Not yet processed (#5766) and Needs crop review (#5765). Block one on a rights holder's request; restore it if the request is withdrawn."
     >
       <AdminNav />
       <div style={{ display: 'grid', gap: 14, marginTop: 16 }}>
         <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-          {(['all', 'blocked', 'unprocessed'] as const).map((value) => (
+          {(['all', 'blocked', 'unprocessed', 'uncropped'] as const).map((value) => (
             <button
               key={value}
               type="button"
@@ -167,16 +183,19 @@ export default function AdminPhotosPage() {
           <p style={{ opacity: 0.85 }}>{status}</p>
         ) : null}
 
-        <div style={{ display: 'grid', gap: 10, gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))' }}>
+        <div style={{ display: 'grid', gap: 10, gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))' }}>
           {items.map((photo) => {
             const state = statusOf(photo);
             const isBlocked = state === 'blocked';
             const isRestricted = state === 'copyright_restricted';
             const busy = busyId === photo.id;
+            const preview = photo.preview_url || `/api/photo-media/${photo.id}`;
+            const cropExpanded = cropOpenId === photo.id || filter === 'uncropped';
             return (
               <div key={photo.id} style={{ border: '1px solid rgba(0,0,0,0.08)', borderRadius: 12, padding: 12, display: 'grid', gap: 8 }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={photo.preview_url || `/api/photo-media/${photo.id}`}
+                  src={preview}
                   alt=""
                   loading="lazy"
                   style={{ width: '100%', height: 160, objectFit: 'cover', borderRadius: 8 }}
@@ -203,10 +222,40 @@ export default function AdminPhotosPage() {
                   Status: <strong>{state}</strong>
                   {isBlocked || isRestricted ? ' (not public)' : ' (public)'}
                   {photo.processed_at ? ' · processed' : ' · not processed'}
+                  {' · '}
+                  Crop: <strong>{cropLabel(photo)}</strong>
                 </div>
                 {photo.source ? <div style={{ fontSize: 13, opacity: 0.75 }}>Credit: {photo.source}</div> : null}
                 {isBlocked || isRestricted ? (
                   <div style={{ fontSize: 12, opacity: 0.75 }}>{lastNote(photo)}</div>
+                ) : null}
+
+                <button
+                  type="button"
+                  onClick={() => setCropOpenId(cropExpanded && filter !== 'uncropped' ? null : photo.id)}
+                  style={{
+                    padding: '8px 12px',
+                    borderRadius: 8,
+                    border: '1px solid rgba(0,0,0,0.18)',
+                    background: 'white',
+                    cursor: 'pointer',
+                    fontWeight: 700,
+                  }}
+                >
+                  {cropExpanded ? 'Hide crop tools' : 'Edit crop'}
+                </button>
+                {cropExpanded ? (
+                  <PhotoCropEditor
+                    photoId={photo.id}
+                    previewUrl={preview}
+                    initialCrop={photo.crop ?? null}
+                    initialDecision={photo.crop_decision ?? null}
+                    onSaved={(message) => {
+                      setStatus(message);
+                      void load();
+                    }}
+                    onError={(message) => setStatus(`Error: ${message}`)}
+                  />
                 ) : null}
 
                 {isRestricted ? (

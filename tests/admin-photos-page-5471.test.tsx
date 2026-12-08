@@ -94,4 +94,33 @@ describe('Admin photos page (#5471)', () => {
     const preview = container.querySelector('img');
     expect(preview).toHaveAttribute('src', '/api/photo-media/9');
   });
+
+  it('offers Needs crop review and opens crop tools (#5765 PR2)', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const path = String(input);
+      if (path.includes('filter=uncropped')) {
+        return json({
+          ok: true,
+          total: 1,
+          items: [
+            {
+              id: 11,
+              url: 'https://cdn.example.com/old.jpg',
+              preview_url: '/api/photo-media/11',
+              title: 'Pad shot',
+              rights_status: 'unreviewed',
+              crop_decision: null,
+            },
+          ],
+        });
+      }
+      return json({ ok: true, total: 0, items: [] });
+    });
+
+    render(<AdminPhotosPage />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Needs crop review' }));
+    expect(await screen.findByRole('button', { name: 'Save crop' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'No crop needed' })).toBeTruthy();
+    expect(screen.getByText(/#11 Pad shot/)).toBeTruthy();
+  });
 });
