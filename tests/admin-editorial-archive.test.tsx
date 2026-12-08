@@ -163,7 +163,16 @@ function makeEditorialDb(options?: {
         }
         if (sql.includes('FROM submission_queue')) return submissions[0] ?? null;
         if (sql.includes('FROM content_inventory') && sql.includes('WHERE id = ?')) {
-          return inventory.find((row) => row.id === args[0]) ?? null;
+          const row = inventory.find((entry) => entry.id === args[0]) ?? null;
+          if (!row) return null;
+          if (sql.includes("status = 'published'") && row.status !== 'published') return null;
+          if (sql.includes("COALESCE(TRIM(source_name), '') != ''") && !String(row.source_name || '').trim()) {
+            return null;
+          }
+          if (sql.includes("COALESCE(TRIM(credit_line), '') != ''") && !String(row.credit_line || '').trim()) {
+            return null;
+          }
+          return row;
         }
         if (sql.includes('FROM content_inventory')) return inventory[0] ?? null;
         return null;
@@ -1571,6 +1580,7 @@ describe('member submissions and library archive reads', () => {
               text: 'A published archive story for members.',
               summary: 'Published archive summary.',
               credit_line: 'LGFC Archive',
+              source_name: 'LGFC Archive Source',
               event_date: '1939-07-04',
               event_year: 1939,
               status: 'published',
@@ -1593,6 +1603,75 @@ describe('member submissions and library archive reads', () => {
           description: 'Published archive summary.',
         },
       ],
+    });
+  });
+
+  it('surfaces a deep-linked story first even when it is not on page 1 (#5747)', async () => {
+    const inventory = [
+      {
+        id: 99,
+        title: 'Deep linked Club Home story',
+        text: 'Shown first via ?story=99.',
+        summary: 'Deep link summary.',
+        credit_line: 'LGFC Archive',
+        source_name: 'LGFC Archive Source',
+        status: 'published',
+        allowed_sections: '["club_home"]',
+        updated_at: '2026-06-02T12:00:00Z',
+      },
+      {
+        id: 5,
+        title: 'Published archive story',
+        text: 'A published archive story for members.',
+        summary: 'Published archive summary.',
+        credit_line: 'LGFC Archive',
+        source_name: 'LGFC Archive Source',
+        status: 'published',
+        allowed_sections: '["library"]',
+        updated_at: '2026-06-02T12:00:00Z',
+      },
+    ];
+
+    const response = await fanclubLibraryGet({
+      request: memberRequest('/api/fanclub/library?page=1&story=99'),
+      env: { DB: makeEditorialDb({ inventory }).db },
+    });
+
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.ok).toBe(true);
+    expect(body.story).toMatchObject({ id: 99, title: 'Deep linked Club Home story' });
+    expect(body.items[0]).toMatchObject({ id: 99, title: 'Deep linked Club Home story' });
+    expect(body.items.some((item: { id: number }) => item.id === 5)).toBe(true);
+  });
+
+  it('ignores an unknown story deep link and still returns the Library page (#5747)', async () => {
+    const response = await fanclubLibraryGet({
+      request: memberRequest('/api/fanclub/library?page=1&story=404'),
+      env: {
+        DB: makeEditorialDb({
+          inventory: [
+            {
+              id: 5,
+              title: 'Published archive story',
+              text: 'A published archive story for members.',
+              summary: 'Published archive summary.',
+              credit_line: 'LGFC Archive',
+              source_name: 'LGFC Archive Source',
+              status: 'published',
+              allowed_sections: '["library"]',
+              updated_at: '2026-06-02T12:00:00Z',
+            },
+          ],
+        }).db,
+      },
+    });
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({
+      ok: true,
+      story: null,
+      items: [{ id: 5, title: 'Published archive story' }],
     });
   });
 

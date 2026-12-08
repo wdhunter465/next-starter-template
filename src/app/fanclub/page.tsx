@@ -27,6 +27,7 @@ import {
   clubHomePageStackClassName,
 } from '@/components/fanclub/clubHomeStyles';
 import { useMemberSession } from '@/hooks/useMemberSession';
+import { clubHomeLibraryHref } from '@/lib/clubHomeApi';
 
 export default function MemberHomePage() {
   const { isLoading, isAuthenticated, email, role } = useMemberSession({ redirectTo: '/' });
@@ -55,6 +56,7 @@ export default function MemberHomePage() {
               credit={clubHome.leadCredit}
               sourceName={clubHome.leadSourceName}
               image={clubHome.lead?.image ? { url: clubHome.lead.image.url, alt: clubHome.lead.image.alt } : null}
+              href={clubHomeLibraryHref(clubHome.lead?.id)}
             />
             <ClubHomeMediaFeature media={clubHome.mediaFeature} />
             <GehrigTimeline />

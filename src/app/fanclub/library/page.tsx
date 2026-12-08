@@ -18,10 +18,11 @@ type LibraryItem = {
   source_url?: string | null;
 };
 
-function buildLibraryApiUrl(page: number, q: string): string {
+function buildLibraryApiUrl(page: number, q: string, storyId: string | null): string {
   const params = new URLSearchParams({ page: String(page) });
   const needle = q.trim();
   if (needle) params.set('q', needle);
+  else if (storyId && /^\d+$/.test(storyId)) params.set('story', storyId);
   return `/api/fanclub/library?${params.toString()}`;
 }
 
@@ -39,6 +40,7 @@ export default function LibraryPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const activeQuery = searchParams.get('q') || '';
+  const activeStory = searchParams.get('story');
   const { isLoading, isAuthenticated } = useMemberSession({ redirectTo: '/' });
   const [items, setItems] = useState<LibraryItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -49,11 +51,11 @@ export default function LibraryPage() {
     setDraftQuery(activeQuery);
   }, [activeQuery]);
 
-  async function load(q: string) {
+  async function load(q: string, storyId: string | null) {
     setLoading(true);
     setMessage('');
     try {
-      const res = await fetch(buildLibraryApiUrl(1, q), { credentials: 'include', cache: 'no-store' });
+      const res = await fetch(buildLibraryApiUrl(1, q, storyId), { credentials: 'include', cache: 'no-store' });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data?.ok) {
         setItems(Array.isArray(data.items) ? data.items : []);
@@ -71,9 +73,9 @@ export default function LibraryPage() {
 
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
-      load(activeQuery);
+      load(activeQuery, activeStory);
     }
-  }, [isLoading, isAuthenticated, activeQuery]);
+  }, [isLoading, isAuthenticated, activeQuery, activeStory]);
 
   if (isLoading || !isAuthenticated) {
     return null;

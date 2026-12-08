@@ -99,6 +99,38 @@ export function librarySearchDestination(q?: string): string {
   return `/fanclub/library?q=${encodeURIComponent(needle)}`;
 }
 
+/** Club Home / deep-link destination for one inventory story on the Library page (#5747). */
+export function libraryStoryDestination(storyId?: number | null): string {
+  const id = Number(storyId);
+  if (!Number.isFinite(id) || id <= 0) return '/fanclub/library';
+  return `/fanclub/library?story=${Math.trunc(id)}`;
+}
+
+export async function fetchLibraryDeepLinkStory(
+  db: any,
+  storyId: number,
+): Promise<ReturnType<typeof mapLibraryInventoryItem> | null> {
+  const id = Math.trunc(Number(storyId));
+  if (!Number.isFinite(id) || id <= 0) return null;
+
+  const gate = permissionGateWhere();
+  const row = await db
+    .prepare(
+      `SELECT id, title, text, summary, credit_line, source_name, source_url, event_date, event_year, updated_at
+       FROM content_inventory
+       WHERE id = ?
+         AND status = 'published'
+         AND COALESCE(TRIM(source_name), '') != ''
+         AND COALESCE(TRIM(credit_line), '') != ''
+         ${gate ? `AND ${gate}` : ''}`,
+    )
+    .bind(id)
+    .first();
+
+  if (!row) return null;
+  return mapLibraryInventoryItem(row as InventoryRow);
+}
+
 export function mapLibraryInventoryItem(row: InventoryRow) {
   const sourceName = typeof row.source_name === 'string' && row.source_name.trim() ? row.source_name.trim() : null;
   return {

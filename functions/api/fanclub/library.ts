@@ -2,6 +2,7 @@ import { requireMember } from '../../_lib/session';
 import { jsonResponse, requireTables } from '../../_lib/d1';
 import {
   countPublishedInventoryForSection,
+  fetchLibraryDeepLinkStory,
   fetchLibraryInventoryPage,
   LIBRARY_SECTION,
   tableExists,
@@ -12,6 +13,13 @@ const PAGE_SIZE = 20;
 function parsePage(raw: string | null): number {
   const n = Number(raw || '1');
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : 1;
+}
+
+function parseStoryId(raw: string | null): number | null {
+  if (!raw || !String(raw).trim()) return null;
+  const n = Number(String(raw).trim());
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return Math.trunc(n);
 }
 
 export const onRequestGet = async (context: any): Promise<Response> => {
@@ -30,9 +38,12 @@ export const onRequestGet = async (context: any): Promise<Response> => {
     const url = new URL(context.request.url);
     const q = String(url.searchParams.get('q') || '').trim().toLowerCase();
     const page = parsePage(url.searchParams.get('page'));
+    const storyId = parseStoryId(url.searchParams.get('story'));
     const offset = (page - 1) * PAGE_SIZE;
 
     const inventoryEligibleTotal = await countPublishedInventoryForSection(auth.db, LIBRARY_SECTION);
+    const deepLinkStory =
+      storyId && !q ? await fetchLibraryDeepLinkStory(auth.db, storyId) : null;
 
     if (inventoryEligibleTotal > 0) {
       const { items, total } = await fetchLibraryInventoryPage(auth.db, {
@@ -41,15 +52,35 @@ export const onRequestGet = async (context: any): Promise<Response> => {
         offset,
       });
 
+      const mergedItems =
+        deepLinkStory && page === 1
+          ? [deepLinkStory, ...items.filter((item) => item.id !== deepLinkStory.id)]
+          : items;
+
       return new Response(
-        JSON.stringify({ ok: true, items, page, page_size: PAGE_SIZE, total }, null, 2),
+        JSON.stringify(
+          {
+            ok: true,
+            items: mergedItems,
+            page,
+            page_size: PAGE_SIZE,
+            total,
+            story: deepLinkStory,
+          },
+          null,
+          2,
+        ),
         { status: 200, headers: { 'Content-Type': 'application/json' } },
       );
     }
 
     if (!(await tableExists(auth.db, 'library_entries'))) {
       return new Response(
-        JSON.stringify({ ok: true, items: [], page, page_size: PAGE_SIZE, total: 0 }, null, 2),
+        JSON.stringify(
+          { ok: true, items: deepLinkStory ? [deepLinkStory] : [], page, page_size: PAGE_SIZE, total: deepLinkStory ? 1 : 0, story: deepLinkStory },
+          null,
+          2,
+        ),
         { status: 200, headers: { 'Content-Type': 'application/json' } },
       );
     }

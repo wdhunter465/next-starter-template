@@ -1,6 +1,6 @@
 import ClubHomeStaticStory from './ClubHomeStaticStory';
 import { clubHomeColors, clubHomeSectionCard, clubHomeSectionTitle } from './clubHomeStyles';
-import type { ClubHomeStory } from '@/lib/clubHomeApi';
+import { clubHomeLibraryHref, type ClubHomeStory } from '@/lib/clubHomeApi';
 
 const STATIC_RAIL_ITEMS = [
   {
@@ -28,8 +28,15 @@ export default function ClubHomeStoryRail({ stories }: ClubHomeStoryRailProps) {
           credit: story.credit,
           sourceName: story.source_name,
           image: story.image,
+          href: clubHomeLibraryHref(story.id),
         }))
-      : STATIC_RAIL_ITEMS.map((item) => ({ ...item, credit: null, sourceName: null, image: null }));
+      : STATIC_RAIL_ITEMS.map((item) => ({
+          ...item,
+          credit: null,
+          sourceName: null,
+          image: null,
+          href: '/fanclub/library',
+        }));
 
   return (
     <section aria-label="Secondary story rail" style={clubHomeSectionCard}>
@@ -48,6 +55,7 @@ export default function ClubHomeStoryRail({ stories }: ClubHomeStoryRailProps) {
               credit={item.credit}
               sourceName={item.sourceName}
               image={item.image}
+              href={item.href}
               compact
               bare
             />
