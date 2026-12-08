@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -31,14 +31,26 @@ vi.mock('@/hooks/useMemberSession', () => ({
   useMemberSession: (...args: unknown[]) => mockUseMemberSession(...args),
 }));
 
-vi.mock('@/components/fanclub/ClubHomePhotoLightbox', () => ({
-  default: ({ photo }: { photo: { alt: string; previewUrl: string } }) => (
-    <button type="button" aria-label={`View full-size: ${photo.alt}`}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={photo.previewUrl} alt={photo.alt} />
-    </button>
-  ),
-}));
+vi.mock('@/components/fanclub/ClubHomePhotoLightbox', async () => {
+  const actual = await vi.importActual<typeof import('@/components/fanclub/ClubHomePhotoLightbox')>(
+    '@/components/fanclub/ClubHomePhotoLightbox',
+  );
+  return {
+    ...actual,
+    default: ({
+      photo,
+      onPreviewError,
+    }: {
+      photo: { alt: string; previewUrl: string };
+      onPreviewError?: () => void;
+    }) => (
+      <button type="button" aria-label={`View full-size: ${photo.alt}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={photo.previewUrl} alt={photo.alt} onError={onPreviewError} />
+      </button>
+    ),
+  };
+});
 
 function jsonResponse(body: unknown, status = 200) {
   return {
@@ -145,6 +157,7 @@ describe('Library article pages (#5761)', () => {
           created_at: '2026-12-01T12:00:00Z',
           source_url: 'https://example.org/columbia',
           image: {
+            // Raw CDN URL must not be used as the preview when media_id is present (#5761).
             url: 'https://cdn.example.com/lgfc/medium.jpg',
             alt: 'Gehrig at Columbia',
             credit_line: 'Archive credit',
@@ -164,7 +177,7 @@ describe('Library article pages (#5761)', () => {
     expect(screen.getByText('Full Gehrig story body for members.')).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Gehrig at Columbia' })).toHaveAttribute(
       'src',
-      'https://cdn.example.com/lgfc/medium.jpg',
+      '/api/photo-media/88',
     );
     expect(screen.getByRole('link', { name: 'Bibliographic source' })).toHaveAttribute(
       'href',
@@ -178,6 +191,37 @@ describe('Library article pages (#5761)', () => {
       'href',
       '/fanclub/library/article?id=8',
     );
+  });
+
+  it('hides the picture frame when the preview fails to load (#5761)', async () => {
+    mockUseSearchParams.mockReturnValue(new URLSearchParams('id=7'));
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      jsonResponse({
+        ok: true,
+        story: {
+          id: 7,
+          title: 'Columbia afternoon',
+          content: 'Body',
+          image: {
+            url: 'https://cdn.example.com/missing.jpg',
+            alt: 'Broken preview',
+            media_id: 99,
+          },
+        },
+        previous: null,
+        next: null,
+        not_found: false,
+      }) as never,
+    );
+
+    render(<LibraryArticlePage />);
+
+    const img = await screen.findByRole('img', { name: 'Broken preview' });
+    fireEvent.error(img);
+    await waitFor(() => {
+      expect(screen.queryByRole('img', { name: 'Broken preview' })).toBeNull();
+    });
+    expect(screen.getByRole('heading', { name: 'Columbia afternoon' })).toBeTruthy();
   });
 
   it('shows story not found for an unknown id', async () => {

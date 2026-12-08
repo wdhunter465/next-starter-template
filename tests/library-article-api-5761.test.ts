@@ -19,17 +19,21 @@ function memberRequest(path: string) {
   });
 }
 
-function makeDb(inventory: Array<Record<string, unknown>>) {
+function makeDb(
+  inventory: Array<Record<string, unknown>>,
+  media: Array<Record<string, unknown>> = [],
+) {
+  const knownTables = new Set(['content_inventory', 'content_inventory_media', 'photos']);
   return {
     prepare(sql: string) {
       const bind = (..._args: unknown[]) => ({
         async first() {
-          if (sql.includes('sqlite_master')) {
-            if (sql.includes("name = ?")) return { name: 'content_inventory' };
-            return { name: 'content_inventory' };
+          if (sql.includes('sqlite_master') && sql.includes('name = ?')) {
+            const table = String(_args[0] || '');
+            return knownTables.has(table) ? { name: table } : null;
           }
           if (sql.includes('COUNT(1)')) return { n: inventory.filter((r) => r.status === 'published').length };
-          if (sql.includes('WHERE id = ?')) {
+          if (sql.includes('WHERE id = ?') && !sql.includes('content_inventory_media')) {
             const id = Number(_args[0]);
             return inventory.find((row) => Number(row.id) === id) || null;
           }
@@ -37,7 +41,16 @@ function makeDb(inventory: Array<Record<string, unknown>>) {
         },
         async all() {
           if (sql.includes('sqlite_master')) {
-            return { results: [{ name: 'content_inventory' }] };
+            const names = _args.length
+              ? _args.map((v) => String(v)).filter((name) => knownTables.has(name))
+              : ['content_inventory'];
+            return { results: names.map((name) => ({ name })) };
+          }
+          if (sql.includes('FROM content_inventory_media')) {
+            const storyIds = _args.map((v) => Number(v));
+            return {
+              results: media.filter((row) => storyIds.includes(Number(row.story_id))),
+            };
           }
           if (sql.includes('FROM content_inventory') && sql.includes('allowed_sections')) {
             return {
@@ -120,6 +133,52 @@ describe('GET /api/fanclub/library?id= (#5761)', () => {
     expect(body.story).toMatchObject({ id: 2, title: 'Second', content: 'Body two' });
     expect(body.previous).toMatchObject({ id: 1, title: 'First' });
     expect(body.next).toMatchObject({ id: 3, title: 'Third' });
+  });
+
+  it('returns image.url as same-origin /api/photo-media/<id> (#5761 PROBLEM FOUND)', async () => {
+    const inventory = [
+      {
+        id: 2,
+        title: 'Second',
+        text: 'Body two',
+        summary: 'Sum two',
+        credit_line: 'Credit',
+        source_name: 'Source',
+        status: 'published',
+        allowed_sections: '["library"]',
+        priority: 1,
+        canonical: 1,
+        updated_at: '2026-12-02T00:00:00Z',
+      },
+    ];
+    const media = [
+      {
+        id: 1,
+        story_id: 2,
+        media_id: 88,
+        media_role: 'primary_image',
+        display_order: 0,
+        caption: 'Gehrig at Columbia',
+        alt_text: 'Gehrig at Columbia',
+        source_name: 'LGFC',
+        credit_line: 'Archive',
+        url: 'https://cdn.example.com/raw-should-not-appear.jpg',
+      },
+    ];
+
+    const response = await fanclubLibraryGet({
+      request: memberRequest('/api/fanclub/library?id=2'),
+      env: { DB: makeDb(inventory, media) },
+    });
+
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.story.image).toMatchObject({
+      url: '/api/photo-media/88',
+      media_id: 88,
+      alt: 'Gehrig at Columbia',
+    });
+    expect(String(body.story.image.url)).not.toContain('cdn.example.com');
   });
 
   it('returns not_found for an unpublished id', async () => {

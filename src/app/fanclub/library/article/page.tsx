@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import ClubHomePhotoButton from '@/components/fanclub/ClubHomePhotoLightbox';
+import ClubHomePhotoButton, { clubHomeFullPhotoUrl } from '@/components/fanclub/ClubHomePhotoLightbox';
 import { useMemberSession } from '@/hooks/useMemberSession';
 import { clubHomeLibraryHref } from '@/lib/clubHomeApi';
 import styles from './page.module.css';
@@ -52,6 +52,7 @@ export default function LibraryArticlePage() {
   const [notFound, setNotFound] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
+  const [imageFailed, setImageFailed] = useState(false);
 
   useEffect(() => {
     if (isLoading || !isAuthenticated) return;
@@ -66,6 +67,7 @@ export default function LibraryArticlePage() {
       setLoading(true);
       setMessage('');
       setNotFound(false);
+      setImageFailed(false);
       try {
         const res = await fetch(`/api/fanclub/library?id=${storyId}`, {
           credentials: 'include',
@@ -152,11 +154,12 @@ export default function LibraryArticlePage() {
           <h1 className={styles.title}>{story.title || 'Untitled story'}</h1>
           {meta ? <p className={styles.meta}>{meta}</p> : null}
 
-          {story.image?.url ? (
+          {story.image?.url && !imageFailed ? (
             <figure className={styles.figure}>
               <ClubHomePhotoButton
                 photo={{
-                  previewUrl: story.image.url,
+                  // Prefer same-origin photo-media so the preview is not a raw B2/rendition URL (#5761).
+                  previewUrl: clubHomeFullPhotoUrl(story.image.media_id, story.image.url),
                   mediaId: story.image.media_id,
                   alt: story.image.alt || story.title || 'Library photo',
                   credit: story.image.credit_line,
@@ -164,6 +167,7 @@ export default function LibraryArticlePage() {
                 }}
                 style={{ width: '100%' }}
                 imgStyle={{ width: '100%', height: 'auto', display: 'block', borderRadius: 8 }}
+                onPreviewError={() => setImageFailed(true)}
               />
               {(story.image.credit_line || story.image.source_name) && (
                 <figcaption className={styles.credit}>
