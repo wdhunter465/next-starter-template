@@ -315,6 +315,7 @@ describe('content-inventory-club-home', () => {
       credit_line: 'LGFC Archive',
       source_name: 'LGFC Photo Desk',
       rendition_size: 'thumbnail',
+      media_id: 501,
     });
     // No media association at all for this story → fails closed to null.
     expect(payload.rail_stories[1]?.headline).toBe('No-image rail story');
@@ -330,6 +331,7 @@ describe('content-inventory-club-home', () => {
       credit_line: 'LGFC Archive',
       source_name: 'LGFC Photo Desk',
       rendition_size: 'thumbnail',
+      media_id: 502,
     });
   });
 
@@ -452,6 +454,9 @@ describe('content-inventory-club-home', () => {
     // otherwise-unplaced story is available (#4183 follow-up).
     expect(payload.media_feature?.thumbnail_url).toBe('https://cdn.example.com/renditions/505/medium.jpg');
     expect(payload.media_feature?.title).toBe('Media feature photo');
+    // Full-size open needs the photos.id on the public payload (#5748 / #5686).
+    expect(payload.media_feature?.media_id).toBe(505);
+    expect(payload.lead_story?.image?.media_id).toBe(500);
   });
 
   it('omits the Featured Photo when the lead story is the only eligible story, so the lead picture is never shown twice (#4617)', async () => {
