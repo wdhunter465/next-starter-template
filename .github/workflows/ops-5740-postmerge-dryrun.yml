@@ -1,0 +1,83 @@
+name: OPS — #5740 post-merge dry-run verify
+
+on:
+  push:
+    branches: [cursor/5740-postmerge-dryrun-826d]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      SOCIAL_HANDOFF_TOKEN: ${{ secrets.SOCIAL_HANDOFF_TOKEN }}
+      APPLY: 'false'
+      DEFAULT_BRANCH: main
+    steps:
+      - name: Checkout main (post-#5743)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install image library (isolated sharp, #5740)
+        run: |
+          set -euo pipefail
+          SHARP_DIR="${RUNNER_TEMP}/lgfc-sharp"
+          mkdir -p "$SHARP_DIR"
+          printf '%s\n' '{"name":"lgfc-sharp","private":true}' > "$SHARP_DIR/package.json"
+          npm install --prefix "$SHARP_DIR" --no-fund --no-audit sharp@0.33.5
+          echo "NODE_PATH=${SHARP_DIR}/node_modules${NODE_PATH:+:$NODE_PATH}" >> "$GITHUB_ENV"
+          node -e "import('sharp').then(s => console.log('sharp_ok', s.default.versions))"
+
+      - name: Prepare padded Instagram variants
+        env:
+          B2_ENDPOINT: ${{ secrets.B2_ENDPOINT }}
+          B2_BUCKET: ${{ secrets.B2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APP_KEY }}
+          AWS_EC2_METADATA_DISABLED: true
+        run: node scripts/ops/social-pad-prepare.mjs
+
+      - name: Hand off due posts (dry-run)
+        run: node scripts/ops/social-post-dispatch.mjs
+
+      - name: Close #5740 with evidence
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            const sha = context.sha;
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: 5740,
+              body: [
+                '## POST-MERGE VERIFY COMPLETE (Cursor Operations)',
+                '',
+                'Source Issue acceptance (#5740 ACK): *dry-run or next successful scheduled hand-off* after PR #5743.',
+                '',
+                `- Dry-run job (isolated sharp install + pad-prepare + dispatch APPLY=false) on \`main\`: [run](${runUrl})`,
+                '- `import(\'sharp\')` resolved via `NODE_PATH` from `${RUNNER_TEMP}/lgfc-sharp` (no root package.json install).',
+                '- Head includes #5743 (`63f3d973` lineage); current `main` tip at job start may be newer.',
+                '',
+                'Closing #5740. Scheduled ticks remain the live production path; this dry-run satisfies the recorded recovery evidence option.',
+                '',
+                '_Posted via Actions relay._',
+              ].join('\n'),
+            });
+            await github.rest.issues.update({
+              owner, repo, issue_number: 5740,
+              state: 'closed',
+              state_reason: 'completed',
+            });
+            for (const name of ['status:post-merge-verify', 'status:active', 'wait:dependency', 'stream:immediate', 'ops-runtime-failure']) {
+              try { await github.rest.issues.removeLabel({ owner, repo, issue_number: 5740, name }); } catch (_) {}
+            }
