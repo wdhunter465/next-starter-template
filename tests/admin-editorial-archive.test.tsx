@@ -1596,6 +1596,58 @@ describe('member submissions and library archive reads', () => {
     });
   });
 
+  it('opens the Library at a requested story id and falls back when unknown (#5747)', async () => {
+    const db = makeEditorialDb({
+      inventory: [
+        {
+          id: 5,
+          title: 'Published archive story',
+          text: 'A published archive story for members.',
+          summary: 'Published archive summary.',
+          credit_line: 'LGFC Archive',
+          source_name: 'Archive',
+          event_date: '1939-07-04',
+          event_year: 1939,
+          status: 'published',
+          allowed_sections: '["library"]',
+          updated_at: '2026-06-02T12:00:00Z',
+        },
+        {
+          id: 9,
+          title: 'Focused Columbia story',
+          text: 'Deep linked from Club Home.',
+          summary: 'Focused summary.',
+          credit_line: 'LGFC Archive',
+          source_name: 'Archive',
+          event_date: '1923-06-26',
+          event_year: 1923,
+          status: 'published',
+          allowed_sections: '["library"]',
+          updated_at: '2026-06-01T12:00:00Z',
+        },
+      ],
+    }).db;
+
+    const focused = await fanclubLibraryGet({
+      request: memberRequest('/api/fanclub/library?page=1&story=9'),
+      env: { DB: db },
+    });
+    expect(focused.status).toBe(200);
+    const focusedBody = await focused.json();
+    expect(focusedBody.ok).toBe(true);
+    expect(focusedBody.items[0]).toMatchObject({ id: 9, title: 'Focused Columbia story' });
+
+    const unknown = await fanclubLibraryGet({
+      request: memberRequest('/api/fanclub/library?page=1&story=404'),
+      env: { DB: db },
+    });
+    expect(unknown.status).toBe(200);
+    const unknownBody = await unknown.json();
+    expect(unknownBody.ok).toBe(true);
+    expect(unknownBody.items.map((item: { id: number }) => item.id).sort()).toEqual([5, 9]);
+    expect(unknownBody.items[0].id).not.toBe(404);
+  });
+
   it('falls back to event_date year when event_year is blank', async () => {
     const response = await fanclubLibraryGet({
       request: memberRequest('/api/fanclub/library?page=1'),

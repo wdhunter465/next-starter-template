@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import {
   clubHomeColors,
   clubHomeHeadlineFontFamily,
@@ -26,6 +27,8 @@ type ClubHomeStaticStoryProps = {
   sourceName?: string | null;
   /** Zone-sized image for this posting space — large hero framing when !compact, a small thumbnail when compact (#4180). */
   image?: ClubHomeStaticStoryImage | null;
+  /** Optional Library deep link for this story (#5747). */
+  href?: string | null;
 };
 
 /** Splits a summary into a dek (first sentence) and body, for the lead story's dual-headline treatment. */
@@ -46,8 +49,16 @@ export default function ClubHomeStaticStory({
   credit,
   sourceName,
   image,
+  href = null,
 }: ClubHomeStaticStoryProps) {
   const { dek, body } = compact ? { dek: '', body: summary } : splitDek(summary);
+  const headlineNode = href ? (
+    <Link href={href} style={{ color: 'inherit', textDecoration: 'none' }}>
+      {headline}
+    </Link>
+  ) : (
+    headline
+  );
 
   const headlineBlock = (
     <>
@@ -61,7 +72,7 @@ export default function ClubHomeStaticStory({
           color: clubHomeColors.navy,
         }}
       >
-        {headline}
+        {headlineNode}
       </h3>
       {dek ? (
         <p

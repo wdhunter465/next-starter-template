@@ -55,6 +55,11 @@ export default function MemberHomePage() {
               credit={clubHome.leadCredit}
               sourceName={clubHome.leadSourceName}
               image={clubHome.lead?.image ? { url: clubHome.lead.image.url, alt: clubHome.lead.image.alt } : null}
+              href={
+                clubHome.lead?.id && Number.isFinite(Number(clubHome.lead.id)) && Number(clubHome.lead.id) > 0
+                  ? `/fanclub/library?story=${Math.trunc(Number(clubHome.lead.id))}`
+                  : null
+              }
             />
             <ClubHomeMediaFeature media={clubHome.mediaFeature} />
             <GehrigTimeline />

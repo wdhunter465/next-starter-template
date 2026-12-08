@@ -18,11 +18,21 @@ type LibraryItem = {
   source_url?: string | null;
 };
 
-function buildLibraryApiUrl(page: number, q: string): string {
+function buildLibraryApiUrl(page: number, q: string, storyId?: string): string {
   const params = new URLSearchParams({ page: String(page) });
   const needle = q.trim();
   if (needle) params.set('q', needle);
+  const story = String(storyId || '').trim();
+  if (story && !needle) params.set('story', story);
   return `/api/fanclub/library?${params.toString()}`;
+}
+
+function orderItemsForStory(items: LibraryItem[], storyId: string): LibraryItem[] {
+  const id = Number(storyId);
+  if (!Number.isFinite(id) || id <= 0) return items;
+  const match = items.find((item) => Number(item.id) === id);
+  if (!match) return items;
+  return [match, ...items.filter((item) => Number(item.id) !== id)];
 }
 
 function isSafeHttpUrl(value: string | null | undefined): value is string {
@@ -39,6 +49,7 @@ export default function LibraryPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const activeQuery = searchParams.get('q') || '';
+  const activeStory = searchParams.get('story') || '';
   const { isLoading, isAuthenticated } = useMemberSession({ redirectTo: '/' });
   const [items, setItems] = useState<LibraryItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -49,14 +60,15 @@ export default function LibraryPage() {
     setDraftQuery(activeQuery);
   }, [activeQuery]);
 
-  async function load(q: string) {
+  async function load(q: string, storyId: string) {
     setLoading(true);
     setMessage('');
     try {
-      const res = await fetch(buildLibraryApiUrl(1, q), { credentials: 'include', cache: 'no-store' });
+      const res = await fetch(buildLibraryApiUrl(1, q, storyId), { credentials: 'include', cache: 'no-store' });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data?.ok) {
-        setItems(Array.isArray(data.items) ? data.items : []);
+        const nextItems = Array.isArray(data.items) ? (data.items as LibraryItem[]) : [];
+        setItems(orderItemsForStory(nextItems, storyId));
       } else {
         setItems([]);
         setMessage(data?.error || 'Unable to load library items right now.');
@@ -71,9 +83,9 @@ export default function LibraryPage() {
 
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
-      load(activeQuery);
+      load(activeQuery, activeStory);
     }
-  }, [isLoading, isAuthenticated, activeQuery]);
+  }, [isLoading, isAuthenticated, activeQuery, activeStory]);
 
   if (isLoading || !isAuthenticated) {
     return null;

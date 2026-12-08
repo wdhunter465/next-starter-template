@@ -6,8 +6,15 @@ type ClubHomeArchiveSpotlightProps = {
   story?: ClubHomeStory | null;
 };
 
+function libraryStoryHref(storyId?: number | null): string {
+  const id = Number(storyId);
+  if (!Number.isFinite(id) || id <= 0) return '/fanclub/library';
+  return `/fanclub/library?story=${Math.trunc(id)}`;
+}
+
 export default function ClubHomeArchiveSpotlight({ story }: ClubHomeArchiveSpotlightProps) {
   const hasStory = Boolean(story?.headline || story?.summary);
+  const href = libraryStoryHref(story?.id);
 
   return (
     <section aria-label="Archive spotlight" style={clubHomeSectionCard}>
@@ -20,7 +27,9 @@ export default function ClubHomeArchiveSpotlight({ story }: ClubHomeArchiveSpotl
             ) : null}
             <div style={{ minWidth: 0 }}>
               <h3 style={{ margin: '0 0 8px 0', fontSize: 18, lineHeight: 1.35 }}>
-                {story?.headline || story?.title || 'Archive highlight'}
+                <Link href={href} style={{ color: 'inherit', textDecoration: 'none' }}>
+                  {story?.headline || story?.title || 'Archive highlight'}
+                </Link>
               </h3>
               {story?.summary ? <p style={clubHomeMutedText}>{story.summary}</p> : null}
             </div>
@@ -39,7 +48,7 @@ export default function ClubHomeArchiveSpotlight({ story }: ClubHomeArchiveSpotl
           stories.
         </p>
       )}
-      <Link href="/fanclub/library" style={{ fontWeight: 600 }}>
+      <Link href={href} style={{ fontWeight: 600 }}>
         Explore the Gehrig Library
       </Link>
     </section>

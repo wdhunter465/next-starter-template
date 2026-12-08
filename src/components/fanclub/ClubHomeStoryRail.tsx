@@ -18,6 +18,12 @@ type ClubHomeStoryRailProps = {
   stories?: ClubHomeStory[];
 };
 
+function libraryStoryHref(storyId?: number | null): string | null {
+  const id = Number(storyId);
+  if (!Number.isFinite(id) || id <= 0) return null;
+  return `/fanclub/library?story=${Math.trunc(id)}`;
+}
+
 export default function ClubHomeStoryRail({ stories }: ClubHomeStoryRailProps) {
   const dynamicStories = (stories || []).filter((story) => story.headline || story.summary);
   const items =
@@ -28,8 +34,15 @@ export default function ClubHomeStoryRail({ stories }: ClubHomeStoryRailProps) {
           credit: story.credit,
           sourceName: story.source_name,
           image: story.image,
+          href: libraryStoryHref(story.id),
         }))
-      : STATIC_RAIL_ITEMS.map((item) => ({ ...item, credit: null, sourceName: null, image: null }));
+      : STATIC_RAIL_ITEMS.map((item) => ({
+          ...item,
+          credit: null,
+          sourceName: null,
+          image: null,
+          href: null as string | null,
+        }));
 
   return (
     <section aria-label="Secondary story rail" style={clubHomeSectionCard}>
@@ -48,6 +61,7 @@ export default function ClubHomeStoryRail({ stories }: ClubHomeStoryRailProps) {
               credit={item.credit}
               sourceName={item.sourceName}
               image={item.image}
+              href={item.href}
               compact
               bare
             />
