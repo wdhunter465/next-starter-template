@@ -1,12 +1,17 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ensureHashes, findNearDuplicates, ISSUE_TITLE, originalKey, runSweep } from '../scripts/ops/duplicate-photo-sweep.mjs';
+import { ensureHashes, findNearDuplicates, ISSUE_TITLE, originalKey, resolvePhotoUrl, runSweep } from '../scripts/ops/duplicate-photo-sweep.mjs';
 
 const HASH_855 = '0000000000000000';
 const HASH_857 = '000000000000007f';
 
 describe('published photo near-duplicate sweep (#4707)', () => {
+  it('resolves relative photo URLs against the site base and keeps absolute ones (#5741)', () => {
+    expect(resolvePhotoUrl('/api/photo-media/9705', 'https://www.lougehrigfanclub.com')).toBe('https://www.lougehrigfanclub.com/api/photo-media/9705');
+    expect(resolvePhotoUrl('https://cdn.example/a.jpg', 'https://www.lougehrigfanclub.com')).toBe('https://cdn.example/a.jpg');
+  });
+
   it('reports photos 855 and 857 as a pair at distance 7', () => {
     const pairs = findNearDuplicates([
       { id: 855, url: 'https://cdn.example/photos/855.jpg', filename: '855.jpg', size: 4000, hash: HASH_855 },
