@@ -6,7 +6,7 @@ Owns: Routes, navigation invariants, UI/UX contracts, page content contracts
 Does Not Own: How-to procedures; operational runbooks; governance policies
 Canonical Reference: /docs/reference/design/LGFC-Production-Design-and-Standards.md
 Last Reviewed: 2026-12-08
-Related issues: #5747, #5761, #5765
+Related issues: #5747, #5761, #5765, #5766
 ---
 
 # FanClub Sub-Page Specifications — LGFC
@@ -52,6 +52,8 @@ All pages:
 **D1 source of truth:** `photos`
 
 **Per-photo crop (#5765):** optional `crop_x/y/w/h` and `crop_decision` (`cropped` | `none_needed`) on `photos`. The original B2 object is never modified. Crop is applied when building renditions (browser canvas source rectangle) and when regenerating social pad/reel frames (`sharp.extract`). `/api/photo-media/<id>` stays on the Cloudflare path and, when `crop_decision=cropped`, prefers a ready large/medium rendition. Admin crop UI, cleanup list, and iOS status-bar detection are follow-on PRs on the same Issue. Every read for this work uses `/api/photo-media/<id>`, never a direct B2 download URL.
+
+**Processed mark (#5766):** `LGFC_` on the object basename means the photo went through a repo utility. New uploads write `LGFC_<photos.id>_<sanitized-source>.<ext>` (never double-prefixed). Existing B2 objects are not renamed; `photos.processed_at` is the durable marker (backfilled for already-prefixed keys). `photos.source_filename` keeps the original name (e.g. `IMG_5864.png`). Admin Photos filter **Not yet processed** lists `processed_at IS NULL`. Previews and downloads use `/api/photo-media/<id>` with an `LGFC_` Content-Disposition filename.
 
 ## Page Layout
 

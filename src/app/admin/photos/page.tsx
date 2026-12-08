@@ -21,12 +21,22 @@ type PhotoRow = {
   reviewed_by?: string | null;
   reviewed_at?: string | null;
   rights_notes?: string | null;
+  source_filename?: string | null;
+  display_filename?: string | null;
+  preview_url?: string | null;
+  processed_at?: string | null;
 };
 
+type ListFilter = 'all' | 'blocked' | 'unprocessed';
 type ListResponse = { ok: true; total: number; items: PhotoRow[] };
 type BlockResponse = { ok: true; id: number; rights_status: string };
 
 const PAGE_SIZE = 60;
+const FILTER_LABELS: Record<ListFilter, string> = {
+  all: 'All photos',
+  blocked: 'Blocked / restricted',
+  unprocessed: 'Not yet processed',
+};
 
 function statusOf(photo: PhotoRow): string {
   return photo.rights_status || 'unreviewed';
@@ -38,7 +48,7 @@ function lastNote(photo: PhotoRow): string {
 }
 
 export default function AdminPhotosPage() {
-  const [filter, setFilter] = useState<'all' | 'blocked'>('all');
+  const [filter, setFilter] = useState<ListFilter>('all');
   const [offset, setOffset] = useState(0);
   const [items, setItems] = useState<PhotoRow[]>([]);
   const [total, setTotal] = useState(0);
@@ -66,7 +76,15 @@ export default function AdminPhotosPage() {
     const rows = Array.isArray(result.data?.items) ? result.data!.items : [];
     setItems(rows);
     setTotal(Number(result.data?.total ?? rows.length));
-    setStatus(rows.length ? '' : filter === 'blocked' ? 'No blocked photos.' : 'No photos found.');
+    setStatus(
+      rows.length
+        ? ''
+        : filter === 'blocked'
+          ? 'No blocked photos.'
+          : filter === 'unprocessed'
+            ? 'No unprocessed photos.'
+            : 'No photos found.',
+    );
     setLoading(false);
   }, [filter, offset]);
 
@@ -104,12 +122,12 @@ export default function AdminPhotosPage() {
   return (
     <PageShell
       title="Photos: Block / Restore"
-      subtitle="Every B2 photo is public unless blocked. Block one on a rights holder's request; restore it if the request is withdrawn."
+      subtitle="Every B2 photo is public unless blocked. Use Not yet processed for the reformat / crop backlog (#5766). Block one on a rights holder's request; restore it if the request is withdrawn."
     >
       <AdminNav />
       <div style={{ display: 'grid', gap: 14, marginTop: 16 }}>
         <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-          {(['all', 'blocked'] as const).map((value) => (
+          {(['all', 'blocked', 'unprocessed'] as const).map((value) => (
             <button
               key={value}
               type="button"
@@ -127,7 +145,7 @@ export default function AdminPhotosPage() {
                 cursor: 'pointer',
               }}
             >
-              {value === 'all' ? 'All photos' : 'Blocked / restricted'}
+              {FILTER_LABELS[value]}
             </button>
           ))}
           <button
@@ -158,7 +176,7 @@ export default function AdminPhotosPage() {
             return (
               <div key={photo.id} style={{ border: '1px solid rgba(0,0,0,0.08)', borderRadius: 12, padding: 12, display: 'grid', gap: 8 }}>
                 <img
-                  src={photo.url}
+                  src={photo.preview_url || `/api/photo-media/${photo.id}`}
                   alt=""
                   loading="lazy"
                   style={{ width: '100%', height: 160, objectFit: 'cover', borderRadius: 8 }}
@@ -166,9 +184,25 @@ export default function AdminPhotosPage() {
                 <div style={{ fontWeight: 700 }}>
                   #{photo.id} {photo.title || photo.description || '(no title)'}
                 </div>
+                {photo.source_filename || photo.display_filename ? (
+                  <div style={{ fontSize: 12, opacity: 0.8 }}>
+                    {photo.source_filename ? (
+                      <>
+                        Original: <code>{photo.source_filename}</code>
+                      </>
+                    ) : null}
+                    {photo.source_filename && photo.display_filename ? ' · ' : null}
+                    {photo.display_filename ? (
+                      <>
+                        LGFC: <code>{photo.display_filename}</code>
+                      </>
+                    ) : null}
+                  </div>
+                ) : null}
                 <div style={{ fontSize: 13, opacity: 0.85 }}>
                   Status: <strong>{state}</strong>
                   {isBlocked || isRestricted ? ' (not public)' : ' (public)'}
+                  {photo.processed_at ? ' · processed' : ' · not processed'}
                 </div>
                 {photo.source ? <div style={{ fontSize: 13, opacity: 0.75 }}>Credit: {photo.source}</div> : null}
                 {isBlocked || isRestricted ? (
