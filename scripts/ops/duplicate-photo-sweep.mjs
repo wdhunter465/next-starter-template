@@ -122,11 +122,16 @@ export async function listPublicPhotos(base, { fetchImpl = fetch, timeoutMs = 20
   return photos;
 }
 
-async function downloadPhoto(photo, fetchImpl, timeoutMs) {
-  const response = await fetchImpl(photo.url, { signal: AbortSignal.timeout(timeoutMs) });
+export function resolvePhotoUrl(url, base) {
+  return new URL(url, `${base}/`).toString();
+}
+
+async function downloadPhoto(photo, fetchImpl, timeoutMs, base = DEFAULT_BASE) {
+  const url = resolvePhotoUrl(photo.url, base);
+  const response = await fetchImpl(url, { signal: AbortSignal.timeout(timeoutMs) });
   if (!response.ok) return null;
   const bytes = new Uint8Array(await response.arrayBuffer());
-  return { id: photo.id, url: photo.url, filename: fileNameOf(photo.url), bytes, size: bytes.length, hash: photo.hash || null };
+  return { id: photo.id, url, filename: fileNameOf(photo.url), bytes, size: bytes.length, hash: photo.hash || null };
 }
 
 export async function openDuplicateIssue({ title, body, fetchImpl = fetch }) {
@@ -168,7 +173,7 @@ export async function main(argv = process.argv.slice(2)) {
   const photos = [];
   for (const photo of listed) {
     if (!photo?.url) continue;
-    const downloaded = await downloadPhoto(photo, fetch, 20_000);
+    const downloaded = await downloadPhoto(photo, fetch, 20_000, base);
     if (downloaded) photos.push(downloaded);
   }
   const result = await runSweep(photos, { allowlist: loadAllowlist() });
