@@ -1,0 +1,40 @@
+name: OPS — #5740 post-merge after #5746
+
+on:
+  push:
+    branches: [cursor/5740-postmerge-5746-826d]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: 5740,
+              body: [
+                '## POST-MERGE VERIFY (Cursor Operations) — after PR #5746',
+                '',
+                'Merge: `d4cd40ec` at 2026-12-08T12:46:54Z (`cursor/5740-sharp-esm-symlink-826d`) — isolated `sharp` install plus workspace `node_modules` symlinks for Node 22 ESM bare `import(\'sharp\')`.',
+                '',
+                '### Gate status',
+                '- Removed `wait:review` (merge landed).',
+                '- `status:post-merge-verify` retained.',
+                '- `wait:dependency` on the next **successful scheduled** `ops-social-post-dispatch` (Zapier hand-off) run on a SHA that includes `d4cd40ec` (or later). Cursor Cloud/`GITHUB_TOKEN` cannot `workflow_dispatch` that workflow (403).',
+                '- Close #5740 when that green scheduled run URL is recorded here.',
+                '',
+                '_Posted via Actions relay._',
+              ].join('\n'),
+            });
+            try { await github.rest.issues.removeLabel({ owner, repo, issue_number: 5740, name: 'wait:review' }); } catch (_) {}
+            await github.rest.issues.addLabels({
+              owner, repo, issue_number: 5740,
+              labels: ['wait:dependency', 'status:post-merge-verify', 'status:active'],
+            });
