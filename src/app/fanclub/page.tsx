@@ -55,7 +55,17 @@ export default function MemberHomePage() {
               summary={clubHome.leadSummary}
               credit={clubHome.leadCredit}
               sourceName={clubHome.leadSourceName}
-              image={clubHome.lead?.image ? { url: clubHome.lead.image.url, alt: clubHome.lead.image.alt } : null}
+              image={
+                clubHome.lead?.image
+                  ? {
+                      url: clubHome.lead.image.url,
+                      alt: clubHome.lead.image.alt,
+                      media_id: clubHome.lead.image.media_id,
+                      credit_line: clubHome.lead.image.credit_line,
+                      source_name: clubHome.lead.image.source_name,
+                    }
+                  : null
+              }
               href={clubHomeLibraryHref(clubHome.lead?.id)}
             />
             <ClubHomeMediaFeature media={clubHome.mediaFeature} />

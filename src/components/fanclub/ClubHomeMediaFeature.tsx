@@ -7,6 +7,7 @@ import {
   clubHomeSectionCard,
   clubHomeSectionTitle,
 } from './clubHomeStyles';
+import ClubHomePhotoButton from './ClubHomePhotoLightbox';
 import type { ClubHomeMediaFeature } from '@/lib/clubHomeApi';
 
 type ClubHomeMediaFeatureProps = {
@@ -22,11 +23,15 @@ export default function ClubHomeMediaFeature({ media }: ClubHomeMediaFeatureProp
       {hasMedia ? (
         <>
           <div style={{ marginBottom: 12, border: `2px solid ${clubHomeColors.navy}`, padding: 4, background: 'var(--lgfc-bg-card)' }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={media?.thumbnail_url || ''}
-              alt={media?.title || 'Featured club photo'}
-              style={{ width: '100%', display: 'block' }}
+            <ClubHomePhotoButton
+              photo={{
+                previewUrl: media?.thumbnail_url || '',
+                mediaId: media?.media_id,
+                alt: media?.title || 'Featured club photo',
+                credit: media?.credit_line,
+                sourceName: media?.source_name,
+              }}
+              imgStyle={{ width: '100%', display: 'block' }}
             />
           </div>
           {media?.title ? (

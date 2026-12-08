@@ -129,6 +129,8 @@ export type ClubHomeStoryImagePayload = {
   credit_line: string | null;
   source_name: string | null;
   rendition_size: RenditionSize;
+  /** D1 photos.id for same-origin full-size open via /api/photo-media/<id> (#5748 / #5686). */
+  media_id: number | null;
 };
 
 export type ClubHomeStoryPayload = {
@@ -157,6 +159,8 @@ export type ClubHomeMediaFeaturePayload = {
   source_name: string | null;
   href: string;
   is_memorabilia: boolean;
+  /** D1 photos.id for same-origin full-size open via /api/photo-media/<id> (#5748 / #5686). */
+  media_id: number | null;
 };
 
 export type ClubHomeContentPayload = {
@@ -364,6 +368,7 @@ async function attachStoryImages(
       credit_line: (typeof (primary as any).credit_line === "string" && (primary as any).credit_line.trim()) || story.credit,
       source_name: (typeof (primary as any).source_name === "string" && (primary as any).source_name.trim()) || story.source_name,
       rendition_size: rendition.size,
+      media_id: mediaId > 0 ? mediaId : null,
     };
   }
 }
@@ -420,6 +425,7 @@ async function resolveMediaFeature(
             publicB2BaseUrl,
           );
       const isMemorabilia = Number((primary as any).is_memorabilia) === 1;
+      const mediaId = Number((primary as any).media_id || 0);
       const feature: ClubHomeMediaFeaturePayload = {
         thumbnail_url: rendition?.url ?? null,
         media_rendition: rendition?.size ?? null,
@@ -432,8 +438,9 @@ async function resolveMediaFeature(
         source_name: (typeof (primary as any).source_name === "string" && (primary as any).source_name.trim()) || leadStory.source_name,
         href: isMemorabilia ? "/fanclub/memorabilia" : "/fanclub/photo",
         is_memorabilia: isMemorabilia,
+        media_id: mediaId > 0 ? mediaId : null,
       };
-      MEDIA_FEATURE_IDS.set(feature, Number((primary as any).media_id || 0));
+      MEDIA_FEATURE_IDS.set(feature, mediaId);
       return feature;
     }
   }
@@ -463,6 +470,7 @@ async function resolveMediaFeature(
     source_name: typeof (photoRow as any).source === "string" ? (photoRow as any).source : null,
     href: isMemorabilia ? "/fanclub/memorabilia" : "/fanclub/photo",
     is_memorabilia: isMemorabilia,
+    media_id: mediaId > 0 ? mediaId : null,
   };
   MEDIA_FEATURE_IDS.set(feature, mediaId);
   return feature;

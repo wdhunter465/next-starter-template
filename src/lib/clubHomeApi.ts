@@ -4,6 +4,8 @@ export type ClubHomeStoryImage = {
   credit_line: string | null;
   source_name: string | null;
   rendition_size: 'thumbnail' | 'small' | 'medium' | 'large';
+  /** D1 photos.id for same-origin full-size open (#5748 / #5686). */
+  media_id?: number | null;
 };
 
 export type ClubHomeStory = {
@@ -32,6 +34,8 @@ export type ClubHomeMediaFeature = {
   source_name: string | null;
   href: string;
   is_memorabilia: boolean;
+  /** D1 photos.id for same-origin full-size open (#5748 / #5686). */
+  media_id?: number | null;
 };
 
 export type ClubHomeApiResponse = {
