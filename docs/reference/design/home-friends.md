@@ -26,7 +26,7 @@ Define the Friends section on `/` that highlights partner/supporter entities.
 ## Data Dependencies
 - Reads posted `friends` rows from `GET /api/friends/list?surface=homepage`.
 - Homepage surface omits LouGehrig.com and places The Lou Gehrig Society (`https://www.thelougehrigsociety.org/`) in that partner slot (#4344).
-- LouGehrig.com remains a posted Friends row for non-homepage surfaces; its blurb is the legacy Society association text from #5751 (no “memorabilia”).
+- LouGehrig.com remains a posted Friends row for non-homepage surfaces; its blurb is the legacy Society association text from #5751.
 - Must render a deterministic loading and empty fallback state. Static fallback matches the homepage replacement (Society present; LouGehrig.com absent).
 
 ## Auth / Access Expectations
