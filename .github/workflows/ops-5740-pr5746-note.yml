@@ -1,0 +1,38 @@
+name: OPS — #5740 note PR #5746
+
+on:
+  push:
+    branches: [cursor/5740-pr5746-note-826d]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: 5740,
+              body: [
+                '## PROBLEM FOUND / corrective PR (Cursor Operations)',
+                '',
+                'Post-merge dry-run of the #5743 isolated-sharp path failed to `import(\'sharp\')` on Node 22 when cwd is the repo checkout: **ESM ignores `NODE_PATH` for bare imports** outside the install tree.',
+                '',
+                'Corrective PR: https://github.com/wdhunter465/next-starter-template/pull/5746 — keep isolated install; symlink that tree into `./node_modules` for pad/reel steps (allowlisted workflows only).',
+                '',
+                'Label move: `wait:dependency` → `wait:review` until #5746 merges (Cursor does not self-merge Production). Release: #5746 merged, then dry-run or scheduled hand-off success on that SHA; then close #5740.',
+                '',
+                '_Posted via Actions relay._',
+              ].join('\n'),
+            });
+            try { await github.rest.issues.removeLabel({ owner, repo, issue_number: 5740, name: 'wait:dependency' }); } catch (_) {}
+            await github.rest.issues.addLabels({
+              owner, repo, issue_number: 5740,
+              labels: ['wait:review'],
+            });
