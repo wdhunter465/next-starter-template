@@ -78,6 +78,16 @@ jobs:
           mkdir -p "$SHARP_DIR"
           printf '%s\n' '{"name":"lgfc-sharp","private":true}' > "$SHARP_DIR/package.json"
           npm install --prefix "$SHARP_DIR" --no-fund --no-audit sharp@0.33.5
+          # Node 22 ESM ignores NODE_PATH for bare imports when cwd is the repo
+          # checkout (#5740). Link the isolated tree into ./node_modules without
+          # writing package.json / package-lock.json.
+          mkdir -p node_modules
+          shopt -s nullglob
+          for d in "$SHARP_DIR"/node_modules/*; do
+            base="$(basename "$d")"
+            [[ "$base" == .bin ]] && continue
+            ln -sfn "$d" "node_modules/$base"
+          done
           echo "NODE_PATH=${SHARP_DIR}/node_modules${NODE_PATH:+:$NODE_PATH}" >> "$GITHUB_ENV"
 
       - name: Render the reel (dry run unless apply)
