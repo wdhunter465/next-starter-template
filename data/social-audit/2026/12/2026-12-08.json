@@ -1,0 +1,96 @@
+{
+  "schema": "social_audit_day/1",
+  "date": "2026-12-08",
+  "records": [
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-08-daily",
+      "platform": "x",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-08T10:00:00-05:00",
+      "text": "Seven times, Lou Gehrig drove in 150 or more runs in a season. His full record is a click away on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "text_sha256": "e40727165df107e3b282e7ccd0f2932340bca14b55bd56aa38ee0f42114f2338",
+      "photo": {
+        "photo_id": 862,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-08-daily",
+        "image_sha256": "f70b89de63313c9b132ce9f5832574d70b4d9e5515bf16d3aca771833f7d5f2f",
+        "image_bytes": 319189,
+        "width": 1859,
+        "height": 2015,
+        "alt_text": "Sepia photo of four men standing in front of a crowd behind chicken-wire fencing. One wears a \"Larrupin' Lous\" jersey and one wears a \"Bustin' Babes\" jersey and a bowler hat. Between them a man in an overcoat and a cap marked \"LL\" holds a baseball, and at the left a man wears a white cardigan and a bow tie.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-08T15:03:47.545+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-08T15:03:47.545Z",
+          "by": "GitHub job \"Social Post to X\"",
+          "outcome": "ok",
+          "detail": "Buffer reports the post sent at 2026-12-08T15:03:55.060Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b181c58f4ed5f4a2832ab76",
+        "url": null,
+        "created_at_utc": "2026-12-08T15:03:55.060Z",
+        "created_at_new_york": "2026-12-08T10:03:55-05:00"
+      },
+      "verified": {
+        "on": "2026-12-08",
+        "by": "GitHub job \"Social Post to X\"",
+        "method": "Buffer get_post after create_post"
+      }
+    },
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-08-daily",
+      "platform": "pinterest",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-08T10:00:00-05:00",
+      "text": "Seven times, Lou Gehrig drove in 150 or more runs in a season. His full record is a click away on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "text_sha256": "e40727165df107e3b282e7ccd0f2932340bca14b55bd56aa38ee0f42114f2338",
+      "photo": {
+        "photo_id": 862,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-08-daily",
+        "image_sha256": "f70b89de63313c9b132ce9f5832574d70b4d9e5515bf16d3aca771833f7d5f2f",
+        "image_bytes": 319189,
+        "width": 1859,
+        "height": 2015,
+        "alt_text": "Sepia photo of four men standing in front of a crowd behind chicken-wire fencing. One wears a \"Larrupin' Lous\" jersey and one wears a \"Bustin' Babes\" jersey and a bowler hat. Between them a man in an overcoat and a cap marked \"LL\" holds a baseball, and at the left a man wears a white cardigan and a bow tie.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-08T15:03:57.504+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-08T15:03:57.504Z",
+          "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+          "outcome": "ok",
+          "detail": "Buffer reports the pin sent at 2026-12-08T15:04:00.694Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b181c5e3ae66cad928645a5",
+        "url": null,
+        "created_at_utc": "2026-12-08T15:04:00.694Z",
+        "created_at_new_york": "2026-12-08T10:04:00-05:00"
+      },
+      "verified": {
+        "on": "2026-12-08",
+        "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+        "method": "Buffer get_post after create_post"
+      }
+    }
+  ]
+}
