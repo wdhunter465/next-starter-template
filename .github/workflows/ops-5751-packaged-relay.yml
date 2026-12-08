@@ -1,0 +1,50 @@
+name: OPS — #5751 packaged PR #5754
+
+on:
+  push:
+    branches: [cursor/5751-packaged-relay-826d]
+
+permissions:
+  issues: write
+  pull-requests: write
+  contents: read
+
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: 5751,
+              body: [
+                '## Packaged — PR #5754',
+                '',
+                'Branch `cursor/5751-lougehrig-com-blurb-826d`. Idempotent migration `0108` + test + `home-friends.md` note for the PA-confirmed LouGehrig.com blurb.',
+                '',
+                '`wait:review` for independent CMO / Production-tier merge (Cursor does not self-merge).',
+                '',
+                'Held separately: Production D1 apply needs Product Authority Go after merge (`wait:product` then).',
+                '',
+                '_Posted via Actions relay._',
+              ].join('\n'),
+            });
+            await github.rest.issues.addLabels({
+              owner, repo, issue_number: 5751,
+              labels: ['wait:review', 'status:active'],
+            });
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: 5754,
+              body: [
+                '@claude',
+                '',
+                '## PR REVIEW REQUEST — Claude Code (CMO)',
+                '',
+                'Production-tier migration/docs PR for #5751. Please review and merge if green. Cursor will not self-merge.',
+                '',
+                '_Posted via Actions relay._',
+              ].join('\n'),
+            });
