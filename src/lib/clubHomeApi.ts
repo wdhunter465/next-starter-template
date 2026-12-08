@@ -57,9 +57,10 @@ export async function fetchClubHome(): Promise<ClubHomeApiResponse> {
   return data;
 }
 
-/** Library deep-link for one Club Home story (#5747). Matches server `libraryStoryDestination`. */
+/** Library article deep-link for one Club Home story (#5761). Matches server `libraryStoryDestination`. */
 export function clubHomeLibraryHref(storyId?: number | null): string {
   const id = Number(storyId);
-  if (!Number.isFinite(id) || id <= 0) return '/fanclub/library';
-  return `/fanclub/library?story=${Math.trunc(id)}`;
+  if (!Number.isFinite(id) || id <= 0) return '/fanclub/library/';
+  // No slash before ? — Next.js Link + trailingSlash normalizes `/article/?id=` to `/article?id=`.
+  return `/fanclub/library/article?id=${Math.trunc(id)}`;
 }

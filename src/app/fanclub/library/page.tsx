@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useMemberSession } from '@/hooks/useMemberSession';
+import { clubHomeLibraryHref } from '@/lib/clubHomeApi';
 import styles from './page.module.css';
 
 type LibraryItem = {
@@ -18,22 +19,11 @@ type LibraryItem = {
   source_url?: string | null;
 };
 
-function buildLibraryApiUrl(page: number, q: string, storyId: string | null): string {
+function buildLibraryApiUrl(page: number, q: string): string {
   const params = new URLSearchParams({ page: String(page) });
   const needle = q.trim();
   if (needle) params.set('q', needle);
-  else if (storyId && /^\d+$/.test(storyId)) params.set('story', storyId);
   return `/api/fanclub/library?${params.toString()}`;
-}
-
-function isSafeHttpUrl(value: string | null | undefined): value is string {
-  if (!value) return false;
-  try {
-    const parsed = new URL(value);
-    return (parsed.protocol === 'https:' || parsed.protocol === 'http:') && !parsed.username && !parsed.password;
-  } catch {
-    return false;
-  }
 }
 
 export default function LibraryPage() {
@@ -51,11 +41,18 @@ export default function LibraryPage() {
     setDraftQuery(activeQuery);
   }, [activeQuery]);
 
-  async function load(q: string, storyId: string | null) {
+  // Legacy #5747 deep links redirect to the dedicated article page (#5761).
+  useEffect(() => {
+    if (!isLoading && isAuthenticated && activeStory && /^\d+$/.test(activeStory)) {
+      router.replace(clubHomeLibraryHref(Number(activeStory)));
+    }
+  }, [isLoading, isAuthenticated, activeStory, router]);
+
+  async function load(q: string) {
     setLoading(true);
     setMessage('');
     try {
-      const res = await fetch(buildLibraryApiUrl(1, q, storyId), { credentials: 'include', cache: 'no-store' });
+      const res = await fetch(buildLibraryApiUrl(1, q), { credentials: 'include', cache: 'no-store' });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data?.ok) {
         setItems(Array.isArray(data.items) ? data.items : []);
@@ -72,13 +69,21 @@ export default function LibraryPage() {
   }
 
   useEffect(() => {
-    if (!isLoading && isAuthenticated) {
-      load(activeQuery, activeStory);
+    if (!isLoading && isAuthenticated && !(activeStory && /^\d+$/.test(activeStory))) {
+      load(activeQuery);
     }
   }, [isLoading, isAuthenticated, activeQuery, activeStory]);
 
   if (isLoading || !isAuthenticated) {
     return null;
+  }
+
+  if (activeStory && /^\d+$/.test(activeStory)) {
+    return (
+      <main className={styles.main}>
+        <p className={styles.p}>Opening story…</p>
+      </main>
+    );
   }
 
   return (
@@ -88,7 +93,7 @@ export default function LibraryPage() {
         A read-only member view of published editorial inventory stories about Lou Gehrig and related history.
       </p>
       <p className={styles.p}>
-        Stories display source and credit attribution when available. Use search to locate entries by title, summary, or body text, then jump to memorabilia or other Fan Club pages from the links below.
+        Stories display source and credit attribution when available. Use search to locate entries by title, summary, or body text, then open a story for the full article.
       </p>
 
       <div className={styles.grid}>
@@ -102,7 +107,7 @@ export default function LibraryPage() {
               const params = new URLSearchParams();
               if (next) params.set('q', next);
               const suffix = params.toString();
-              router.replace(suffix ? `/fanclub/library?${suffix}` : '/fanclub/library');
+              router.replace(suffix ? `/fanclub/library/?${suffix}` : '/fanclub/library/');
             }}
           >
             <label className={styles.field}>
@@ -143,7 +148,9 @@ export default function LibraryPage() {
           ) : (
             items.map((it) => (
               <article key={it.id} className={styles.article}>
-                <h3 className={styles.articleTitle}>{it.title || 'Untitled story'}</h3>
+                <h3 className={styles.articleTitle}>
+                  <Link href={clubHomeLibraryHref(it.id)}>{it.title || 'Untitled story'}</Link>
+                </h3>
                 <div className={styles.meta}>
                   {[
                     it.author ? `Credit: ${it.author}` : null,
@@ -154,14 +161,7 @@ export default function LibraryPage() {
                     .filter(Boolean)
                     .join(' • ') || 'Published inventory story'}
                 </div>
-                <p className={styles.body}>{it.content || it.description || 'No description available yet.'}</p>
-                {isSafeHttpUrl(it.source_url) ? (
-                  <p className={styles.p}>
-                    <a href={it.source_url} rel="noopener noreferrer" target="_blank">
-                      Bibliographic source
-                    </a>
-                  </p>
-                ) : null}
+                <p className={styles.body}>{it.description || (it.content ? `${String(it.content).slice(0, 160)}…` : 'No description available yet.')}</p>
                 <hr className={styles.hr} />
               </article>
             ))

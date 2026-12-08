@@ -5,7 +5,8 @@ Authority Level: Canonical Design Specification
 Owns: Routes, navigation invariants, UI/UX contracts, page content contracts
 Does Not Own: How-to procedures; operational runbooks; governance policies
 Canonical Reference: /docs/reference/design/LGFC-Production-Design-and-Standards.md
-Last Reviewed: 2026-10-14
+Last Reviewed: 2026-12-08
+Related issues: #5747, #5761
 ---
 
 # FanClub Sub-Page Specifications — LGFC
@@ -14,6 +15,7 @@ Covers these FanClub pages:
 
 - `/fanclub/photo`
 - `/fanclub/library`
+- `/fanclub/library/article/` (dedicated story page; `#5761`)
 - `/fanclub/memorabilia`
 - `/fanclub/myprofile`
 
@@ -128,18 +130,28 @@ Submission flow: member uploads a photo; admin approval/publishing workflow is i
 
 Tabular or list-based view for written content.
 
-- Title is the primary row label
+- Title is the primary row label and links to `/fanclub/library/article?id=<id>` (#5761)
+- List rows show a teaser (summary), not the full article body
 - Entries support tags
 - Entries should support linkage to related `photos`
 - This written content is the story/context layer that pairs with photos and memorabilia
+- Legacy `?story=<id>` on `/fanclub/library/` redirects to the article page
 
 ### Empty State
 
 > “No library entries match your search.”
 
+## Article page (`/fanclub/library/article/`)
+
+- Members only; unknown or unpublished id shows “Story not found” with a Library link
+- Shows full text, credit/source/year/date, associated picture (full-size open when rights allow), bibliographic source
+- “Next in the Library” / “Previous” move between article pages in Library ranking order without loading the full list payload
+- Club Home teasers use the same article URLs
+
 ## Data
 
-- `GET /api/fanclub/library?q=keyword&page=N`
+- `GET /api/fanclub/library?q=keyword&page=N` — list
+- `GET /api/fanclub/library?id=N` — one article plus previous/next refs (#5761)
 - Permission: member session required
 - Backed by D1 table: `content_inventory` (published library-section rows)
 - `library_entries` may still exist for legacy written-content history but is not the active member-library read source after the T45 redesign
