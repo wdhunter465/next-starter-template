@@ -1,0 +1,73 @@
+name: OPS — #5747 packaged + #5748 wait
+
+on:
+  push:
+    branches: [cursor/5747-packaged-relay-826d]
+
+permissions:
+  issues: write
+  pull-requests: write
+  contents: read
+
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: 5747,
+              body: [
+                '## Packaged — PR #5750',
+                '',
+                'Branch `cursor/5747-club-home-story-links-826d`. Club Home Spotlight / lead / rail deep-link to `/fanclub/library?story=<id>`; Library API surfaces that article first or falls back.',
+                '',
+                'Allowlist confirmed on implementation (includes `src/lib/clubHomeApi.ts`, `functions/_lib/content-inventory-public.ts`, matching tests).',
+                '',
+                '`wait:review` for independent CMO / Production-tier merge (Cursor does not self-merge).',
+                '',
+                '_Posted via Actions relay._',
+              ].join('\n'),
+            });
+
+            try { await github.rest.issues.removeLabel({ owner, repo, issue_number: 5747, name: 'status:ready' }); } catch (_) {}
+            try { await github.rest.issues.removeLabel({ owner, repo, issue_number: 5747, name: 'handoff:ready' }); } catch (_) {}
+            await github.rest.issues.addLabels({
+              owner, repo, issue_number: 5747,
+              labels: ['status:active', 'wait:review'],
+            });
+
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: 5748,
+              body: [
+                '## wait:dependency — blocked on #5747',
+                '',
+                'Source Issue #5748 says coordinate so #5747 lands first (shared Club Home components). Parking with `wait:dependency` until https://github.com/wdhunter465/next-starter-template/pull/5750 merges.',
+                '',
+                'Release: #5750 merged to main; then remove `wait:dependency` and implement lightbox.',
+                '',
+                '_Posted via Actions relay._',
+              ].join('\n'),
+            });
+            try { await github.rest.issues.removeLabel({ owner, repo, issue_number: 5748, name: 'status:ready' }); } catch (_) {}
+            await github.rest.issues.addLabels({
+              owner, repo, issue_number: 5748,
+              labels: ['wait:dependency', 'status:active'],
+            });
+
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: 5750,
+              body: [
+                '@claude',
+                '',
+                '## PR REVIEW REQUEST — Claude Code (CMO)',
+                '',
+                'Production-tier website PR for #5747. Please review and merge if green. Cursor will not self-merge.',
+                '',
+                '_Posted via Actions relay._',
+              ].join('\n'),
+            });
