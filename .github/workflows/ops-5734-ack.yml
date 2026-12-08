@@ -1,0 +1,53 @@
+name: OPS — ACK #5734 B2 usage reports
+
+on:
+  push:
+    branches: [cursor/5734-ops-ack-826d]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  ack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const num = 5734;
+
+            await github.rest.issues.addLabels({
+              owner, repo, issue_number: num,
+              labels: ['agent:cursor', 'status:active', 'wait:product', 'stream:blocked'],
+            });
+            for (const name of ['stream:immediate']) {
+              try { await github.rest.issues.removeLabel({ owner, repo, issue_number: num, name }); } catch (_) {}
+            }
+
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: num,
+              body: [
+                '## ACK — OPERATIONS (Cursor primary), 2026-12-08 America/New_York',
+                '',
+                'Acknowledged after wake/escalation. Claim: `agent:cursor` + `status:active`.',
+                '',
+                '### Diagnosis',
+                '- Workflow `OPS — B2 cap usage check` cannot read the Backblaze Usage Reports bucket (`usage source: unavailable (list_failed)`).',
+                '- Live download probe still works (`at_cap: no`, HTTP 206) — not a hard cap outage.',
+                '- Cap facts from #5704 already recorded ($1/day, $60/month).',
+                '',
+                '### Blocker (`wait:product`)',
+                'Product Authority decision required (one of):',
+                '1. Enable Backblaze Usage Reports for the Production bucket and grant the repo `B2_KEY_ID` / `B2_APP_KEY` read on the usage-reports prefix/bucket named in the run log, **or**',
+                '2. Authorize a code change so the scheduled check stays green when only the live probe is available (reports optional until enabled).',
+                '',
+                'Release event: that decision recorded here (and secrets/bucket access applied if option 1). Cloud cannot change Backblaze account settings.',
+                '',
+                'Also asking Claude Code (`#5698`) to move this to `stream:blocked` if the label set above is incomplete.',
+                '',
+                '_Posted via Actions relay._',
+              ].join('\n'),
+            });
