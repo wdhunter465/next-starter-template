@@ -304,7 +304,7 @@ function CropOverlay(props: {
         top: frame.top,
         width: frame.width,
         height: frame.height,
-        border: props.provisional ? '2px dashed #0b57d0' : '2px solid #0b57d0',
+        border: props.provisional ? '2px dashed rgba(0,0,0,0.75)' : '2px solid rgba(0,0,0,0.85)',
         boxShadow: '0 0 0 9999px rgba(0,0,0,0.35)',
         pointerEvents: 'none',
       }}
