@@ -1,6 +1,6 @@
 import Link from 'next/link';
+import { clubHomeLibraryHref, type ClubHomeStory } from '@/lib/clubHomeApi';
 import { clubHomeMutedText, clubHomeSectionCard, clubHomeSectionTitle, clubHomeStoryThumbImage } from './clubHomeStyles';
-import type { ClubHomeStory } from '@/lib/clubHomeApi';
 
 type ClubHomeArchiveSpotlightProps = {
   story?: ClubHomeStory | null;
@@ -8,6 +8,7 @@ type ClubHomeArchiveSpotlightProps = {
 
 export default function ClubHomeArchiveSpotlight({ story }: ClubHomeArchiveSpotlightProps) {
   const hasStory = Boolean(story?.headline || story?.summary);
+  const href = clubHomeLibraryHref(story?.id);
 
   return (
     <section aria-label="Archive spotlight" style={clubHomeSectionCard}>
@@ -20,7 +21,9 @@ export default function ClubHomeArchiveSpotlight({ story }: ClubHomeArchiveSpotl
             ) : null}
             <div style={{ minWidth: 0 }}>
               <h3 style={{ margin: '0 0 8px 0', fontSize: 18, lineHeight: 1.35 }}>
-                {story?.headline || story?.title || 'Archive highlight'}
+                <Link href={href} style={{ color: 'inherit', textDecoration: 'none' }}>
+                  {story?.headline || story?.title || 'Archive highlight'}
+                </Link>
               </h3>
               {story?.summary ? <p style={clubHomeMutedText}>{story.summary}</p> : null}
             </div>
@@ -39,7 +42,7 @@ export default function ClubHomeArchiveSpotlight({ story }: ClubHomeArchiveSpotl
           stories.
         </p>
       )}
-      <Link href="/fanclub/library" style={{ fontWeight: 600 }}>
+      <Link href={href} style={{ fontWeight: 600 }}>
         Explore the Gehrig Library
       </Link>
     </section>
