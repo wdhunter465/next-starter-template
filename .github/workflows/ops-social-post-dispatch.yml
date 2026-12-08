@@ -59,8 +59,16 @@ jobs:
 
       # Instagram posts use a padded variant of the photo, never a crop (#5196). Build it before the
       # hand-off Issue opens. Additive upload only; a dry run uploads nothing.
+      # Install sharp outside the repo package.json tree (#5740): a root `npm install sharp`
+      # also resolves every listed dependency and can fail on a yanked transitive tarball.
       - name: Install image library
-        run: npm install --no-save --no-package-lock sharp@0.33.5
+        run: |
+          set -euo pipefail
+          SHARP_DIR="${RUNNER_TEMP}/lgfc-sharp"
+          mkdir -p "$SHARP_DIR"
+          printf '%s\n' '{"name":"lgfc-sharp","private":true}' > "$SHARP_DIR/package.json"
+          npm install --prefix "$SHARP_DIR" --no-fund --no-audit sharp@0.33.5
+          echo "NODE_PATH=${SHARP_DIR}/node_modules${NODE_PATH:+:$NODE_PATH}" >> "$GITHUB_ENV"
 
       - name: Prepare padded Instagram variants
         env:
