@@ -15,7 +15,15 @@ Cloud cannot dispatch `OPS — Duplicate photo remove` (`github.actor == wdhunte
 
 Machine-readable twin: `scripts/ops/duplicate-photo-hide-queue-5509.json`.
 
-Follow `docs/how-to/ops/duplicate-photo-remove.md` for each row (dry run, then apply from `main` as `wdhunter465`, Issue `5509`).
+## Steps
+
+1. Spot-check keep/remove on #5509 against the live photos (Product Authority hide-first Go is already recorded on #4708 / #5509).
+2. For each ready row below, open Actions → **OPS — Duplicate photo remove (#4708)** with `mode=hide`, `issue=5509`, `remove=<remove input>`, `keep=<keep input>`, `apply=false`.
+3. When the dry-run summary matches, re-run from `main` as `wdhunter465` with `apply=true` and `confirm=confirm`.
+4. After hides land, add reviewed pairs to `scripts/ops/duplicate-photo-reviewed.json` if the daily sweep should stop re-reporting them.
+5. Full procedure detail: `docs/how-to/ops/duplicate-photo-remove.md`.
+
+## Ready rows
 
 | remove | keep | remove input | keep input |
 | --- | --- | --- | --- |
