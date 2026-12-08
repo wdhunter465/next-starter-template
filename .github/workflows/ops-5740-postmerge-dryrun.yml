@@ -34,7 +34,8 @@ jobs:
           mkdir -p "$SHARP_DIR"
           printf '%s\n' '{"name":"lgfc-sharp","private":true}' > "$SHARP_DIR/package.json"
           npm install --prefix "$SHARP_DIR" --no-fund --no-audit sharp@0.33.5
-          echo "NODE_PATH=${SHARP_DIR}/node_modules${NODE_PATH:+:$NODE_PATH}" >> "$GITHUB_ENV"
+          export NODE_PATH="${SHARP_DIR}/node_modules${NODE_PATH:+:$NODE_PATH}"
+          echo "NODE_PATH=$NODE_PATH" >> "$GITHUB_ENV"
           node -e "import('sharp').then(s => console.log('sharp_ok', s.default.versions))"
 
       - name: Prepare padded Instagram variants
