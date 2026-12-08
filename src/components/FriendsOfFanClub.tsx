@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { apiGet } from '@/lib/api';
 import styles from './FriendsOfFanClub.module.css';
 
@@ -10,8 +10,13 @@ type Friend = {
   kind: string;
   url?: string | null;
   blurb?: string | null;
+  detail?: string | null;
   photo_url?: string | null;
 };
+
+const SOCIETY_BLURB = 'A nonprofit foundation, established in 1946';
+const SOCIETY_DETAIL =
+  "A private 501(c)(3) foundation, established in 1946 and founded by Lou Gehrig's physician, Dr. Caldwell B. Esselstyn. It supports public health education, disease prevention, and medical research, and holds the rights to Gehrig's name, image, voice, words, and signature.";
 
 const DEFAULT_FRIENDS: Friend[] = [
   {
@@ -59,7 +64,8 @@ const DEFAULT_FRIENDS: Friend[] = [
     name: 'The Lou Gehrig Society',
     kind: 'Friend',
     url: 'https://www.thelougehrigsociety.org/',
-    blurb: 'Supporting research and programs to conquer ALS and other neuromuscular diseases.',
+    blurb: SOCIETY_BLURB,
+    detail: SOCIETY_DETAIL,
     photo_url: null,
   },
 ];
@@ -67,6 +73,10 @@ const DEFAULT_FRIENDS: Friend[] = [
 export default function FriendsOfFanClub() {
   // Show partner defaults in static HTML; refresh from API after mount (#3305).
   const [items, setItems] = useState<Friend[]>(DEFAULT_FRIENDS);
+  const [openDetailId, setOpenDetailId] = useState<number | null>(null);
+  const titleId = useId();
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -88,45 +98,115 @@ export default function FriendsOfFanClub() {
     };
   }, []);
 
+  const openFriend = openDetailId === null ? null : items.find((f) => f.id === openDetailId) ?? null;
+  const dialogOpen = Boolean(openFriend?.detail);
+
+  useEffect(() => {
+    if (!dialogOpen) return;
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    closeRef.current?.focus();
+    return () => {
+      previousFocusRef.current?.focus?.();
+    };
+  }, [dialogOpen]);
+
+  useEffect(() => {
+    if (!dialogOpen) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setOpenDetailId(null);
+      }
+    }
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [dialogOpen]);
+
   return (
     <section className={styles.friends}>
       <h2 className="section-title">Friends of the Fan Club</h2>
 
       <div className={styles.grid}>
-        {items.map((f) => (
-          <article key={f.id} className={styles.card}>
-            <div className={`${styles.media} ${f.photo_url ? '' : styles.mediaBare}`}>
-              {f.photo_url ? (
-                <img className={styles.logoImg} src={f.photo_url} alt={f.name} />
-              ) : (
-                <span aria-hidden="true">Friend</span>
-              )}
-            </div>
+        {items.map((f) => {
+          const hasDetail = Boolean(f.detail && String(f.detail).trim());
+          return (
+            <article key={f.id} className={styles.card}>
+              <div className={`${styles.media} ${f.photo_url ? '' : styles.mediaBare}`}>
+                {f.photo_url ? (
+                  <img className={styles.logoImg} src={f.photo_url} alt={f.name} />
+                ) : (
+                  <span aria-hidden="true">Friend</span>
+                )}
+              </div>
 
-            <div className={styles.cardBody}>
-              <p className={styles.kind}>{f.kind}</p>
-              <h3 className={styles.name}>{f.name}</h3>
-              <p className={styles.blurb}>{f.blurb || `Learn more about our ${f.kind.toLowerCase()} community.`}</p>
-            </div>
+              <div className={styles.cardBody}>
+                <p className={styles.kind}>{f.kind}</p>
+                <h3 className={styles.name}>{f.name}</h3>
+                <p className={styles.blurb}>{f.blurb || `Learn more about our ${f.kind.toLowerCase()} community.`}</p>
+                {hasDetail ? (
+                  <button
+                    type="button"
+                    className={styles.detailOpen}
+                    onClick={() => setOpenDetailId(f.id)}
+                    aria-haspopup="dialog"
+                  >
+                    More about {f.name}
+                  </button>
+                ) : null}
+              </div>
 
-            <div className={styles.cta}>
-              {f.url ? (
-                <a
-                  className={styles.ctaLink}
-                  href={f.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  referrerPolicy="no-referrer"
-                >
-                  Visit {f.name}
-                </a>
-              ) : (
-                <span className={styles.ctaMuted}>Link coming soon</span>
-              )}
-            </div>
-          </article>
-        ))}
+              <div className={styles.cta}>
+                {f.url ? (
+                  <a
+                    className={styles.ctaLink}
+                    href={f.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    referrerPolicy="no-referrer"
+                  >
+                    Visit {f.name}
+                  </a>
+                ) : (
+                  <span className={styles.ctaMuted}>Link coming soon</span>
+                )}
+              </div>
+            </article>
+          );
+        })}
       </div>
+
+      {dialogOpen && openFriend?.detail ? (
+        <div
+          className={styles.detailBackdrop}
+          role="presentation"
+          onClick={() => setOpenDetailId(null)}
+        >
+          <div
+            className={styles.detailDialog}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className={styles.detailHeader}>
+              <h3 id={titleId} className={styles.detailTitle}>
+                {openFriend.name}
+              </h3>
+              <button
+                ref={closeRef}
+                type="button"
+                className={styles.detailClose}
+                onClick={() => setOpenDetailId(null)}
+              >
+                Close
+              </button>
+            </div>
+            <p className={styles.detailBody}>{openFriend.detail}</p>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }
