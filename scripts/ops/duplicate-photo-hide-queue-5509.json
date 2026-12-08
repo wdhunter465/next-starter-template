@@ -1,0 +1,223 @@
+{
+  "generated_at": "2026-12-08T21:01:00.502Z",
+  "ready": [
+    {
+      "remove": 9404,
+      "keep": 856,
+      "remove_phash": "710570895f96d679",
+      "keep_phash": "710570895f96d679",
+      "ready": true,
+      "workflow_remove": "9404:710570895f96d679",
+      "workflow_keep": "856:710570895f96d679"
+    },
+    {
+      "remove": 9405,
+      "keep": 9401,
+      "remove_phash": "c474754eb8ead0f8",
+      "keep_phash": "c474754eb8ead0f8",
+      "ready": true,
+      "workflow_remove": "9405:c474754eb8ead0f8",
+      "workflow_keep": "9401:c474754eb8ead0f8"
+    },
+    {
+      "remove": 9406,
+      "keep": 9402,
+      "remove_phash": "aa973c53f935262e",
+      "keep_phash": "aa973c53f935262e",
+      "ready": true,
+      "workflow_remove": "9406:aa973c53f935262e",
+      "workflow_keep": "9402:aa973c53f935262e"
+    },
+    {
+      "remove": 9407,
+      "keep": 9403,
+      "remove_phash": "7036242e6e2eae9a",
+      "keep_phash": "7036242e6e2eae9a",
+      "ready": true,
+      "workflow_remove": "9407:7036242e6e2eae9a",
+      "workflow_keep": "9403:7036242e6e2eae9a"
+    },
+    {
+      "remove": 9408,
+      "keep": 856,
+      "remove_phash": "710570895f96d679",
+      "keep_phash": "710570895f96d679",
+      "ready": true,
+      "workflow_remove": "9408:710570895f96d679",
+      "workflow_keep": "856:710570895f96d679"
+    },
+    {
+      "remove": 9409,
+      "keep": 9401,
+      "remove_phash": "c474754eb8ead0f8",
+      "keep_phash": "c474754eb8ead0f8",
+      "ready": true,
+      "workflow_remove": "9409:c474754eb8ead0f8",
+      "workflow_keep": "9401:c474754eb8ead0f8"
+    },
+    {
+      "remove": 9410,
+      "keep": 9401,
+      "remove_phash": "c474754eb8ead0f8",
+      "keep_phash": "c474754eb8ead0f8",
+      "ready": true,
+      "workflow_remove": "9410:c474754eb8ead0f8",
+      "workflow_keep": "9401:c474754eb8ead0f8"
+    },
+    {
+      "remove": 9411,
+      "keep": 9402,
+      "remove_phash": "aa973c53f935262e",
+      "keep_phash": "aa973c53f935262e",
+      "ready": true,
+      "workflow_remove": "9411:aa973c53f935262e",
+      "workflow_keep": "9402:aa973c53f935262e"
+    },
+    {
+      "remove": 9412,
+      "keep": 9402,
+      "remove_phash": "aa973c53f935262e",
+      "keep_phash": "aa973c53f935262e",
+      "ready": true,
+      "workflow_remove": "9412:aa973c53f935262e",
+      "workflow_keep": "9402:aa973c53f935262e"
+    },
+    {
+      "remove": 9413,
+      "keep": 9403,
+      "remove_phash": "7036242e6e2eae9a",
+      "keep_phash": "7036242e6e2eae9a",
+      "ready": true,
+      "workflow_remove": "9413:7036242e6e2eae9a",
+      "workflow_keep": "9403:7036242e6e2eae9a"
+    },
+    {
+      "remove": 9414,
+      "keep": 9403,
+      "remove_phash": "7036242e6e2eae9a",
+      "keep_phash": "7036242e6e2eae9a",
+      "ready": true,
+      "workflow_remove": "9414:7036242e6e2eae9a",
+      "workflow_keep": "9403:7036242e6e2eae9a"
+    },
+    {
+      "remove": 9415,
+      "keep": 856,
+      "remove_phash": "710570895f96d679",
+      "keep_phash": "710570895f96d679",
+      "ready": true,
+      "workflow_remove": "9415:710570895f96d679",
+      "workflow_keep": "856:710570895f96d679"
+    },
+    {
+      "remove": 9416,
+      "keep": 856,
+      "remove_phash": "710570895f96d679",
+      "keep_phash": "710570895f96d679",
+      "ready": true,
+      "workflow_remove": "9416:710570895f96d679",
+      "workflow_keep": "856:710570895f96d679"
+    },
+    {
+      "remove": 9429,
+      "keep": 9428,
+      "remove_phash": "777bfeb5ecca2ae6",
+      "keep_phash": "77bb76b5ecca2ad6",
+      "ready": true,
+      "workflow_remove": "9429:777bfeb5ecca2ae6",
+      "workflow_keep": "9428:77bb76b5ecca2ad6"
+    },
+    {
+      "remove": 9430,
+      "keep": 9401,
+      "remove_phash": "c474754eb8ead0f8",
+      "keep_phash": "c474754eb8ead0f8",
+      "ready": true,
+      "workflow_remove": "9430:c474754eb8ead0f8",
+      "workflow_keep": "9401:c474754eb8ead0f8"
+    },
+    {
+      "remove": 9435,
+      "keep": 9402,
+      "remove_phash": "aa973c53f935262e",
+      "keep_phash": "aa973c53f935262e",
+      "ready": true,
+      "workflow_remove": "9435:aa973c53f935262e",
+      "workflow_keep": "9402:aa973c53f935262e"
+    },
+    {
+      "remove": 9469,
+      "keep": 9470,
+      "remove_phash": "20ac40d05ec47888",
+      "keep_phash": "20ac42d05ecc7881",
+      "ready": true,
+      "workflow_remove": "9469:20ac40d05ec47888",
+      "workflow_keep": "9470:20ac42d05ecc7881"
+    },
+    {
+      "remove": 9472,
+      "keep": 9473,
+      "remove_phash": "7f04aaf490b49050",
+      "keep_phash": "7d84aaf490b49052",
+      "ready": true,
+      "workflow_remove": "9472:7f04aaf490b49050",
+      "workflow_keep": "9473:7d84aaf490b49052"
+    },
+    {
+      "remove": 9549,
+      "keep": 9421,
+      "remove_phash": "69e5f9515973f3d7",
+      "keep_phash": "ebf5f1515973dbd7",
+      "ready": true,
+      "workflow_remove": "9549:69e5f9515973f3d7",
+      "workflow_keep": "9421:ebf5f1515973dbd7"
+    },
+    {
+      "remove": 9561,
+      "keep": 859,
+      "remove_phash": "a8a60a9eba166c09",
+      "keep_phash": "29a60a969a562c09",
+      "ready": true,
+      "workflow_remove": "9561:a8a60a9eba166c09",
+      "workflow_keep": "859:29a60a969a562c09"
+    },
+    {
+      "remove": 9564,
+      "keep": 862,
+      "remove_phash": "da7525ca44e3e162",
+      "keep_phash": "da75a5ca44a3e142",
+      "ready": true,
+      "workflow_remove": "9564:da7525ca44e3e162",
+      "workflow_keep": "862:da75a5ca44a3e142"
+    },
+    {
+      "remove": 9577,
+      "keep": 9576,
+      "remove_phash": "75c51656b9a5a175",
+      "keep_phash": "75c51656b9a5a175",
+      "ready": true,
+      "workflow_remove": "9577:75c51656b9a5a175",
+      "workflow_keep": "9576:75c51656b9a5a175"
+    },
+    {
+      "remove": 9582,
+      "keep": 9570,
+      "remove_phash": "e4acb5757ef55eb6",
+      "keep_phash": "e4acb5757ef55eb6",
+      "ready": true,
+      "workflow_remove": "9582:e4acb5757ef55eb6",
+      "workflow_keep": "9570:e4acb5757ef55eb6"
+    },
+    {
+      "remove": 9686,
+      "keep": 9685,
+      "remove_phash": "0000809556000000",
+      "keep_phash": "0000808617220000",
+      "ready": true,
+      "workflow_remove": "9686:0000809556000000",
+      "workflow_keep": "9685:0000808617220000"
+    }
+  ],
+  "blocked": [],
+  "note": "Suggest only. Local must dry-run then apply via ops-duplicate-photo-remove.yml as wdhunter465."
+}
