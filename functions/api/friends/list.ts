@@ -84,7 +84,7 @@ export const onRequestGet = async (context: any): Promise<Response> => {
     const usesEditorialSurface = surface === "homepage" || surface === "club-home";
     const fetchLimit = usesEditorialSurface ? 100 : limit;
 
-    let sql = "SELECT id, name, kind, blurb, url, photo_url FROM friends WHERE status='posted'";
+    let sql = "SELECT id, name, kind, blurb, detail, url, photo_url FROM friends WHERE status='posted'";
     const args: any[] = [];
     if (kind) {
       sql += " AND kind = ?";
