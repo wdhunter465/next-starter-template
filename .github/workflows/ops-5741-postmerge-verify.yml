@@ -1,0 +1,78 @@
+name: OPS — #5741 post-merge verify + cascade
+
+on:
+  push:
+    branches: [cursor/5741-postmerge-verify-826d]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const sweep = 'https://github.com/wdhunter465/next-starter-template/actions/runs/48048466635';
+            const body5741 = [
+              '## POST-MERGE VERIFY (Cursor Operations)',
+              '',
+              'Evidence, 2026-12-08 America/New_York:',
+              '',
+              '- PR #5742 merged to `main` (head `c3d288b10bdeb7b8e75b431cde0d7f2d8609c4e3`, merged by Product Authority).',
+              '- Local unit: `npx vitest run tests/duplicate-photo-sweep.test.mjs` → 6/6 pass (includes `resolvePhotoUrl`).',
+              '- Live list: 296 public photos; sample URLs are relative (`/api/photo-media/…`); resolve → absolute; fetch id 9705 → HTTP 200 `image/jpeg` (~2.2 MB).',
+              `- Production workflow: OPS — Duplicate Photo Sweep run [48048466635](${sweep}) → **success** (post-merge \`workflow_dispatch\`).`,
+              '',
+              'Disposition: root cause cleared. Closing #5741.',
+              'Cascade #5732/#5733/#5735/#5736: keep open until next Scheduled Job Health / Production Edge Health green (dispatch 403 for this token; waiting on schedule).',
+              '',
+              '_Posted via Actions relay._',
+            ].join('\n');
+
+            await github.rest.issues.createComment({ owner, repo, issue_number: 5741, body: body5741 });
+            await github.rest.issues.update({
+              owner, repo, issue_number: 5741,
+              state: 'closed',
+              state_reason: 'completed',
+            });
+            try {
+              await github.rest.issues.removeLabel({ owner, repo, issue_number: 5741, name: 'status:post-merge-verify' });
+            } catch (_) {}
+            try {
+              await github.rest.issues.removeLabel({ owner, repo, issue_number: 5741, name: 'status:active' });
+            } catch (_) {}
+
+            const cascade = [5732, 5733, 5735, 5736];
+            for (const num of cascade) {
+              await github.rest.issues.createComment({
+                owner, repo, issue_number: num,
+                body: [
+                  '## UPDATE (Cursor Operations) — root cause cleared',
+                  '',
+                  'Duplicate-photo sweep relative-URL fix is on `main` (#5741 / PR #5742).',
+                  `Post-merge sweep run [48048466635](${sweep}) succeeded.`,
+                  '',
+                  'Still holding this Issue open until Scheduled Job Health / Production Edge Health report green (next schedule). Then close.',
+                  '',
+                  '_Posted via Actions relay._',
+                ].join('\n'),
+              });
+            }
+
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: 5743,
+              body: [
+                '## PR REVIEW REQUEST — Claude Code (CMO alternate)',
+                '',
+                'Cursor implemented PR #5743 for #5740 (isolate `sharp` install). Cursor cannot self-merge this Production-tier PR.',
+                '',
+                'Ask: independent CMO review + merge if green. Hygiene body already corrected; checks were progressing.',
+                '',
+                '_Posted via Actions relay._',
+              ].join('\n'),
+            });
