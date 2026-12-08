@@ -4,7 +4,7 @@
   max-width: 720px;
   margin: 0 auto;
   width: 100%;
-  color: #0b2545;
+  color: var(--lgfc-navy);
   background: transparent;
 }
 
@@ -17,7 +17,7 @@
 }
 
 .nav a {
-  color: #0b2545;
+  color: var(--lgfc-navy);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 0.15em;
@@ -35,7 +35,7 @@
   margin: 0 0 18px;
   font-size: 0.875rem;
   line-height: 1.5;
-  color: #4a4238;
+  color: var(--lgfc-text-muted);
 }
 
 .figure {
@@ -45,7 +45,7 @@
 .credit {
   margin: 8px 0 0;
   font-size: 0.8125rem;
-  color: #4a4238;
+  color: var(--lgfc-text-muted);
 }
 
 .body {
@@ -63,7 +63,7 @@
 }
 
 .source a {
-  color: #0b2545;
+  color: var(--lgfc-navy);
   font-weight: 700;
 }
 
@@ -73,7 +73,7 @@
   gap: 12px;
   justify-content: space-between;
   padding-top: 18px;
-  border-top: 1px solid rgba(11, 37, 69, 0.25);
+  border-top: 1px solid var(--lgfc-border-soft);
 }
 
 .pager a,
@@ -84,7 +84,7 @@
   max-width: 100%;
   font-size: 0.9375rem;
   font-weight: 700;
-  color: #0b2545;
+  color: var(--lgfc-navy);
   text-decoration: none;
 }
 

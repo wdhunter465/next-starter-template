@@ -124,13 +124,13 @@ export default function LibraryPage() {
               <button type="submit" className={styles.button}>
                 Search library
               </button>
-              <Link href="/fanclub/submit/" className={styles.button}>
+              <Link href="/fanclub/submit" className={styles.button}>
                 Submit an Article
               </Link>
-              <Link href="/fanclub/memorabilia/" className={styles.button}>
+              <Link href="/fanclub/memorabilia" className={styles.button}>
                 View Memorabilia
               </Link>
-              <Link href="/fanclub/" className={styles.button}>
+              <Link href="/fanclub" className={styles.button}>
                 Back to Fan Club Home
               </Link>
             </div>
