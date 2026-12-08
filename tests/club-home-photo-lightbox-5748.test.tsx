@@ -106,7 +106,7 @@ describe('Club Home surfaces open the lightbox (#5748)', () => {
         title="Lead Story"
         headline="Iron Horse headline"
         summary="Lead summary."
-        href="/fanclub/library?story=12"
+        href="/fanclub/library/article?id=12"
         image={{
           url: 'https://cdn.example.com/hero.jpg',
           alt: 'Lead hero photo',
@@ -119,7 +119,7 @@ describe('Club Home surfaces open the lightbox (#5748)', () => {
 
     expect(screen.getByRole('link', { name: 'Iron Horse headline' })).toHaveAttribute(
       'href',
-      '/fanclub/library?story=12',
+      '/fanclub/library/article?id=12',
     );
     await user.click(screen.getByRole('button', { name: 'View full-size: Lead hero photo' }));
     await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument());

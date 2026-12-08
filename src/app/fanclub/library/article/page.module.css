@@ -1,0 +1,111 @@
+.main {
+  box-sizing: border-box;
+  padding: 40px 16px 56px;
+  max-width: 720px;
+  margin: 0 auto;
+  width: 100%;
+  color: #0b2545;
+  background: transparent;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin: 0 0 22px;
+  font-size: 0.9375rem;
+}
+
+.nav a {
+  color: #0b2545;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.title {
+  margin: 0 0 12px;
+  font-family: Georgia, 'Times New Roman', Times, serif;
+  font-size: clamp(1.75rem, 4vw, 2.35rem);
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+.meta {
+  margin: 0 0 18px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: #4a4238;
+}
+
+.figure {
+  margin: 0 0 22px;
+}
+
+.credit {
+  margin: 8px 0 0;
+  font-size: 0.8125rem;
+  color: #4a4238;
+}
+
+.body {
+  margin: 0 0 20px;
+  font-family: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.source {
+  margin: 0 0 28px;
+  font-size: 0.9375rem;
+}
+
+.source a {
+  color: #0b2545;
+  font-weight: 700;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  padding-top: 18px;
+  border-top: 1px solid rgba(11, 37, 69, 0.25);
+}
+
+.pager a,
+.pager span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #0b2545;
+  text-decoration: none;
+}
+
+.pager a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.pagerMuted {
+  opacity: 0.55;
+  font-weight: 600;
+}
+
+.message {
+  margin: 0 0 16px;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 520px) {
+  .main {
+    padding: 28px 12px 40px;
+  }
+}

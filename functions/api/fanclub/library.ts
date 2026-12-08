@@ -2,6 +2,7 @@ import { requireMember } from '../../_lib/session';
 import { jsonResponse, requireTables } from '../../_lib/d1';
 import {
   countPublishedInventoryForSection,
+  fetchLibraryArticleBundle,
   fetchLibraryDeepLinkStory,
   fetchLibraryInventoryPage,
   LIBRARY_SECTION,
@@ -38,8 +39,30 @@ export const onRequestGet = async (context: any): Promise<Response> => {
     const url = new URL(context.request.url);
     const q = String(url.searchParams.get('q') || '').trim().toLowerCase();
     const page = parsePage(url.searchParams.get('page'));
+    const articleId = parseStoryId(url.searchParams.get('id'));
     const storyId = parseStoryId(url.searchParams.get('story'));
     const offset = (page - 1) * PAGE_SIZE;
+
+    if (articleId) {
+      const bundle = await fetchLibraryArticleBundle(auth.db, articleId, {
+        request: context.request,
+        publicB2BaseUrl: context.env?.PUBLIC_B2_BASE_URL,
+      });
+      return new Response(
+        JSON.stringify(
+          {
+            ok: true,
+            story: bundle.story,
+            previous: bundle.previous,
+            next: bundle.next,
+            not_found: !bundle.story,
+          },
+          null,
+          2,
+        ),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
 
     const inventoryEligibleTotal = await countPublishedInventoryForSection(auth.db, LIBRARY_SECTION);
     const deepLinkStory =

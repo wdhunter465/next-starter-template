@@ -10,6 +10,7 @@ import { clubHomeLibraryHref, type ClubHomeStory } from '@/lib/clubHomeApi';
 import { libraryStoryDestination } from '../functions/_lib/content-inventory-public';
 
 const mockUseSearchParams = vi.fn();
+const mockReplace = vi.fn();
 const mockUseMemberSession = vi.fn();
 
 vi.mock('next/link', () => ({
@@ -21,7 +22,7 @@ vi.mock('next/link', () => ({
 }));
 
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
+  useRouter: () => ({ replace: mockReplace, push: vi.fn() }),
   useSearchParams: () => mockUseSearchParams(),
   usePathname: () => '/fanclub/library',
 }));
@@ -58,70 +59,66 @@ function sampleStory(id: number, headline: string): ClubHomeStory {
 describe('Club Home → Library deep links (#5747)', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    mockReplace.mockReset();
     mockUseMemberSession.mockReturnValue({ isLoading: false, isAuthenticated: true });
     mockUseSearchParams.mockReturnValue(new URLSearchParams());
   });
 
-  it('builds matching client and server story destinations', () => {
-    expect(clubHomeLibraryHref(42)).toBe('/fanclub/library?story=42');
-    expect(libraryStoryDestination(42)).toBe('/fanclub/library?story=42');
-    expect(clubHomeLibraryHref(null)).toBe('/fanclub/library');
-    expect(libraryStoryDestination(0)).toBe('/fanclub/library');
+  it('builds matching client and server story destinations (#5761 article pages)', () => {
+    expect(clubHomeLibraryHref(42)).toBe('/fanclub/library/article?id=42');
+    expect(libraryStoryDestination(42)).toBe('/fanclub/library/article?id=42');
+    expect(clubHomeLibraryHref(null)).toBe('/fanclub/library/');
+    expect(libraryStoryDestination(0)).toBe('/fanclub/library/');
   });
 
-  it('points Archive Spotlight and its CTA at the story Library URL', () => {
+  it('points Archive Spotlight and its CTA at the story article URL', () => {
     render(<ClubHomeArchiveSpotlight story={sampleStory(7, 'Columbia afternoon')} />);
 
     const links = screen.getAllByRole('link');
-    expect(links.every((link) => link.getAttribute('href') === '/fanclub/library?story=7')).toBe(true);
+    expect(links.every((link) => link.getAttribute('href') === '/fanclub/library/article?id=7')).toBe(true);
   });
 
-  it('links the lead headline to the story Library URL', () => {
+  it('links the lead headline to the story article URL', () => {
     render(
       <ClubHomeStaticStory
         ariaLabel="Lead story"
         title="Lead Story"
         headline="Iron Horse lead"
         summary="Lead summary."
-        href="/fanclub/library?story=9"
+        href="/fanclub/library/article?id=9"
       />,
     );
 
     expect(screen.getByRole('link', { name: 'Iron Horse lead' })).toHaveAttribute(
       'href',
-      '/fanclub/library?story=9',
+      '/fanclub/library/article?id=9',
     );
   });
 
-  it('links each dynamic rail story to its own Library URL', () => {
+  it('links each dynamic rail story to its own article URL', () => {
     render(
       <ClubHomeStoryRail
         stories={[sampleStory(11, 'Rail one'), sampleStory(12, 'Rail two')]}
       />,
     );
 
-    expect(screen.getByRole('link', { name: 'Rail one' })).toHaveAttribute('href', '/fanclub/library?story=11');
-    expect(screen.getByRole('link', { name: 'Rail two' })).toHaveAttribute('href', '/fanclub/library?story=12');
+    expect(screen.getByRole('link', { name: 'Rail one' })).toHaveAttribute(
+      'href',
+      '/fanclub/library/article?id=11',
+    );
+    expect(screen.getByRole('link', { name: 'Rail two' })).toHaveAttribute(
+      'href',
+      '/fanclub/library/article?id=12',
+    );
   });
 
-  it('requests the Library API with story when the page opens on a deep link', async () => {
+  it('redirects legacy ?story= Library URLs to the article page (#5761)', async () => {
     mockUseSearchParams.mockReturnValue(new URLSearchParams('story=5'));
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      jsonResponse({
-        ok: true,
-        items: [{ id: 5, title: 'Deep linked', content: 'Body', author: 'Archive', source_name: 'LGFC' }],
-        story: { id: 5, title: 'Deep linked' },
-      }) as never,
-    );
 
     render(<LibraryPage />);
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'Deep linked' })).toBeInTheDocument();
-    });
-    expect(fetchMock).toHaveBeenCalledWith('/api/fanclub/library?page=1&story=5', {
-      credentials: 'include',
-      cache: 'no-store',
+      expect(mockReplace).toHaveBeenCalledWith('/fanclub/library/article?id=5');
     });
   });
 });
