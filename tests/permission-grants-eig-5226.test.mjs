@@ -30,3 +30,40 @@ describe('0103 permission_grants eig (#5226)', () => {
     expect(() => db.exec("INSERT INTO permission_grants (party,status,scope_type,scope_value,permitted_website) VALUES ('nobody','approved','all',NULL,1)")).toThrow();
   });
 });
+
+describe('0112 permission_grants eig website-only (#5797)', () => {
+  it('revokes the 0103 social-allowed Eig grant and appends website-only', () => {
+    const db = migrate('0111_photos_processed_marker_5766.sql');
+    const before = db
+      .prepare(
+        "SELECT id, permitted_website, permitted_social, revoked_at FROM permission_grants WHERE party = 'eig' AND revoked_at IS NULL",
+      )
+      .all();
+    expect(before.length).toBeGreaterThanOrEqual(1);
+    expect(before.some((r) => r.permitted_social === 1)).toBe(true);
+
+    db.exec(readFileSync('migrations/0112_permission_grants_eig_website_only_5797.sql', 'utf8'));
+
+    const active = db
+      .prepare(
+        "SELECT permitted_website, permitted_social, terms_text, revoked_at FROM permission_grants WHERE party = 'eig' AND revoked_at IS NULL",
+      )
+      .all();
+    expect(active).toHaveLength(1);
+    expect(active[0]).toMatchObject({ permitted_website: 1, permitted_social: 0 });
+    expect(active[0].terms_text).toMatch(/Website only/i);
+
+    const revoked = db
+      .prepare(
+        "SELECT permitted_social, revoked_reason FROM permission_grants WHERE party = 'eig' AND revoked_at IS NOT NULL",
+      )
+      .all();
+    expect(revoked.some((r) => r.permitted_social === 1 && /#5797/.test(r.revoked_reason))).toBe(true);
+  });
+
+  it('keeps permission views readable after the correction', () => {
+    const db = migrate();
+    expect(() => db.prepare('SELECT * FROM content_item_permission_status').all()).not.toThrow();
+    expect(() => db.prepare('SELECT * FROM content_item_party_grants').all()).not.toThrow();
+  });
+});
