@@ -96,6 +96,19 @@ Constraints: Zapier Free task caps, Buffer free/API limits, no Instagram delete 
   - Optional “do not reshare” flag on the content row (admin visible).
 - Ideal later: Meta Content Publishing API with delete permission and stored IG media ids.
 
+## Risk roadmap (for Product Authority)
+
+| Horizon | Move | Risk reduced | Cost / dependency |
+| --- | --- | --- | --- |
+| Now | Master deny + website suppress + photo block + operator social checklist | Stops new use; clears site | Docs/PRs #5787–#5789; ops time |
+| Near | Store platform post id/URL on successful send | Discoverability for take-down | Small schema + send-path change; #5752 |
+| Near | Eig grant website-only (#5797) | Stops wrong social=1 authority | Append-only grant; #5752 |
+| Mid | Paid Zapier or direct Meta/X delete APIs | Fewer manual Facebook/X deletes | Subscription / API review |
+| Later | Instagram delete via Meta API + stored media ids | Close the largest manual gap | App review, tokens, cost |
+| Later | Full `publication_placements` + automated sweep job | Ideal PA requirement met | Master deny live first |
+
+Residual risk until Mid/Later: historical posts without ids; Instagram always needs a human under the current tool stack.
+
 ## Implementation gate
 
 Design only. Schema, send-path instrumentation, and any automation need Issue → PR → merge → #5752 (and Production Go where required). No connector writes from agents.
