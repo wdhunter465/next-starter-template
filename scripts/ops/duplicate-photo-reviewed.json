@@ -1,3 +1,263 @@
 {
-  "pairs": []
+  "pairs": [
+    {
+      "ids": [
+        856,
+        9404
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        856,
+        9415
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        856,
+        9408
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        856,
+        9416
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9401,
+        9409
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9401,
+        9430
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9401,
+        9410
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9401,
+        9405
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9402,
+        9411
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9402,
+        9435
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9402,
+        9412
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9402,
+        9406
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9403,
+        9413
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9403,
+        9414
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9403,
+        9407
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9404,
+        9415
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9404,
+        9416
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9404,
+        9408
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9405,
+        9410
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9405,
+        9430
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9405,
+        9409
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9406,
+        9411
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9406,
+        9412
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9406,
+        9435
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9407,
+        9413
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9407,
+        9414
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9408,
+        9415
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9408,
+        9416
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9409,
+        9410
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9409,
+        9430
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9410,
+        9430
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9411,
+        9412
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9411,
+        9435
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9412,
+        9435
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9413,
+        9414
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9415,
+        9416
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9570,
+        9582
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    }
+  ]
 }
