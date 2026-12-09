@@ -61,7 +61,11 @@ jobs:
       # hand-off Issue opens. Additive upload only; a dry run uploads nothing.
       # Install sharp outside the repo package.json tree (#5740): a root `npm install sharp`
       # also resolves every listed dependency and can fail on a yanked transitive tarball.
+      # Soft-fail (#5704): sharp/pad misses must not block Zapier hand-off Issue creation. The image
+      # route serves the membership-card failover when a padded variant is missing (#5680).
       - name: Install image library
+        continue-on-error: true
+        id: sharp
         run: |
           set -euo pipefail
           SHARP_DIR="${RUNNER_TEMP}/lgfc-sharp"
@@ -81,6 +85,8 @@ jobs:
           echo "NODE_PATH=${SHARP_DIR}/node_modules${NODE_PATH:+:$NODE_PATH}" >> "$GITHUB_ENV"
 
       - name: Prepare padded Instagram variants
+        continue-on-error: true
+        id: pad
         env:
           B2_ENDPOINT: ${{ secrets.B2_ENDPOINT }}
           B2_BUCKET: ${{ secrets.B2_BUCKET }}
