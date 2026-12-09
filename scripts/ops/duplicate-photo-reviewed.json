@@ -307,6 +307,55 @@
         9767
       ],
       "note": "reviewed 2026-12-09: same Morinaga Chocolate Japanese baseball card with Gehrig inset (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9611,
+        9711
+      ],
+      "note": "reviewed 2026-12-09: same PSA Type I Gehrig snapshot in slab (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9613,
+        9712
+      ],
+      "note": "reviewed 2026-12-09: same Yankee Stadium Gehrig/Ruth limited print (different edition numbers 544 vs 594 of 634; visual match)"
+    },
+    {
+      "ids": [
+        9619,
+        9717
+      ],
+      "note": "reviewed 2026-12-09: same Sept 1 1931 grand-slam cartoon illustration (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9624,
+        9722
+      ],
+      "note": "reviewed 2026-12-09: same 42161 New York-1927 Gehrig batting press photo (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9625,
+        9723
+      ],
+      "note": "reviewed 2026-12-09: same Brown Brothers verso of Sept 27 1937 Gehrig photo (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9628,
+        9706
+      ],
+      "note": "reviewed 2026-12-09: same 1932 Lou Gehrig Christmas card listing graphic (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9674,
+        9771
+      ],
+      "note": "reviewed 2026-12-09: same Yankees championship rings 1927-1939 collage (non-identical bytes; visual match)"
     }
   ]
 }
