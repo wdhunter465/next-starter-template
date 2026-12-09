@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 /**
- * social-post-heartbeat.mjs (#5159, design #5143)
+ * social-post-heartbeat.mjs (#5159, design #5143; hand-off presence #5704)
  *
  * Runs after the posting window. For each approved queue post dated today (New York time) that
  * automation owns, it checks what this repository can see:
  *   - X: the ledger holds a 'posted' row
+ *   - Facebook / Instagram: the ledger holds a 'handed_off' or 'posted' row (hand-off Issue opened)
  *   - its image address returns an image
- * The Zapier Zaps for Facebook, Instagram and Pinterest cannot be read from here, so for those the
- * check proves the image the Zaps depend on, and says so in its report.
+ * The Zapier Zaps for Facebook, Instagram and Pinterest cannot be read from here, so Meta delivery
+ * within 30 minutes stays "handed off, not verified" (#5197). A missing hand-off ledger row is the
+ * same-morning signal that social-post Issues were never created (2026-12-03 / #5704).
  * Any problem exits 1 so the workflow opens one Operations Issue.
  *
  * Env: SCHEDULED_CONTENT_BRIDGE_TOKEN, BASE_URL (default the live site), NOW (ISO, tests only),
@@ -58,11 +60,18 @@ export function loadReelQueue(deps = {}) {
 }
 
 const deliveredStatuses = new Set(['posted', 'handed_off']);
+/** Zapier hand-off platforms: ledger `handed_off` means the social-post Issue was opened (#5173). */
+export const HAND_OFF_PLATFORMS = ['facebook', 'instagram'];
 const platformName = (platform) => (platform === 'x' ? 'X' : platform);
 const postDate = (post) => newYorkParts(Date.parse(post.publish_at)).date;
 
 function ledgerHasDelivered(rows, platform) {
   return (rows ?? []).some((r) => r.platform === platform && deliveredStatuses.has(r.status));
+}
+
+function missingHandOffProblem(id, platform, rows) {
+  const failed = (rows ?? []).find((r) => r.platform === platform && r.status === 'failed');
+  return `${id}: ${platformName(platform)} has no hand-off ledger row (social-post Issue missing)${failed ? ` (last attempt failed: ${failed.error ?? 'no detail'})` : ''}`;
 }
 
 /**
@@ -94,9 +103,15 @@ export function evaluateHeartbeat(posts, facts, reels = []) {
     const expectedPlatforms = post.platforms.filter((platform) => !replaced.get(postDate(post))?.has(platform));
     if (expectedPlatforms.length === 0) continue;
     const f = facts[post.id] ?? {};
-    if (expectedPlatforms.includes('x') && !(f.ledgerRows ?? []).some((r) => r.platform === 'x' && r.status === 'posted')) {
-      const failed = (f.ledgerRows ?? []).find((r) => r.platform === 'x' && r.status === 'failed');
+    const rows = f.ledgerRows ?? [];
+    if (expectedPlatforms.includes('x') && !rows.some((r) => r.platform === 'x' && r.status === 'posted')) {
+      const failed = rows.find((r) => r.platform === 'x' && r.status === 'failed');
       problems.push(`${post.id}: X has no posted ledger row${failed ? ` (last attempt failed: ${failed.error ?? 'no detail'})` : ''}`);
+    }
+    for (const platform of HAND_OFF_PLATFORMS) {
+      if (expectedPlatforms.includes(platform) && !ledgerHasDelivered(rows, platform)) {
+        problems.push(missingHandOffProblem(post.id, platform, rows));
+      }
     }
     if (expectedPlatforms.some((p) => p !== 'x')) {
       if (!f.imageOk) problems.push(`${post.id}: the image address did not return an image, so the Zaps cannot attach the photo`);
@@ -166,7 +181,8 @@ export async function run(env = process.env, deps = {}) {
   for (const item of [...posts, ...reels]) {
     if (facts[item.id]?.ledgerError) report.problems.push(`${item.id}: the ledger could not be read (HTTP ${facts[item.id].ledgerError})`);
   }
-  report.note = 'Facebook, Instagram and Pinterest delivery by Zapier cannot be read from here; check the Zaps in Zapier if a platform shows no post.';
+  report.note =
+    'Facebook and Instagram hand-off Issues are proven via ledger handed_off/posted (#5704). Zapier Meta delivery within 30 minutes cannot be read from here (#5197); check Zapier if a platform shows no post. Pinterest is Buffer-sent like X when listed.';
   return report;
 }
 

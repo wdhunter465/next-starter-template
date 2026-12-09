@@ -1,9 +1,10 @@
 name: OPS — Social Post Heartbeat (#5159)
 
-# Phase 5 of the daily social posting design (#5143). Runs after the posting window (12:00 New York
-# is 17:00 UTC in EST and 16:00 UTC in EDT; the script only checks once it is 12:00 or later in New
-# York). If today's automated post is missing from the ledger (X), the public feed or its image, it
-# fails and opens or updates one Operations Issue. Read-only against the public site.
+# Phase 5 of the daily social posting design (#5143 / #5704). Runs after the posting window (12:00 New
+# York is 17:00 UTC in EST and 16:00 UTC in EDT; the script only checks once it is 12:00 or later in
+# New York). If today's automated post is missing from the ledger (X posted; Facebook/Instagram
+# hand-off), the public feed or its image, it fails and opens or updates one Operations Issue.
+# Read-only against the public site; Zapier Meta delivery is not verified here (#5197).
 on:
   schedule:
     - cron: '0 16 * * *'
@@ -43,6 +44,6 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           OPS_ESCALATION_WORKFLOW: OPS — Social Post Heartbeat
           OPS_ESCALATION_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          OPS_ESCALATION_DETAILS: Today's automated social post is missing from the ledger (X), the public feed or its image. Open the run log for the exact problem. Facebook, Instagram and Pinterest are posted by Zapier Zaps that this check cannot read; check the Zaps in Zapier if those platforms show no post.
+          OPS_ESCALATION_DETAILS: Today's automated social post is missing from the ledger (X posted and/or Facebook/Instagram hand-off), the public feed or its image. Open the run log for the exact problem. A missing Facebook/Instagram hand-off row means the social-post Issue was never opened (#5704). Zapier Meta delivery within 30 minutes cannot be read from GitHub (#5197); check Zapier if a platform shows no post after hand-off.
           OPS_ESCALATION_LABELS: ops-runtime-failure
         run: node scripts/ci/ops_runtime_escalation.mjs
