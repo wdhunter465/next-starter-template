@@ -1,6 +1,7 @@
-// GET /api/admin/photos/list?filter=all|blocked|unprocessed&limit=60&offset=0
-// Admin-only. Lists photos with their rights state for the block/restore page (#5471)
-// and the #5766 "Not yet processed" backlog (no processed_at marker).
+// GET /api/admin/photos/list?filter=all|blocked|unprocessed|uncropped&limit=60&offset=0
+// Admin-only. Lists photos with their rights state for the block/restore page (#5471),
+// the #5766 "Not yet processed" backlog (no processed_at marker), and the #5765 PR2
+// crop cleanup backlog (no crop_decision yet).
 //
 // Deliberately does NOT apply rightsClearedClause(): the public API hides blocked photos,
 // and the admin needs to see them to restore one.
@@ -8,14 +9,15 @@
 import { requireAdmin } from "../../../_lib/auth";
 import { requireD1, requireTables, jsonResponse } from "../../../_lib/d1";
 import { keyLooksProcessed, lgfcDisplayFilename } from "../../../_lib/content-pipeline-media-key";
+import { cropRecordFromPhotoRow } from "../../../_lib/photo-crop";
 import { photoMediaUrl } from "../../../_lib/photo-media-url";
 
 const MAX_LIMIT = 100;
 
-type ListFilter = "all" | "blocked" | "unprocessed";
+type ListFilter = "all" | "blocked" | "unprocessed" | "uncropped";
 
 function parseFilter(raw: string | null): ListFilter {
-  if (raw === "blocked" || raw === "unprocessed") return raw;
+  if (raw === "blocked" || raw === "unprocessed" || raw === "uncropped") return raw;
   return "all";
 }
 
@@ -37,20 +39,22 @@ export const onRequestGet = async (context: any): Promise<Response> => {
     const limit = Math.min(Math.max(Math.trunc(Number(url.searchParams.get("limit")) || 60), 1), MAX_LIMIT);
     const offset = Math.max(Math.trunc(Number(url.searchParams.get("offset")) || 0), 0);
 
-    // unprocessed: no D1 processed_at. Backfill (#5766 migration) sets the marker for
-    // already-prefixed keys; new utilities set it when they write LGFC_ names.
+    // unprocessed: no D1 processed_at (#5766). uncropped: no crop_decision yet (#5765).
     const where =
       filter === "blocked"
         ? "WHERE rights_status IN ('blocked', 'copyright_restricted')"
         : filter === "unprocessed"
           ? "WHERE processed_at IS NULL"
-          : "";
+          : filter === "uncropped"
+            ? "WHERE crop_decision IS NULL"
+            : "";
 
     const rows = await d1.db
       .prepare(
         `SELECT id, url, title, description, source, is_memorabilia, rights_status,
                 publication_eligible, reviewed_by, reviewed_at, rights_notes, created_at,
-                source_filename, processed_at, photo_id
+                source_filename, processed_at, photo_id,
+                crop_x, crop_y, crop_w, crop_h, crop_decision, crop_reviewed_at
          FROM photos ${where}
          ORDER BY id DESC
          LIMIT ? OFFSET ?;`,
@@ -71,11 +75,15 @@ export const onRequestGet = async (context: any): Promise<Response> => {
       const displayFilename = Number.isFinite(id) && id > 0
         ? lgfcDisplayFilename(id, sourceFilename || `photo-${id}`)
         : null;
+      const crop = cropRecordFromPhotoRow(row);
       return {
         ...row,
         source_filename: sourceFilename,
         display_filename: displayFilename,
         key_looks_processed: keyLooksProcessed(String(row.url || row.photo_id || "")),
+        crop: crop.crop,
+        crop_decision: crop.decision,
+        crop_reviewed_at: crop.reviewedAt,
         // Preview via Cloudflare photo-media (#5765 / #5766): never hand the admin a raw B2 URL.
         preview_url: photoMediaUrl(id) || row.url,
       };
