@@ -5,8 +5,8 @@ Authority Level: Controlled
 Owns: Clearance states, public-domain review, privacy review, excerpt/summary treatment, and no-publish conditions
 Does Not Own: Legal conclusions, runtime enforcement, or public publication
 Canonical Reference: /docs/ops/pmo/lou-gehrig-content-collection-expansion-readiness.md
-Related issues: #1738, #1742, #1741, #4524, #4727, #5467, #5495, #5496, #5497
-Last Reviewed: 2026-11-23
+Related issues: #1738, #1742, #1741, #4524, #4727, #5467, #5495, #5496, #5497, #5774, #5784
+Last Reviewed: 2026-12-09
 ---
 
 # Lou Gehrig Rights, Privacy, and Publication Review Model
@@ -117,8 +117,28 @@ Every found item ends in one of two outcomes:
   grant). The item is noted in the library so a later search does not add it
   again, and it is never used on the website.
 
-Pending requests and unanswered requests are recorded and unused, the same as
-no permission.
+### Pending permission and use (Product Authority, 2026-12-09, #5774)
+
+This subsection **supersedes** the earlier reading that pending or unanswered
+permission meant “recorded and unused, the same as no permission.”
+
+1. Resources whose permission is pending **stay flagged pending**. The flag remains
+   the record of status.
+2. Pending does **not** block planning. All B2 and D1 content may be used now to
+   plan social and website content.
+3. **Publishing is approved as well** (Product Authority, 2026-12-09, later message
+   on #5774). No content is blocked from use now solely because permission is
+   pending. Prefer LGFC-owned content first.
+4. Stakeholder **conditions still bind** publication by channel. First case:
+   Jonathan Eig asked that *Luckiest Man* content be used on the **website only**,
+   with **no social media posting** (#5226 / #5774).
+5. An explicit **deny**, fee-required outcome, or revocation still blocks use.
+6. One master permit/deny authority (with channel and conditions) is follow-up work
+   (#5785, #5786). Until that lands, operators follow this page, the Eig channel
+   exclusion, and existing evidence rows; they must not invent a second grant path.
+
+Denied, fee-required, and revoked items remain “do not use.” Pending is a status
+flag, not a silent deny.
 
 ## Audit record (Product Authority, 2026-10-10)
 
@@ -128,8 +148,11 @@ permitted**, evaluate permissions, set the outcome, and record what the decision
 was based on.
 
 **Default.** Every newly found item is recorded as `not_permitted` with
-evaluation `pending`. Nothing is used on the website until an evaluation sets
-`permitted`.
+evaluation `pending`. The pending flag stays for audit. Product Authority's
+2026-12-09 decision (#5774) allows planning and publication while pending unless
+an explicit deny, fee-required outcome, revocation, or channel condition blocks
+the use (see Pending permission and use above). The inventory permission gate
+(`CONTENT_PERMISSION_GATE_ENABLED`) remains off until its own Go (#4569).
 
 **Columns on the content record**
 
@@ -344,13 +367,19 @@ When uncertain, hold the item (`unknown` or `permission-needed`) and defer publi
 
 Block publication (public routes, `content_inventory`, Fan Club surfaces) when:
 
-- `review_status` is not `approved-for-public-copy`;
-- `rights_status` is `unknown`, `permission-needed`, `fee-required`, or `rejected`;
+- an explicit deny, fee-required outcome, or revocation applies;
+- a stakeholder **channel condition** excludes this surface (for example Eig
+  *Luckiest Man* content must not appear in social posts — #5774 / #5226);
 - `privacy_flag` requires unresolved consent or redaction;
 - `factual_confidence` is `low` without approved uncertainty language;
 - `rejection_reason` is present;
-- source is disallowed per category inventory;
-- human editorial approval has not been recorded.
+- source is disallowed per category inventory.
+
+**Superseded by #5774 for pending alone:** `unknown` / `permission-needed` /
+pending evaluation no longer block planning or publication by themselves. Prefer
+LGFC-owned and clearer rights ranks when choosing among alternatives (#5497).
+Human editorial approval and Program #1738 gates still apply where those
+programs require them.
 
 ## Publication approval path
 

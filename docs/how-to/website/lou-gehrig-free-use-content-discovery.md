@@ -5,8 +5,8 @@ Authority Level: Procedure
 Owns: Search strategy for finding Lou Gehrig content (stories and images) that is free to use with source credit
 Does Not Own: Rights conclusions, the source allowlist, collector code, or publication approval
 Canonical Reference: /docs/reference/content-pipeline-rights-data-dictionary.md
-Related issues: #4521, #3551, #4405, #4727
-Last Reviewed: 2026-10-20
+Related issues: #4521, #3551, #4405, #4727, #5774, #5784
+Last Reviewed: 2026-12-09
 ---
 
 # Lou Gehrig Free-Use Content Discovery
@@ -16,6 +16,8 @@ Last Reviewed: 2026-10-20
 The LGFC content library needs text-based stories to pair with pictures. This page sets out where to search for content that is free to use as long as LGFC cites the source, so the library grows faster than permission requests alone allow.
 
 "Free to use" here means the source states the license itself. Collection records what the source asserts. A human still sets the rights conclusion (#3551).
+
+Pending permission stays flagged but does not block planning or publication by itself (Product Authority, 2026-12-09, #5774). Prefer free-use and LGFC-owned sources first. Channel conditions (for example Eig website-only) still bind. Canonical policy: `docs/reference/website/lou-gehrig-rights-privacy-publication-review.md`.
 
 ## The simple rule
 
