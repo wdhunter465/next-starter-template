@@ -258,6 +258,55 @@
         9582
       ],
       "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9576,
+        9577
+      ],
+      "note": "reviewed 2026-12-09: same June 1 1925 streak graphic (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9612,
+        9707
+      ],
+      "note": "reviewed 2026-12-09: same Lou Gehrig Plaza bronze sign (different crop/angle; visual match)"
+    },
+    {
+      "ids": [
+        9616,
+        9713
+      ],
+      "note": "reviewed 2026-12-09: same Bill Stanley fishing auction listing screenshot (visual match)"
+    },
+    {
+      "ids": [
+        9621,
+        9720
+      ],
+      "note": "reviewed 2026-12-09: same Gehrig/McCarthy dugout photograph (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9626,
+        9732
+      ],
+      "note": "reviewed 2026-12-09: same Carl Thorpe Gehrig commemorative poster (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9631,
+        9747
+      ],
+      "note": "reviewed 2026-12-09: same Knot Hole League of America Lou Gehrig patch (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9635,
+        9767
+      ],
+      "note": "reviewed 2026-12-09: same Morinaga Chocolate Japanese baseball card with Gehrig inset (non-identical bytes; visual match)"
     }
   ]
 }
