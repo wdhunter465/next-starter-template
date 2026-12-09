@@ -181,6 +181,8 @@ Still open: the privacy layer's criteria for `not_applicable` (living people, mi
 - #4528: selection and monitoring read `active_content_items.final_status`.
 - Channel-scoped party grants: `permission_grants.permitted_website` / `permitted_social` and views in `0093` / `0103` (Eig party added). **Design for #5774 conditional approvals (#5785 / PR #5788):** `docs/reference/design/channel-scoped-conditional-permission-approvals-5785.md` (lands with #5788). Gap: Eig grant currently allows social; views omit `eig` party columns; `0087` still blanket-denies `has_conditions`.
 - Master permit/deny authority (#5786): design in the next section. No Production shared-module or schema write until Go.
+- Owner link + owner agreements (#5818 / #5774): design in `docs/reference/design/content-record-owner-link-agreement-5818.md`. Separate owner register from party `permission_grants`; propose→person-approve when agreements change. No Production schema until Go.
+- Owner link + owner agreements (#5818 / #5774): design in `docs/reference/design/content-record-owner-link-agreement-5818.md`. Separate owner register from party `permission_grants`; propose→person-approve when agreements change. No Production schema until Go.
 
 ## Master permit/deny authority (#5786)
 
