@@ -76,3 +76,45 @@ export function buildMemberUploadKey(suffix: string): string {
   }
   return trimmed.startsWith(MEMBER_UPLOAD_KEY_PREFIX) ? trimmed : `${MEMBER_UPLOAD_KEY_PREFIX}${trimmed}`;
 }
+
+/**
+ * #5766: photos stored outside content-pipeline intake use the same LGFC_ mark.
+ * `LGFC_<photos.id>_<sanitized-source-filename>.<ext>`. Never double-prefix.
+ */
+export function buildPhotoObjectKey(
+  photoId: number,
+  sourceFilename: string,
+  extension: string,
+): string {
+  if (!Number.isFinite(photoId) || photoId <= 0) {
+    throw new Error("buildPhotoObjectKey requires a positive photoId");
+  }
+  const cleanExtension = String(extension ?? "").trim().replace(/^\.+/, "").toLowerCase() || "bin";
+  let base = sanitizeSourceFilenameForKey(sourceFilename);
+  // Drop a leading LGFC_ from the sanitized stem so we never emit LGFC_<id>_LGFC_….
+  if (base.toUpperCase().startsWith(NEW_INTAKE_KEY_PREFIX)) {
+    base = base.slice(NEW_INTAKE_KEY_PREFIX.length).replace(/^[_.-]+/, "") || "file";
+  }
+  return buildNewIntakeKey(`${photoId}_${base}.${cleanExtension}`);
+}
+
+/** True when a B2 key or URL path segment already marks the object as processed (#5766). */
+export function keyLooksProcessed(keyOrUrl: string): boolean {
+  const raw = String(keyOrUrl ?? "").trim();
+  if (!raw) return false;
+  let path = raw;
+  try {
+    if (/^https?:\/\//i.test(raw)) path = new URL(raw).pathname;
+  } catch {
+    /* keep raw */
+  }
+  const base = path.split("/").filter(Boolean).pop() || path;
+  return base.toUpperCase().startsWith(NEW_INTAKE_KEY_PREFIX);
+}
+
+/** Display / download filename: ensure a single LGFC_ prefix on the basename. */
+export function lgfcDisplayFilename(photoId: number, sourceFilename: string, extension?: string): string {
+  const extFromSource = String(sourceFilename ?? "").match(/\.([A-Za-z0-9]{1,8})$/)?.[1];
+  const ext = (extension || extFromSource || "jpg").replace(/^\.+/, "").toLowerCase();
+  return buildPhotoObjectKey(photoId, sourceFilename || `photo-${photoId}`, ext);
+}
