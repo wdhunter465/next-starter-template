@@ -375,6 +375,23 @@ function isValidDimension(value: number): boolean {
 
 // --- Public API ------------------------------------------------------------------------
 
+/**
+ * Read pixel size from the leading bytes of a JPEG/PNG/WebP object (no network).
+ * Used by admin crop validation (#5765) against the stored original, not a cropped rendition.
+ */
+export function readImagePixelSize(bytes: Uint8Array): PhotoUploadDimensions | null {
+  if (!bytes || bytes.length === 0) return null;
+  const format = detectImageFormat(bytes);
+  if (!format) return null;
+  let dimensions: PhotoUploadDimensions | null = null;
+  if (format === 'png') dimensions = parsePngDimensions(bytes);
+  else if (format === 'jpeg') dimensions = parseJpegDimensions(bytes);
+  else dimensions = parseWebpVp8xDimensions(bytes);
+  if (!dimensions) return null;
+  if (!isValidDimension(dimensions.width) || !isValidDimension(dimensions.height)) return null;
+  return dimensions;
+}
+
 export function validatePhotoUpload(input: PhotoUploadValidationInput): PhotoUploadValidationResult {
   const { bytes } = input;
 

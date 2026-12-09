@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { adminJson } from '@/lib/adminClient';
 import {
   cropBoxFromInsets,
@@ -21,6 +21,7 @@ type CropResponse = {
 type Insets = { top: number; right: number; bottom: number; left: number };
 
 const emptyInsets = (): Insets => ({ top: 0, right: 0, bottom: 0, left: 0 });
+const ANALYZE_MAX_EDGE = 512;
 
 function insetsFromCrop(sw: number, sh: number, crop: PhotoCropBox | null): Insets {
   if (!crop) return emptyInsets();
@@ -32,9 +33,21 @@ function insetsFromCrop(sw: number, sh: number, crop: PhotoCropBox | null): Inse
   };
 }
 
+function formatHintFromName(name: string | null | undefined): string | undefined {
+  if (!name) return undefined;
+  const m = /\.([a-z0-9]+)$/i.exec(name.trim());
+  if (!m) return undefined;
+  const ext = m[1].toLowerCase();
+  if (ext === 'jpg' || ext === 'jpeg') return 'jpeg';
+  if (ext === 'png' || ext === 'webp') return ext;
+  return undefined;
+}
+
 export default function PhotoCropEditor(props: {
   photoId: number;
-  previewUrl: string;
+  /** Untouched original (`/api/photo-media/<id>?original=1`). */
+  originalPreviewUrl: string;
+  sourceFilename?: string | null;
   initialCrop?: PhotoCropBox | null;
   initialDecision?: PhotoCropDecision | null;
   onSaved: (message: string) => void;
@@ -44,43 +57,70 @@ export default function PhotoCropEditor(props: {
   const [insets, setInsets] = useState<Insets>(emptyInsets());
   const [busy, setBusy] = useState(false);
   const [drag, setDrag] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
+  const [dragFeedback, setDragFeedback] = useState<string | null>(null);
   const [suggestion, setSuggestion] = useState<StatusBarSuggestion | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
 
+  const initialCropKey = useMemo(() => {
+    const c = props.initialCrop;
+    if (!c) return 'none';
+    return `${c.x},${c.y},${c.width},${c.height}`;
+  }, [props.initialCrop?.x, props.initialCrop?.y, props.initialCrop?.width, props.initialCrop?.height]);
+
   useEffect(() => {
     if (!natural) return;
     setInsets(insetsFromCrop(natural.w, natural.h, props.initialCrop ?? null));
-  }, [natural, props.initialCrop]);
+    // Depend on crop geometry values, not object identity (#5765 review).
+  }, [natural, initialCropKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const analyzeSuggestion = useCallback((img: HTMLImageElement) => {
+    const formatHint = formatHintFromName(props.sourceFilename);
+    const gate = suggestStatusBarCrop({
+      width: img.naturalWidth,
+      height: img.naturalHeight,
+      formatHint,
+    });
+    if (!gate.likely) {
+      setSuggestion(gate);
+      return;
+    }
     try {
+      const scale = Math.min(1, ANALYZE_MAX_EDGE / Math.max(img.naturalWidth, img.naturalHeight));
+      const w = Math.max(1, Math.round(img.naturalWidth * scale));
+      const h = Math.max(1, Math.round(img.naturalHeight * scale));
       const canvas = document.createElement('canvas');
-      canvas.width = img.naturalWidth;
-      canvas.height = img.naturalHeight;
+      canvas.width = w;
+      canvas.height = h;
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
       if (!ctx) {
-        setSuggestion(
-          suggestStatusBarCrop({ width: img.naturalWidth, height: img.naturalHeight }),
-        );
+        setSuggestion(gate);
         return;
       }
-      ctx.drawImage(img, 0, 0);
-      const { data } = ctx.getImageData(0, 0, img.naturalWidth, img.naturalHeight);
-      setSuggestion(
-        suggestStatusBarCrop({
-          width: img.naturalWidth,
-          height: img.naturalHeight,
-          rgba: data,
-        }),
-      );
+      ctx.drawImage(img, 0, 0, w, h);
+      const { data } = ctx.getImageData(0, 0, w, h);
+      const sample = suggestStatusBarCrop({ width: w, height: h, formatHint, rgba: data });
+      if (sample.likely && sample.suggestedTopInset > 0) {
+        const topFull = Math.round(sample.suggestedTopInset / scale);
+        setSuggestion({
+          likely: true,
+          reason: sample.reason.includes('band') ? sample.reason : gate.reason,
+          suggestedTopInset: topFull,
+          suggestedCrop: cropBoxFromInsets(img.naturalWidth, img.naturalHeight, {
+            top: topFull,
+            right: 0,
+            bottom: 0,
+            left: 0,
+          }),
+        });
+        return;
+      }
+      setSuggestion(gate);
     } catch {
-      setSuggestion(suggestStatusBarCrop({ width: img.naturalWidth, height: img.naturalHeight }));
+      setSuggestion(gate);
     }
-  }, []);
-
-  const liveCrop =
-    natural && cropBoxFromInsets(natural.w, natural.h, insets);
+  }, [props.sourceFilename]);
+  const liveCrop = natural && cropBoxFromInsets(natural.w, natural.h, insets);
 
   const setInset = (key: keyof Insets, raw: string) => {
     const n = Math.max(0, Math.trunc(Number(raw) || 0));
@@ -111,21 +151,7 @@ export default function PhotoCropEditor(props: {
     [natural],
   );
 
-  const onPointerDown = (e: React.PointerEvent) => {
-    const pt = clientToImage(e.clientX, e.clientY);
-    if (!pt) return;
-    (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
-    setDrag({ x0: pt.x, y0: pt.y, x1: pt.x, y1: pt.y });
-  };
-
-  const onPointerMove = (e: React.PointerEvent) => {
-    if (!drag) return;
-    const pt = clientToImage(e.clientX, e.clientY);
-    if (!pt) return;
-    setDrag({ ...drag, x1: pt.x, y1: pt.y });
-  };
-
-  const onPointerUp = () => {
+  const endDrag = (apply: boolean) => {
     if (!drag || !natural) {
       setDrag(null);
       return;
@@ -135,10 +161,36 @@ export default function PhotoCropEditor(props: {
     const width = Math.abs(drag.x1 - drag.x0);
     const height = Math.abs(drag.y1 - drag.y0);
     setDrag(null);
-    if (width < 2 || height < 2) return;
+    if (!apply) {
+      setDragFeedback('Drag cancelled.');
+      return;
+    }
+    if (width < 2 || height < 2) {
+      setDragFeedback('Drag a larger rectangle to set a crop.');
+      return;
+    }
     const box = { x, y, width, height };
-    if (!isValidCropBox(natural.w, natural.h, box)) return;
+    if (!isValidCropBox(natural.w, natural.h, box)) {
+      setDragFeedback('That rectangle is outside the original or covers the whole frame.');
+      return;
+    }
+    setDragFeedback(null);
     setInsets(insetsFromCrop(natural.w, natural.h, box));
+  };
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    const pt = clientToImage(e.clientX, e.clientY);
+    if (!pt) return;
+    (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+    setDragFeedback(null);
+    setDrag({ x0: pt.x, y0: pt.y, x1: pt.x, y1: pt.y });
+  };
+
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (!drag) return;
+    const pt = clientToImage(e.clientX, e.clientY);
+    if (!pt) return;
+    setDrag({ ...drag, x1: pt.x, y1: pt.y });
   };
 
   const post = async (body: Record<string, unknown>, okMessage: string) => {
@@ -152,12 +204,14 @@ export default function PhotoCropEditor(props: {
       props.onError(result.error || 'crop_failed');
       return;
     }
-    props.onSaved(okMessage);
+    props.onSaved(
+      `${okMessage} Public photo-media may keep a cropped copy for up to about an hour until cache expires or renditions are regenerated.`,
+    );
   };
 
   const saveCrop = async () => {
     if (!natural || !liveCrop) {
-      props.onError('Load the preview and set a crop inside the image first.');
+      props.onError('Load the original preview and set a crop inside the image first.');
       return;
     }
     await post(
@@ -174,7 +228,7 @@ export default function PhotoCropEditor(props: {
 
   const markNoneNeeded = async () => {
     if (!natural) {
-      props.onError('Wait for the preview to load so source size is known.');
+      props.onError('Wait for the original preview to load so source size is known.');
       return;
     }
     await post(
@@ -210,7 +264,11 @@ export default function PhotoCropEditor(props: {
         ref={stageRef}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
+        onPointerUp={() => endDrag(true)}
+        onPointerCancel={() => endDrag(false)}
+        onLostPointerCapture={() => {
+          if (drag) endDrag(false);
+        }}
         style={{
           position: 'relative',
           width: '100%',
@@ -226,7 +284,7 @@ export default function PhotoCropEditor(props: {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           ref={imgRef}
-          src={props.previewUrl}
+          src={props.originalPreviewUrl}
           alt=""
           draggable={false}
           onLoad={(e) => {
@@ -251,8 +309,9 @@ export default function PhotoCropEditor(props: {
           {previewBox ? ` · crop ${previewBox.width}×${previewBox.height}` : ''}
         </div>
       ) : (
-        <div style={{ fontSize: 12, opacity: 0.75 }}>Loading preview…</div>
+        <div style={{ fontSize: 12, opacity: 0.75 }}>Loading original preview…</div>
       )}
+      {dragFeedback ? <div style={{ fontSize: 12, color: 'var(--lgfc-error)' }}>{dragFeedback}</div> : null}
       {suggestion?.likely ? (
         <div
           style={{
@@ -306,7 +365,7 @@ export default function PhotoCropEditor(props: {
         </button>
       </div>
       <div style={{ fontSize: 11, opacity: 0.7 }}>
-        Drag a rectangle on the preview, or enter edge trims. Original B2 file stays untouched.
+        Drag a rectangle on the original preview, or enter edge trims. Original B2 file stays untouched.
       </div>
     </div>
   );
@@ -337,18 +396,30 @@ function CropOverlay(props: {
   useEffect(() => {
     const stage = props.stageRef.current;
     if (!stage) return;
-    const rect = stage.getBoundingClientRect();
-    const scale = Math.min(rect.width / props.natural.w, rect.height / props.natural.h);
-    const drawnW = props.natural.w * scale;
-    const drawnH = props.natural.h * scale;
-    const offsetX = (rect.width - drawnW) / 2;
-    const offsetY = (rect.height - drawnH) / 2;
-    setFrame({
-      left: offsetX + props.box.x * scale,
-      top: offsetY + props.box.y * scale,
-      width: props.box.width * scale,
-      height: props.box.height * scale,
-    });
+
+    const recompute = () => {
+      const rect = stage.getBoundingClientRect();
+      const scale = Math.min(rect.width / props.natural.w, rect.height / props.natural.h);
+      const drawnW = props.natural.w * scale;
+      const drawnH = props.natural.h * scale;
+      const offsetX = (rect.width - drawnW) / 2;
+      const offsetY = (rect.height - drawnH) / 2;
+      setFrame({
+        left: offsetX + props.box.x * scale,
+        top: offsetY + props.box.y * scale,
+        width: props.box.width * scale,
+        height: props.box.height * scale,
+      });
+    };
+
+    recompute();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => recompute()) : null;
+    ro?.observe(stage);
+    window.addEventListener('resize', recompute);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', recompute);
+    };
   }, [props.box, props.natural, props.stageRef]);
 
   if (!frame) return null;

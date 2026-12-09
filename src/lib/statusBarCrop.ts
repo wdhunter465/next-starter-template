@@ -86,7 +86,10 @@ export function detectStatusBarBandHeight(
 export function suggestStatusBarCrop(input: {
   width: number;
   height: number;
+  /** Lowercase format hint — PNG-only suggestions (match server lib). */
   formatHint?: string;
+  /** When true, treat as camera photo (no suggestion). */
+  cameraData?: boolean;
   rgba?: Uint8Array | Uint8ClampedArray;
 }): StatusBarSuggestion {
   const width = Math.trunc(input.width);
@@ -94,12 +97,26 @@ export function suggestStatusBarCrop(input: {
   if (!(width > 0 && height > 0)) {
     return { likely: false, reason: 'missing dimensions', suggestedTopInset: 0, suggestedCrop: null };
   }
+
+  const format = String(input.formatHint || '').toLowerCase().replace('image/', '');
+  if (format && format !== 'png') {
+    return { likely: false, reason: 'not PNG', suggestedTopInset: 0, suggestedCrop: null };
+  }
+  // Without an explicit format, require caller to pass formatHint for a positive suggestion.
+  if (!format) {
+    return { likely: false, reason: 'format unknown', suggestedTopInset: 0, suggestedCrop: null };
+  }
+
   if (!isIosScreenSize(width, height)) {
     return { likely: false, reason: 'not an iOS screen size', suggestedTopInset: 0, suggestedCrop: null };
   }
 
+  if (input.cameraData === true) {
+    return { likely: false, reason: 'has camera metadata', suggestedTopInset: 0, suggestedCrop: null };
+  }
+
   let top = defaultStatusBarTopInset(width, height);
-  let reason = 'iOS screen size — likely status bar (default inset)';
+  let reason = 'PNG at an iOS screen size with no camera data — likely status bar (default inset)';
   if (input.rgba) {
     const detected = detectStatusBarBandHeight(input.rgba, width, height);
     if (detected && detected > 8 && detected < height * 0.2) {

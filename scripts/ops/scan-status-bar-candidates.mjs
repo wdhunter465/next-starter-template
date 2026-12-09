@@ -3,18 +3,17 @@
  * #5765 PR3: one-time scan for likely iOS status-bar screenshots.
  * Reports candidates only — does not write D1 or B2.
  *
+ * Heuristics match functions/_lib/status-bar-crop.ts (PNG + iOS size + no camera EXIF).
+ *
  * Usage:
  *   node scripts/ops/scan-status-bar-candidates.mjs --dir /path/to/pngs
- *   node scripts/ops/scan-status-bar-candidates.mjs --json  # machine-readable
+ *   node scripts/ops/scan-status-bar-candidates.mjs --json
  *
  * Without --dir, prints the heuristic contract and exits 0 (safe no-op in CI).
  */
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, basename } from 'node:path';
-import { createRequire } from 'node:module';
-
-const require = createRequire(import.meta.url);
 
 function parseArgs(argv) {
   const out = { dir: null, json: false };
@@ -25,11 +24,24 @@ function parseArgs(argv) {
   return out;
 }
 
-async function loadSuggest() {
-  // Prefer compiled TS via tsx/vitest path is awkward in plain node; duplicate thin require of built logic.
-  // The authoritative implementation is functions/_lib/status-bar-crop.ts — tests cover it.
-  // This script uses sharp metadata + optional raw scan when --dir is set.
-  return null;
+const IOS_SCREEN_SIZES = [
+  [750, 1334], [828, 1792], [1080, 1920], [1125, 2436], [1170, 2532], [1179, 2556], [1206, 2622],
+  [1242, 2208], [1242, 2688], [1284, 2778], [1290, 2796], [1320, 2868],
+  [1536, 2048], [1620, 2160], [1640, 2360], [1668, 2388], [2048, 2732],
+];
+
+const STATUS_BAR_TOP_BY_SHORT_EDGE = {
+  750: 40, 828: 44, 1080: 48, 1125: 44, 1170: 47, 1179: 54, 1206: 54, 1242: 44,
+  1284: 47, 1290: 54, 1320: 54, 1536: 40, 1620: 48, 1640: 48, 1668: 48, 2048: 40,
+};
+
+function isIosScreenSize(width, height) {
+  return IOS_SCREEN_SIZES.some(([w, h]) => (width === w && height === h) || (width === h && height === w));
+}
+
+function defaultStatusBarTopInset(width, height) {
+  const short = Math.min(width, height);
+  return STATUS_BAR_TOP_BY_SHORT_EDGE[short] ?? Math.max(24, Math.round(short * 0.03));
 }
 
 function pngSize(bytes) {
@@ -40,20 +52,34 @@ function pngSize(bytes) {
   return { width, height };
 }
 
-const IOS = new Set([
-  '750x1334', '828x1792', '1080x1920', '1125x2436', '1170x2532', '1179x2556', '1206x2622',
-  '1242x2208', '1242x2688', '1284x2778', '1290x2796', '1320x2868',
-  '1536x2048', '1620x2160', '1640x2360', '1668x2388', '2048x2732',
-]);
-
-function isIos(w, h) {
-  return IOS.has(`${w}x${h}`) || IOS.has(`${h}x${w}`);
+/** PNG eXIf / iTXt camera clues — aligned with functions/_lib/screenshot-detection.ts. */
+function pngHasCameraData(bytes) {
+  const text = Buffer.from(bytes.subarray(0, Math.min(bytes.length, 65536))).toString('latin1');
+  if (/eXIf/i.test(text)) return true;
+  if (/Exif/i.test(text)) return true;
+  if (/Make\0|Model\0|DateTime\0/.test(text)) return true;
+  return false;
 }
 
-function defaultTop(w, h) {
-  const short = Math.min(w, h);
-  const map = { 1668: 48, 1640: 48, 1620: 48, 1536: 40, 2048: 40, 1170: 47, 1179: 54, 1290: 54 };
-  return map[short] ?? Math.max(24, Math.round(short * 0.03));
+function suggestStatusBarCrop({ width, height, format, cameraData }) {
+  if (!(width > 0 && height > 0)) {
+    return { likely: false, reason: 'missing dimensions', suggestedTopInset: 0 };
+  }
+  if (String(format || '').toLowerCase() !== 'png') {
+    return { likely: false, reason: 'not PNG', suggestedTopInset: 0 };
+  }
+  if (!isIosScreenSize(width, height)) {
+    return { likely: false, reason: 'not an iOS screen size', suggestedTopInset: 0 };
+  }
+  if (cameraData) {
+    return { likely: false, reason: 'has camera metadata', suggestedTopInset: 0 };
+  }
+  const top = defaultStatusBarTopInset(width, height);
+  return {
+    likely: true,
+    reason: 'PNG at an iOS screen size with no camera data — likely status bar (default inset)',
+    suggestedTopInset: top,
+  };
 }
 
 async function main() {
@@ -64,17 +90,10 @@ async function main() {
       mode: 'contract-only',
       note: 'Pass --dir <folder> to scan PNG files. No D1/B2 writes. Authoritative heuristics: functions/_lib/status-bar-crop.ts',
       example: 'IMG_5864.png at 1668x2388 → suggested top inset 48 (or detected band)',
+      short_edge_defaults: STATUS_BAR_TOP_BY_SHORT_EDGE,
     };
     console.log(args.json ? JSON.stringify(msg, null, 2) : `${msg.note}\nExample: ${msg.example}`);
-    await loadSuggest();
     return;
-  }
-
-  let sharp;
-  try {
-    sharp = require('sharp');
-  } catch {
-    sharp = null;
   }
 
   const files = readdirSync(args.dir)
@@ -86,27 +105,20 @@ async function main() {
   for (const path of files) {
     const bytes = readFileSync(path);
     const size = pngSize(bytes);
-    if (!size || !isIos(size.width, size.height)) continue;
-    let top = defaultTop(size.width, size.height);
-    let reason = 'iOS screen PNG (default inset)';
-    if (sharp) {
-      try {
-        const { data, info } = await sharp(bytes).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-        // Lightweight: if top 40 rows are flatter than mid-frame, keep default; band refine left to lib tests.
-        if (info.width === size.width && info.height === size.height) {
-          reason = 'iOS screen PNG (sharp available; use status-bar-crop tests for band math)';
-        }
-        void data;
-      } catch {
-        /* keep default */
-      }
-    }
+    if (!size) continue;
+    const suggestion = suggestStatusBarCrop({
+      width: size.width,
+      height: size.height,
+      format: 'png',
+      cameraData: pngHasCameraData(bytes),
+    });
+    if (!suggestion.likely) continue;
     candidates.push({
       file: basename(path),
       width: size.width,
       height: size.height,
-      suggested_top_inset: top,
-      reason,
+      suggested_top_inset: suggestion.suggestedTopInset,
+      reason: suggestion.reason,
       applied: false,
     });
   }
@@ -118,7 +130,12 @@ async function main() {
     items: candidates,
     writes: false,
   };
-  console.log(args.json ? JSON.stringify(report, null, 2) : report.items.map((i) => `${i.file} ${i.width}x${i.height} top=${i.suggested_top_inset}`).join('\n') || 'No candidates.');
+  console.log(
+    args.json
+      ? JSON.stringify(report, null, 2)
+      : report.items.map((i) => `${i.file} ${i.width}x${i.height} top=${i.suggested_top_inset}`).join('\n') ||
+          'No candidates.',
+  );
 }
 
 main().catch((err) => {

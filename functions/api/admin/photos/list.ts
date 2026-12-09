@@ -1,7 +1,7 @@
 // GET /api/admin/photos/list?filter=all|blocked|unprocessed|uncropped&limit=60&offset=0
 // Admin-only. Lists photos with their rights state for the block/restore page (#5471),
 // the #5766 "Not yet processed" backlog (no processed_at marker), and the #5765 PR2
-// crop cleanup backlog (no crop_decision yet).
+// crop cleanup backlog (no crop decision and no orphan box).
 //
 // Deliberately does NOT apply rightsClearedClause(): the public API hides blocked photos,
 // and the admin needs to see them to restore one.
@@ -39,14 +39,15 @@ export const onRequestGet = async (context: any): Promise<Response> => {
     const limit = Math.min(Math.max(Math.trunc(Number(url.searchParams.get("limit")) || 60), 1), MAX_LIMIT);
     const offset = Math.max(Math.trunc(Number(url.searchParams.get("offset")) || 0), 0);
 
-    // unprocessed: no D1 processed_at (#5766). uncropped: no crop_decision yet (#5765).
+    // unprocessed: no D1 processed_at (#5766).
+    // uncropped: no decision and no orphan box (#5765 review — align with cropRecordFromPhotoRow).
     const where =
       filter === "blocked"
         ? "WHERE rights_status IN ('blocked', 'copyright_restricted')"
         : filter === "unprocessed"
           ? "WHERE processed_at IS NULL"
           : filter === "uncropped"
-            ? "WHERE crop_decision IS NULL"
+            ? "WHERE crop_decision IS NULL AND crop_x IS NULL"
             : "";
 
     const rows = await d1.db
@@ -76,6 +77,7 @@ export const onRequestGet = async (context: any): Promise<Response> => {
         ? lgfcDisplayFilename(id, sourceFilename || `photo-${id}`)
         : null;
       const crop = cropRecordFromPhotoRow(row);
+      const media = photoMediaUrl(id);
       return {
         ...row,
         source_filename: sourceFilename,
@@ -84,8 +86,9 @@ export const onRequestGet = async (context: any): Promise<Response> => {
         crop: crop.crop,
         crop_decision: crop.decision,
         crop_reviewed_at: crop.reviewedAt,
-        // Preview via Cloudflare photo-media (#5765 / #5766): never hand the admin a raw B2 URL.
-        preview_url: photoMediaUrl(id) || row.url,
+        // Card thumb may be a cropped ready rendition; crop editor must use the original.
+        preview_url: media || row.url,
+        original_preview_url: media ? `${media}?original=1` : row.url,
       };
     });
 

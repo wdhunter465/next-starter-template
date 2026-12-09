@@ -49,7 +49,7 @@
 		"functions/api/admin/permission-exchanges/index.ts": "none",
 		"functions/api/admin/photos/block.ts": "row-actor",
 		"functions/api/admin/photos/bulk-upload.ts": "none",
-		"functions/api/admin/photos/crop.ts": "none",
+		"functions/api/admin/photos/crop.ts": "row-actor",
 		"functions/api/admin/photos/purge.ts": "none",
 		"functions/api/admin/photos/update.ts": "none",
 		"functions/api/admin/reports/close.ts": "none",

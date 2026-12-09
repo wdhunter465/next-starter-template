@@ -27,6 +27,7 @@ type PhotoRow = {
   source_filename?: string | null;
   display_filename?: string | null;
   preview_url?: string | null;
+  original_preview_url?: string | null;
   processed_at?: string | null;
   crop?: PhotoCropBox | null;
   crop_decision?: PhotoCropDecision | null;
@@ -190,7 +191,10 @@ export default function AdminPhotosPage() {
             const isRestricted = state === 'copyright_restricted';
             const busy = busyId === photo.id;
             const preview = photo.preview_url || `/api/photo-media/${photo.id}`;
-            const cropExpanded = cropOpenId === photo.id || filter === 'uncropped';
+            const originalPreview =
+              photo.original_preview_url || `/api/photo-media/${photo.id}?original=1`;
+            // Mount at most one editor (on demand) — never all cards in Needs crop review.
+            const cropExpanded = cropOpenId === photo.id;
             return (
               <div key={photo.id} style={{ border: '1px solid rgba(0,0,0,0.08)', borderRadius: 12, padding: 12, display: 'grid', gap: 8 }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -232,7 +236,7 @@ export default function AdminPhotosPage() {
 
                 <button
                   type="button"
-                  onClick={() => setCropOpenId(cropExpanded && filter !== 'uncropped' ? null : photo.id)}
+                  onClick={() => setCropOpenId(cropExpanded ? null : photo.id)}
                   style={{
                     padding: '8px 12px',
                     borderRadius: 8,
@@ -247,7 +251,8 @@ export default function AdminPhotosPage() {
                 {cropExpanded ? (
                   <PhotoCropEditor
                     photoId={photo.id}
-                    previewUrl={preview}
+                    originalPreviewUrl={originalPreview}
+                    sourceFilename={photo.source_filename}
                     initialCrop={photo.crop ?? null}
                     initialDecision={photo.crop_decision ?? null}
                     onSaved={(message) => {
@@ -257,7 +262,6 @@ export default function AdminPhotosPage() {
                     onError={(message) => setStatus(`Error: ${message}`)}
                   />
                 ) : null}
-
                 {isRestricted ? (
                   <div style={{ fontSize: 13 }}>
                     Copyright-restricted photos cannot be restored here.
