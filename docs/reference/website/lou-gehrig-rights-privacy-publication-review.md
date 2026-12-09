@@ -5,8 +5,8 @@ Authority Level: Controlled
 Owns: Clearance states, public-domain review, privacy review, excerpt/summary treatment, and no-publish conditions
 Does Not Own: Legal conclusions, runtime enforcement, or public publication
 Canonical Reference: /docs/ops/pmo/lou-gehrig-content-collection-expansion-readiness.md
-Related issues: #1738, #1742, #1741, #4524, #4727, #5467, #5495, #5496, #5497
-Last Reviewed: 2026-11-23
+Related issues: #1738, #1742, #1741, #4524, #4727, #5467, #5495, #5496, #5497, #5774, #5784
+Last Reviewed: 2026-12-09
 ---
 
 # Lou Gehrig Rights, Privacy, and Publication Review Model
@@ -107,29 +107,52 @@ What the operator tells a rights holder, the public or a reviewer about how phot
 - A Go for the request-record migration.
 - The public wording of the Contact topic.
 
-## The simple rule (Product Authority, 2026-10-10)
+## Pending flag vs planning and publication (Product Authority, 2026-12-09, #5774)
 
-Every found item ends in one of two outcomes:
+Product Authority recorded this on #5774 (supersedes the earlier reading that
+pending blocked all use):
 
-- **Use:** free use or permission received. The item is added to the LGFC library
-  and used on the website with its source cited.
-- **Do not use:** no permission (denied, fee required, or rights retained with no
-  grant). The item is noted in the library so a later search does not add it
-  again, and it is never used on the website.
+1. Pending remains a **status flag**. It is the record that permission is not
+   final. It is **not** by itself a block on planning or publication.
+2. **Planning and publishing may proceed** for B2 and D1 content now. Prefer
+   LGFC-owned content when choosing what to use.
+3. **Stakeholder channel conditions still bind.** Example: Jonathan Eig asked
+   that content from *Luckiest Man* be used on the **website only**, with **no
+   social media posting** (#5226). A conditional approval is not a blanket deny.
+4. One master permit/deny authority (design under #5774 / #5785) must be the
+   only place that grants or denies; other surfaces read it and cannot override.
 
-Pending requests and unanswered requests are recorded and unused, the same as
-no permission.
+Runtime note: `CONTENT_PERMISSION_GATE_ENABLED` may still be off in code; that
+is an implementation switch, not a contradiction of this Product decision. When
+the gate is on, it must enforce channel conditions and explicit denies, not
+"pending means unused."
 
-## Audit record (Product Authority, 2026-10-10)
+## The simple rule (Product Authority, 2026-10-10; amended 2026-12-09)
+
+Every found item still ends in one of two **final** outcomes once evaluated:
+
+- **Use:** free use or permission received (including conditional permission).
+  The item is in the LGFC library and may be used within any channel limits the
+  grant records.
+- **Do not use:** explicit deny, fee required with no grant, or rights retained
+  with no grant. The item is noted so a later search does not add it again, and
+  it is not published.
+
+**Pending** (request sent, unanswered, or evaluation not finished) is **not**
+the same as "do not use." Pending stays flagged. Planning and publication may
+still use the item under #5774, unless an explicit deny or a channel condition
+forbids that use. Prefer cleared and LGFC-owned items when they fit.
+
+## Audit record (Product Authority, 2026-10-10; amended 2026-12-09)
 
 An auditor must be able to see what LGFC knew at the moment of each decision and
-how LGFC arrived at it. The flow is: search, record the finding as **not
-permitted**, evaluate permissions, set the outcome, and record what the decision
-was based on.
+how LGFC arrived at it. The flow is: search, record the finding, evaluate
+permissions, set the outcome, and record what the decision was based on.
 
-**Default.** Every newly found item is recorded as `not_permitted` with
-evaluation `pending`. Nothing is used on the website until an evaluation sets
-`permitted`.
+**Default.** Every newly found item is recorded with evaluation `pending` (and
+historically `not_permitted` until evaluated). The pending flag remains. Under
+#5774 it does **not** alone forbid planning or publication; channel conditions
+and explicit denies still do.
 
 **Columns on the content record**
 
@@ -174,10 +197,11 @@ status.
 | `final_status` | Computed | `permitted` only when every applicable layer is `permitted` |
 
 Each layer value is `permitted`, `not_permitted`, `not_applicable` or
-`for_admin_review`. `not_applicable` never blocks. Any other term, including
-`for_admin_review`, counts as not permitted. The LGFC website uses `permitted`
-content only. Origin and privacy layers are retained for audit. Further layers follow the
-same pattern.
+`for_admin_review`. `not_applicable` never blocks. Prefer `permitted` content.
+Under #5774, pending / incomplete evaluation is a flag, not a blanket unused
+rule for planning or publication; explicit `not_permitted` and channel
+conditions still bind. Origin and privacy layers are retained for audit. Further
+layers follow the same pattern.
 
 **Party standing.** CMG, MLB and the Yankees each have a standing record (granted,
 denied, scope, date). A denial by one of them blocks all content that layer

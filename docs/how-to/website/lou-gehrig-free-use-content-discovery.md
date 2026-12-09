@@ -5,8 +5,8 @@ Authority Level: Procedure
 Owns: Search strategy for finding Lou Gehrig content (stories and images) that is free to use with source credit
 Does Not Own: Rights conclusions, the source allowlist, collector code, or publication approval
 Canonical Reference: /docs/reference/content-pipeline-rights-data-dictionary.md
-Related issues: #4521, #3551, #4405, #4727
-Last Reviewed: 2026-10-20
+Related issues: #4521, #3551, #4405, #4727, #5774, #5784
+Last Reviewed: 2026-12-09
 ---
 
 # Lou Gehrig Free-Use Content Discovery
@@ -22,9 +22,9 @@ The LGFC content library needs text-based stories to pair with pictures. This pa
 Every found item ends in one of two outcomes:
 
 1. **Use:** the content is free use, or the owner gave permission. It is added to the LGFC library and used on the LGFC website, with the source cited.
-2. **Do not use:** there is no permission (denied, fee required, rights retained and no grant). The item is noted in the library so it is not added again if a later search finds it, and it is never used on the website.
+2. **Do not use:** there is an explicit deny, fee required with no grant, or rights retained with no grant. The item is noted in the library so it is not added again if a later search finds it, and it is not published.
 
-While a permission request is waiting for an answer, the item stays recorded and unused. No reply is treated the same as no permission.
+While a permission request is waiting for an answer, the item stays **flagged pending**. Under Product Authority #5774 that flag alone does **not** block planning or publication; prefer cleared and LGFC-owned items, and still honor channel conditions (see `lou-gehrig-rights-privacy-publication-review.md`). An explicit deny or a channel exclusion still blocks that use.
 
 ## Collection versus admission
 

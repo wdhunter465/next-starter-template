@@ -5,8 +5,8 @@ Authority Level: Procedure
 Owns: Standard permission-request form letter and outreach procedure for rights holders of candidate Lou Gehrig content
 Does Not Own: Rights conclusions, legal advice, publication approval, or the rights-evidence data model
 Canonical Reference: /docs/reference/content-pipeline-rights-data-dictionary.md
-Related issues: #4368, #3551, #4405, #4749
-Last Reviewed: 2026-10-21
+Related issues: #4368, #3551, #4405, #4749, #5774, #5784
+Last Reviewed: 2026-12-09
 ---
 
 # Lou Gehrig Permission Request Form Letter
@@ -47,14 +47,14 @@ Ask once per source (rights holder or collection), so one exchange settles permi
 2. Group the on-hold candidates by `source_owner` (the actual creator or rights holder, not just the hosting site). One group, one letter.
 3. Note `contact_info` for the group. If it is empty, find the source's rights, permissions, or reproductions contact page and record it.
 4. Copy the letter below, fill every `[bracket]`, and list the specific URLs found. Automation creates this as a draft; the Product Authority reviews and sends it from the LGFC admin address.
-5. Archive the exchange (see Archive record below). Set `usage_decision` to `hold` on every candidate in the group while waiting.
+5. Archive the exchange (see Archive record below). Keep candidates **flagged pending** / `hold` while waiting so status is visible. Under #5774 that flag alone does not forbid planning or publication; prefer cleared items and honor any channel conditions already on file.
 6. When the owner replies:
-   - Written permission: archive the reply, record the exact scope granted, the credit wording and any conditions (use, size, duration, exclusions). A human sets the conclusion to `permission_granted` for the candidates the scope covers. Later finds from the same source inside that scope link to the same grant instead of a new request.
-   - Refusal: record the denial and its scope, and set `usage_decision` to `deny` for the source's candidates it covers. Keep the records in the library so the same content is not added again if a later search finds it. Never use denied content on the website.
+   - Written permission: archive the reply, record the exact scope granted, the credit wording and any conditions (use, size, duration, channel exclusions such as website-only). A human sets the conclusion to `permission_granted` for the candidates the scope covers. Later finds from the same source inside that scope link to the same grant instead of a new request. Channel conditions still bind (#5774 / #5785).
+   - Refusal: record the denial and its scope, and set `usage_decision` to `deny` for the source's candidates it covers. Keep the records in the library so the same content is not added again if a later search finds it. Never use denied content on the website or social.
    - Conditions LGFC cannot meet (for example, a fee): set `usage_decision` to `deny` and flag fee-required.
-   - No reply: follow the Request schedule. Silence is never permission, and the items stay not permitted while waiting.
-7. A grant covers only what the reply says. If the owner limits it (for example, excludes some items or media types), record the exclusions and treat those items as not permitted.
-8. Never publish on `hold`, and never treat the sent letter as permission.
+   - No reply: follow the Request schedule. Silence is never a grant; items stay flagged pending (not the same as deny — #5774).
+7. A grant covers only what the reply says. If the owner limits it (for example, website only / no social, or excludes some items or media types), record the exclusions and enforce them by channel; do not treat a channel limit as a blanket deny of every use.
+8. Never treat the sent letter as permission. Prefer not to lean on `hold`/pending when a cleared alternative fits; never publish against an explicit deny or a recorded channel exclusion.
 
 ## Request schedule
 
