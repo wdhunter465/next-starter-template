@@ -1,3 +1,473 @@
 {
-  "pairs": []
+  "pairs": [
+    {
+      "ids": [
+        856,
+        9404
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        856,
+        9415
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        856,
+        9408
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        856,
+        9416
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9401,
+        9409
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9401,
+        9430
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9401,
+        9410
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9401,
+        9405
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9402,
+        9411
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9402,
+        9435
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9402,
+        9412
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9402,
+        9406
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9403,
+        9413
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9403,
+        9414
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9403,
+        9407
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9404,
+        9415
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9404,
+        9416
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9404,
+        9408
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9405,
+        9410
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9405,
+        9430
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9405,
+        9409
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9406,
+        9411
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9406,
+        9412
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9406,
+        9435
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9407,
+        9413
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9407,
+        9414
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9408,
+        9415
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9408,
+        9416
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9409,
+        9410
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9409,
+        9430
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9410,
+        9430
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9411,
+        9412
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9411,
+        9435
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9412,
+        9435
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9413,
+        9414
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9415,
+        9416
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9570,
+        9582
+      ],
+      "note": "reviewed 2026-12-09: identical SHA-256 bytes (same stored object / duplicate upload); not a distinct photo"
+    },
+    {
+      "ids": [
+        9576,
+        9577
+      ],
+      "note": "reviewed 2026-12-09: same June 1 1925 streak graphic (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9612,
+        9707
+      ],
+      "note": "reviewed 2026-12-09: same Lou Gehrig Plaza bronze sign (different crop/angle; visual match)"
+    },
+    {
+      "ids": [
+        9616,
+        9713
+      ],
+      "note": "reviewed 2026-12-09: same Bill Stanley fishing auction listing screenshot (visual match)"
+    },
+    {
+      "ids": [
+        9621,
+        9720
+      ],
+      "note": "reviewed 2026-12-09: same Gehrig/McCarthy dugout photograph (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9626,
+        9732
+      ],
+      "note": "reviewed 2026-12-09: same Carl Thorpe Gehrig commemorative poster (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9631,
+        9747
+      ],
+      "note": "reviewed 2026-12-09: same Knot Hole League of America Lou Gehrig patch (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9635,
+        9767
+      ],
+      "note": "reviewed 2026-12-09: same Morinaga Chocolate Japanese baseball card with Gehrig inset (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9611,
+        9711
+      ],
+      "note": "reviewed 2026-12-09: same PSA Type I Gehrig snapshot in slab (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9613,
+        9712
+      ],
+      "note": "reviewed 2026-12-09: same Yankee Stadium Gehrig/Ruth limited print (different edition numbers 544 vs 594 of 634; visual match)"
+    },
+    {
+      "ids": [
+        9619,
+        9717
+      ],
+      "note": "reviewed 2026-12-09: same Sept 1 1931 grand-slam cartoon illustration (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9624,
+        9722
+      ],
+      "note": "reviewed 2026-12-09: same 42161 New York-1927 Gehrig batting press photo (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9625,
+        9723
+      ],
+      "note": "reviewed 2026-12-09: same Brown Brothers verso of Sept 27 1937 Gehrig photo (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9628,
+        9706
+      ],
+      "note": "reviewed 2026-12-09: same 1932 Lou Gehrig Christmas card listing graphic (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9674,
+        9771
+      ],
+      "note": "reviewed 2026-12-09: same Yankees championship rings 1927-1939 collage (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9614,
+        9708
+      ],
+      "note": "reviewed 2026-12-09: same In Memoriam Lou Gehrig baseball card screenshot (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9617,
+        9714
+      ],
+      "note": "reviewed 2026-12-09: same Fred Fletcher OUTDOORS Cape Vincent newspaper clipping (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9620,
+        9718
+      ],
+      "note": "reviewed 2026-12-09: same 1934 Goudey Lou Gehrig card (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9622,
+        9716
+      ],
+      "note": "reviewed 2026-12-09: same teal-background Lou Gehrig batting card (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        862,
+        9564
+      ],
+      "note": "reviewed 2026-12-09: same Larrupin Lou / Bustin Babes barnstorming group photo (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9472,
+        9473
+      ],
+      "note": "reviewed 2026-12-09: same Kid Foster Washington leaping catch glass-plate photo (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9615,
+        9710
+      ],
+      "note": "reviewed 2026-12-09: same Gehrig sheet-music autograph store event photo (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9469,
+        9470
+      ],
+      "note": "reviewed 2026-12-09: same Hoover first-pitch stadium photo (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9623,
+        9715
+      ],
+      "note": "reviewed 2026-12-09: same Columbia Lou Gehrig teal strip-style card (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9627,
+        9721
+      ],
+      "note": "reviewed 2026-12-09: same Chicago American Sports Gehrig consecutive-games page (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9630,
+        9743
+      ],
+      "note": "reviewed 2026-12-09: same Sportstar Flashback Quiz Gehrig clipping (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        859,
+        9561
+      ],
+      "note": "reviewed 2026-12-09: same Foxx/Ruth/Gehrig/Cochrane four-player posed photo (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9421,
+        9549
+      ],
+      "note": "reviewed 2026-12-09: same New York sliding play with Lightning Motor Fuel sign (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9428,
+        9429
+      ],
+      "note": "reviewed 2026-12-09: same AL All-Stars seven-player line with NBC sign (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9618,
+        9719
+      ],
+      "note": "reviewed 2026-12-09: same fishing-quote notebook collage graphic (To Pat inscription; non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9685,
+        9686
+      ],
+      "note": "reviewed 2026-12-09: distinct photos from same Navy Christmas listing gallery (card cover vs USS Whitley page); not the same image \u2014 keep both; allowlisted so sweep stops re-reporting"
+    }
+  ]
 }
