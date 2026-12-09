@@ -6,7 +6,7 @@ Owns: How a near-duplicate published photo is hidden in D1 and later purged from
 Does Not Own: The decision which copy to keep, the near-duplicate sweep that reports pairs, or archive-lifecycle removals
 Canonical Reference: /docs/how-to/ops/remove-photos.md
 Related Issues: #4708, #4707, #5509, #5651
-Last Reviewed: 2026-12-05
+Last Reviewed: 2026-12-08
 ---
 
 # Remove a near-duplicate photo (hide, then purge)
@@ -25,7 +25,7 @@ Product Authority (2026-12-05 on #4708): one approval per pair; hide first; purg
 
 ## Steps
 
-1. **Find the pair.** Use the near-duplicate sweep Issue (for example #5509) or a dry-run report. Read each photo's id and `phash:<16 hex>` tag. Name the copy that stays (`keep`) and the copy that goes (`remove`).
+1. **Find the pair.** Use the near-duplicate sweep Issue (for example #5509) or a dry-run report. Read each photo's id and `phash:<16 hex>` tag. Name the copy that stays (`keep`) and the copy that goes (`remove`). For the current #5509 batch, Cloud prepared dry-run inputs in `docs/how-to/ops/5509-local-hide-queue.md` (JSON twin `scripts/ops/duplicate-photo-hide-queue-5509.json`); Local still runs the workflow as `wdhunter465`.
 2. **Record the approval** on an open source Issue: which id stays, which id is removed, and the Product Authority Go.
 3. **Hide dry run.** Actions, **OPS — Duplicate photo remove (#4708)**, Run workflow: `mode=hide`, Issue number, `remove=<id>:<phash>`, `keep=<id>:<phash>`, leave `apply` false. The job summary must show a matched near-duplicate pair (Hamming ≤ 10) and must not delete B2.
 4. **Hide apply.** Dispatch again from `main` with `apply` true and `confirm` typed as `confirm`. D1 sets `publication_eligible = 0` and `is_matchup_eligible = -1`, and appends a `DUPLICATE_HIDDEN` marker with keep id, hide time, and Issue. B2 is not touched. The workflow posts the evidence comment on the Issue.
