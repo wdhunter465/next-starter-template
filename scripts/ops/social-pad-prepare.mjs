@@ -5,6 +5,10 @@
  * public), pads it (never crops), and uploads it to social-variants/instagram/<photo id>.jpg.
  * Additive only: it never overwrites an existing variant and never deletes anything.
  * Dry run (APPLY not true) reports what it would build and uploads nothing.
+ *
+ * Soft-fail (#5704): this script still exits non-zero when a variant fails to build, but the Zapier
+ * hand-off workflow marks the prepare step continue-on-error so a B2/image 502 cannot skip the day's
+ * Facebook/Instagram Issues. Missing variants are served as the membership-card failover (#5680).
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';

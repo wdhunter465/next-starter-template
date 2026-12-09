@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { INSTAGRAM, applyPhotoCrop, instagramFrameOk, instagramGeometry, renderInstagramVariant, variantKey } from '../scripts/ops/social-pad-variant.mjs';
 
@@ -165,5 +167,17 @@ describe('variant preparation before hand-off (#5196/#5291)', () => {
     expect(r.failed[0].error).toMatch(/original fetch 404/);
     expect(r.failed).toHaveLength(2);
     expect(r.built).toHaveLength(0);
+  });
+});
+
+describe('pad prepare never blocks Zapier hand-off (#5704)', () => {
+  it('marks sharp install and pad prepare continue-on-error so hand-off still runs', () => {
+    const workflow = readFileSync(resolve(process.cwd(), '.github/workflows/ops-social-post-dispatch.yml'), 'utf8');
+    const padStep = workflow.split('- name: Prepare padded Instagram variants')[1]?.split('- name:')[0] ?? '';
+    const sharpStep = workflow.split('- name: Install image library')[1]?.split('- name:')[0] ?? '';
+    expect(sharpStep).toMatch(/continue-on-error:\s*true/);
+    expect(padStep).toMatch(/continue-on-error:\s*true/);
+    expect(padStep).toMatch(/node scripts\/ops\/social-pad-prepare\.mjs/);
+    expect(workflow).toMatch(/Hand off due posts[\s\S]*social-post-dispatch\.mjs/);
   });
 });
