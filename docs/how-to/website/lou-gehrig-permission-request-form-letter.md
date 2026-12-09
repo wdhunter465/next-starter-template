@@ -5,8 +5,8 @@ Authority Level: Procedure
 Owns: Standard permission-request form letter and outreach procedure for rights holders of candidate Lou Gehrig content
 Does Not Own: Rights conclusions, legal advice, publication approval, or the rights-evidence data model
 Canonical Reference: /docs/reference/content-pipeline-rights-data-dictionary.md
-Related issues: #4368, #3551, #4405, #4749
-Last Reviewed: 2026-10-21
+Related issues: #4368, #3551, #4405, #4749, #5774, #5784
+Last Reviewed: 2026-12-09
 ---
 
 # Lou Gehrig Permission Request Form Letter
@@ -14,6 +14,12 @@ Last Reviewed: 2026-10-21
 ## Purpose
 
 Some candidate content (photos, articles, footage) is worth using but is not free to use. Instead of dropping it, send the rights holder a short, consistent request. This page holds the standard letter and the steps for using it.
+
+While a request is pending, keep column 1 = pending. Use follows the nine-row
+table on #5774 (pending/pending = do not use for new records; pending/granted
+may use when Product Authority or a named admin sets column 2). Editorial
+approval is still required for publication. Prefer LGFC-owned and already-cleared
+items when choosing among alternatives.
 
 ## When to use it
 
