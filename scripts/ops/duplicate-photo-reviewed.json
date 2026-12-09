@@ -454,6 +454,20 @@
         9429
       ],
       "note": "reviewed 2026-12-09: same AL All-Stars seven-player line with NBC sign (non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9618,
+        9719
+      ],
+      "note": "reviewed 2026-12-09: same fishing-quote notebook collage graphic (To Pat inscription; non-identical bytes; visual match)"
+    },
+    {
+      "ids": [
+        9685,
+        9686
+      ],
+      "note": "reviewed 2026-12-09: distinct photos from same Navy Christmas listing gallery (card cover vs USS Whitley page); not the same image \u2014 keep both; allowlisted so sweep stops re-reporting"
     }
   ]
 }
