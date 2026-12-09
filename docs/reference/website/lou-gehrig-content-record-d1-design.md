@@ -5,8 +5,8 @@ Authority Level: Supporting
 Owns: D1 design for content permission records, decision history, source standing and the permission communications archive
 Does Not Own: The policy itself (the rights review model), migrations, runtime code, or any D1 write
 Canonical Reference: /docs/reference/website/lou-gehrig-rights-privacy-publication-review.md
-Related Issues: #4550, #4523, #4526, #4528, #4527, #4368
-Last Reviewed: 2026-10-12
+Related Issues: #4550, #4523, #4526, #4528, #4527, #4368, #5774, #5785, #5786, #5226
+Last Reviewed: 2026-12-09
 ---
 
 # Lou Gehrig Content Record D1 Design
@@ -179,3 +179,117 @@ Still open: the privacy layer's criteria for `not_applicable` (living people, mi
 - Migration `0084_content_permission_layers_4523.sql` (#4523): the layers, outcome basis, fee flag, supersession columns, the active view, the final-status and fee triggers, the `sources` cost and standing columns, and the backfill. Not yet built: the unique index on active `source_url` (needs the duplicate query first), `rights_parties` and standing history, `search_cycles`.
 - #4526: the communications tables (`permission_exchanges`, `permission_messages`, `permission_exchange_items`) and the append-only triggers. `content_items.permission_exchange_id` and `rights_evidence.exchange_id` exist without foreign keys until those tables are created.
 - #4528: selection and monitoring read `active_content_items.final_status`.
+- Channel-scoped party grants: `permission_grants.permitted_website` / `permitted_social` and views in `0093` / `0103` (Eig party added). **Design for #5774 conditional approvals (#5785 / PR #5788):** `docs/reference/design/channel-scoped-conditional-permission-approvals-5785.md` (lands with #5788). Gap: Eig grant currently allows social; views omit `eig` party columns; `0087` still blanket-denies `has_conditions`.
+- Master permit/deny authority (#5786): design in the next section. No Production shared-module or schema write until Go.
+
+## Master permit/deny authority (#5786)
+
+Parent decision #5774 point 7: **one** authoritative source decides permit/deny (with channel + conditions). Everything else reads it and must not grant or override. Channel matrix design is #5785; this section is the master API and convert inventory.
+
+### Defaults (two-column model, #5774 — supersedes “no row = permit”)
+
+| Situation | Master `decision` |
+| --- | --- |
+| New record, no columns set yet | **deny** (pending/pending = do not use) |
+| Existing inventory default | pending/granted → **permit** until reviewed |
+| LGFC-owned | granted/granted → **permit** |
+| Nine-row “do not use” outcomes | **deny** |
+| Nine-row “use” outcomes | **permit** (still subject to channel / editorial gates) |
+| Channel excluded (`Website Only` on social, etc.) | **deny** for that channel |
+| Revocation / denial effective date reached | **deny** forward from that date |
+| Owner link `Multi` | lowest common denominator across owners |
+
+Do not turn `CONTENT_PERMISSION_GATE_ENABLED` on without #4569 Go. Editorial
+`approved-for-public-copy` remains a separate publication gate (#5784).
+
+### Mapping: two columns → `resolveContentUseDecision`
+
+| Col 1 | Col 2 | `decision` | Notes |
+| --- | --- | --- | --- |
+| granted | granted | permit | Unless channel / minor / date blocks |
+| granted | pending | deny | Under review |
+| granted | denied | deny | |
+| denied | granted | permit | Override requires named admin + dates on the row |
+| denied | pending | deny | |
+| denied | denied | deny | Trigger removal sweep (#5795) |
+| pending | granted | permit | Written still pending |
+| pending | pending | deny | **New-record default** |
+| pending | denied | deny | Trigger removal sweep |
+
+`approvedUse` + requested `channel` may still force `deny` (Eig social).
+`ownerLink = Multi` picks the strictest linked owner outcome.
+
+### Proposed shared module (after design AC + Go)
+
+Path (proposed): `functions/_lib/content-use-decision.ts` (name final at implementation).
+
+```text
+resolveContentUseDecision(input: {
+  contentItemId?: string;
+  photoId?: string;
+  channel: 'website' | 'social' | string;
+}): {
+  decision: 'permit' | 'deny' | 'pending';
+  writtenPermission: 'granted' | 'pending' | 'denied';
+  interimStatus: 'granted' | 'pending' | 'denied';
+  approvedUse: 'ALL' | 'Website Only' | 'Social Only';
+  ownerLink: string | 'Multi';
+  pending: boolean;
+  excludedChannels: string[];
+  creditWording: string | null;
+  effectiveFrom: string | null;
+  effectiveUntil: string | null;
+  identifiesMinor: boolean;
+  basis: 'permission_grant' | 'rights_evidence' | 'final_status' | 'default';
+}
+```
+
+Read order (proposed):
+
+1. Two-column fields + `approved_use` / owner link (best-case: extended
+   `permission_grants`; ideal: dedicated `use_decision` table — #5785).
+2. Channel flags (`permitted_*`) / channel exclusion.
+3. Restrictive `rights_evidence.has_conditions` (0087 deny-all kinds) until modeled.
+4. Else apply defaults table (new → pending/pending deny).
+
+Writers of grants, layers, and evidence stay on existing admin/repository modules
+(Product Authority and named admins only for decisions). Callers of selection,
+social enqueue, and inventory gates **only** call `resolveContentUseDecision`.
+
+### Usage log and removal path
+
+Required by Product Authority on #5774. Design detail: `docs/reference/design/published-record-removal-5795.md` (#5795 / PR #5796).
+
+| Concern | Who / where |
+| --- | --- |
+| Who writes the log | Website publish path and social send path (after successful delivery) |
+| Where post id comes from | Platform API / Buffer / Zapier response when available; else URL pasted by operator |
+| How removal runs | Master deny → discover placements → website suppress / photo block → social API or **manual Instagram** checklist → notify owner |
+| Until instrumentation lands | Operator checklist from queue history + incomplete placement history |
+
+Do not automate social delete jobs until master deny is authoritative and send paths store `external_id` where tools allow.
+
+### Convert-to-read inventory (must not decide alone after Go)
+
+| Area | Paths (representative) | Today | After Go |
+| --- | --- | --- | --- |
+| Final status / conditions | `functions/_lib/content-permission-status.ts`, `tests/content-permission-conditions-4593.test.ts` | Computes usable / deny on conditions | Keep as **layer math** used only inside the master (or feed it); no direct “usable” export for product surfaces |
+| Inventory gate | `functions/_lib/content-inventory-permission-gate.ts`, `tests/content-inventory-permission-gate-4569.test.ts` | Gate on final status | Call master with `channel: 'website'` |
+| Rights evidence admin / queue | `functions/_lib/rights-evidence-*.ts`, `functions/api/admin/content-pipeline/rights-evidence/*` | Writes evidence + usage_decision | Write path unchanged; display/read paths show master result |
+| Batch / import / usage basis | `functions/_lib/content-pipeline-batch-rights-approval.ts`, `content-pipeline-candidate-import.ts`, `content-pipeline-usage-basis.ts`, `content-pipeline-license-conclusion-mapping.ts` | Local conclusions | After write, any “may we use” check goes through master |
+| Admin UI | `src/app/admin/rights-review/page.tsx` | Shows layers | Show master decision + channel matrix |
+| Social / ops scripts | Social queue builders, `scripts/content-pipeline/*` that filter by permission | Ad-hoc / manual Eig exclude | Master with `channel: 'social'` before enqueue |
+| Grant tests | `tests/permission-grants-eig-5226.test.mjs`, `tests/rights-codes-permission-grants-5095.test.ts` | Assert grant rows | Also assert master output for website vs social |
+
+Broader `git grep` surfaces (30+ under `functions/`, `scripts/`, `tests/`) that mention `usage_decision`, `has_conditions`, or `permitted_social` must be classified at implementation: **writer**, **master-internal**, or **convert-to-read**.
+
+### Test plan (blocking new rogue grant/deny)
+
+1. Unit: `resolveContentUseDecision` covers pending/pending deny (new default), pending/granted permit, explicit deny, channel exclusion (Eig website-only after #5797), credit-only permit, Multi-owner LCD.
+2. Contract: inventory gate and one social enqueue helper import only the master for allow/deny (static or eslint boundary when available).
+3. Regression: existing layer/conditions tests still pass via master-internal wiring.
+4. **Rogue-detector test:** fail CI when new production code under `functions/` / `src/` calls `computeFinalStatus` / `isUsableOnWebsite` / raw `permitted_social` outside the allowlisted master module and its tests (allowlist file checked in with the implementation PR).
+
+### Implementation gate
+
+Design AC here does **not** authorize `functions/_lib/` writes. Implementation needs Production Go on #5786 (or a child Issue), schema via #5752 when required, and #4569 before enabling the inventory gate flag.
