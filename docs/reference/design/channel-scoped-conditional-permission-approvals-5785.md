@@ -40,23 +40,59 @@ For `(content_item_id | photo_id, channel)` return:
 
 ```text
 { decision: 'permit' | 'deny' | 'pending',
+  writtenPermission: 'granted' | 'pending' | 'denied',  // column 1
+  interimStatus: 'granted' | 'pending' | 'denied',       // column 2
+  approvedUse: 'ALL' | 'Website Only' | 'Social Only',
+  ownerLink: string | 'Multi',
   pending: boolean,
   excluded_channels: string[],
   credit_wording: string | null,
+  effective_from: string | null,
   effective_until: string | null,
+  identifiesMinor: boolean,
   basis: 'permission_grant' | 'rights_evidence' | 'default' }
 ```
 
-Defaults from #5774: no master record → **permit and flag pending**; explicit deny or channel exclusion always wins.
+`decision` is derived from the nine-row table on #5774 / the rights policy page
+(not from “no row = permit”). **New records default pending/pending → deny
+(do not use).** Existing inventory pending/granted; LGFC-owned granted/granted.
+Channel exclusion (`Website Only` on social) is always deny for that channel.
+Owner `Multi` = lowest common denominator across linked owners.
+
+### Two design options (for Product Authority)
+
+**Best-case within current cost (extend `permission_grants` + views):**
+
+- Add columns (or companion table keyed by grant id): `written_permission`,
+  `interim_status`, `approved_use`, `owner_link`, `effective_from` /
+  `effective_until`, `identifies_minor`, notes.
+- Keep `permitted_website` / `permitted_social` as the channel matrix derived
+  from `approved_use` (or keep both with a check constraint).
+- Usage log / removal: reuse / extend placement history; social send must start
+  storing platform post id/URL when tools allow — see #5795.
+- Risk: grants table grows; Multi-owner LCD needs application logic; Instagram
+  delete stays manual (#5795).
+
+**Ideal:**
+
+- Separate master `use_decision` (or equivalent) as in #5786, with grants and
+  evidence as inputs only; full `publication_placements` log; API deletes where
+  licensed; risk roadmap in #5795.
 
 ### Eig website-only (first case)
 
-1. **Data correction (separate Go):** revoke the current Eig grant (`permitted_social = 1`) and append a new approved grant: `party = eig`, `scope_type = source_owner`, `scope_value = Jonathan Eig`, `permitted_website = 1`, `permitted_social = 0`, terms/credit from #5226, note #5774.
-2. **View update:** extend `content_item_party_grants` / `content_item_permission_status` so the `eig` party participates like cmg/mlb/yankees (website vs social). Text-only scope remains in `terms_text` until a structured `content_type` scope is required.
-3. **Call sites that must read channel before select:**
-   - Social edition / queue builders (`data/social-post-queue.json` consumers, Zapier payload builders, any future 2027 schedule → queue path)
-   - Club Home / library / public content_inventory selection when `CONTENT_PERMISSION_GATE_ENABLED` is on (#4569)
-   - Admin rights-review display (show channel matrix, not a single permit)
+1. **Data correction Issue #5797 (separate Go via #5752):** revoke the current
+   Eig grant (`permitted_social = 1`) and append a new approved grant:
+   `permitted_website = 1`, `permitted_social = 0`, `approved_use = Website Only`,
+   terms/credit from #5226.
+2. **Until #5797 lands:** keep Eig sources out of social drafts/queues manually;
+   do not treat `0103` social=1 as posting authority.
+3. **View update:** extend `content_item_party_grants` / `content_item_permission_status`
+   so `eig` participates like cmg/mlb/yankees.
+4. **Call sites that must read channel before select:**
+   - Social edition / queue builders
+   - Club Home / library / inventory gate when enabled (#4569)
+   - Admin rights-review (channel matrix + two columns)
 
 ### Migration sketch (Development first; not in this PR)
 
@@ -83,7 +119,7 @@ Rollback: revoke the new Eig row; restore prior grant only by appending another 
 - [x] Written design covering Eig website-only
 - [x] Migration sketch vs 0087 conflict called out
 - [x] List of social/website call sites
-- [ ] Separate child Issue for code/migration when Product Authority records Go (open after design review)
+- [x] Separate child Issue for Eig grant correction: #5797 (Go + #5752 still required before Production write)
 
 ## Relationship to #5786
 
