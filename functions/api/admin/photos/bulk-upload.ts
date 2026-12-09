@@ -353,16 +353,29 @@ export const onRequestPost = async (context: any): Promise<Response> => {
     .run();
 
   // #5765 PR3: suggest only — never persist a crop from detection.
-  const statusBar = suggestStatusBarCrop({
-    fileName: checkName,
-    format: original ? original.format : validated.format,
-    dimensions:
-      original && original.width && original.height
-        ? { width: original.width, height: original.height }
-        : validated.dimensions,
-    bytes,
-    cameraData: original ? original.cameraData : undefined,
-  });
+  // Guarded: a detection throw must not turn a successful store into HTTP 500.
+  let statusBar: ReturnType<typeof suggestStatusBarCrop> = {
+    likely: false,
+    reason: 'not evaluated',
+    suggestedTopInset: 0,
+    suggestedCrop: null,
+  };
+  try {
+    const format = original ? original.format : validated.format;
+    statusBar = suggestStatusBarCrop({
+      fileName: checkName,
+      format,
+      dimensions:
+        original && original.width && original.height
+          ? { width: original.width, height: original.height }
+          : validated.dimensions,
+      // Pass bytes only when format matches what detection expects (PNG path).
+      bytes: format === 'png' ? bytes : undefined,
+      cameraData: original ? original.cameraData : undefined,
+    });
+  } catch (err) {
+    console.warn('status-bar suggestion skipped after store:', err);
+  }
 
   return jsonResponse({
     ok: true,
