@@ -5,8 +5,8 @@ Authority Level: Controlled
 Owns: Clearance states, public-domain review, privacy review, excerpt/summary treatment, and no-publish conditions
 Does Not Own: Legal conclusions, runtime enforcement, or public publication
 Canonical Reference: /docs/ops/pmo/lou-gehrig-content-collection-expansion-readiness.md
-Related issues: #1738, #1742, #1741, #4524, #4727, #5467, #5495, #5496, #5497
-Last Reviewed: 2026-11-23
+Related issues: #1738, #1742, #1741, #4524, #4727, #5467, #5495, #5496, #5497, #5774, #5784
+Last Reviewed: 2026-12-09
 ---
 
 # Lou Gehrig Rights, Privacy, and Publication Review Model
@@ -117,8 +117,45 @@ Every found item ends in one of two outcomes:
   grant). The item is noted in the library so a later search does not add it
   again, and it is never used on the website.
 
-Pending requests and unanswered requests are recorded and unused, the same as
-no permission.
+### Pending permission and use (Product Authority, 2026-12-09, #5774)
+
+This subsection **supersedes** the earlier reading that pending or unanswered
+permission meant a single silent “unused” state with no further structure.
+
+**Proposed two-column model (Product Authority on #5774; final protected wording
+awaits Product Authority confirmation before operators treat this as locked):**
+
+| Column 1 (written permission) | Column 2 (interim / use status) | Outcome |
+| --- | --- | --- |
+| granted | granted | use |
+| granted | pending | do not use (under review; may be revoked) |
+| granted | denied | do not use |
+| denied | granted | use (change underway; paperwork pending) |
+| denied | pending | do not use (negotiating) |
+| denied | denied | do not use; remove from published |
+| pending | granted | use (verbal / interim; written pending) |
+| pending | pending | **do not use** (negotiating) |
+| pending | denied | do not use; remove from published |
+
+Defaults (Product Authority on #5774, later comments):
+
+- **New records:** pending / pending → **do not use**.
+- **Existing inventory already in use:** pending / granted until reviewed.
+- **LGFC-owned:** granted / granted.
+- **Approved use channel:** `ALL` / `Website Only` / `Social Only` (Eig = Website Only).
+- **Owner link** on each record (`Multi` = lowest common denominator across owners).
+- **Start/end dates** with notes; **revocation** applies forward from a stated date.
+- **Minor flag** for records that identify a minor.
+- **Dated usage log** with platform post id or link; **removal of published records**
+  is required (#5795 / PR #5796).
+
+Planning may proceed without waiting for every written grant, but **publication
+and public use follow the nine-row table** (not “pending alone = publish”). Prefer
+LGFC-owned content first. Stakeholder channel conditions still bind (Eig:
+website only, no social — #5226). Editorial approval is **not** lifted by #5774
+(see No-publish conditions). Master authority design: #5785 / #5786.
+
+Denied, fee-required, and revoked outcomes remain “do not use.”
 
 ## Audit record (Product Authority, 2026-10-10)
 
@@ -128,8 +165,11 @@ permitted**, evaluate permissions, set the outcome, and record what the decision
 was based on.
 
 **Default.** Every newly found item is recorded as `not_permitted` with
-evaluation `pending`. Nothing is used on the website until an evaluation sets
-`permitted`.
+evaluation `pending`, which maps to the two-column default **pending / pending =
+do not use** until an admin sets column 2 (or both columns) per the table above.
+The inventory permission gate (`CONTENT_PERMISSION_GATE_ENABLED`) remains off
+until its own Go (#4569). Existing inventory and LGFC-owned defaults follow the
+Pending permission subsection.
 
 **Columns on the content record**
 
@@ -345,12 +385,21 @@ When uncertain, hold the item (`unknown` or `permission-needed`) and defer publi
 Block publication (public routes, `content_inventory`, Fan Club surfaces) when:
 
 - `review_status` is not `approved-for-public-copy`;
-- `rights_status` is `unknown`, `permission-needed`, `fee-required`, or `rejected`;
+- human editorial approval has not been recorded;
+- the two-column outcome is **do not use** (including **pending / pending** for
+  new records — see Pending permission and use);
+- an explicit deny, fee-required outcome, or revocation applies;
+- a stakeholder **channel condition** / approved-use value excludes this surface
+  (for example Eig *Luckiest Man* = Website Only — #5774 / #5226);
 - `privacy_flag` requires unresolved consent or redaction;
 - `factual_confidence` is `low` without approved uncertainty language;
 - `rejection_reason` is present;
-- source is disallowed per category inventory;
-- human editorial approval has not been recorded.
+- source is disallowed per category inventory.
+
+**#5774 clarification:** lifting the old “pending = unused forever” rule does
+**not** remove editorial approval or `approved-for-public-copy`. Prefer
+LGFC-owned and clearer rights ranks when choosing among alternatives (#5497).
+Program #1738 gates still apply.
 
 ## Publication approval path
 
