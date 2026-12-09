@@ -5,7 +5,7 @@ Authority Level: Supporting
 Owns: D1 design for content permission records, decision history, source standing and the permission communications archive
 Does Not Own: The policy itself (the rights review model), migrations, runtime code, or any D1 write
 Canonical Reference: /docs/reference/website/lou-gehrig-rights-privacy-publication-review.md
-Related Issues: #4550, #4523, #4526, #4528, #4527, #4368, #5774, #5785, #5786, #5226
+Related Issues: #4550, #4523, #4526, #4528, #4527, #4368, #5774, #5785, #5786, #5818, #5226
 Last Reviewed: 2026-12-09
 ---
 
@@ -181,6 +181,7 @@ Still open: the privacy layer's criteria for `not_applicable` (living people, mi
 - #4528: selection and monitoring read `active_content_items.final_status`.
 - Channel-scoped party grants: `permission_grants.permitted_website` / `permitted_social` and views in `0093` / `0103` (Eig party added). **Design for #5774 conditional approvals (#5785 / PR #5788):** `docs/reference/design/channel-scoped-conditional-permission-approvals-5785.md` (lands with #5788). Gap: Eig grant currently allows social; views omit `eig` party columns; `0087` still blanket-denies `has_conditions`.
 - Master permit/deny authority (#5786): design in the next section. No Production shared-module or schema write until Go.
+- Owner link + owner agreements (#5818): design in `docs/reference/design/content-record-owner-link-5818.md`. New `content_owners` / `content_owner_agreements`; record FK; agreement changes propose updates for person approval. No Production schema write until Go.
 
 ## Master permit/deny authority (#5786)
 
