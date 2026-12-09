@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { onRequestPost as adminPhotosCrop } from '../functions/api/admin/photos/crop';
 import { onRequestGet as adminPhotosList } from '../functions/api/admin/photos/list';
 
-vi.mock('../functions/_lib/auth', () => ({
-  requireAdmin: async () => null,
+vi.mock('../functions/_lib/session', () => ({
+  requireAdminMember: async () => ({ ok: true, email: 'admin@test.local', status: 200, body: null }),
 }));
 
 vi.mock('../functions/_lib/b2-presign', () => ({

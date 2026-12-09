@@ -311,7 +311,7 @@ export default function PhotoCropEditor(props: {
       ) : (
         <div style={{ fontSize: 12, opacity: 0.75 }}>Loading original preview…</div>
       )}
-      {dragFeedback ? <div style={{ fontSize: 12, color: '#8a1f11' }}>{dragFeedback}</div> : null}
+      {dragFeedback ? <div style={{ fontSize: 12, color: 'var(--lgfc-error)' }}>{dragFeedback}</div> : null}
       {suggestion?.likely ? (
         <div
           style={{

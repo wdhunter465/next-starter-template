@@ -8,7 +8,7 @@
 // }
 // Original B2 object is never modified.
 
-import { requireAdmin } from "../../../_lib/auth";
+import { requireAdminMember } from "../../../_lib/session";
 import { requireD1, requireTables, jsonResponse } from "../../../_lib/d1";
 import { normalizePhotoUrl } from "../../../_lib/photo-url";
 import { signB2Url } from "../../../_lib/b2-presign";
@@ -54,8 +54,11 @@ export async function resolveStoredOriginalSize(
 export const onRequestPost = async (context: any): Promise<Response> => {
   const { request, env } = context;
 
-  const deny = await requireAdmin(request, env);
-  if (deny) return deny;
+  const auth = await requireAdminMember({ env, request });
+  if (!auth.ok) {
+    return jsonResponse(auth.body, auth.status);
+  }
+  const updated_by = String(auth.email || "admin");
 
   const d1 = requireD1(env);
   if (!d1.ok) return jsonResponse(d1.body, d1.status);
@@ -93,7 +96,7 @@ export const onRequestPost = async (context: any): Promise<Response> => {
         )
         .bind(id)
         .run();
-      return jsonResponse({ ok: true, id, crop: null, decision: null, reviewed_at: null }, 200);
+      return jsonResponse({ ok: true, id, crop: null, decision: null, reviewed_at: null, updated_by }, 200);
     }
 
     const decision = parseCropDecision(rawDecision);
@@ -177,6 +180,7 @@ export const onRequestPost = async (context: any): Promise<Response> => {
         reviewed_at: record.reviewedAt,
         source_width: sourceWidth,
         source_height: sourceHeight,
+        updated_by,
       },
       200,
     );
