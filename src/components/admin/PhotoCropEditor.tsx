@@ -8,6 +8,7 @@ import {
   type PhotoCropBox,
   type PhotoCropDecision,
 } from '@/lib/photoCrop';
+import { suggestStatusBarCrop, type StatusBarSuggestion } from '@/lib/statusBarCrop';
 
 type CropResponse = {
   ok: true;
@@ -43,6 +44,7 @@ export default function PhotoCropEditor(props: {
   const [insets, setInsets] = useState<Insets>(emptyInsets());
   const [busy, setBusy] = useState(false);
   const [drag, setDrag] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
+  const [suggestion, setSuggestion] = useState<StatusBarSuggestion | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
 
@@ -50,6 +52,32 @@ export default function PhotoCropEditor(props: {
     if (!natural) return;
     setInsets(insetsFromCrop(natural.w, natural.h, props.initialCrop ?? null));
   }, [natural, props.initialCrop]);
+
+  const analyzeSuggestion = useCallback((img: HTMLImageElement) => {
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) {
+        setSuggestion(
+          suggestStatusBarCrop({ width: img.naturalWidth, height: img.naturalHeight }),
+        );
+        return;
+      }
+      ctx.drawImage(img, 0, 0);
+      const { data } = ctx.getImageData(0, 0, img.naturalWidth, img.naturalHeight);
+      setSuggestion(
+        suggestStatusBarCrop({
+          width: img.naturalWidth,
+          height: img.naturalHeight,
+          rgba: data,
+        }),
+      );
+    } catch {
+      setSuggestion(suggestStatusBarCrop({ width: img.naturalWidth, height: img.naturalHeight }));
+    }
+  }, []);
 
   const liveCrop =
     natural && cropBoxFromInsets(natural.w, natural.h, insets);
@@ -204,6 +232,7 @@ export default function PhotoCropEditor(props: {
           onLoad={(e) => {
             const el = e.currentTarget;
             setNatural({ w: el.naturalWidth, h: el.naturalHeight });
+            analyzeSuggestion(el);
           }}
           style={{ width: '100%', height: '100%', objectFit: 'contain', pointerEvents: 'none' }}
         />
@@ -224,6 +253,33 @@ export default function PhotoCropEditor(props: {
       ) : (
         <div style={{ fontSize: 12, opacity: 0.75 }}>Loading preview…</div>
       )}
+      {suggestion?.likely ? (
+        <div
+          style={{
+            fontSize: 12,
+            padding: '8px 10px',
+            borderRadius: 8,
+            background: 'rgba(11,87,208,0.08)',
+            border: '1px solid rgba(11,87,208,0.25)',
+            display: 'grid',
+            gap: 6,
+          }}
+        >
+          <strong>Looks like a screenshot with a status bar</strong>
+          <span>{suggestion.reason}. Suggested top trim: {suggestion.suggestedTopInset}px. Nothing is saved until you click Save crop.</span>
+          <button
+            type="button"
+            disabled={busy || !suggestion.suggestedCrop || !natural}
+            onClick={() => {
+              if (!natural || !suggestion.suggestedCrop) return;
+              setInsets(insetsFromCrop(natural.w, natural.h, suggestion.suggestedCrop));
+            }}
+            style={btnStyle(busy)}
+          >
+            Use suggested crop
+          </button>
+        </div>
+      ) : null}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
         {(['top', 'right', 'bottom', 'left'] as const).map((edge) => (
           <label key={edge} style={{ display: 'grid', gap: 2, fontSize: 12 }}>

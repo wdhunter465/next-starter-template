@@ -23,6 +23,7 @@ import { computePerceptualHash } from '../../../_lib/perceptual-hash';
 import { validatePhotoUpload } from '../../../_lib/photo-upload-validation';
 import { sha256Hex } from '../../../_lib/b2-ingest-validation';
 import { buildPhotoObjectKey } from '../../../_lib/content-pipeline-media-key';
+import { suggestStatusBarCrop } from '../../../_lib/status-bar-crop';
 
 const HEIC_MESSAGE =
   'HEIC/HEIF uploads are not accepted. Convert to JPEG or PNG and try again.';
@@ -351,6 +352,18 @@ export const onRequestPost = async (context: any): Promise<Response> => {
     .bind(url, tags, rightsNotes, id)
     .run();
 
+  // #5765 PR3: suggest only — never persist a crop from detection.
+  const statusBar = suggestStatusBarCrop({
+    fileName: checkName,
+    format: original ? original.format : validated.format,
+    dimensions:
+      original && original.width && original.height
+        ? { width: original.width, height: original.height }
+        : validated.dimensions,
+    bytes,
+    cameraData: original ? original.cameraData : undefined,
+  });
+
   return jsonResponse({
     ok: true,
     status: 'stored_unpublished',
@@ -363,6 +376,15 @@ export const onRequestPost = async (context: any): Promise<Response> => {
     processed_at: true,
     screenshot: screenshot.verdict,
     screenshot_reasons: screenshot.reasons,
+    status_bar_suggestion: statusBar.likely
+      ? {
+          likely: true,
+          reason: statusBar.reason,
+          suggested_top_inset: statusBar.suggestedTopInset,
+          suggested_crop: statusBar.suggestedCrop,
+          applied: false,
+        }
+      : { likely: false, applied: false },
     flat_copy_flagged: flatCopy.flagged,
     flat_copy_reasons: flatCopy.reasons,
     identical_phash_photo_id: identicalPhashPhotoId,
