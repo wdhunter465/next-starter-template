@@ -95,7 +95,7 @@ describe('Admin photos page (#5471)', () => {
     expect(preview).toHaveAttribute('src', '/api/photo-media/9');
   });
 
-  it('offers Needs crop review and opens crop tools (#5765 PR2)', async () => {
+  it('offers Needs crop review and opens crop tools on demand (#5765 PR2)', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       const path = String(input);
       if (path.includes('filter=uncropped')) {
@@ -107,6 +107,8 @@ describe('Admin photos page (#5471)', () => {
               id: 11,
               url: 'https://cdn.example.com/old.jpg',
               preview_url: '/api/photo-media/11',
+              original_preview_url: '/api/photo-media/11?original=1',
+              source_filename: 'IMG_5864.png',
               title: 'Pad shot',
               rights_status: 'unreviewed',
               crop_decision: null,
@@ -119,8 +121,13 @@ describe('Admin photos page (#5471)', () => {
 
     render(<AdminPhotosPage />);
     fireEvent.click(await screen.findByRole('button', { name: 'Needs crop review' }));
+    expect(await screen.findByText(/#11 Pad shot/)).toBeTruthy();
+    // Editor is not mounted until Edit crop (avoids 60 full-size canvases).
+    expect(screen.queryByRole('button', { name: 'Save crop' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit crop' }));
     expect(await screen.findByRole('button', { name: 'Save crop' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'No crop needed' })).toBeTruthy();
-    expect(screen.getByText(/#11 Pad shot/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Hide crop tools' }));
+    expect(screen.queryByRole('button', { name: 'Save crop' })).toBeNull();
   });
 });

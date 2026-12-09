@@ -26,9 +26,17 @@ export const onRequestGet = async (context: any): Promise<Response> => {
   const idText = String(params?.id ?? "").replace(/\.(jpe?g|png|webp|gif)$/i, "");
   if (!/^[1-9][0-9]{0,9}$/.test(idText)) return plain(400, "Invalid id");
 
+  const requestUrl = new URL(request.url);
+  // Admin crop editor needs the untouched original pixel grid (#5765 review).
+  const forceOriginal = requestUrl.searchParams.get("original") === "1";
+
   // Edge cache (Cloudflare Cache API), keyed on the request address. A hit never touches D1 or B2.
+  // original=1 uses a distinct key so cropped public responses stay separate.
   const edge: any = (globalThis as any).caches?.default;
-  const cacheKey = new Request(new URL(request.url).origin + `/api/photo-media/${idText}`, { method: "GET" });
+  const cachePath = forceOriginal
+    ? `/api/photo-media/${idText}?original=1`
+    : `/api/photo-media/${idText}`;
+  const cacheKey = new Request(new URL(request.url).origin + cachePath, { method: "GET" });
   if (edge) {
     try {
       const hit = await edge.match(cacheKey);
@@ -57,8 +65,13 @@ export const onRequestGet = async (context: any): Promise<Response> => {
     // When a crop is saved, prefer a ready large/medium rendition (already cropped at
     // generation time, #5765 PR1). Worker-side pixel crop of the original lands with
     // admin regen + later Cloudflare transform work; this keeps serving on the CF path.
+    // Note: ready renditions and this edge cache can stay stale for up to PHOTO_MEDIA_CACHE_SECONDS
+    // after a crop is saved or cleared — regenerate renditions or wait for cache expiry.
     let stored = normalizePhotoUrl({ rawUrl: row.url, request, publicB2BaseUrl: env.PUBLIC_B2_BASE_URL });
-    if (String((row as { crop_decision?: string }).crop_decision || "") === "cropped") {
+    if (
+      !forceOriginal &&
+      String((row as { crop_decision?: string }).crop_decision || "") === "cropped"
+    ) {
       try {
         const rendition = await env.DB.prepare(
           `SELECT url FROM content_inventory_media_renditions

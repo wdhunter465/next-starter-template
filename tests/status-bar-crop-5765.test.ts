@@ -50,6 +50,17 @@ describe('status-bar crop suggestion (#5765 PR3)', () => {
     expect(result.likely).toBe(false);
   });
 
+  it('does not flag an iOS-sized JPEG even without cameraData (PNG-only)', () => {
+    const result = suggestStatusBarCrop({
+      fileName: 'phone.jpg',
+      format: 'jpeg',
+      dimensions: { width: 1536, height: 2048 },
+      cameraData: false,
+    });
+    expect(result.likely).toBe(false);
+    expect(result.reason).toMatch(/not PNG/i);
+  });
+
   it('does not flag a PNG that is not an iOS screen size', () => {
     expect(isIosScreenSize({ width: 3000, height: 2000 })).toBe(false);
     const result = suggestStatusBarCrop({
