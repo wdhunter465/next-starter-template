@@ -5,7 +5,7 @@ Authority Level: Procedure
 Owns: Search strategy for finding Lou Gehrig content (stories and images) that is free to use with source credit
 Does Not Own: Rights conclusions, the source allowlist, collector code, or publication approval
 Canonical Reference: /docs/reference/content-pipeline-rights-data-dictionary.md
-Related issues: #4521, #3551, #4405, #4727, #5774, #5784
+Related issues: #4521, #3551, #4405, #4727, #5774, #5784, #5853
 Last Reviewed: 2026-12-09
 ---
 
@@ -88,6 +88,8 @@ Public-domain items from before 1931 can be reported from fields that already ex
 | National Archives (NARA) | "An Awful Lot to Live For: Lou Gehrig's Final Season in the News" text and the Universal News newsreel | Government-held; host a copy only after rights are verified | Lead found, rights to verify |
 | NPS, NIH, and other US agencies | ALS history and Gehrig stories | US government work | Not yet collected |
 | Open-access library repositories (university digital collections) | Columbia-era stories and photos | Per item | Not yet collected |
+| HathiTrust, Wikidata, Trove, DigitalNC, Digital Commonwealth, Calisphere, NYPL Digital Collections | Periodicals, structured facts, tour/newspaper coverage, regional collections | Per item / API license fields | `sources` allowlisted (#5853); adapters opt-in later |
+| SABR, Retrosheet | Biographies and box-score context | Often permission-needed (SABR); Retrosheet notice required | `sources` allowlisted (#5853); do not treat as free-use by default |
 
 ### Images
 
@@ -97,6 +99,8 @@ Public-domain items from before 1931 can be reported from fields that already ex
 | Library of Congress 1930 Keystone stereograph | "No known restrictions on publication" | Lead found |
 | The Met Open Access | Per object | Lead found, check flag |
 | Openverse | Per item | Needs API credentials |
+| Flickr The Commons (API only; no HTML crawl) | Per photo license field | `flickr.com` allowlisted (#5853); credential via `request_credential` |
+| Smithsonian / Europeana / NARA Catalog | Per item | Domains `si.edu`, `europeana.eu`, `catalog.archives.gov` allowlisted (#5853); adapters already exist |
 
 ### Checked and not free to use
 
