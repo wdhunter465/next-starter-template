@@ -186,16 +186,38 @@ Still open: the privacy layer's criteria for `not_applicable` (living people, mi
 
 Parent decision #5774 point 7: **one** authoritative source decides permit/deny (with channel + conditions). Everything else reads it and must not grant or override. Channel matrix design is #5785; this section is the master API and convert inventory.
 
-### Defaults
+### Defaults (two-column model, #5774 — supersedes “no row = permit”)
 
-| Situation | Master result |
+| Situation | Master `decision` |
 | --- | --- |
-| No master record for the item | `decision = permit`, `pending = true` |
-| Explicit deny (layer, grant, or evidence) | `decision = deny` (wins) |
-| Channel excluded (e.g. social off) | `decision = deny` for that channel only |
-| Permit with credit / expiry | `decision = permit` plus `credit_wording` / `effective_until` |
+| New record, no columns set yet | **deny** (pending/pending = do not use) |
+| Existing inventory default | pending/granted → **permit** until reviewed |
+| LGFC-owned | granted/granted → **permit** |
+| Nine-row “do not use” outcomes | **deny** |
+| Nine-row “use” outcomes | **permit** (still subject to channel / editorial gates) |
+| Channel excluded (`Website Only` on social, etc.) | **deny** for that channel |
+| Revocation / denial effective date reached | **deny** forward from that date |
+| Owner link `Multi` | lowest common denominator across owners |
 
-Do not turn `CONTENT_PERMISSION_GATE_ENABLED` on without #4569 Go.
+Do not turn `CONTENT_PERMISSION_GATE_ENABLED` on without #4569 Go. Editorial
+`approved-for-public-copy` remains a separate publication gate (#5784).
+
+### Mapping: two columns → `resolveContentUseDecision`
+
+| Col 1 | Col 2 | `decision` | Notes |
+| --- | --- | --- | --- |
+| granted | granted | permit | Unless channel / minor / date blocks |
+| granted | pending | deny | Under review |
+| granted | denied | deny | |
+| denied | granted | permit | Override requires named admin + dates on the row |
+| denied | pending | deny | |
+| denied | denied | deny | Trigger removal sweep (#5795) |
+| pending | granted | permit | Written still pending |
+| pending | pending | deny | **New-record default** |
+| pending | denied | deny | Trigger removal sweep |
+
+`approvedUse` + requested `channel` may still force `deny` (Eig social).
+`ownerLink = Multi` picks the strictest linked owner outcome.
 
 ### Proposed shared module (after design AC + Go)
 
@@ -208,22 +230,44 @@ resolveContentUseDecision(input: {
   channel: 'website' | 'social' | string;
 }): {
   decision: 'permit' | 'deny' | 'pending';
+  writtenPermission: 'granted' | 'pending' | 'denied';
+  interimStatus: 'granted' | 'pending' | 'denied';
+  approvedUse: 'ALL' | 'Website Only' | 'Social Only';
+  ownerLink: string | 'Multi';
   pending: boolean;
   excludedChannels: string[];
   creditWording: string | null;
+  effectiveFrom: string | null;
   effectiveUntil: string | null;
+  identifiesMinor: boolean;
   basis: 'permission_grant' | 'rights_evidence' | 'final_status' | 'default';
 }
 ```
 
 Read order (proposed):
 
-1. Active `permission_grants` / party-grant view for the channel (`permitted_*`).
-2. `active_content_items.final_status` / layers (deny if `not_permitted`).
-3. Restrictive `rights_evidence.has_conditions` (0087 deny-all kinds) until #5785 migration kind exists.
-4. Else default permit + pending flag.
+1. Two-column fields + `approved_use` / owner link (best-case: extended
+   `permission_grants`; ideal: dedicated `use_decision` table — #5785).
+2. Channel flags (`permitted_*`) / channel exclusion.
+3. Restrictive `rights_evidence.has_conditions` (0087 deny-all kinds) until modeled.
+4. Else apply defaults table (new → pending/pending deny).
 
-Writers of grants, layers, and evidence stay on existing admin/repository modules. Callers of selection, social enqueue, and inventory gates **only** call `resolveContentUseDecision`.
+Writers of grants, layers, and evidence stay on existing admin/repository modules
+(Product Authority and named admins only for decisions). Callers of selection,
+social enqueue, and inventory gates **only** call `resolveContentUseDecision`.
+
+### Usage log and removal path
+
+Required by Product Authority on #5774. Design detail: `docs/reference/design/published-record-removal-5795.md` (#5795 / PR #5796).
+
+| Concern | Who / where |
+| --- | --- |
+| Who writes the log | Website publish path and social send path (after successful delivery) |
+| Where post id comes from | Platform API / Buffer / Zapier response when available; else URL pasted by operator |
+| How removal runs | Master deny → discover placements → website suppress / photo block → social API or **manual Instagram** checklist → notify owner |
+| Until instrumentation lands | Operator checklist from queue history + incomplete placement history |
+
+Do not automate social delete jobs until master deny is authoritative and send paths store `external_id` where tools allow.
 
 ### Convert-to-read inventory (must not decide alone after Go)
 
@@ -241,7 +285,7 @@ Broader `git grep` surfaces (30+ under `functions/`, `scripts/`, `tests/`) that 
 
 ### Test plan (blocking new rogue grant/deny)
 
-1. Unit: `resolveContentUseDecision` covers default-permit-pending, explicit deny, channel exclusion (Eig website-only after grant correction), credit-only permit.
+1. Unit: `resolveContentUseDecision` covers pending/pending deny (new default), pending/granted permit, explicit deny, channel exclusion (Eig website-only after #5797), credit-only permit, Multi-owner LCD.
 2. Contract: inventory gate and one social enqueue helper import only the master for allow/deny (static or eslint boundary when available).
 3. Regression: existing layer/conditions tests still pass via master-internal wiring.
 4. **Rogue-detector test:** fail CI when new production code under `functions/` / `src/` calls `computeFinalStatus` / `isUsableOnWebsite` / raw `permitted_social` outside the allowlisted master module and its tests (allowlist file checked in with the implementation PR).
