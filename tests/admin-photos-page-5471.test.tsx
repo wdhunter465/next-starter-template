@@ -61,4 +61,37 @@ describe('Admin photos page (#5471)', () => {
     await screen.findByText(/cannot be restored here/);
     expect(screen.queryByRole('button', { name: /Restore photo|Block photo/ })).toBeNull();
   });
+
+  it('offers Not yet processed and shows original vs LGFC names (#5766)', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const path = String(input);
+      if (path.includes('filter=unprocessed')) {
+        return json({
+          ok: true,
+          total: 1,
+          items: [
+            {
+              id: 9,
+              url: 'https://cdn.example.com/old.jpg',
+              preview_url: '/api/photo-media/9',
+              title: 'Pad shot',
+              source_filename: 'IMG_5864.png',
+              display_filename: 'LGFC_9_IMG_5864.png',
+              rights_status: 'unreviewed',
+            },
+          ],
+        });
+      }
+      // Initial "all" load — keep empty so the unprocessed result is visible.
+      return json({ ok: true, total: 0, items: [] });
+    });
+
+    const { container } = render(<AdminPhotosPage />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Not yet processed' }));
+    expect(await screen.findByText('IMG_5864.png')).toBeTruthy();
+    expect(screen.getByText('LGFC_9_IMG_5864.png')).toBeTruthy();
+    // Empty alt keeps the preview out of the accessible tree — assert via DOM.
+    const preview = container.querySelector('img');
+    expect(preview).toHaveAttribute('src', '/api/photo-media/9');
+  });
 });

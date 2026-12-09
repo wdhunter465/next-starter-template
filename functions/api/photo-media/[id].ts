@@ -13,6 +13,7 @@
 import { normalizePhotoUrl } from "../../_lib/photo-url";
 import { signB2Url } from "../../_lib/b2-presign";
 import { rightsClearedClause } from "../../_lib/rights-hold";
+import { lgfcDisplayFilename } from "../../_lib/content-pipeline-media-key";
 
 export const PHOTO_MEDIA_CACHE_SECONDS = 3600;
 
@@ -40,11 +41,18 @@ export const onRequestGet = async (context: any): Promise<Response> => {
   try {
     const photoId = Number(idText);
     const row = await env.DB.prepare(
-      `SELECT url, crop_decision, crop_x, crop_y, crop_w, crop_h FROM photos WHERE id = ? AND ${rightsClearedClause()} LIMIT 1;`,
+      `SELECT url, crop_decision, crop_x, crop_y, crop_w, crop_h, source_filename
+         FROM photos WHERE id = ? AND ${rightsClearedClause()} LIMIT 1;`,
     )
       .bind(photoId)
       .first();
     if (!row?.url) return plain(404, "Not found");
+    const downloadName = lgfcDisplayFilename(
+      photoId,
+      typeof (row as { source_filename?: string }).source_filename === "string"
+        ? String((row as { source_filename?: string }).source_filename)
+        : `photo-${photoId}`,
+    );
 
     // When a crop is saved, prefer a ready large/medium rendition (already cropped at
     // generation time, #5765 PR1). Worker-side pixel crop of the original lands with
@@ -91,6 +99,8 @@ export const onRequestGet = async (context: any): Promise<Response> => {
         "Content-Type": type,
         "Cache-Control": `public, max-age=${PHOTO_MEDIA_CACHE_SECONDS}, s-maxage=${PHOTO_MEDIA_CACHE_SECONDS}`,
         "X-Content-Type-Options": "nosniff",
+        // #5766: downloads / Save As use the LGFC_ display name.
+        "Content-Disposition": `inline; filename="${downloadName.replace(/"/g, "")}"`,
       },
     });
     if (edge && typeof context.waitUntil === "function") {

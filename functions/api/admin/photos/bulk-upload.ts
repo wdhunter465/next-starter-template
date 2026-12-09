@@ -22,6 +22,7 @@ import { requireD1, requireTables, jsonResponse } from '../../../_lib/d1';
 import { computePerceptualHash } from '../../../_lib/perceptual-hash';
 import { validatePhotoUpload } from '../../../_lib/photo-upload-validation';
 import { sha256Hex } from '../../../_lib/b2-ingest-validation';
+import { buildPhotoObjectKey } from '../../../_lib/content-pipeline-media-key';
 
 const HEIC_MESSAGE =
   'HEIC/HEIF uploads are not accepted. Convert to JPEG or PNG and try again.';
@@ -274,23 +275,40 @@ export const onRequestPost = async (context: any): Promise<Response> => {
   }
 
   const ext = validated.format === 'jpeg' ? 'jpg' : validated.format;
-  const key = `bulk/${batchId}/${contentSha.slice(0, 16)}.${ext}`;
-  try {
-    await putB2Object(b2.cfg, { key, body: bytes, contentType: validated.mimeType });
-  } catch (err: unknown) {
-    console.error('bulk-upload B2 put failed', err);
-    return jsonResponse({
-      ok: false,
-      error: 'b2_put_failed',
-      detail: err instanceof Error ? err.message : String(err),
-    }, 502);
-  }
-
-  const url = bulkB2ObjectUrl(b2.cfg, key);
   const sourceValue =
     rightsDecision.rightsClass === 'lgfc_collection'
       ? rightsDecision.creditLine ?? BULK_PHOTO_LGFC_CREDIT
       : rightsDecision.source;
+
+  // #5766: assign photos.id first so the B2 key can be LGFC_<id>_<sanitized>.ext (no double prefix).
+  const pendingUrl = `pending://lgfc-bulk/${contentSha}`;
+  const insert = await d1.db
+    .prepare(
+      `INSERT INTO photos (
+        photo_id, url, source, description, tags, rights_notes,
+        rights_hold, rights_hold_reason, publication_eligible, rights_status,
+        is_memorabilia, is_matchup_eligible, source_filename, processed_at
+      ) VALUES (?, ?, ?, ?, ?, ?, 1, ?, 0, 'unreviewed', 0, 0, ?, datetime('now'))`,
+    )
+    .bind(
+      contentSha,
+      pendingUrl,
+      sourceValue,
+      checkName,
+      // tags/rights_notes filled after key is known
+      '',
+      '',
+      'bulk_upload_unpublished',
+      checkName.slice(0, 255),
+    )
+    .run();
+
+  const id = Number((insert as { meta?: { last_row_id?: number } })?.meta?.last_row_id ?? 0);
+  if (!id) {
+    return jsonResponse({ ok: false, error: 'photo_insert_failed' }, 500);
+  }
+
+  const key = buildPhotoObjectKey(id, checkName, ext);
   const tags = buildTags({
     batchId,
     perceptualHash,
@@ -315,34 +333,34 @@ export const onRequestPost = async (context: any): Promise<Response> => {
     screenshotAllowed,
   });
 
-  const insert = await d1.db
-    .prepare(
-      `INSERT INTO photos (
-        photo_id, url, source, description, tags, rights_notes,
-        rights_hold, rights_hold_reason, publication_eligible, rights_status,
-        is_memorabilia, is_matchup_eligible
-      ) VALUES (?, ?, ?, ?, ?, ?, 1, ?, 0, 'unreviewed', 0, 0)`,
-    )
-    .bind(
-      contentSha,
-      url,
-      sourceValue,
-      checkName,
-      tags,
-      rightsNotes,
-      'bulk_upload_unpublished',
-    )
-    .run();
+  try {
+    await putB2Object(b2.cfg, { key, body: bytes, contentType: validated.mimeType });
+  } catch (err: unknown) {
+    console.error('bulk-upload B2 put failed', err);
+    await d1.db.prepare('DELETE FROM photos WHERE id = ?').bind(id).run().catch(() => null);
+    return jsonResponse({
+      ok: false,
+      error: 'b2_put_failed',
+      detail: err instanceof Error ? err.message : String(err),
+    }, 502);
+  }
 
-  const id = Number((insert as { meta?: { last_row_id?: number } })?.meta?.last_row_id ?? 0);
+  const url = bulkB2ObjectUrl(b2.cfg, key);
+  await d1.db
+    .prepare(`UPDATE photos SET url = ?, tags = ?, rights_notes = ? WHERE id = ?`)
+    .bind(url, tags, rightsNotes, id)
+    .run();
 
   return jsonResponse({
     ok: true,
     status: 'stored_unpublished',
-    id: id || null,
+    id,
     batch_id: batchId,
     b2_key: key,
     photo_id: contentSha,
+    source_filename: checkName,
+    display_filename: key.split('/').pop() || key,
+    processed_at: true,
     screenshot: screenshot.verdict,
     screenshot_reasons: screenshot.reasons,
     flat_copy_flagged: flatCopy.flagged,
