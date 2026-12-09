@@ -15,7 +15,11 @@ Last Reviewed: 2026-12-09
 
 Some candidate content (photos, articles, footage) is worth using but is not free to use. Instead of dropping it, send the rights holder a short, consistent request. This page holds the standard letter and the steps for using it.
 
-While a request is pending, keep the pending flag. Planning and publication may proceed under Product Authority's 2026-12-09 decision (#5774) unless the holder denies, requires a fee, revokes, or sets a channel condition. Prefer LGFC-owned and already-cleared items when choosing among alternatives.
+While a request is pending, keep column 1 = pending. Use follows the nine-row
+table on #5774 (pending/pending = do not use for new records; pending/granted
+may use when Product Authority or a named admin sets column 2). Editorial
+approval is still required for publication. Prefer LGFC-owned and already-cleared
+items when choosing among alternatives.
 
 ## When to use it
 

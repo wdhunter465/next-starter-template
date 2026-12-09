@@ -17,7 +17,10 @@ The LGFC content library needs text-based stories to pair with pictures. This pa
 
 "Free to use" here means the source states the license itself. Collection records what the source asserts. A human still sets the rights conclusion (#3551).
 
-Pending permission stays flagged but does not block planning or publication by itself (Product Authority, 2026-12-09, #5774). Prefer free-use and LGFC-owned sources first. Channel conditions (for example Eig website-only) still bind. Canonical policy: `docs/reference/website/lou-gehrig-rights-privacy-publication-review.md`.
+Permission status uses the two-column model on #5774 (new records default
+pending/pending = do not use; see canonical policy). Prefer free-use and
+LGFC-owned sources first. Channel conditions (for example Eig website-only) and
+editorial approval still bind. Canonical policy: `docs/reference/website/lou-gehrig-rights-privacy-publication-review.md`.
 
 ## The simple rule
 

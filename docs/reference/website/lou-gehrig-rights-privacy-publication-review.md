@@ -120,25 +120,42 @@ Every found item ends in one of two outcomes:
 ### Pending permission and use (Product Authority, 2026-12-09, #5774)
 
 This subsection **supersedes** the earlier reading that pending or unanswered
-permission meant “recorded and unused, the same as no permission.”
+permission meant a single silent “unused” state with no further structure.
 
-1. Resources whose permission is pending **stay flagged pending**. The flag remains
-   the record of status.
-2. Pending does **not** block planning. All B2 and D1 content may be used now to
-   plan social and website content.
-3. **Publishing is approved as well** (Product Authority, 2026-12-09, later message
-   on #5774). No content is blocked from use now solely because permission is
-   pending. Prefer LGFC-owned content first.
-4. Stakeholder **conditions still bind** publication by channel. First case:
-   Jonathan Eig asked that *Luckiest Man* content be used on the **website only**,
-   with **no social media posting** (#5226 / #5774).
-5. An explicit **deny**, fee-required outcome, or revocation still blocks use.
-6. One master permit/deny authority (with channel and conditions) is follow-up work
-   (#5785, #5786). Until that lands, operators follow this page, the Eig channel
-   exclusion, and existing evidence rows; they must not invent a second grant path.
+**Proposed two-column model (Product Authority on #5774; final protected wording
+awaits Product Authority confirmation before operators treat this as locked):**
 
-Denied, fee-required, and revoked items remain “do not use.” Pending is a status
-flag, not a silent deny.
+| Column 1 (written permission) | Column 2 (interim / use status) | Outcome |
+| --- | --- | --- |
+| granted | granted | use |
+| granted | pending | do not use (under review; may be revoked) |
+| granted | denied | do not use |
+| denied | granted | use (change underway; paperwork pending) |
+| denied | pending | do not use (negotiating) |
+| denied | denied | do not use; remove from published |
+| pending | granted | use (verbal / interim; written pending) |
+| pending | pending | **do not use** (negotiating) |
+| pending | denied | do not use; remove from published |
+
+Defaults (Product Authority on #5774, later comments):
+
+- **New records:** pending / pending → **do not use**.
+- **Existing inventory already in use:** pending / granted until reviewed.
+- **LGFC-owned:** granted / granted.
+- **Approved use channel:** `ALL` / `Website Only` / `Social Only` (Eig = Website Only).
+- **Owner link** on each record (`Multi` = lowest common denominator across owners).
+- **Start/end dates** with notes; **revocation** applies forward from a stated date.
+- **Minor flag** for records that identify a minor.
+- **Dated usage log** with platform post id or link; **removal of published records**
+  is required (#5795 / PR #5796).
+
+Planning may proceed without waiting for every written grant, but **publication
+and public use follow the nine-row table** (not “pending alone = publish”). Prefer
+LGFC-owned content first. Stakeholder channel conditions still bind (Eig:
+website only, no social — #5226). Editorial approval is **not** lifted by #5774
+(see No-publish conditions). Master authority design: #5785 / #5786.
+
+Denied, fee-required, and revoked outcomes remain “do not use.”
 
 ## Audit record (Product Authority, 2026-10-10)
 
@@ -148,11 +165,11 @@ permitted**, evaluate permissions, set the outcome, and record what the decision
 was based on.
 
 **Default.** Every newly found item is recorded as `not_permitted` with
-evaluation `pending`. The pending flag stays for audit. Product Authority's
-2026-12-09 decision (#5774) allows planning and publication while pending unless
-an explicit deny, fee-required outcome, revocation, or channel condition blocks
-the use (see Pending permission and use above). The inventory permission gate
-(`CONTENT_PERMISSION_GATE_ENABLED`) remains off until its own Go (#4569).
+evaluation `pending`, which maps to the two-column default **pending / pending =
+do not use** until an admin sets column 2 (or both columns) per the table above.
+The inventory permission gate (`CONTENT_PERMISSION_GATE_ENABLED`) remains off
+until its own Go (#4569). Existing inventory and LGFC-owned defaults follow the
+Pending permission subsection.
 
 **Columns on the content record**
 
@@ -367,19 +384,22 @@ When uncertain, hold the item (`unknown` or `permission-needed`) and defer publi
 
 Block publication (public routes, `content_inventory`, Fan Club surfaces) when:
 
+- `review_status` is not `approved-for-public-copy`;
+- human editorial approval has not been recorded;
+- the two-column outcome is **do not use** (including **pending / pending** for
+  new records — see Pending permission and use);
 - an explicit deny, fee-required outcome, or revocation applies;
-- a stakeholder **channel condition** excludes this surface (for example Eig
-  *Luckiest Man* content must not appear in social posts — #5774 / #5226);
+- a stakeholder **channel condition** / approved-use value excludes this surface
+  (for example Eig *Luckiest Man* = Website Only — #5774 / #5226);
 - `privacy_flag` requires unresolved consent or redaction;
 - `factual_confidence` is `low` without approved uncertainty language;
 - `rejection_reason` is present;
 - source is disallowed per category inventory.
 
-**Superseded by #5774 for pending alone:** `unknown` / `permission-needed` /
-pending evaluation no longer block planning or publication by themselves. Prefer
+**#5774 clarification:** lifting the old “pending = unused forever” rule does
+**not** remove editorial approval or `approved-for-public-copy`. Prefer
 LGFC-owned and clearer rights ranks when choosing among alternatives (#5497).
-Human editorial approval and Program #1738 gates still apply where those
-programs require them.
+Program #1738 gates still apply.
 
 ## Publication approval path
 
