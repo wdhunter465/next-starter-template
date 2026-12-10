@@ -4,6 +4,7 @@ import {
   HathiTrustHttpError,
   buildHathiTrustBriefUrl,
   fetchHathiTrustCandidatesForQuery,
+  fetchHathiTrustQueryResult,
   mapHathiTrustRecordToCandidateFields,
   resolveOclcIdsViaWikidata,
 } from "../functions/_lib/content-pipeline-hathitrust-adapter";
@@ -128,6 +129,13 @@ describe("resolveOclcIdsViaWikidata + fetchHathiTrustCandidatesForQuery (#5853)"
     };
     const fields = await fetchHathiTrustCandidatesForQuery("Lou Gehrig", 5, fetchImpl, async () => {});
     expect(fields).toEqual([]);
+
+    const meta = await fetchHathiTrustQueryResult("Lou Gehrig", 5, fetchImpl, async () => {});
+    expect(meta).toEqual({
+      candidates: [],
+      oclcIdsResolved: 0,
+      emptyReason: "no_wikidata_p243_oclc",
+    });
   });
 
   it("surfaces Brief API HTTP errors", async () => {
