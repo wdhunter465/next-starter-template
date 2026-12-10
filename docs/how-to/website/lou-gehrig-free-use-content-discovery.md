@@ -90,7 +90,8 @@ Public-domain items from before 1931 can be reported from fields that already ex
 | Open-access library repositories (university digital collections) | Columbia-era stories and photos | Per item | Not yet collected |
 | HathiTrust, Wikidata | Periodicals / structured facts | Per item / API license fields | `sources` allowlisted (#5853). Opt-in adapters: `--sources wikidata` (MediaWiki API) and `--sources hathitrust` (Brief API via Wikidata OCLC P243). Not in the hourly default until a run shows useful results. |
 | Met Museum Collection API | Baseball cards and prints (Burdick and related) | Per object; API `isPublicDomain` flag is evidence only | `metmuseum.org` allowlisted (#5853/#5955). Opt-in adapter: `--sources metmuseum` (v1.1 search). Swap for DigitalNC (TLS unreachable from Cloud). Not in the hourly default. |
-| Trove, DigitalNC, Digital Commonwealth, Calisphere, NYPL Digital Collections | Tour/newspaper coverage, regional collections | Per item / API license fields | `sources` allowlisted (#5853); DigitalNC deferred (TLS); adapters later for keyed hosts |
+| Digital Commonwealth | Massachusetts library/museum collections (BPL Leslie Jones photos, etc.) | Per item (`rights_ss` / `license_ss` verbatim) | `sources` allowlisted (#5853). Opt-in adapter: `--sources digitalcommonwealth` (Blacklight `/search.json`). Not in the hourly default. |
+| Trove, DigitalNC, Calisphere, NYPL Digital Collections | Tour/newspaper coverage, regional collections | Per item / API license fields | `sources` allowlisted (#5853); DigitalNC deferred (TLS); adapters later for keyed hosts |
 | SABR, Retrosheet | Biographies and box-score context | Often permission-needed (SABR); Retrosheet notice required | `sources` allowlisted (#5853); do not treat as free-use by default |
 
 ### Images
