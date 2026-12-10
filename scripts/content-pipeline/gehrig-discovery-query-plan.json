@@ -24,6 +24,9 @@
     {"id": "ia-barnstorming", "query": "Lou Gehrig barnstorming", "source": "internetarchive", "page": 1, "pre1931": true},
     {"id": "commonscat-gehrig", "query": "Lou Gehrig", "source": "commonscat", "page": 1, "pre1931": true},
     {"id": "commonscat-1927", "query": "Lou Gehrig 1927", "source": "commonscat", "page": 1, "pre1931": true},
+    {"id": "wikidata-gehrig", "query": "Lou Gehrig", "source": "wikidata", "page": 1, "pre1931": true},
+    {"id": "wikidata-columbia", "query": "Lou Gehrig Columbia University", "source": "wikidata", "page": 1, "pre1931": true},
+    {"id": "wikidata-1927", "query": "Lou Gehrig 1927", "source": "wikidata", "page": 1, "pre1931": true},
     {"id": "commons-hall-of-fame", "query": "Lou Gehrig Hall of Fame", "source": "wikimedia", "page": 1, "pre1931": false},
     {"id": "loc-gehrig-day", "query": "Lou Gehrig Day", "source": "loc", "page": 1, "pre1931": false}
   ]
