@@ -5,15 +5,15 @@ Authority Level: Procedure
 Owns: Submission queue review procedure, manual decision boundaries, and rejected-submission purge preparation
 Does Not Own: Runtime moderation UI, D1 migrations, legal policy, or autonomous factual decisions
 Canonical Reference: /docs/reference/website/content-inventory-model.md
-Related issues: #1256, #824, #819, #1137, #1689, #3552, #3553, #3597, #3598
-Last Reviewed: 2026-08-18
+Related issues: #1256, #824, #819, #1137, #1689, #3552, #3553, #3597, #3598, #5774, #5786, #5863
+Last Reviewed: 2026-12-09
 ---
 
 # Review a Content Submission
 
 ## Purpose
 
-Use this procedure to review a `submission_queue` or member intake item before it becomes approved content inventory or published media.
+Use this procedure to review a `submission_queue` or member intake item before it becomes approved content inventory or published media. Editorial and rights review still apply. Policy for publication and public use is the #5774 two-column / channel table (planning may proceed while written permission is pending). As-built clearance columns that still gate public surfaces are scheduled under #5786.
 
 The queue protects the approved archive from incomplete, duplicate, unsupported, unverified, or unreviewed submissions while preserving potentially useful historical material for human editorial decisions.
 

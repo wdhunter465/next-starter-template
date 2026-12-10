@@ -5,8 +5,8 @@ Authority Level: Controlled
 Owns: Canonical LGFC content candidate registry field, state, and promotion model for Program #2273
 Does Not Own: D1 migrations, runtime APIs, admin UI, crawler automation, or public publication
 Canonical Reference: /docs/reference/content/lgfc-content-candidate-model.md
-Related issues: #2273, #2275, #2270, #2274
-Last Reviewed: 2026-10-26
+Related issues: #2273, #2275, #2270, #2274, #5774, #5786, #5863
+Last Reviewed: 2026-12-09
 ---
 
 # LGFC Content Candidate Model
@@ -161,6 +161,13 @@ Candidate review uses **separate** state columns. Do not collapse into
 
 Use `public_domain_candidate` until human confirmation (maps from #1738
 `public-domain-candidate`).
+
+These values are the legacy single-field vocabulary on the candidate record.
+**Publication and public use** follow the #5774 two-column / channel table on
+`lou-gehrig-rights-privacy-publication-review.md`. `unknown` /
+`permission_needed` mean written permission is still open — they do **not**
+mean planning is blocked or that the item is unused forever. Runtime that still
+gates on older clearance columns is scheduled under #5786.
 
 ### Privacy category flags (`privacy_flag`)
 

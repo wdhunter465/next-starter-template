@@ -5,8 +5,8 @@ Authority Level: Controlled
 Owns: Member submission intake field and state model for the LGFC content pipeline
 Does Not Own: Upload runtime, B2 configuration, D1 migrations, or admin UI implementation
 Canonical Reference: /docs/reference/content/lgfc-content-candidate-model.md
-Related issues: #2273, #2277, #2275, #3552, #3553, #3597, #3598, #3699
-Last Reviewed: 2026-10-26
+Related issues: #2273, #2277, #2275, #3552, #3553, #3597, #3598, #3699, #5774, #5786, #5863
+Last Reviewed: 2026-12-09
 ---
 
 # Member Submission Content Model
@@ -25,6 +25,12 @@ This reference specifies:
 - B2 object storage key prefixing (`LGFC_MEMBER_`);
 - Status flags and rights hold rules (`rights_hold = 0` for `member_owns_full_grant`; `rights_hold = 1` and `consent_status = pending` for `external_source_needs_evaluation`);
 - Rights evidence reconciliation model (`scripts/ops/reconcile-photos-rights-from-media-assets.mjs` #3598) for cleared media assets.
+
+Policy owner for publication and public use is the #5774 two-column / channel
+table on `lou-gehrig-rights-privacy-publication-review.md`. Planning may
+proceed while written permission is pending. As-built `rights_hold` and legacy
+clearance columns still gate some public surfaces today; migrating those reads
+to the master is #5786.
 
 ## Current known truth
 

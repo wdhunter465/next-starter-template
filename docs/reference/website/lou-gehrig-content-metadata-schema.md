@@ -5,8 +5,8 @@ Authority Level: Controlled
 Owns: Metadata fields required for Lou Gehrig content candidates
 Does Not Own: Publication automation, scraping, OCR, AI enrichment, or public routing
 Canonical Reference: /docs/ops/pmo/lou-gehrig-content-collection-expansion-readiness.md
-Related issues: #1738, #1741, #1739, #1740
-Last Reviewed: 2026-10-10
+Related issues: #1738, #1741, #1739, #1740, #5774, #5786, #5863
+Last Reviewed: 2026-12-09
 ---
 
 # Lou Gehrig Content Metadata Schema
@@ -30,7 +30,7 @@ rights, editorial review, and future publication-safety automation.
 | `acquisition_method` | yes | manual lead, public archive, owned media, user submission, operator research, other. |
 | `date_accessed` | yes | Date the source was reviewed. |
 | `original_publication_date` | if known | Original publication date or date range. |
-| `rights_status` | yes | unknown, public-domain-candidate, permission-needed, permission-granted, owned, fee-required, rejected. (`link-only` retired 2026-10-10: not admitted to the libraries; see rights review model.) |
+| `rights_status` | yes | unknown, public-domain-candidate, permission-needed, permission-granted, owned, fee-required, rejected. (`link-only` retired 2026-10-10: not admitted to the libraries; see rights review model.) Vocabulary here is legacy single-field shorthand; **publication and public use** follow the #5774 two-column / channel table on `lou-gehrig-rights-privacy-publication-review.md`. `permission-needed` means written permission is still open — it does **not** mean “unused forever” or “planning blocked.” Runtime migration to the master is #5786. |
 | `credit_line` | yes | Required attribution or internal note explaining why no public credit line applies. |
 | `provenance_confidence` | yes | high, medium, low. |
 | `factual_confidence` | yes | high, medium, low. |

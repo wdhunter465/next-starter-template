@@ -5,8 +5,8 @@ Authority Level: Controlled
 Owns: As-built reconciliation of the content/rights runtime that predates #2073, and what #2073's later work packages (2-6) can reuse vs. must build new
 Does Not Own: Product/legal decisions for #2073's own acquisition/custody/donation model (owned by #4059); column-by-column schema (owned by /docs/reference/content-pipeline-rights-data-dictionary.md and the member-submission/content-pipeline-storage-model docs below); the #3551 pipeline's own operational detail (owned by /docs/ops/as-built/gehrig-content-collection-rights-pipeline-as-built-3826.md)
 Canonical Reference: /docs/ops/as-built/gehrig-content-collection-rights-pipeline-as-built-3826.md
-Related Issues: #2073, #3551, #3552, #3553, #3597, #3598, #3827, #4058, #4059, #4060, #4061, #4062, #4063, #4776
-Last Reviewed: 2026-10-26
+Related Issues: #2073, #3551, #3552, #3553, #3597, #3598, #3827, #4058, #4059, #4060, #4061, #4062, #4063, #4776, #5774, #5786, #5863
+Last Reviewed: 2026-12-09
 ---
 
 # Content/rights runtime as-built (#2073 Work Package item 1)
@@ -15,7 +15,7 @@ Last Reviewed: 2026-10-26
 
 #2073 ("Advanced Gehrig content collection and media/archive acquisition") is a program-level issue that inherits the content-collection/rights foundation #3551 already built, rather than starting from nothing. Before #2073's later work packages design new schema or behavior, this reconciles what exists today across all three of the repository's content-tracking systems, how they relate (or explicitly don't), and which parts are safe to reuse vs. genuinely new ground for #2073's physical-archive/donation/loan scope.
 
-This is documentation only. It makes no product or policy decision — those are #4059's job.
+This is documentation only. It makes no product or policy decision — those are #4059's job. For website/social **publication and public use**, the policy owner is the #5774 two-column / channel table on `lou-gehrig-rights-privacy-publication-review.md`. As-built runtime that still reads older clearance columns is scheduled to migrate under #5786.
 
 ## The three systems, and how they actually relate
 

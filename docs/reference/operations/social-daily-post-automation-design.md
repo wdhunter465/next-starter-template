@@ -5,8 +5,8 @@ Authority Level: Controlled
 Owns: The design for publishing the daily social posts from a scheduled GitHub Actions job without a Claude session: requirements, options, the recommended architecture, the queue and ledger data model, failure handling, rollout phases and the decisions Product Authority must make
 Does Not Own: The daily post recipe (recorded on #4416); the posts themselves (see /docs/reference/operations/social-daily-post-queue-2026-11.md); the Zapier payload contract for fundraiser posts (see /docs/reference/operations/social-crosspost-zapier-payload-contract.md); platform accounts, plans, costs and credentials; the 2026-12-01 and 2027-01-01 footer wording (see #2093)
 Canonical Reference: /docs/reference/operations/social-crosspost-zapier-payload-contract.md
-Related Issues: #5143, #5144, #5158, #5173, #4785, #4416, #4938, #4253, #4917, #5075, #2093, #5131, #5600, #5606, #5680
-Last Reviewed: 2026-12-01
+Related Issues: #5143, #5144, #5158, #5173, #4785, #4416, #4938, #4253, #4917, #5075, #2093, #5131, #5600, #5606, #5680, #5774, #5786, #5863
+Last Reviewed: 2026-12-09
 ---
 
 # Daily social posts from a schedule, not from a session
@@ -31,7 +31,7 @@ Records a design so the daily post goes out on time whether or not anyone has a 
 2. **Idempotent.** A post is never sent twice to one platform, even if the job runs again or is delayed.
 3. **Independent platforms.** A failure on one platform does not stop the others.
 4. **$0.** Zapier Free (100 tasks a month, two-step Zaps) and Buffer Free (3 channels, 10 queued posts); no trial or paid plan (Product Authority, 2026-10-28 and 2026-11-04). Extra free tools are allowed.
-5. **Rights.** Only photos from the public rights-cleared list; nothing else is ever sent.
+5. **Rights.** Only photos cleared for **social** public use under the #5774 two-column / channel model (see `lou-gehrig-rights-privacy-publication-review.md`); nothing else is ever sent. Website-only grants (for example Eig) must not enter the social send path. Runtime still reading older clearance columns is scheduled under #5786.
 6. **Reviewed content.** The text, photo and alt text are reviewed before they can go out.
 7. **Visible failure.** A failed or missing post opens one Operations Issue, using the existing escalation (`scripts/ci/ops_runtime_escalation.mjs`).
 8. **No catch-up.** A post that is late beyond a set window is skipped, not sent a day late.
