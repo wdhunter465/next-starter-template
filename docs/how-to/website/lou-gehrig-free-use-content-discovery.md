@@ -5,7 +5,7 @@ Authority Level: Procedure
 Owns: Search strategy for finding Lou Gehrig content (stories and images) that is free to use with source credit
 Does Not Own: Rights conclusions, the source allowlist, collector code, or publication approval
 Canonical Reference: /docs/reference/content-pipeline-rights-data-dictionary.md
-Related issues: #4521, #3551, #4405, #4727, #5774, #5784, #5853
+Related issues: #4521, #3551, #4405, #4727, #5774, #5784, #5853, #5955
 Last Reviewed: 2026-12-10
 ---
 
@@ -89,7 +89,8 @@ Public-domain items from before 1931 can be reported from fields that already ex
 | NPS, NIH, and other US agencies | ALS history and Gehrig stories | US government work | Not yet collected |
 | Open-access library repositories (university digital collections) | Columbia-era stories and photos | Per item | Not yet collected |
 | HathiTrust, Wikidata | Periodicals / structured facts | Per item / API license fields | `sources` allowlisted (#5853). Opt-in adapters: `--sources wikidata` (MediaWiki API) and `--sources hathitrust` (Brief API via Wikidata OCLC P243). Not in the hourly default until a run shows useful results. |
-| Trove, DigitalNC, Digital Commonwealth, Calisphere, NYPL Digital Collections | Tour/newspaper coverage, regional collections | Per item / API license fields | `sources` allowlisted (#5853); adapters later |
+| Met Museum Collection API | Baseball cards and prints (Burdick and related) | Per object; API `isPublicDomain` flag is evidence only | `metmuseum.org` allowlisted (#5853/#5955). Opt-in adapter: `--sources metmuseum` (v1.1 search). Swap for DigitalNC (TLS unreachable from Cloud). Not in the hourly default. |
+| Trove, DigitalNC, Digital Commonwealth, Calisphere, NYPL Digital Collections | Tour/newspaper coverage, regional collections | Per item / API license fields | `sources` allowlisted (#5853); DigitalNC deferred (TLS); adapters later for keyed hosts |
 | SABR, Retrosheet | Biographies and box-score context | Often permission-needed (SABR); Retrosheet notice required | `sources` allowlisted (#5853); do not treat as free-use by default |
 
 ### Images
@@ -98,7 +99,7 @@ Public-domain items from before 1931 can be reported from fields that already ex
 | --- | --- | --- |
 | Wikimedia Commons | Per file, license field is machine-readable | Collected (20 new candidates in the 2026-10-10 run) |
 | Library of Congress 1930 Keystone stereograph | "No known restrictions on publication" | Lead found |
-| The Met Open Access | Per object | Lead found, check flag |
+| The Met Collection API (`--sources metmuseum`) | Per object; record `isPublicDomain` as evidence only | Opt-in adapter (#5955); not hourly default |
 | Openverse | Per item | Needs API credentials |
 | Flickr The Commons (API only; no HTML crawl) | Per photo license field | `flickr.com` allowlisted (#5853); credential via `request_credential` |
 | Smithsonian / Europeana / NARA Catalog | Per item | Domains `si.edu`, `europeana.eu`, `catalog.archives.gov` allowlisted (#5853); adapters already exist |
