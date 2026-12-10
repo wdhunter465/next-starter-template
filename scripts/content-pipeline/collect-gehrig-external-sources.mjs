@@ -80,6 +80,7 @@ import {
   fetchDigitalCommonwealthItems,
   mapDigitalCommonwealthItemToCandidateFields,
 } from '../../functions/_lib/content-pipeline-digitalcommonwealth-adapter.ts';
+import { fetchRetrosheetSeasonCandidates } from '../../functions/_lib/content-pipeline-retrosheet-adapter.ts';
 import { normalizeSourceUrl } from '../../functions/_lib/content-pipeline-url-normalize.ts';
 import { buildDiscoveryUrl } from './discovery-query-plan.mjs';
 import {
@@ -111,6 +112,7 @@ const SOURCE_DOMAINS = {
   hathitrust: 'hathitrust.org',
   metmuseum: 'metmuseum.org',
   digitalcommonwealth: 'digitalcommonwealth.org',
+  retrosheet: 'retrosheet.org',
 };
 
 const DEFAULT_QUERY = 'Lou Gehrig';
@@ -133,11 +135,11 @@ const RESEARCH_DIR = 'data/research';
 // #5569: the pre-approved fallback list. These are the three #3551 automated sources that need no key.
 // A source that needs a key or is opt-in is never a fallback; adding one is a Product Authority decision.
 export const APPROVED_FALLBACK_SOURCES = ['loc', 'wikimedia', 'openverse'];
-const KNOWN_SOURCES = ['openverse', 'loc', 'wikimedia', 'commonscat', 'dpla', 'internetarchive', 'chroniclingamerica', 'nara', 'europeana', 'smithsonian', 'lougehrig', 'wikidata', 'hathitrust', 'digitalcommonwealth', 'metmuseum'];
+const KNOWN_SOURCES = ['openverse', 'loc', 'wikimedia', 'commonscat', 'dpla', 'internetarchive', 'chroniclingamerica', 'nara', 'europeana', 'smithsonian', 'lougehrig', 'wikidata', 'hathitrust', 'digitalcommonwealth', 'metmuseum', 'retrosheet'];
 
 function printUsage() {
   console.log(
-    'Usage: node --experimental-strip-types scripts/content-pipeline/collect-gehrig-external-sources.mjs [--query "Lou Gehrig"] [--sources openverse,loc,wikimedia,commonscat,dpla,internetarchive,chroniclingamerica,nara,europeana,smithsonian,wikidata,hathitrust,digitalcommonwealth,metmuseum] [--limit 20] [--out <file>]',
+    'Usage: node --experimental-strip-types scripts/content-pipeline/collect-gehrig-external-sources.mjs [--query "Lou Gehrig"] [--sources openverse,loc,wikimedia,commonscat,dpla,internetarchive,chroniclingamerica,nara,europeana,smithsonian,wikidata,hathitrust,digitalcommonwealth,metmuseum,retrosheet] [--limit 20] [--out <file>]',
   );
   console.log('  DPLA requires the DPLA_API_KEY environment variable; it is included by default only when that key is set.');
   console.log('  Internet Archive is opt-in (--sources internetarchive). It is not in the default set. #4789');
@@ -149,6 +151,7 @@ function printUsage() {
   console.log('  HathiTrust is opt-in (--sources hathitrust). Keyless Brief API via Wikidata OCLC (P243). Not in the hourly default. #5853');
   console.log('  Digital Commonwealth is opt-in (--sources digitalcommonwealth). Keyless Blacklight /search.json. Not in the hourly default. #5853');
   console.log('  Met Museum is opt-in (--sources metmuseum). Keyless Collection API v1.1 search. Not in the hourly default. #5853/#5955');
+  console.log('  Retrosheet is opt-in (--sources retrosheet). Keyless /events zips + notice.txt; never /boxesetc or /gamelogs. Not in the hourly default. #5853');
 }
 
 function readFlagValue(argv, index, flagName) {
@@ -355,6 +358,10 @@ export function spacingKeyFor(url) {
     // Digital Commonwealth robots.txt Crawl-Delay: 5 (#5853).
     if (host === 'digitalcommonwealth.org' || host.endsWith('.digitalcommonwealth.org')) {
       return 'digitalcommonwealth.org';
+    }
+    // Retrosheet: polite gap before notice.txt /events requests (#5853).
+    if (host === 'retrosheet.org' || host.endsWith('.retrosheet.org')) {
+      return 'retrosheet.org';
     }
     return null;
   } catch {
@@ -1024,6 +1031,14 @@ async function collectDigitalCommonwealth(query, limit, nextId) {
 
 }
 
+// #5853: Retrosheet event zips + notice.txt. Opt-in only; never in DEFAULT_SOURCES.
+// Never requests /boxesetc/ or /gamelogs/ (robots.txt). SABR automated access stays out (#5929).
+async function collectRetrosheet(query, limit, nextId) {
+  await spaceRequest('https://www.retrosheet.org/notice.txt');
+  const rows = await fetchRetrosheetSeasonCandidates(query, limit);
+  return rows.map((fields) => baseCandidate({ id: nextId(), ...fields }));
+}
+
 const COLLECTORS = {
   openverse: collectOpenverse,
   loc: collectLibraryOfCongress,
@@ -1040,6 +1055,7 @@ const COLLECTORS = {
   hathitrust: collectHathiTrust,
   digitalcommonwealth: collectDigitalCommonwealth,
   metmuseum: collectMetMuseum,
+  retrosheet: collectRetrosheet,
 };
 
 // A finished discovery run exits 0 even when a source stays down. Search-runs
@@ -1101,6 +1117,7 @@ async function runDiscoveryWithFetch(options) {
     'loc.gov': gap('DISCOVERY_LOC_INTERVAL_MS', 4000),
     'wikimedia.org': gap('DISCOVERY_WIKIMEDIA_INTERVAL_MS', 3000),
     'digitalcommonwealth.org': gap('DISCOVERY_DIGITALCOMMONWEALTH_INTERVAL_MS', 5000),
+    'retrosheet.org': gap('DISCOVERY_RETROSHEET_INTERVAL_MS', 2000),
   };
   const nextId = makeCandidateIdFactory();
   const knownUrls = loadKnownNormalizedUrls();

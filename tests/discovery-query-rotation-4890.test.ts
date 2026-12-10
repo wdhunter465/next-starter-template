@@ -84,6 +84,8 @@ describe('Library of Congress request spacing (#5074)', () => {
     expect(spacingKeyFor('https://archive.org/advancedsearch.php')).toBeNull();
     expect(spacingKeyFor('https://www.digitalcommonwealth.org/search.json')).toBe('digitalcommonwealth.org');
     expect(spacingKeyFor('https://ark.digitalcommonwealth.org/ark:/50959/x')).toBe('digitalcommonwealth.org');
+    expect(spacingKeyFor('https://www.retrosheet.org/notice.txt')).toBe('retrosheet.org');
+    expect(spacingKeyFor('https://www.retrosheet.org/events/1927eve.zip')).toBe('retrosheet.org');
     expect(spacingKeyFor('not a url')).toBeNull();
     expect(waitBeforeRequestMs(undefined, 1000, 4000)).toBe(0);
     expect(waitBeforeRequestMs(1000, 2000, 4000)).toBe(3000);
