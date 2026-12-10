@@ -75,6 +75,7 @@ import { fetchEuropeanaItems, mapEuropeanaItemToCandidateFields } from '../../fu
 import { fetchSmithsonianRows, mapSmithsonianRowToCandidateFields } from '../../functions/_lib/content-pipeline-smithsonian-adapter.ts';
 import { fetchWikidataSearchHits, mapWikidataSearchHitToCandidateFields } from '../../functions/_lib/content-pipeline-wikidata-adapter.ts';
 import { fetchHathiTrustQueryResult } from '../../functions/_lib/content-pipeline-hathitrust-adapter.ts';
+import { fetchMetMuseumCandidatesForQuery } from '../../functions/_lib/content-pipeline-metmuseum-adapter.ts';
 import {
   fetchDigitalCommonwealthItems,
   mapDigitalCommonwealthItemToCandidateFields,
@@ -108,6 +109,7 @@ const SOURCE_DOMAINS = {
   lougehrig: 'lougehrig.com',
   wikidata: 'wikidata.org',
   hathitrust: 'hathitrust.org',
+  metmuseum: 'metmuseum.org',
   digitalcommonwealth: 'digitalcommonwealth.org',
 };
 
@@ -131,11 +133,11 @@ const RESEARCH_DIR = 'data/research';
 // #5569: the pre-approved fallback list. These are the three #3551 automated sources that need no key.
 // A source that needs a key or is opt-in is never a fallback; adding one is a Product Authority decision.
 export const APPROVED_FALLBACK_SOURCES = ['loc', 'wikimedia', 'openverse'];
-const KNOWN_SOURCES = ['openverse', 'loc', 'wikimedia', 'commonscat', 'dpla', 'internetarchive', 'chroniclingamerica', 'nara', 'europeana', 'smithsonian', 'lougehrig', 'wikidata', 'hathitrust', 'digitalcommonwealth'];
+const KNOWN_SOURCES = ['openverse', 'loc', 'wikimedia', 'commonscat', 'dpla', 'internetarchive', 'chroniclingamerica', 'nara', 'europeana', 'smithsonian', 'lougehrig', 'wikidata', 'hathitrust', 'digitalcommonwealth', 'metmuseum'];
 
 function printUsage() {
   console.log(
-    'Usage: node --experimental-strip-types scripts/content-pipeline/collect-gehrig-external-sources.mjs [--query "Lou Gehrig"] [--sources openverse,loc,wikimedia,commonscat,dpla,internetarchive,chroniclingamerica,nara,europeana,smithsonian,wikidata,hathitrust,digitalcommonwealth] [--limit 20] [--out <file>]',
+    'Usage: node --experimental-strip-types scripts/content-pipeline/collect-gehrig-external-sources.mjs [--query "Lou Gehrig"] [--sources openverse,loc,wikimedia,commonscat,dpla,internetarchive,chroniclingamerica,nara,europeana,smithsonian,wikidata,hathitrust,digitalcommonwealth,metmuseum] [--limit 20] [--out <file>]',
   );
   console.log('  DPLA requires the DPLA_API_KEY environment variable; it is included by default only when that key is set.');
   console.log('  Internet Archive is opt-in (--sources internetarchive). It is not in the default set. #4789');
@@ -146,6 +148,7 @@ function printUsage() {
   console.log('  Wikidata is opt-in (--sources wikidata). Keyless MediaWiki API. Not in the hourly default. #5853');
   console.log('  HathiTrust is opt-in (--sources hathitrust). Keyless Brief API via Wikidata OCLC (P243). Not in the hourly default. #5853');
   console.log('  Digital Commonwealth is opt-in (--sources digitalcommonwealth). Keyless Blacklight /search.json. Not in the hourly default. #5853');
+  console.log('  Met Museum is opt-in (--sources metmuseum). Keyless Collection API v1.1 search. Not in the hourly default. #5853/#5955');
 }
 
 function readFlagValue(argv, index, flagName) {
@@ -1005,6 +1008,11 @@ async function collectHathiTrust(query, limit, nextId) {
   return result.candidates.map((fields) => baseCandidate({ id: nextId(), ...fields }));
 }
 
+async function collectMetMuseum(query, limit, nextId) {
+  const rows = await fetchMetMuseumCandidatesForQuery(query, limit);
+  return rows.map((fields) => baseCandidate({ id: nextId(), ...fields }));
+}
+
 // #5853: Digital Commonwealth Blacklight JSON search. Opt-in only; never in DEFAULT_SOURCES.
 async function collectDigitalCommonwealth(query, limit, nextId) {
   await spaceRequest('https://www.digitalcommonwealth.org/search.json');
@@ -1013,6 +1021,7 @@ async function collectDigitalCommonwealth(query, limit, nextId) {
     .map((item) => mapDigitalCommonwealthItemToCandidateFields(item, query))
     .filter((fields) => fields != null)
     .map((fields) => baseCandidate({ id: nextId(), ...fields }));
+
 }
 
 const COLLECTORS = {
@@ -1030,6 +1039,7 @@ const COLLECTORS = {
   wikidata: collectWikidata,
   hathitrust: collectHathiTrust,
   digitalcommonwealth: collectDigitalCommonwealth,
+  metmuseum: collectMetMuseum,
 };
 
 // A finished discovery run exits 0 even when a source stays down. Search-runs
