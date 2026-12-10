@@ -5,8 +5,8 @@ Authority Level: Procedure
 Owns: Manual Lou Gehrig content intake and staging workflow
 Does Not Own: Automated scraping, OCR, enrichment, monitoring, or publication
 Canonical Reference: /docs/reference/website/lou-gehrig-content-metadata-schema.md
-Related issues: #1738, #1743, #1742
-Last Reviewed: 2026-07-04
+Related issues: #1738, #1743, #1742, #5774, #5863
+Last Reviewed: 2026-12-10
 ---
 
 # Lou Gehrig Content Intake Procedure
@@ -27,7 +27,7 @@ repository. Do not publish intake material directly to public routes.
 2. Create candidate record with `candidate_id`.
 3. Capture source title, URL/citation, owner, access date, and acquisition method.
 4. Classify content type and source category.
-5. Assign rights status and privacy flag.
+5. Assign rights status and privacy flag. Record status; do not treat `unknown` or `permission-needed` as a permanent “unused / no planning or publication” rule. Use outcomes follow #5774 (two columns, nine outcomes, channel limits). Prefer LGFC-owned content. Editorial approval still binds.
 6. Assign provenance and factual confidence.
 7. Assign review status (`candidate` default).
 8. Route to research queue for triage.
