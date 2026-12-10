@@ -34,7 +34,9 @@ From the secrets-rotation standard:
 - Platform or account migration
 - Recorded expiry inside the watch window (OPS EXCEPTION from secret-expiry-watch)
 
-## Universal checklist (every secret class)
+## Procedure
+
+### Universal checklist (every secret class)
 
 1. **Authorize.** Confirm Product Authority approval on the source Issue when the secret is new, paid, or material (`PLATFORM-AND-ENVIRONMENT.md` protected stop).
 2. **Inventory dependents.** List every consumer (GitHub Actions secret name, Cloudflare Pages/Workers binding, Zapier connection, Buffer app, B2 key id, runner env). Names only.
@@ -46,7 +48,7 @@ From the secrets-rotation standard:
 8. **Record.** Update the asset-register expiry table row if the secret is tracked there (`<!-- asset-register:expiry:* -->` markers). Close or comment on any open `ops-exception` expiry Issue with names only.
 9. **Evidence.** Note rotation date and secret **name** on the source Issue. Never the value.
 
-## By secret class
+### By secret class
 
 ### GitHub Actions repository secrets
 
