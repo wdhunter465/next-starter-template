@@ -5,8 +5,8 @@ Authority Level: Controlled
 Owns: The revised social posting strategy: how a post moves from the repository to the tools to the platforms, the daily schedule, and the messaging calendar through June 2027
 Does Not Own: The post texts and photos (see data/social-post-queue.json); platform accounts, plans and credentials; the original design and its history (see /docs/reference/operations/social-daily-post-automation-design.md)
 Canonical Reference: /docs/reference/operations/social-daily-post-automation-design.md
-Related Issues: #5173, #5143, #5158, #5170, #4416, #5196, #5714
-Last Reviewed: 2026-12-06
+Related Issues: #5173, #5143, #5158, #5170, #4416, #5196, #5714, #5774, #5863
+Last Reviewed: 2026-12-10
 ---
 
 # Revised social posting strategy (2026-11-10)
@@ -62,7 +62,7 @@ Sizes from `social-audit` evidence (`photo.width` / `photo.height`). Ratio is wi
 
 Live check 2026-11-15: post `2026-11-15-daily` (photo 859) — dispatch run `43728316005` success; Instagram hand-off #5295 title uses `?for=instagram`; that URL returned HTTP 200 (JPEG served). Facebook #5294 and Pinterest #5296 opened the same run.
 
-How the shared 4:5 variant is made: before each Instagram or Facebook hand-off, the posting job fetches the original from the site (public only from the publish time), pads it with `scripts/ops/social-pad-variant.mjs`, and stores it in the photo bucket at `social-variants/instagram/<photo id>.jpg`. The upload is additive and never overwrites or deletes. The image route serves that object for `?for=instagram` and `?for=facebook`, only after the post's publish time and only while the photo is rights-cleared. If the variant is missing the route returns an error: it never falls back to the original for Instagram or Facebook. The geometry and the Instagram limits are covered by `tests/social-pad-variant-5196.test.mjs`. No Cloudflare setting or binding is changed.
+How the shared 4:5 variant is made: before each Instagram or Facebook hand-off, the posting job fetches the original from the site (public only from the publish time), pads it with `scripts/ops/social-pad-variant.mjs`, and stores it in the photo bucket at `social-variants/instagram/<photo id>.jpg`. The upload is additive and never overwrites or deletes. The image route serves that object for `?for=instagram` and `?for=facebook`, only after the post's publish time. **As built,** it also requires the photo to remain on the reviewed rights-cleared list until the master use decision (#5786) replaces that gate; policy (#5774) is the two-column / channel model, not “pending forever unused.” If the variant is missing the route returns an error: it never falls back to the original for Instagram or Facebook. The geometry and the Instagram limits are covered by `tests/social-pad-variant-5196.test.mjs`. No Cloudflare setting or binding is changed.
 
 ## Schedule
 
@@ -92,7 +92,7 @@ $0. Zapier Free allows 100 tasks a month; two Zaps at one post a day use about 6
 
 ## Open items
 
-- **Content supply (decided 2026-11-12).** Only five photos are rights-cleared. Product Authority chose to reuse them with new launch text: a photo may repeat but not within 4 days of its last use, and Instagram posts use a padded variant of the photo (#5196), so no cleared photo is left off Instagram. Posts for 2026-11-13 to 2026-11-30 are queued; the posts from 2026-12-01 need the new footer wording (#2093). More cleared photos still make the rotation less repetitive.
+- **Content supply (decided 2026-11-12).** The reviewed queue still lists five rights-cleared photos as the as-built send set (until #5786). Prefer those clearer ranks when choosing among alternatives (#5497 / #5774). Product Authority chose to reuse them with new launch text: a photo may repeat but not within 4 days of its last use, and Instagram posts use a padded variant of the photo (#5196), so no cleared photo is left off Instagram. Posts for 2026-11-13 to 2026-11-30 are queued; the posts from 2026-12-01 need the new footer wording (#2093). A wider cleared set still makes the rotation less repetitive.
 - **Zaps.** Product Authority creates the three GitHub-triggered Zaps (`docs/how-to/ops/social-feed-zaps-setup.md`) The old RSS Zaps are removed.
 - **Verification.** Confirm the Zapier GitHub "New Labeled Issue" trigger is on the Free plan.
 - **2027 campaign overlay (#5714).** Lou Gehrig Day / fundraiser / auction / website surge (April–June 2027) is planned separately in `docs/reference/operations/2027-social-campaign-strategy-5714.md`. Nothing from that campaign publishes before April; publication Go stays on #4438. This revised strategy remains the daily archive path until Product Authority adopts the campaign schedule.

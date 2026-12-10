@@ -8,7 +8,8 @@ Owns: Column-by-column definitions and provenance for content_items, rights_evid
 Does Not Own: Publication-prep gating logic (content-pipeline-publication-prep.ts);
   legacy photos/media_assets quarantine remediation (#3658 itself)
 Canonical Reference: /docs/reference/lgfc-content-schema-reference.md
-Last Reviewed: 2026-09-28
+Related Issues: #3551, #3552, #3658, #3748, #5774, #5863
+Last Reviewed: 2026-12-10
 ---
 
 # Content Pipeline Rights Data Dictionary
@@ -278,6 +279,13 @@ resolves the most recent row's `usage_decision` for a candidate, mirroring
 apply to any other photo, even one sharing identical source wording — a
 shared-rule table that propagates a resolution to every matching row was
 considered for this phase and explicitly not built (see #3748's scope).
+
+`usage_decision = hold` is evidence-triage state on a photo row. It is not the
+#5774 operator rule that “pending permission blocks all planning and
+publication forever.” Planning and public-use outcomes follow the two-column /
+nine-outcome table and channel limits on
+`docs/reference/website/lou-gehrig-rights-privacy-publication-review.md`.
+Surfaces that still decide outside that master path convert under #5786.
 
 ## `media_assets` (migration 0010)
 
