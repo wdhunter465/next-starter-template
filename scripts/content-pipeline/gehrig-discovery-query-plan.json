@@ -30,6 +30,9 @@
     {"id": "dc-gehrig","query": "Lou Gehrig","source": "digitalcommonwealth","page": 1,"pre1931": true},
     {"id": "dc-leslie-jones","query": "Lou Gehrig Leslie Jones","source": "digitalcommonwealth","page": 1,"pre1931": true},
     {"id": "dc-1927","query": "Lou Gehrig 1927","source": "digitalcommonwealth","page": 1,"pre1931": true},
+    {"id": "met-gehrig","query": "Lou Gehrig","source": "metmuseum","page": 1,"pre1931": true},
+    {"id": "met-burdick","query": "Lou Gehrig baseball card","source": "metmuseum","page": 1,"pre1931": true},
+    {"id": "met-1927","query": "Lou Gehrig 1927","source": "metmuseum","page": 1,"pre1931": true},
     {"id": "commons-hall-of-fame","query": "Lou Gehrig Hall of Fame","source": "wikimedia","page": 1,"pre1931": false},
     {"id": "loc-gehrig-day","query": "Lou Gehrig Day","source": "loc","page": 1,"pre1931": false}
   ]

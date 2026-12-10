@@ -29,6 +29,13 @@ describe('Gehrig discovery query plan (#4787)', () => {
     expect(cursorAfter(plan, { version: 1, index: plan.steps.length - 1 }, 'completed').index).toBe(0);
   });
 
+  it('includes Met Museum rotating steps after #5958', () => {
+    const met = plan.steps.filter((step) => step.source === 'metmuseum');
+    expect(met.length).toBeGreaterThanOrEqual(2);
+    expect(met.every((step) => step.pre1931)).toBe(true);
+    expect(met.map((step) => step.id)).toEqual(expect.arrayContaining(['met-gehrig', 'met-burdick', 'met-1927']));
+  });
+
   it('keeps the current discovery URLs unless a later page or date bound is asked for', () => {
     expect(buildDiscoveryUrl('openverse', { query: 'Lou Gehrig', limit: 10 })).toBe('https://api.openverse.org/v1/images/?q=Lou%20Gehrig&page_size=10');
     expect(buildDiscoveryUrl('loc', { query: 'Lou Gehrig', limit: 10 })).toBe('https://www.loc.gov/photos/?q=Lou%20Gehrig&fo=json&c=10');
