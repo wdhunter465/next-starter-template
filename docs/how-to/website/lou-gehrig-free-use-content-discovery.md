@@ -5,7 +5,7 @@ Authority Level: Procedure
 Owns: Search strategy for finding Lou Gehrig content (stories and images) that is free to use with source credit
 Does Not Own: Rights conclusions, the source allowlist, collector code, or publication approval
 Canonical Reference: /docs/reference/content-pipeline-rights-data-dictionary.md
-Related issues: #4521, #3551, #4405, #4727, #5774, #5784, #5853
+Related issues: #4521, #3551, #4405, #4727, #5774, #5784, #5853, #5960
 Last Reviewed: 2026-12-10
 ---
 
@@ -83,7 +83,7 @@ Public-domain items from before 1931 can be reported from fields that already ex
 | Source | What to look for | Reuse terms | Status |
 | --- | --- | --- | --- |
 | Wikipedia and Wikisource (API) | Gehrig, 1927 Yankees, "Luckiest Man" speech, Gehrig's Appreciation Day | CC BY-SA text | Not yet collected |
-| Library of Congress, Chronicling America | Newspaper stories on Gehrig, 1920–1930 | Public domain before 1931 | Not yet collected; `loc.gov` is blocked from the cloud sandbox |
+| Library of Congress, Chronicling America | Newspaper stories on Gehrig, 1920–1930 | Public domain before 1931 | Chronicling America adapter is keyless (`--sources chroniclingamerica`). Also in the rotating hourly query plan after a useful smoke (#5960). LOC photos remain the `loc` plan source. |
 | Internet Archive | Books, magazines, newsreels before 1931; 1927 column series "Following the Babe" (Oakland Tribune, Pittsburgh Press, Ottawa Daily Citizen) | Per item; check each license field | Not yet collected |
 | National Archives (NARA) | "An Awful Lot to Live For: Lou Gehrig's Final Season in the News" text and the Universal News newsreel | Government-held; host a copy only after rights are verified | Lead found, rights to verify |
 | NPS, NIH, and other US agencies | ALS history and Gehrig stories | US government work | Not yet collected |
