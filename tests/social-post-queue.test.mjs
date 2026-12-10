@@ -1,8 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { classifyPosts, validatePost, validateQueue } from '../scripts/ops/social-post-queue.mjs';
+import {
+  classifyPosts,
+  validatePost,
+  validateQueue,
+  validateScheduleDraft,
+} from '../scripts/ops/social-post-queue.mjs';
 
 const real = JSON.parse(readFileSync('data/social-post-queue.json', 'utf8'));
+const scheduleDraft = JSON.parse(readFileSync('data/social-2027-schedule-draft.json', 'utf8'));
 const footer = real.footer_required;
 
 const queue = () => ({
@@ -10,6 +16,7 @@ const queue = () => ({
   rights_cleared_photo_ids: [1, 2],
   held_photo_ids: [9],
   footer_required: footer,
+  social_excluded_source_terms: ['Luckiest Man', 'Jonathan Eig'],
   posts: [],
 });
 const post = (over = {}) => ({
@@ -21,6 +28,14 @@ const post = (over = {}) => ({
   platforms: ['x', 'facebook'],
   sources: 'SABR',
   status: 'approved',
+  ...over,
+});
+const scheduleRow = (over = {}) => ({
+  date: '2027-04-01',
+  platform: 'facebook',
+  content_source_id: 'd1:story:example',
+  content_title: 'An allowed story',
+  channel_eligibility: ['x', 'facebook', 'instagram', 'pinterest', 'website'],
   ...over,
 });
 
@@ -133,5 +148,52 @@ describe('queue platform rules for Instagram', () => {
     expect(byPhoto(859).platforms).toContain('instagram');
     expect(byPhoto(860).platforms).not.toContain('instagram');
     expect(byPhoto(864).platforms).not.toContain('instagram');
+  });
+});
+
+describe('interim Eig website-only social guard (#5865)', () => {
+  it('rejects a post that names Jonathan Eig', () => {
+    const msg = validatePost(post({ sources: 'Interview with Jonathan Eig' }), queue()).join();
+    expect(msg).toMatch(/Jonathan Eig/);
+    expect(msg).toMatch(/website only/);
+  });
+
+  it('rejects a post that names the Eig book title outside farewell-speech phrasing', () => {
+    const msg = validatePost(
+      post({ topic: 'Quotes from Luckiest Man', text: `A quote from the biography.\n\n${footer}` }),
+      queue(),
+    ).join();
+    expect(msg).toMatch(/Luckiest Man/);
+    expect(msg).toMatch(/website only/);
+  });
+
+  it('still accepts Gehrig farewell-speech posts that say luckiest man on earth', () => {
+    expect(
+      validatePost(
+        post({
+          topic: 'Luckiest man on earth',
+          text: `Gehrig told the crowd he considered himself the luckiest man on the face of the earth.\n\n${footer}`,
+        }),
+        queue(),
+      ),
+    ).toEqual([]);
+  });
+
+  it('accepts the committed queue and 2027 schedule draft under the guard', () => {
+    expect(real.social_excluded_source_terms).toEqual(['Luckiest Man', 'Jonathan Eig']);
+    expect(validateQueue(real)).toEqual([]);
+    expect(validateScheduleDraft(scheduleDraft, real)).toEqual([]);
+  });
+
+  it('rejects a schedule row whose platform is outside channel_eligibility', () => {
+    const draft = { rows: [scheduleRow({ platform: 'instagram', channel_eligibility: ['website', 'facebook'] })] };
+    expect(validateScheduleDraft(draft, queue()).join()).toMatch(/outside channel_eligibility/);
+  });
+
+  it('rejects a schedule row sourced from an excluded term', () => {
+    const draft = {
+      rows: [scheduleRow({ content_source_id: 'd1:story:eig-luckiest-man-excerpt', content_title: 'From Luckiest Man' })],
+    };
+    expect(validateScheduleDraft(draft, queue()).join()).toMatch(/website only/);
   });
 });
