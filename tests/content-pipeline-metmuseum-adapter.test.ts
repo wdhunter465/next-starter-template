@@ -7,6 +7,7 @@ import {
   fetchMetMuseumCandidatesForQuery,
   fetchMetMuseumObjectIds,
   mapMetMuseumObjectToCandidateFields,
+  metMuseumSearchPageSize,
 } from "../functions/_lib/content-pipeline-metmuseum-adapter";
 
 function jsonResponse(status: number, body: unknown) {
@@ -82,11 +83,20 @@ describe("mapMetMuseumObjectToCandidateFields (#5955)", () => {
   });
 });
 
+describe("metMuseumSearchPageSize (#5955)", () => {
+  it("over-fetches up to 20 so skipped objects can still fill limit", () => {
+    expect(metMuseumSearchPageSize(3)).toBe(12);
+    expect(metMuseumSearchPageSize(10)).toBe(20);
+  });
+});
+
 describe("fetchMetMuseumObjectIds (#5955)", () => {
   it("returns numeric ids from a fixture search response", async () => {
-    const ids = await fetchMetMuseumObjectIds("Lou Gehrig", 3, async () =>
-      jsonResponse(200, { total: 23, objectIDs: [748123, 747616, "nope", 824842] }),
-    );
+    const ids = await fetchMetMuseumObjectIds("Lou Gehrig", 3, async (input) => {
+      const url = new URL(String(input));
+      expect(url.searchParams.get("limit")).toBe("12");
+      return jsonResponse(200, { total: 23, objectIDs: [748123, 747616, "nope", 824842] });
+    });
     expect(ids).toEqual([748123, 747616, 824842]);
   });
 
@@ -118,14 +128,14 @@ describe("fetchMetMuseumObjectIds (#5955)", () => {
 });
 
 describe("fetchMetMuseumCandidatesForQuery (#5955)", () => {
-  it("searches then maps objects; skips invalid object payloads", async () => {
+  it("searches then maps objects; skips invalid object payloads and keeps filling", async () => {
     const fields = await fetchMetMuseumCandidatesForQuery(
       "Lou Gehrig",
       2,
       async (input) => {
         const url = String(input);
         if (url.includes("/v1.1/search")) {
-          return jsonResponse(200, { objectIDs: [748123, 999001] });
+          return jsonResponse(200, { objectIDs: [999001, 748123, 747616] });
         }
         if (url.endsWith("/748123")) {
           return jsonResponse(200, {
@@ -136,11 +146,20 @@ describe("fetchMetMuseumCandidatesForQuery (#5955)", () => {
             isPublicDomain: false,
           });
         }
+        if (url.endsWith("/747616")) {
+          return jsonResponse(200, {
+            objectID: 747616,
+            title: "Lou Gehrig from the Baseball Players photo series (W502)",
+            objectURL: "https://www.metmuseum.org/art/collection/search/747616",
+            objectDate: "1928",
+            isPublicDomain: false,
+          });
+        }
         return jsonResponse(404, { message: "Not a valid object" });
       },
       async () => {},
     );
-    expect(fields).toHaveLength(1);
-    expect(fields[0]?.sourceRecordId).toBe("748123");
+    expect(fields).toHaveLength(2);
+    expect(fields.map((f) => f.sourceRecordId)).toEqual(["748123", "747616"]);
   });
 });

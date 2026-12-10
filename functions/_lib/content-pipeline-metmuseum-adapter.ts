@@ -179,19 +179,26 @@ async function fetchJson(url: string, fetchImpl: FetchLike, delay: (ms: number) 
   }, delay);
 }
 
+/** Search page size: over-fetch so 404/empty objects can be skipped while still filling `limit`. */
+export function metMuseumSearchPageSize(limit: number): number {
+  const want = Math.max(1, Math.floor(limit));
+  return Math.min(20, Math.max(want, want * 4));
+}
+
 export async function fetchMetMuseumObjectIds(
   query: string,
   limit: number,
   fetchImpl: FetchLike = fetch,
   delay: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 ): Promise<number[]> {
-  const url = buildMetMuseumSearchUrl(query, limit);
+  const pageSize = metMuseumSearchPageSize(limit);
+  const url = buildMetMuseumSearchUrl(query, pageSize);
   const body = (await fetchJson(url, fetchImpl, delay)) as { objectIDs?: unknown };
   const ids = Array.isArray(body.objectIDs) ? body.objectIDs : [];
   const numeric = ids
     .map((id) => Number(id))
     .filter((id) => Number.isFinite(id) && id > 0)
-    .slice(0, Math.min(Math.max(1, Math.floor(limit)), 20));
+    .slice(0, pageSize);
   return numeric;
 }
 
