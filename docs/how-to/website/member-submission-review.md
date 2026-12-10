@@ -5,8 +5,8 @@ Authority Level: Procedure
 Owns: Member submission review procedure within the LGFC content candidate pipeline
 Does Not Own: Runtime admin UI, D1 migrations, legal policy decisions, or autonomous publication
 Canonical Reference: /docs/reference/content/member-submission-content-model.md
-Related issues: #2273, #2277, #2275, #3552, #3553, #3597, #3598, #3699
-Last Reviewed: 2026-08-25
+Related issues: #2273, #2277, #2275, #3552, #3553, #3597, #3598, #3699, #5774, #5863
+Last Reviewed: 2026-12-10
 ---
 
 # Member Submission Review
@@ -15,7 +15,7 @@ Last Reviewed: 2026-08-25
 
 Review member-submitted text stories and uploaded photo candidates before they become internal reference, publication candidates, or published gallery inventory.
 
-Member submissions use the candidate model with `input_stream = member_submission`. Intake rights state depends on `rights_choice`: `member_owns_full_grant` records grant evidence and clears `rights_hold` immediately, while `external_source_needs_evaluation` remains private and held (`rights_hold = 1`, `consent_status = pending`) until the required admin rights review and reconciliation pass.
+Member submissions use the candidate model with `input_stream = member_submission`. Intake rights state depends on `rights_choice`: `member_owns_full_grant` records grant evidence and clears `rights_hold` immediately, while `external_source_needs_evaluation` remains private and held (`rights_hold = 1`, `consent_status = pending`) until the required admin rights review and reconciliation pass. That hold gate is **as-built code**. Operator planning and use outcomes follow #5774 (two status columns, nine outcomes, channel limits); pending alone is not a permanent “unused / no publication” rule. Converting the hold gate to the master permit/deny path is #5786.
 
 ## Scope
 

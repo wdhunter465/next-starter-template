@@ -5,8 +5,8 @@ Authority Level: Controlled
 Owns: Canonical LGFC content candidate registry field, state, and promotion model for Program #2273
 Does Not Own: D1 migrations, runtime APIs, admin UI, crawler automation, or public publication
 Canonical Reference: /docs/reference/content/lgfc-content-candidate-model.md
-Related issues: #2273, #2275, #2270, #2274
-Last Reviewed: 2026-10-26
+Related issues: #2273, #2275, #2270, #2274, #5774, #5863
+Last Reviewed: 2026-12-10
 ---
 
 # LGFC Content Candidate Model
@@ -158,6 +158,13 @@ Candidate review uses **separate** state columns. Do not collapse into
 
 `unknown`, `public_domain_candidate`, `permission_needed`, `permission_requested`,
 `permission_granted`, `copyright_restricted`, `blocked`
+
+These enum labels record assessment state. They do **not** by themselves mean
+“unknown / permission-needed block planning or publication forever.” Public use
+follows the #5774 two-column / nine-outcome table and channel limits
+(`docs/reference/website/lou-gehrig-rights-privacy-publication-review.md`).
+Prefer LGFC-owned and clearer ranks. Explicit deny, fee-required, revoked,
+`blocked`, and `copyright_restricted` remain do-not-use.
 
 Use `public_domain_candidate` until human confirmation (maps from #1738
 `public-domain-candidate`).
