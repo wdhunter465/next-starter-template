@@ -73,6 +73,8 @@ import { fetchChroniclingAmericaItems, mapChroniclingAmericaItemToCandidateField
 import { fetchNaraCatalogHits, mapNaraHitToCandidateFields } from '../../functions/_lib/content-pipeline-nara-catalog-adapter.ts';
 import { fetchEuropeanaItems, mapEuropeanaItemToCandidateFields } from '../../functions/_lib/content-pipeline-europeana-adapter.ts';
 import { fetchSmithsonianRows, mapSmithsonianRowToCandidateFields } from '../../functions/_lib/content-pipeline-smithsonian-adapter.ts';
+import { fetchWikidataSearchHits, mapWikidataSearchHitToCandidateFields } from '../../functions/_lib/content-pipeline-wikidata-adapter.ts';
+import { fetchHathiTrustCandidatesForQuery } from '../../functions/_lib/content-pipeline-hathitrust-adapter.ts';
 import { normalizeSourceUrl } from '../../functions/_lib/content-pipeline-url-normalize.ts';
 import { buildDiscoveryUrl } from './discovery-query-plan.mjs';
 import {
@@ -100,6 +102,8 @@ const SOURCE_DOMAINS = {
   europeana: 'europeana.eu',
   smithsonian: 'si.edu',
   lougehrig: 'lougehrig.com',
+  wikidata: 'wikidata.org',
+  hathitrust: 'hathitrust.org',
 };
 
 const DEFAULT_QUERY = 'Lou Gehrig';
@@ -122,11 +126,11 @@ const RESEARCH_DIR = 'data/research';
 // #5569: the pre-approved fallback list. These are the three #3551 automated sources that need no key.
 // A source that needs a key or is opt-in is never a fallback; adding one is a Product Authority decision.
 export const APPROVED_FALLBACK_SOURCES = ['loc', 'wikimedia', 'openverse'];
-const KNOWN_SOURCES = ['openverse', 'loc', 'wikimedia', 'commonscat', 'dpla', 'internetarchive', 'chroniclingamerica', 'nara', 'europeana', 'smithsonian', 'lougehrig'];
+const KNOWN_SOURCES = ['openverse', 'loc', 'wikimedia', 'commonscat', 'dpla', 'internetarchive', 'chroniclingamerica', 'nara', 'europeana', 'smithsonian', 'lougehrig', 'wikidata', 'hathitrust'];
 
 function printUsage() {
   console.log(
-    'Usage: node --experimental-strip-types scripts/content-pipeline/collect-gehrig-external-sources.mjs [--query "Lou Gehrig"] [--sources openverse,loc,wikimedia,commonscat,dpla,internetarchive,chroniclingamerica,nara,europeana,smithsonian] [--limit 20] [--out <file>]',
+    'Usage: node --experimental-strip-types scripts/content-pipeline/collect-gehrig-external-sources.mjs [--query "Lou Gehrig"] [--sources openverse,loc,wikimedia,commonscat,dpla,internetarchive,chroniclingamerica,nara,europeana,smithsonian,wikidata,hathitrust] [--limit 20] [--out <file>]',
   );
   console.log('  DPLA requires the DPLA_API_KEY environment variable; it is included by default only when that key is set.');
   console.log('  Internet Archive is opt-in (--sources internetarchive). It is not in the default set. #4789');
@@ -134,6 +138,8 @@ function printUsage() {
   console.log('  National Archives Catalog is opt-in (--sources nara) and sends no request without NARA_CATALOG_API_KEY. #4846');
   console.log('  Europeana is opt-in (--sources europeana), limited to 1931 and 1934, and sends no request without EUROPEANA_PROJECT_API_KEY. #4847');
   console.log('  Smithsonian is opt-in (--sources smithsonian) and sends no request without SMITHSONIAN_API_KEY. #4848');
+  console.log('  Wikidata is opt-in (--sources wikidata). Keyless MediaWiki API. Not in the hourly default. #5853');
+  console.log('  HathiTrust is opt-in (--sources hathitrust). Keyless Brief API via Wikidata OCLC (P243). Not in the hourly default. #5853');
 }
 
 function readFlagValue(argv, index, flagName) {
@@ -967,6 +973,19 @@ async function collectLougehrig(_query, _limit, nextId) {
   });
 }
 
+async function collectWikidata(query, limit, nextId) {
+  const hits = await fetchWikidataSearchHits(query, limit);
+  return hits
+    .map((hit) => mapWikidataSearchHitToCandidateFields(hit, query))
+    .filter((fields) => fields != null)
+    .map((fields) => baseCandidate({ id: nextId(), ...fields }));
+}
+
+async function collectHathiTrust(query, limit, nextId) {
+  const rows = await fetchHathiTrustCandidatesForQuery(query, limit);
+  return rows.map((fields) => baseCandidate({ id: nextId(), ...fields }));
+}
+
 const COLLECTORS = {
   openverse: collectOpenverse,
   loc: collectLibraryOfCongress,
@@ -979,6 +998,8 @@ const COLLECTORS = {
   europeana: collectEuropeana,
   smithsonian: collectSmithsonian,
   lougehrig: collectLougehrig,
+  wikidata: collectWikidata,
+  hathitrust: collectHathiTrust,
 };
 
 // A finished discovery run exits 0 even when a source stays down. Search-runs
