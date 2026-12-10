@@ -80,6 +80,10 @@ import {
   fetchDigitalCommonwealthItems,
   mapDigitalCommonwealthItemToCandidateFields,
 } from '../../functions/_lib/content-pipeline-digitalcommonwealth-adapter.ts';
+import {
+  fetchSabrSearchHits,
+  mapSabrSearchHitToCandidateFields,
+} from '../../functions/_lib/content-pipeline-sabr-adapter.ts';
 import { normalizeSourceUrl } from '../../functions/_lib/content-pipeline-url-normalize.ts';
 import { buildDiscoveryUrl } from './discovery-query-plan.mjs';
 import {
@@ -111,6 +115,7 @@ const SOURCE_DOMAINS = {
   hathitrust: 'hathitrust.org',
   metmuseum: 'metmuseum.org',
   digitalcommonwealth: 'digitalcommonwealth.org',
+  sabr: 'sabr.org',
 };
 
 const DEFAULT_QUERY = 'Lou Gehrig';
@@ -133,11 +138,11 @@ const RESEARCH_DIR = 'data/research';
 // #5569: the pre-approved fallback list. These are the three #3551 automated sources that need no key.
 // A source that needs a key or is opt-in is never a fallback; adding one is a Product Authority decision.
 export const APPROVED_FALLBACK_SOURCES = ['loc', 'wikimedia', 'openverse'];
-const KNOWN_SOURCES = ['openverse', 'loc', 'wikimedia', 'commonscat', 'dpla', 'internetarchive', 'chroniclingamerica', 'nara', 'europeana', 'smithsonian', 'lougehrig', 'wikidata', 'hathitrust', 'digitalcommonwealth', 'metmuseum'];
+const KNOWN_SOURCES = ['openverse', 'loc', 'wikimedia', 'commonscat', 'dpla', 'internetarchive', 'chroniclingamerica', 'nara', 'europeana', 'smithsonian', 'lougehrig', 'wikidata', 'hathitrust', 'digitalcommonwealth', 'metmuseum', 'sabr'];
 
 function printUsage() {
   console.log(
-    'Usage: node --experimental-strip-types scripts/content-pipeline/collect-gehrig-external-sources.mjs [--query "Lou Gehrig"] [--sources openverse,loc,wikimedia,commonscat,dpla,internetarchive,chroniclingamerica,nara,europeana,smithsonian,wikidata,hathitrust,digitalcommonwealth,metmuseum] [--limit 20] [--out <file>]',
+    'Usage: node --experimental-strip-types scripts/content-pipeline/collect-gehrig-external-sources.mjs [--query "Lou Gehrig"] [--sources openverse,loc,wikimedia,commonscat,dpla,internetarchive,chroniclingamerica,nara,europeana,smithsonian,wikidata,hathitrust,digitalcommonwealth,metmuseum,sabr] [--limit 20] [--out <file>]',
   );
   console.log('  DPLA requires the DPLA_API_KEY environment variable; it is included by default only when that key is set.');
   console.log('  Internet Archive is opt-in (--sources internetarchive). It is not in the default set. #4789');
@@ -149,6 +154,7 @@ function printUsage() {
   console.log('  HathiTrust is opt-in (--sources hathitrust). Keyless Brief API via Wikidata OCLC (P243). Not in the hourly default. #5853');
   console.log('  Digital Commonwealth is opt-in (--sources digitalcommonwealth). Keyless Blacklight /search.json. Not in the hourly default. #5853');
   console.log('  Met Museum is opt-in (--sources metmuseum). Keyless Collection API v1.1 search. Not in the hourly default. #5853/#5955');
+  console.log('  SABR is opt-in (--sources sabr). Keyless WordPress REST /wp-json/wp/v2/search. Permission-needed by default; not in the hourly default. #5853');
 }
 
 function readFlagValue(argv, index, flagName) {
@@ -355,6 +361,10 @@ export function spacingKeyFor(url) {
     // Digital Commonwealth robots.txt Crawl-Delay: 5 (#5853).
     if (host === 'digitalcommonwealth.org' || host.endsWith('.digitalcommonwealth.org')) {
       return 'digitalcommonwealth.org';
+    }
+    // SABR robots allow crawl except /wp-admin/; keep rate low (#5853).
+    if (host === 'sabr.org' || host.endsWith('.sabr.org')) {
+      return 'sabr.org';
     }
     return null;
   } catch {
@@ -1024,6 +1034,16 @@ async function collectDigitalCommonwealth(query, limit, nextId) {
 
 }
 
+// #5853: SABR WordPress REST search. Opt-in only; never in DEFAULT_SOURCES.
+async function collectSabr(query, limit, nextId) {
+  await spaceRequest('https://sabr.org/wp-json/wp/v2/search');
+  const hits = await fetchSabrSearchHits(query, limit);
+  return hits
+    .map((hit) => mapSabrSearchHitToCandidateFields(hit, query))
+    .filter((fields) => fields != null)
+    .map((fields) => baseCandidate({ id: nextId(), ...fields }));
+}
+
 const COLLECTORS = {
   openverse: collectOpenverse,
   loc: collectLibraryOfCongress,
@@ -1040,6 +1060,7 @@ const COLLECTORS = {
   hathitrust: collectHathiTrust,
   digitalcommonwealth: collectDigitalCommonwealth,
   metmuseum: collectMetMuseum,
+  sabr: collectSabr,
 };
 
 // A finished discovery run exits 0 even when a source stays down. Search-runs
@@ -1101,6 +1122,7 @@ async function runDiscoveryWithFetch(options) {
     'loc.gov': gap('DISCOVERY_LOC_INTERVAL_MS', 4000),
     'wikimedia.org': gap('DISCOVERY_WIKIMEDIA_INTERVAL_MS', 3000),
     'digitalcommonwealth.org': gap('DISCOVERY_DIGITALCOMMONWEALTH_INTERVAL_MS', 5000),
+    'sabr.org': gap('DISCOVERY_SABR_INTERVAL_MS', 2000),
   };
   const nextId = makeCandidateIdFactory();
   const knownUrls = loadKnownNormalizedUrls();

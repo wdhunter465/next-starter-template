@@ -84,6 +84,7 @@ describe('Library of Congress request spacing (#5074)', () => {
     expect(spacingKeyFor('https://archive.org/advancedsearch.php')).toBeNull();
     expect(spacingKeyFor('https://www.digitalcommonwealth.org/search.json')).toBe('digitalcommonwealth.org');
     expect(spacingKeyFor('https://ark.digitalcommonwealth.org/ark:/50959/x')).toBe('digitalcommonwealth.org');
+    expect(spacingKeyFor('https://sabr.org/wp-json/wp/v2/search')).toBe('sabr.org');
     expect(spacingKeyFor('not a url')).toBeNull();
     expect(waitBeforeRequestMs(undefined, 1000, 4000)).toBe(0);
     expect(waitBeforeRequestMs(1000, 2000, 4000)).toBe(3000);
