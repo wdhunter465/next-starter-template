@@ -5,8 +5,8 @@ Authority Level: Procedure
 Owns: Step-by-step emergency recovery execution with stabilization-first ordering and mandatory follow-up
 Does Not Own: Domain policy, delivery-model selection, PMO sizing, or routine production release procedures
 Canonical Reference: /docs/governance/OPERATIONS-AND-RECOVERY.md
-Related Issues: #2495
-Last Reviewed: 2026-07-13
+Related Issues: #5947, #5793, #2495, #5944, #5942, #5930, #5931, #5932
+Last Reviewed: 2026-12-10
 ---
 
 # Run Emergency Recovery
@@ -117,3 +117,16 @@ Expected: PASS — procedure header and `## Procedure` section present.
 - Emergency closeout without linked follow-up issue
 - Cursor attempts self-approval or merge
 - Attempt to auto-integrate emergency work into a component branch
+
+## Related
+
+| Topic | Path |
+| --- | --- |
+| Day-2 Ops policy | `docs/governance/OPERATIONS-AND-RECOVERY.md` |
+| Rollback playbook index | `docs/ops/rollback_MASTER.md` (#5944 / PR #5946) |
+| Website Pages rollback | `docs/how-to/website/website-production-rollback.md` (#5942 / PR #5943) |
+| Recovery exercise records | `docs/how-to/ops/recovery-exercise-records.md` |
+| Runner host recovery | `docs/how-to/ops/runner-host-recovery.md` (#5930 / PR #5933) |
+| Credential rotation | `docs/how-to/ops/credential-rotation.md` (#5931 / PR #5935) |
+| B2 / D1 address drift | `docs/how-to/ops/b2-object-restore.md` (#5932 / PR #5937) |
+| Rollback profiles | `docs/reference/delivery/delivery-and-rollback-profiles.md` |
