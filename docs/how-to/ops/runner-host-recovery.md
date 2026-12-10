@@ -41,7 +41,9 @@ Host sleep overnight that makes GitHub report `offline` is **not** a fault by it
 - Product Authority GitHub login `wdhunter465` for manual health re-enable when halted
 - Outbound HTTPS to GitHub (port 443)
 
-## Diagnose
+## Procedure
+
+### 1. Diagnose
 
 1. In GitHub → repository **Settings → Actions → Runners**, find `lgfc-cursor-chromebook` and note Online / Offline.
 2. On the host:
@@ -53,7 +55,7 @@ systemctl status actions.runner.wdhunter465-next-starter-template.lgfc-cursor-ch
 3. Check recent **LGFC Cursor Runner Health** runs for `RUNNER_OFFLINE_NOTICE`, hard failure, or a halt after three consecutive failures (#4587).
 4. If the Chromebook was asleep and only one health check saw offline, wake the host and wait for the next check — do not open a duplicate OPS Issue for expected sleep.
 
-## Recover (service down or stale process)
+### 2. Recover (service down or stale process)
 
 1. Wake the Chromebook, keep it on power, and leave Linux running.
 2. From the runner install directory (typical: `$HOME/actions-runners/lgfc-cursor`):
@@ -70,7 +72,7 @@ sudo ./svc.sh status
 
 If `svc.sh` is unavailable, temporary foreground `./run.sh` is a host-mode fallback only; prefer `svc.sh` for reboot persistence (see configure how-to).
 
-## Recover (health check halted)
+### 3. Recover (health check halted)
 
 After three consecutive failed health runs, scheduled checks pass with a halt notice until a person re-enables:
 
@@ -80,7 +82,7 @@ After three consecutive failed health runs, scheduled checks pass with a halt no
 
 An online runner alone does **not** clear a halt.
 
-## Keep the host available when overnight dispatch is required
+### 4. Keep the host available when overnight dispatch is required
 
 - ChromeOS **Settings → System preferences → Power**: while charging, avoid full sleep; turn off sleep when the cover is closed if dispatch must stay up.
 - Leave the Linux development environment running so the systemd unit can reconnect when the host wakes.
