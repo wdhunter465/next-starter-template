@@ -5,8 +5,8 @@ Authority Level: Controlled
 Owns: As-built reconciliation of the content/rights runtime that predates #2073, and what #2073's later work packages (2-6) can reuse vs. must build new
 Does Not Own: Product/legal decisions for #2073's own acquisition/custody/donation model (owned by #4059); column-by-column schema (owned by /docs/reference/content-pipeline-rights-data-dictionary.md and the member-submission/content-pipeline-storage-model docs below); the #3551 pipeline's own operational detail (owned by /docs/ops/as-built/gehrig-content-collection-rights-pipeline-as-built-3826.md)
 Canonical Reference: /docs/ops/as-built/gehrig-content-collection-rights-pipeline-as-built-3826.md
-Related Issues: #2073, #3551, #3552, #3553, #3597, #3598, #3827, #4058, #4059, #4060, #4061, #4062, #4063, #4776
-Last Reviewed: 2026-10-26
+Related Issues: #2073, #3551, #3552, #3553, #3597, #3598, #3827, #4058, #4059, #4060, #4061, #4062, #4063, #4776, #5774, #5863
+Last Reviewed: 2026-12-10
 ---
 
 # Content/rights runtime as-built (#2073 Work Package item 1)
@@ -33,6 +33,7 @@ They are bridged, one-directionally, by a real, tested, currently-running mechan
 
 - `functions/_lib/photos-rights-reconcile.ts`'s `RECONCILE_PHOTOS_RIGHTS_FROM_MEDIA_ASSETS_SQL`, run by `scripts/ops/reconcile-photos-rights-from-media-assets.mjs` (#3552/#3553/#3597/#3598), wired into the daily B2→D1 sync (`b2-d1-daily-sync.yml`). It matches `media_assets.b2_key = photos.photo_id` and, when `media_assets` is rights-cleared, copies that clearance onto the matching `photos` row (`rights_hold`, `publication_eligible`, `rights_status`, `reviewed_by`, `reviewed_at`, `rights_hold_reason`) — and, as of 2026-09-02, also `is_matchup_eligible` (previously the one field this bridge didn't touch, which was the entire reason Weekly Matchup showed "No matchup available this week" despite real, recorded rights clearances already existing).
 - **Superseded for display by #5467 (2026-11-23):** public display of `photos` rows no longer depends on this bridge clearing a row; every photo is served unless `rights_status` is `blocked` or `copyright_restricted`, and the bridge skips those rows. See `/docs/reference/website/lou-gehrig-rights-privacy-publication-review.md`.
+- **Pending-permission policy (#5774 / #5863):** operator planning and publication outcomes use the two-column / nine-outcome table and channel limits on that policy page. Pending alone is not a permanent unused state. Surfaces that still decide from older gates convert to the master permit/deny path under #5786.
 - This is idempotent and one-directional: it never invents a decision, only copies one already recorded via `rights_evidence` onto the legacy row that the public-facing matchup code actually reads.
 
 **For #2073**: if archive-acquisition photos need to ever appear in Weekly Matchup or any other `photos`-table-driven surface, this bridge is the existing, working mechanism — extend it (as 2026-09-02's fix did) rather than building a second one. Any new `photos`-adjacent table introduced by #2073 should be designed to flow through the same B2-key-matching reconciliation, not a parallel sync job.
