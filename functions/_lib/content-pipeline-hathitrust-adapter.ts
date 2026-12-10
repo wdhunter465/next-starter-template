@@ -254,14 +254,28 @@ export async function fetchHathiTrustRecordsByOclc(
   return out;
 }
 
-export async function fetchHathiTrustCandidatesForQuery(
+export type HathiTrustQueryResult = {
+  candidates: HathiTrustCandidateFields[];
+  /** Wikidata P243 OCLC ids resolved for this query (0 means Brief API was not called). */
+  oclcIdsResolved: number;
+  /** Set when the adapter intentionally returns no candidates. */
+  emptyReason: null | "no_wikidata_p243_oclc";
+};
+
+export async function fetchHathiTrustQueryResult(
   query: string,
   limit: number,
   fetchImpl: FetchLike = globalThis.fetch.bind(globalThis),
   delay: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-): Promise<HathiTrustCandidateFields[]> {
+): Promise<HathiTrustQueryResult> {
   const oclcIds = await resolveOclcIdsViaWikidata(query, limit, fetchImpl, delay);
-  if (oclcIds.length === 0) return [];
+  if (oclcIds.length === 0) {
+    return {
+      candidates: [],
+      oclcIdsResolved: 0,
+      emptyReason: "no_wikidata_p243_oclc",
+    };
+  }
   const rows = await fetchHathiTrustRecordsByOclc(oclcIds, fetchImpl, delay);
   const mapped: HathiTrustCandidateFields[] = [];
   for (const row of rows) {
@@ -275,5 +289,19 @@ export async function fetchHathiTrustCandidatesForQuery(
     if (fields) mapped.push(fields);
     if (mapped.length >= limit) break;
   }
-  return mapped;
+  return {
+    candidates: mapped,
+    oclcIdsResolved: oclcIds.length,
+    emptyReason: null,
+  };
+}
+
+export async function fetchHathiTrustCandidatesForQuery(
+  query: string,
+  limit: number,
+  fetchImpl: FetchLike = globalThis.fetch.bind(globalThis),
+  delay: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+): Promise<HathiTrustCandidateFields[]> {
+  const result = await fetchHathiTrustQueryResult(query, limit, fetchImpl, delay);
+  return result.candidates;
 }

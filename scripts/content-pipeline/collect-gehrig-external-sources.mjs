@@ -74,7 +74,7 @@ import { fetchNaraCatalogHits, mapNaraHitToCandidateFields } from '../../functio
 import { fetchEuropeanaItems, mapEuropeanaItemToCandidateFields } from '../../functions/_lib/content-pipeline-europeana-adapter.ts';
 import { fetchSmithsonianRows, mapSmithsonianRowToCandidateFields } from '../../functions/_lib/content-pipeline-smithsonian-adapter.ts';
 import { fetchWikidataSearchHits, mapWikidataSearchHitToCandidateFields } from '../../functions/_lib/content-pipeline-wikidata-adapter.ts';
-import { fetchHathiTrustCandidatesForQuery } from '../../functions/_lib/content-pipeline-hathitrust-adapter.ts';
+import { fetchHathiTrustQueryResult } from '../../functions/_lib/content-pipeline-hathitrust-adapter.ts';
 import { normalizeSourceUrl } from '../../functions/_lib/content-pipeline-url-normalize.ts';
 import { buildDiscoveryUrl } from './discovery-query-plan.mjs';
 import {
@@ -982,8 +982,17 @@ async function collectWikidata(query, limit, nextId) {
 }
 
 async function collectHathiTrust(query, limit, nextId) {
-  const rows = await fetchHathiTrustCandidatesForQuery(query, limit);
-  return rows.map((fields) => baseCandidate({ id: nextId(), ...fields }));
+  const result = await fetchHathiTrustQueryResult(query, limit);
+  if (result.emptyReason === 'no_wikidata_p243_oclc') {
+    console.log(
+      `hathitrust "${query}": 0 OCLC ids via Wikidata P243; skipping Brief API (#5915 / #5919)`,
+    );
+  } else if (result.candidates.length === 0) {
+    console.log(
+      `hathitrust "${query}": ${result.oclcIdsResolved} OCLC id(s) resolved; Brief API returned 0 mappable records`,
+    );
+  }
+  return result.candidates.map((fields) => baseCandidate({ id: nextId(), ...fields }));
 }
 
 const COLLECTORS = {
