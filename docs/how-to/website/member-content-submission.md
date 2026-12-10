@@ -5,8 +5,8 @@ Authority Level: Procedure
 Owns: Member content submission path from `/fanclub/submit` through `submission_queue` and candidate intake
 Does Not Own: Editorial approval decisions, admin UI implementation, or publication into `content_inventory`
 Canonical Reference: /docs/reference/website/unified-content-workflow.md
-Related issues: #1689, #1685, #1256, #3552, #3553, #3597, #3598, #3699
-Last Reviewed: 2026-08-25
+Related issues: #1689, #1685, #1256, #3552, #3553, #3597, #3598, #3699, #5774, #5863
+Last Reviewed: 2026-12-10
 ---
 
 # Member Content Submission
@@ -105,7 +105,7 @@ For binary photo uploads to `POST /api/fanclub/photos/upload`:
 2. Attempt photo upload without `rights_choice`; confirm HTTP 400 rejection and confirm no file-byte ingest/B2 write occurs.
 3. Submit photo upload with valid file, `rights_choice = member_owns_full_grant`, `submitter_name`, and `credit_preference`; confirm HTTP 200 response and `rights_hold = 0`.
 4. Confirm `external_source_needs_evaluation` photo upload sets `rights_hold = 1` and B2 key uses `LGFC_MEMBER_` sub-prefix.
-5. Confirm public gallery and library routes do not show held uploads (`rights_hold = 1`) and continue to enforce any non-rights publication eligibility gates.
+5. Confirm public gallery and library routes do not show held uploads (`rights_hold = 1`) **as built today**, and continue to enforce any non-rights publication eligibility gates. Policy (#5774) uses the two-column / nine-outcome table and channel limits for use decisions; pending permission alone is not a permanent publish ban. Converting this hold gate to the master permit/deny path is #5786.
 
 ## Related Documents
 

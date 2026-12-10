@@ -5,8 +5,8 @@ Authority Level: Controlled
 Owns: Member submission intake field and state model for the LGFC content pipeline
 Does Not Own: Upload runtime, B2 configuration, D1 migrations, or admin UI implementation
 Canonical Reference: /docs/reference/content/lgfc-content-candidate-model.md
-Related issues: #2273, #2277, #2275, #3552, #3553, #3597, #3598, #3699
-Last Reviewed: 2026-10-26
+Related issues: #2273, #2277, #2275, #3552, #3553, #3597, #3598, #3699, #5774, #5863
+Last Reviewed: 2026-12-10
 ---
 
 # Member Submission Content Model
@@ -102,6 +102,8 @@ When an admin reviews an externally-sourced member photo submission (`external_s
 1. `rights_evidence` records the formal determination (e.g., `cleared_public`).
 2. Rights evidence reconciliation script (`scripts/ops/reconcile-photos-rights-from-media-assets.mjs` #3598) evaluates `rights_evidence` records against `media_assets` and `member_submissions`.
 3. Upon clearance, `media_assets.rights_hold` updates to `0` and corresponding `photos` table rows are updated to enable eligible live surface display.
+
+The `rights_hold = 1` / `permission_needed` intake defaults above are **as-built** field state. They do not restate the old “unknown / permission-needed block all planning and publication” rule. Use outcomes follow #5774 (two columns, nine outcomes, channel limits). Prefer LGFC-owned and clearer ranks. Converting surfaces to the master permit/deny path is #5786.
 
 ## Cross-references
 
