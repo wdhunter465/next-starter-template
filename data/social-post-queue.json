@@ -2304,5 +2304,9 @@
     859,
     862
   ],
-  "instagram_padding": true
+  "instagram_padding": true,
+  "social_excluded_source_terms": [
+    "Luckiest Man",
+    "Jonathan Eig"
+  ]
 }
