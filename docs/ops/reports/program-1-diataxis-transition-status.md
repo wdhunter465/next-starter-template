@@ -5,8 +5,8 @@ Authority Level: Controlled
 Owns: Program 1 DIATAXIS transition status, quadrant health snapshot, header enforcement gaps, legacy path disposition, and split-authority recommendations
 Does Not Own: Legacy file moves, deletions, full #1132 migration execution, or GitHub issue state changes
 Canonical Reference: /docs/reference/DIATAXIS-MAPPING.md
-Related Issues: #1342, #1335, #1132, #1134
-Last Reviewed: 2026-06-05
+Related Issues: #1342, #1335, #1132, #1134, #5793, #5899
+Last Reviewed: 2026-12-10
 ---
 
 # Program 1 DIATAXIS Transition Status
@@ -14,7 +14,8 @@ Last Reviewed: 2026-06-05
 ## Purpose
 
 Record Program 1 Task 004 (`#1342`) DIATAXIS transition **status** on `main` as of
-2026-06-05. This report summarizes quadrant health, header enforcement gaps, and
+2026-12-10 (counts refreshed under `#5899`; original Phase 1 closeout was 2026-06-05).
+This report summarizes quadrant health, header enforcement gaps, and
 legacy path disposition. It does **not** execute migration work.
 
 ## Boundary Statement
@@ -56,28 +57,29 @@ This document does not own:
 
 ## Quadrant Health
 
-Assessment date: **2026-06-05**.
+Assessment date: **2026-12-10** (refresh `#5899`). June 2026 Phase 1 baseline counts are
+struck only by replacement below; structural conclusions are unchanged.
 
-| DIATAXIS quadrant | `.md` file count (direct) | Health |
+| DIATAXIS quadrant | `.md` file count (recursive) | Health |
 |---|---:|---|
-| `docs/tutorials/` | 3 | Scaffold present; learning paths exist but are not exhaustive |
-| `docs/how-to/` | 22 | Active execution surface; Cursor PMO how-tos landed (Task 001) |
-| `docs/reference/` | 81 | Primary facts layer; CI and website as-built reconciliations present |
-| `docs/explanation/` | 23 | Rationale layer populated for CI, PMO, DIATAXIS lifecycle |
-| `docs/governance/` | 25 | Standards and folder authority enforced |
-| `docs/ops/` | 94 | Trackers, plans, PMO registry, agent rules under `docs/ops/ai/` |
-| **Total under `docs/`** | **274** | Skeleton enforced; mapping table now populated (this task) |
+| `docs/tutorials/` | 6 | Scaffold present; learning paths exist but are not exhaustive |
+| `docs/how-to/` | 115 | Active execution surface; Cursor/Claude how-tos and ops runbooks |
+| `docs/reference/` | 187 | Primary facts layer; CI and website as-built reconciliations present |
+| `docs/explanation/` | 40 | Rationale layer populated for CI, PMO, DIATAXIS lifecycle |
+| `docs/governance/` | 42 | Standards and folder authority enforced |
+| `docs/ops/` | 339 | Trackers, plans, PMO registry, agent rules under `docs/ops/ai/` |
+| **Total under `docs/`** | **759** | Skeleton enforced; volume grew since Phase 1; mapping table still populated |
 
-Supporting checks on `main`:
+Supporting checks on `main` (2026-12-10 refresh):
 
 | Check | Result |
 |---|---|
 | `node scripts/ci/diataxis_folder_audit.mjs` | PASS — no folder hygiene defects detected |
-| `docs/reference/DIATAXIS-MAPPING.md` | Populated — legacy root rows added (this task) |
-| Legacy live roots | Still present — disposition recorded below; execution deferred |
+| `docs/reference/DIATAXIS-MAPPING.md` | Populated — legacy root rows remain |
+| Legacy live roots | Still present — disposition recorded below; execution deferred (`#1132` / `#4856`) |
 
-Quadrant health is **stable for Phase 1 closeout**. Remaining work is row-level
-legacy retirement and `#1132` package completion, not structural DIATAXIS absence.
+Quadrant health remains **structurally sound**. Remaining work is row-level
+legacy retirement and `#1132` / `#4856` package completion, not structural DIATAXIS absence.
 
 ## Header Enforcement Gaps
 
@@ -100,13 +102,18 @@ Changed-file validation passed.
 
 ## Legacy Path Disposition
 
+Snapshot **2026-12-10** (refresh `#5899`). Repo-root `ops/ai/`, `governance/ai/`,
+`docs/governance/ai/`, and `PROMPTS/` are **absent** on current `main` (archived or
+removed since the June 2026 baseline). Retired product pointers still live under
+`docs/ops/ai/` (proposal `#5900`).
+
 | Legacy root | Live files (approx.) | DIATAXIS status | Program disposition |
 |---|---:|---|---|
-| `docs/ops/ai/` | 9 | **Migrated** (canonical agent rules live here) | Retain; legacy root duplicates deferred |
-| `ops/ai/` | 1 | **Deferred Program 3** | `CROSS-AGENT-OPERATING-RULES.md` → target `docs/archive/superseded/ops/ai/CROSS-AGENT-OPERATING-RULES.md` |
-| `governance/ai/` | 1 | **Deferred Program 3** | `AGENT-GOVERNANCE.md` → target `docs/governance/standards/agent-governance.md` |
-| `docs/governance/ai/` | 1 | **Retain** (historical build prompt) | Non-authority for agent routing; do not expand |
-| `PROMPTS/` | 5 | **Deferred Program 3** | Route to `docs/ops/ai/*-RULES.md` and `docs/how-to/cursor/` |
+| `docs/ops/ai/` | 12 | **Active** (canonical agent rules live here) | Retain active product pointers; archive retired ones only after PA (`#5900`) |
+| `ops/ai/` | 0 | **Gone from tree** | Superseded copy: `docs/archive/superseded/ops/ai/CROSS-AGENT-OPERATING-RULES.md` |
+| `governance/ai/` | 0 | **Gone from tree** | Historical path retired from live tree |
+| `docs/governance/ai/` | 0 | **Gone from tree** | Historical path retired from live tree |
+| `PROMPTS/` | 0 | **Gone from tree** | Route remains `docs/ops/ai/*-RULES.md` and `docs/how-to/cursor/` |
 | Split trackers (website queue) | 2 primary | **Retain with routing** | Ops truth → `docs/reference/website/lgfc-website-as-built-reconciliation.md` |
 
 See `docs/reference/DIATAXIS-MAPPING.md` for the authoritative row-level mapping table.
