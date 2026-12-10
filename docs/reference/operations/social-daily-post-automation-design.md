@@ -5,8 +5,8 @@ Authority Level: Controlled
 Owns: The design for publishing the daily social posts from a scheduled GitHub Actions job without a Claude session: requirements, options, the recommended architecture, the queue and ledger data model, failure handling, rollout phases and the decisions Product Authority must make
 Does Not Own: The daily post recipe (recorded on #4416); the posts themselves (see /docs/reference/operations/social-daily-post-queue-2026-11.md); the Zapier payload contract for fundraiser posts (see /docs/reference/operations/social-crosspost-zapier-payload-contract.md); platform accounts, plans, costs and credentials; the 2026-12-01 and 2027-01-01 footer wording (see #2093)
 Canonical Reference: /docs/reference/operations/social-crosspost-zapier-payload-contract.md
-Related Issues: #5143, #5144, #5158, #5173, #4785, #4416, #4938, #4253, #4917, #5075, #2093, #5131, #5600, #5606, #5680
-Last Reviewed: 2026-12-01
+Related Issues: #5143, #5144, #5158, #5173, #4785, #4416, #4938, #4253, #4917, #5075, #2093, #5131, #5600, #5606, #5680, #5774, #5863
+Last Reviewed: 2026-12-10
 ---
 
 # Daily social posts from a schedule, not from a session
@@ -31,7 +31,7 @@ Records a design so the daily post goes out on time whether or not anyone has a 
 2. **Idempotent.** A post is never sent twice to one platform, even if the job runs again or is delayed.
 3. **Independent platforms.** A failure on one platform does not stop the others.
 4. **$0.** Zapier Free (100 tasks a month, two-step Zaps) and Buffer Free (3 channels, 10 queued posts); no trial or paid plan (Product Authority, 2026-10-28 and 2026-11-04). Extra free tools are allowed.
-5. **Rights.** Only photos from the public rights-cleared list; nothing else is ever sent.
+5. **Rights.** Prefer LGFC-owned and clearer rights ranks (#5497). Use follows the #5774 two-column / nine-outcome table and channel limits (for example Website Only vs Social Only); pending permission alone does not block planning the queue. **As built today,** the posting path still filters to the reviewed rights-cleared photo list until the master permit/deny path lands (#5786).
 6. **Reviewed content.** The text, photo and alt text are reviewed before they can go out.
 7. **Visible failure.** A failed or missing post opens one Operations Issue, using the existing escalation (`scripts/ci/ops_runtime_escalation.mjs`).
 8. **No catch-up.** A post that is late beyond a set window is skipped, not sent a day late.
@@ -65,7 +65,7 @@ queue in the repository (reviewed in a pull request)
         v
 GitHub Actions job "publish due social posts"
    1. select posts whose time has arrived and that have no ledger row
-   2. check the rules (rights-cleared photo, 280 characters, alt text, footer)
+   2. check the rules (photo allowed for social under #5774 / channel limits — as built: rights-cleared list until #5786; 280 characters; alt text; footer)
    3. copy the photo to a public social-image location (below)
    4. X: send through Buffer; write the post to the public feed (as built instead: open one hand-off Issue per platform, #5173)
    5. write a ledger row per platform; open one Operations Issue on any failure
@@ -79,7 +79,7 @@ public feed on the site  --->  one Zap per platform (Facebook Page, Instagram, P
 
 **Decision update, 2026-11-09 (#5156):** the second public bucket is replaced by an image route on the site, `/api/social/image/<post id>`. It streams the one photo of one queued post from the private bucket, and only after that post's publish time has arrived and while the photo is still rights-cleared. It needs no new bucket, key or secret, copies nothing and has nothing to delete. The paragraph below describes the bucket option that was considered first and stays available if the route's bandwidth ever matters.
 
-The photo has to be downloadable by the platforms at the moment they fetch it, and the main bucket is private. A post's photo is public the moment it is posted, so the job copies only that photo to a small separate public location (a second B2 bucket set to public, kept to images already published to social platforms, named by hash). No other file is ever copied there. The copy is deleted after a set number of days. This keeps the private bucket private and respects the rule that only rights-cleared items are public.
+The photo has to be downloadable by the platforms at the moment they fetch it, and the main bucket is private. A post's photo is public the moment it is posted, so the job copies only that photo to a small separate public location (a second B2 bucket set to public, kept to images already published to social platforms, named by hash). No other file is ever copied there. The copy is deleted after a set number of days. This keeps the private bucket private. Policy (#5774) does not treat pending permission alone as a permanent publish ban; prefer clearer ranks and honor channel limits. **As built,** the route still treats the reviewed cleared list as the send gate until #5786.
 
 ### Queue
 

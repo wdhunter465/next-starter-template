@@ -5,8 +5,8 @@ Authority Level: Procedure
 Owns: Submission queue review procedure, manual decision boundaries, and rejected-submission purge preparation
 Does Not Own: Runtime moderation UI, D1 migrations, legal policy, or autonomous factual decisions
 Canonical Reference: /docs/reference/website/content-inventory-model.md
-Related issues: #1256, #824, #819, #1137, #1689, #3552, #3553, #3597, #3598
-Last Reviewed: 2026-08-18
+Related issues: #1256, #824, #819, #1137, #1689, #3552, #3553, #3597, #3598, #5774, #5863
+Last Reviewed: 2026-12-10
 ---
 
 # Review a Content Submission
@@ -38,7 +38,7 @@ Unified workflow reference: `docs/reference/website/unified-content-workflow.md`
 - Member photo uploads require explicit legal gate `rights_choice` (`member_owns_full_grant` or `external_source_needs_evaluation`) captured at intake.
 - `member_owns_full_grant` uploads set `rights_hold = 0` immediately. `external_source_needs_evaluation` uploads default to `rights_hold = 1` in `media_assets` and `consent_status = 'pending'` in `member_submissions`.
 - Editor or admin approval for externally-sourced uploads requires recording a formal rights evidence conclusion in `rights_evidence` and running rights evidence reconciliation (`scripts/ops/reconcile-photos-rights-from-media-assets.mjs` #3598) to clear `rights_hold` and update `photos`.
-- Rejected or held submissions remain excluded from public search, homepage rotation, fanclub gallery, and archive surfaces.
+- Rejected submissions remain excluded from public surfaces. Held (`rights_hold = 1` / pending evaluation) uploads stay excluded **as built today**; policy (#5774) uses the two-column / nine-outcome table and channel limits for use decisions, and pending alone is not a permanent publish ban. Converting the hold gate is #5786.
 
 ## Intended final state
 

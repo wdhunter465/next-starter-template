@@ -5,8 +5,8 @@ Authority Level: Controlled
 Owns: The queued daily social posts for 2026-11-09 to 2026-11-12: topic, final text, photo, alt text, platforms and sources for each day
 Does Not Own: The daily post recipe (recorded on #4416); the platform connections and credentials; the design of the unattended posting job (see /docs/reference/operations/social-daily-post-automation-design.md); the 2026-12-01 and 2027-01-01 footer changes (see #2093)
 Canonical Reference: /docs/reference/operations/social-crosspost-zapier-payload-contract.md
-Related Issues: #5144, #5143, #4416, #4785, #2093
-Last Reviewed: 2026-11-12
+Related Issues: #5144, #5143, #4416, #4785, #2093, #5774, #5863
+Last Reviewed: 2026-12-10
 ---
 
 # Social daily post queue, 2026-11-09 to 2026-11-12
@@ -24,7 +24,7 @@ Footer (until 2026-11-30; it changes from 2026-12-01, see #2093): the last two l
 ## Rules applied (from the recipe on #4416)
 
 1. Facts only, in the club's own words; no copied text, tables or images.
-2. One rights-cleared photo from the public list; alt text describes what is visible. A photo may repeat, but not within 4 days of its last use (Product Authority, 2026-11-12, #5173), so the five cleared photos rotate. Instagram posts use a padded variant of the photo, never a crop (#5196, `instagram_padding` in the queue), so any cleared photo may list Instagram.
+2. One photo for the post; alt text describes what is visible. Prefer LGFC-owned and clearer rights ranks (#5497). Use and channel limits follow #5774 (two columns, nine outcomes; Eig and similar = Website Only, not social). Pending permission alone does not block planning which days get which photo. **As built today,** the queue and send path still use the reviewed rights-cleared photo list until #5786. A photo may repeat, but not within 4 days of its last use (Product Authority, 2026-11-12, #5173), so the five cleared photos rotate. Instagram posts use a padded variant of the photo, never a crop (#5196, `instagram_padding` in the queue), so any cleared photo may list Instagram.
 3. A topic is never repeated. Used so far: 2,130 consecutive games and "The Iron Horse" (2026-11-04); the .340 lifetime average and the Hall of Fame plaque (2026-11-05); the 1934 Triple Crown (2026-11-08).
 4. Text within 280 characters including the footer.
 
