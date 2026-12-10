@@ -6,7 +6,7 @@ Owns: Search strategy for finding Lou Gehrig content (stories and images) that i
 Does Not Own: Rights conclusions, the source allowlist, collector code, or publication approval
 Canonical Reference: /docs/reference/content-pipeline-rights-data-dictionary.md
 Related issues: #4521, #3551, #4405, #4727, #5774, #5784, #5853
-Last Reviewed: 2026-12-09
+Last Reviewed: 2026-12-10
 ---
 
 # Lou Gehrig Free-Use Content Discovery
@@ -88,7 +88,8 @@ Public-domain items from before 1931 can be reported from fields that already ex
 | National Archives (NARA) | "An Awful Lot to Live For: Lou Gehrig's Final Season in the News" text and the Universal News newsreel | Government-held; host a copy only after rights are verified | Lead found, rights to verify |
 | NPS, NIH, and other US agencies | ALS history and Gehrig stories | US government work | Not yet collected |
 | Open-access library repositories (university digital collections) | Columbia-era stories and photos | Per item | Not yet collected |
-| HathiTrust, Wikidata, Trove, DigitalNC, Digital Commonwealth, Calisphere, NYPL Digital Collections | Periodicals, structured facts, tour/newspaper coverage, regional collections | Per item / API license fields | `sources` allowlisted (#5853); adapters opt-in later |
+| HathiTrust, Wikidata | Periodicals / structured facts | Per item / API license fields | `sources` allowlisted (#5853). Opt-in adapters: `--sources wikidata` (MediaWiki API) and `--sources hathitrust` (Brief API via Wikidata OCLC P243). Not in the hourly default until a run shows useful results. |
+| Trove, DigitalNC, Digital Commonwealth, Calisphere, NYPL Digital Collections | Tour/newspaper coverage, regional collections | Per item / API license fields | `sources` allowlisted (#5853); adapters later |
 | SABR, Retrosheet | Biographies and box-score context | Often permission-needed (SABR); Retrosheet notice required | `sources` allowlisted (#5853); do not treat as free-use by default |
 
 ### Images

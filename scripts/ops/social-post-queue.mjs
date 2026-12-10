@@ -15,6 +15,46 @@ export const PLATFORMS = ['x', 'facebook', 'instagram', 'pinterest'];
 export const X_LIMIT = 280;
 export const DEFAULT_QUEUE = 'data/social-post-queue.json';
 export const DEFAULT_CALENDAR = 'data/social-messaging-calendar.json';
+export const DEFAULT_SCHEDULE_DRAFT = 'data/social-2027-schedule-draft.json';
+
+/**
+ * Interim social exclusion list (#5865 / #5774 F4). Not master permit/deny (#5786).
+ * Does not read D1. Records Product Authority's Eig website-only decision only.
+ */
+export function excludedSourceTerms(queue) {
+  return Array.isArray(queue?.social_excluded_source_terms)
+    ? queue.social_excluded_source_terms.filter((t) => typeof t === 'string' && t.trim())
+    : [];
+}
+
+/**
+ * Case-insensitive contains match for an excluded term.
+ * Gehrig's July 4, 1939 farewell speech uses "luckiest man on the ... earth" — that is not
+ * Jonathan Eig's book *Luckiest Man* and must not trip the interim Eig guard (#5865).
+ */
+export function haystackHitsExcludedTerm(haystack, term) {
+  if (typeof haystack !== 'string' || typeof term !== 'string' || !term.trim()) return false;
+  const hay = haystack.toLowerCase();
+  const t = term.toLowerCase().trim();
+  if (!hay.includes(t)) return false;
+  if (t === 'luckiest man') {
+    // Farewell-speech phrasing (with or without "the" / "face of the").
+    if (/luckiest man on (the )?(face of the )?earth/i.test(haystack)) return false;
+    if (/considered himself the luckiest man/i.test(haystack)) return false;
+  }
+  return true;
+}
+
+/** First excluded term found in text/topic/sources fields, or null. */
+export function findExcludedTermInPost(post, queue) {
+  const fields = [post?.text, post?.topic, post?.sources].filter((v) => typeof v === 'string');
+  for (const term of excludedSourceTerms(queue)) {
+    for (const field of fields) {
+      if (haystackHitsExcludedTerm(field, term)) return term;
+    }
+  }
+  return null;
+}
 
 /** Problems with the queue itself (photo lists, footer, lateness). */
 export function validateQueueShape(queue) {
@@ -30,6 +70,9 @@ export function validateQueueShape(queue) {
   }
   if (typeof queue.footer_required !== 'string' || !queue.footer_required.trim()) {
     problems.push('footer_required must be set');
+  }
+  if (queue.social_excluded_source_terms !== undefined && !Array.isArray(queue.social_excluded_source_terms)) {
+    problems.push('social_excluded_source_terms must be an array of strings when set');
   }
   return problems;
 }
@@ -56,6 +99,41 @@ export function validatePost(post, queue) {
   else for (const p of post.platforms) if (!PLATFORMS.includes(p)) add(`unknown platform ${p}`);
   if (typeof post?.sources !== 'string' || !post.sources.trim()) add('sources is required');
   if (!['approved', 'draft', 'skipped'].includes(post?.status)) add('status must be approved, draft or skipped');
+  // Interim Eig website-only guard (#5865). Replaced later by master decideUse (#5786).
+  const excluded = findExcludedTermInPost(post, queue);
+  if (excluded) add(`excluded source term "${excluded}" (website only)`);
+  return problems;
+}
+
+/**
+ * Validate 2027 schedule draft rows (#5865 / #5775). Pure; does not write.
+ * Rejects platform outside channel_eligibility, or content_title / content_source_id
+ * hitting social_excluded_source_terms from the queue config.
+ */
+export function validateScheduleDraft(schedule, queue) {
+  const problems = [];
+  if (!schedule || typeof schedule !== 'object') return ['schedule draft is not an object'];
+  if (!Array.isArray(schedule.rows)) return ['schedule draft rows must be an array'];
+  const terms = excludedSourceTerms(queue);
+  for (let i = 0; i < schedule.rows.length; i++) {
+    const row = schedule.rows[i];
+    const label = row?.content_source_id || row?.date || `row[${i}]`;
+    const add = (msg) => problems.push(`${label}: ${msg}`);
+    const platform = row?.platform;
+    const eligibility = row?.channel_eligibility;
+    if (typeof platform !== 'string' || !platform.trim()) add('platform is required');
+    else if (!Array.isArray(eligibility)) add('channel_eligibility must be an array');
+    else if (!eligibility.map((x) => String(x).toLowerCase()).includes(platform.toLowerCase())) {
+      add(`platform ${platform} is outside channel_eligibility`);
+    }
+    for (const term of terms) {
+      if (haystackHitsExcludedTerm(row?.content_title ?? '', term)
+        || haystackHitsExcludedTerm(row?.content_source_id ?? '', term)) {
+        add(`excluded source term "${term}" (website only)`);
+        break;
+      }
+    }
+  }
   return problems;
 }
 
