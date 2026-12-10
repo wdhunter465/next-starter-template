@@ -5,8 +5,8 @@ Authority Level: Controlled
 Owns: Metadata fields required for Lou Gehrig content candidates
 Does Not Own: Publication automation, scraping, OCR, AI enrichment, or public routing
 Canonical Reference: /docs/ops/pmo/lou-gehrig-content-collection-expansion-readiness.md
-Related issues: #1738, #1741, #1739, #1740
-Last Reviewed: 2026-10-10
+Related issues: #1738, #1741, #1739, #1740, #5774, #5863
+Last Reviewed: 2026-12-10
 ---
 
 # Lou Gehrig Content Metadata Schema
@@ -30,7 +30,7 @@ rights, editorial review, and future publication-safety automation.
 | `acquisition_method` | yes | manual lead, public archive, owned media, user submission, operator research, other. |
 | `date_accessed` | yes | Date the source was reviewed. |
 | `original_publication_date` | if known | Original publication date or date range. |
-| `rights_status` | yes | unknown, public-domain-candidate, permission-needed, permission-granted, owned, fee-required, rejected. (`link-only` retired 2026-10-10: not admitted to the libraries; see rights review model.) |
+| `rights_status` | yes | unknown, public-domain-candidate, permission-needed, permission-granted, owned, fee-required, rejected. (`link-only` retired 2026-10-10: not admitted to the libraries; see rights review model.) Assessment labels only: public use follows the #5774 two-column / nine-outcome table and channel limits, not “unknown / permission-needed block public use” alone. Prefer LGFC-owned content. See `docs/reference/website/lou-gehrig-rights-privacy-publication-review.md`. |
 | `credit_line` | yes | Required attribution or internal note explaining why no public credit line applies. |
 | `provenance_confidence` | yes | high, medium, low. |
 | `factual_confidence` | yes | high, medium, low. |
