@@ -43,8 +43,8 @@ export function buildIssue(post, platform, baseUrl) {
   return {
     title: `${baseUrl}/api/social/image/${post.id}${suffix}`,
     body: post.text,
-    // team:operations and area:social keep every hand-off Issue in a queue and in the social view (#5263).
-    labels: [POST_LABEL, platformLabel(platform), 'team:operations', 'area:social'],
+    // social-post + platform + area:social only (#5536 option B / #6019). Hand-offs are not Operations Issues.
+    labels: [POST_LABEL, platformLabel(platform), 'area:social'],
   };
 }
 
@@ -55,7 +55,8 @@ export function buildReelIssue(reel, platform, baseUrl) {
   return {
     title: reelVideoUrl(baseUrl, reel),
     body: reel.caption,
-    labels: [POST_LABEL, reelLabel(platform), 'team:operations', 'area:social'],
+    // Same label set as photo hand-offs (#5536 option B / #6019); platform Zap trigger uses reelLabel only.
+    labels: [POST_LABEL, reelLabel(platform), 'area:social'],
   };
 }
 
