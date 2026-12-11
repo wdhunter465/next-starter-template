@@ -36,6 +36,15 @@ describe('Gehrig discovery query plan (#4787)', () => {
     expect(met.map((step) => step.id)).toEqual(expect.arrayContaining(['met-gehrig', 'met-burdick', 'met-1927']));
   });
 
+  it('includes Retrosheet rotating steps after #6013', () => {
+    const rs = plan.steps.filter((step) => step.source === 'retrosheet');
+    expect(rs.length).toBeGreaterThanOrEqual(2);
+    expect(rs.every((step) => step.pre1931)).toBe(true);
+    expect(rs.map((step) => step.id)).toEqual(
+      expect.arrayContaining(['retrosheet-1923', 'retrosheet-1927', 'retrosheet-1930']),
+    );
+  });
+
   it('keeps the current discovery URLs unless a later page or date bound is asked for', () => {
     expect(buildDiscoveryUrl('openverse', { query: 'Lou Gehrig', limit: 10 })).toBe('https://api.openverse.org/v1/images/?q=Lou%20Gehrig&page_size=10');
     expect(buildDiscoveryUrl('loc', { query: 'Lou Gehrig', limit: 10 })).toBe('https://www.loc.gov/photos/?q=Lou%20Gehrig&fo=json&c=10');
