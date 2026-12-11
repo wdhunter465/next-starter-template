@@ -70,7 +70,7 @@ describe('reel hand-off to the video Zaps', () => {
     const issue = buildReelIssue(reel(), 'facebook', BASE);
     expect(issue.title).toBe(`${BASE}/api/social/video/2026-12-10-reel`);
     expect(issue.body).toBe(reel().caption);
-    expect(issue.labels).toEqual(['social-post', 'social:facebook-reel', 'team:operations', 'area:social']);
+    expect(issue.labels).toEqual(['social-post', 'social:facebook-reel', 'area:social']);
     expect(reelLabel('instagram')).toBe('social:instagram-reel');
   });
 

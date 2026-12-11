@@ -44,7 +44,7 @@ Nothing to set up in Zapier. The Buffer key is the one X already uses. The sende
 
 ## Thursday reels: the two video Zaps (#5606)
 
-From 2026-12-10 at the earliest, a Thursday reel (a video of 10 photos, `data/social-reel-queue.json`) replaces or joins that day's photo post. When a reel is approved, due and its MP4 streams, the hand-off job opens one Issue per platform the reel lists, labelled `social-post`, `team:operations`, `area:social` and **`social:facebook-reel`** or **`social:instagram-reel`**. **Title = the video address, body = the caption.** Create two more Zaps the same way as above:
+From 2026-12-10 at the earliest, a Thursday reel (a video of 10 photos, `data/social-reel-queue.json`) replaces or joins that day's photo post. When a reel is approved, due and its MP4 streams, the hand-off job opens one Issue per platform the reel lists, labelled `social-post`, `area:social` and **`social:facebook-reel`** or **`social:instagram-reel`**. Hand-offs are no longer Operations Issues (#5536). **Title = the video address, body = the caption.** Create two more Zaps the same way as above:
 
 | Platform | Trigger | Action | Fields |
 | --- | --- | --- | --- |
