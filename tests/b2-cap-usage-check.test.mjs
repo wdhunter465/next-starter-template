@@ -1,11 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   alertLevel,
   alertMarker,
   buildReport,
   classifyB2Refusal,
   dailyBudgetBytes,
+  ESCALATION_TITLE,
+  escalateIfNeeded,
   parseUsageCsv,
+  REPORTS_UNAVAILABLE_TITLE,
   runCheck,
   usagePercent,
   utcDateString,
@@ -131,6 +134,105 @@ describe('runCheck', () => {
     expect(result.probe.at_cap).toBe(true);
     expect(result.level).toBe('critical');
     expect(result.reportsReadable).toBe(false);
+  });
+
+  it('passes when reports are unreadable and the live probe is not at cap', async () => {
+    const spawnImpl = (cmd, args) => {
+      const joined = args.join(' ');
+      if (joined.includes('b2-reports-')) {
+        return { status: 1, stdout: '', stderr: 'NoSuchBucket' };
+      }
+      if (joined.includes('list-objects-v2')) {
+        return { status: 0, stdout: JSON.stringify({ Contents: [{ Key: 'a.jpg' }] }), stderr: '' };
+      }
+      if (joined.includes('presign')) {
+        return { status: 0, stdout: 'https://b2.test/a.jpg\n', stderr: '' };
+      }
+      return { status: 1, stdout: '', stderr: joined };
+    };
+    const fetchImpl = async () => new Response(null, { status: 206 });
+    const result = await runCheck({
+      env,
+      now: new Date('2026-12-06T13:00:00Z'),
+      fetchImpl,
+      spawnImpl,
+      authorizeImpl: async () => ({ accountId: 'acc' }),
+    });
+    expect(result.reportsReadable).toBe(false);
+    expect(result.probe.at_cap).toBe(false);
+    expect(result.level).toBe('none');
+    expect(result.ok).toBe(true);
+  });
+});
+
+describe('escalateIfNeeded (decision B #6023)', () => {
+  it('does not open REPORTS_UNAVAILABLE when reports are unreadable and level is none', async () => {
+    const summaries = [];
+    const escalateImpl = vi.fn(async () => ({ action: 'create', issue: 1 }));
+    const outcome = await escalateIfNeeded(
+      {
+        reportsReadable: false,
+        level: 'none',
+        percent: null,
+        report: '## B2 download cap usage check\n- Usage source: unavailable',
+        probe: { at_cap: false },
+      },
+      {
+        escalate: true,
+        escalateImpl,
+        findOpenIssueImpl: vi.fn(async () => null),
+        appendSummaryImpl: (text) => summaries.push(text),
+      },
+    );
+    expect(outcome).toEqual({ escalated: false });
+    expect(escalateImpl).not.toHaveBeenCalled();
+    expect(summaries.some((line) => line.includes('Usage reports unavailable'))).toBe(true);
+    expect(REPORTS_UNAVAILABLE_TITLE).toContain('usage reports not readable');
+  });
+
+  it('still escalates when the live probe is at cap even if reports are unreadable', async () => {
+    const escalateImpl = vi.fn(async (args) => ({ action: 'create', issue: 99, ...args }));
+    const outcome = await escalateIfNeeded(
+      {
+        reportsReadable: false,
+        level: 'critical',
+        percent: 1,
+        report: '## B2 download cap usage check\n- Live probe at_cap: yes',
+        probe: { at_cap: true },
+      },
+      {
+        escalate: true,
+        escalateImpl,
+        findOpenIssueImpl: vi.fn(async () => null),
+        appendSummaryImpl: () => {},
+      },
+    );
+    expect(outcome.escalated).toBe(true);
+    expect(escalateImpl).toHaveBeenCalledTimes(1);
+    expect(escalateImpl.mock.calls[0][0].title).toBe(ESCALATION_TITLE);
+    expect(escalateImpl.mock.calls[0][0].labels).toContain('ops:priority:1');
+  });
+
+  it('still escalates 70%/90% thresholds when reports are readable', async () => {
+    const escalateImpl = vi.fn(async (args) => ({ action: 'create', issue: 42, ...args }));
+    const outcome = await escalateIfNeeded(
+      {
+        reportsReadable: true,
+        level: 'warn',
+        percent: 0.72,
+        report: '## B2 download cap usage check\n- Alert level: warn',
+        probe: { at_cap: false },
+      },
+      {
+        escalate: true,
+        escalateImpl,
+        findOpenIssueImpl: vi.fn(async () => null),
+        appendSummaryImpl: () => {},
+      },
+    );
+    expect(outcome.escalated).toBe(true);
+    expect(escalateImpl).toHaveBeenCalledTimes(1);
+    expect(escalateImpl.mock.calls[0][0].labels).toContain('ops:priority:2');
   });
 });
 
