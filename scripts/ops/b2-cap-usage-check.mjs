@@ -341,38 +341,36 @@ async function findOpenIssue(title) {
   return (await response.json()).find((issue) => issue.title === title && !issue.pull_request) || null;
 }
 
-export async function escalateIfNeeded(result, { escalate = false } = {}) {
-  appendOpsStepSummary(result.report);
+export async function escalateIfNeeded(
+  result,
+  {
+    escalate = false,
+    findOpenIssueImpl = findOpenIssue,
+    escalateImpl = escalateOpsRuntimeFailure,
+    appendSummaryImpl = appendOpsStepSummary,
+  } = {},
+) {
+  appendSummaryImpl(result.report);
   if (!escalate) return { escalated: false };
 
+  // Decision B (#6023 / #5734): unreadable usage reports are not an Ops failure.
+  // Live download probe remains the check signal; Backblaze 75%/100% emails cover early warning.
   if (!result.reportsReadable) {
-    const open = await findOpenIssue(REPORTS_UNAVAILABLE_TITLE);
-    if (!open) {
-      const outcome = await escalateOpsRuntimeFailure({
-        workflowName: 'OPS — B2 cap usage check',
-        title: REPORTS_UNAVAILABLE_TITLE,
-        runUrl: process.env.OPS_ESCALATION_RUN_URL || '',
-        details: `${result.report}\n\nUsage Reports bucket was not readable. Enable Backblaze Usage Reports (or grant the repo key read on \`b2-reports-<accountId>\`) so 70%/90% thresholds can be computed from downloaded_bytes.`,
-        nextSteps: [
-          'Product Authority: enable Usage Reports for the Backblaze account (or confirm the reports bucket is readable by the GitHub B2 key).',
-          'Until then, this check still alerts when a live download_cap refusal is seen.',
-        ],
-        labels: ['ops-runtime-failure', 'team:operations', 'ops:priority:3', 'wait:product'],
-      });
-      console.log(JSON.stringify({ reports: outcome }));
-    }
+    appendSummaryImpl(
+      'Usage reports unavailable; live download probe is the cap signal (Backblaze 75%/100% emails cover early warning).',
+    );
   }
 
   if (result.level === 'none') return { escalated: false };
 
   const marker = alertMarker(result.level, result.percent);
-  const open = await findOpenIssue(ESCALATION_TITLE);
+  const open = await findOpenIssueImpl(ESCALATION_TITLE);
   if (open?.body?.includes(marker)) {
     console.log(`Same cap alert already open on #${open.number}; not re-posting.`);
     return { escalated: false, reused: open.number };
   }
   const priority = result.level === 'critical' ? 'ops:priority:1' : 'ops:priority:2';
-  const outcome = await escalateOpsRuntimeFailure({
+  const outcome = await escalateImpl({
     workflowName: 'OPS — B2 cap usage check',
     title: ESCALATION_TITLE,
     runUrl: process.env.OPS_ESCALATION_RUN_URL || '',
