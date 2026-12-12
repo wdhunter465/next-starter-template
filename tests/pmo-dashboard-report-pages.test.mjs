@@ -32,9 +32,9 @@ describe('report navigation', () => {
 
 describe('scorecard refresh', () => {
   const collect = async () => card;
-  it('reuses a scorecard younger than a day without collecting', async () => {
+  it('reuses a scorecard younger than the freshness threshold without collecting', async () => {
     let called = false;
-    const result = await resolveScorecard({ now: NOW, fetchImpl: fetchOf(saved('2026-10-28T01:00:00Z')), collect: async () => { called = true; return card; } });
+    const result = await resolveScorecard({ now: NOW, fetchImpl: fetchOf(saved('2026-10-28T09:00:00Z')), collect: async () => { called = true; return card; } });
     expect(result.status).toBe('reused');
     expect(called).toBe(false);
   });

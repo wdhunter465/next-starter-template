@@ -14,7 +14,7 @@ export const MAX_AGE_HOURS = 6;
 const HOUR_MS = 60 * 60 * 1000;
 
 function escapeHtml(value) {
-  return String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": '&#39;' }[ch]));
+  return String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 }
 
 export function previousDataUrl(env = process.env) {
