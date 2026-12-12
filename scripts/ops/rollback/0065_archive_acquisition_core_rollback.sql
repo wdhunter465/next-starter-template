@@ -190,6 +190,9 @@ CREATE TABLE content_items_prev (
   lifecycle_set_by TEXT,
   lifecycle_issue INTEGER,
   delete_after TEXT,
+  -- #5818/migration 0116: nullable owner link, unrelated to 0065 -- carried
+  -- over verbatim like every other post-0065 additive content_items column.
+  owner_id INTEGER,
   FOREIGN KEY (duplicate_of) REFERENCES content_items_prev(candidate_id) DEFERRABLE INITIALLY DEFERRED
 );
 
