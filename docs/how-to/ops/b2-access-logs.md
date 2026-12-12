@@ -44,6 +44,13 @@ Product Authority tested on 2026-12-11 that the log bucket is readable by LGFC a
 
 `.github/workflows/ops-b2-access-logs-setup.yml` (#6026) is manually dispatched. The default is **read-only** (`apply=false`): it prints the key's capabilities, bucket restriction and the logging state of the photo bucket, and no secrets. On 2026-12-11 it confirmed logging on the photo bucket points at the log bucket. Its `apply` mode (create the bucket, enable logging) is **not needed**, because the setup above was done by hand; do not run it.
 
+## Procedure: check that logging works
+
+1. Confirm the setup from the repo side: dispatch `ops-b2-access-logs-setup.yml` with `apply=false` and read the run summary. It should show "Logging on the photo bucket" pointing at `lougehrigfanclub-access-logs`.
+2. Confirm logs exist: in the Backblaze console, open `lougehrigfanclub-access-logs` and look under `access-logs/` for a date folder. Or list that prefix from a workflow that uses the `B2_LOGS_*` secrets.
+3. If no files appear after the site has served photos, reopen **Access Logs** on the photo bucket and check it is Enabled with the right destination and prefix. Delivery can lag by hours.
+4. Report what you checked and what you could not. Do not run `apply`, create keys or change bucket settings; those are Product Authority's steps.
+
 ## Open items
 
 - #6031: extend the cap check to read downloaded bytes from these logs, using the `B2_LOGS_*` secrets for log reads only. Record the observed log format first.
