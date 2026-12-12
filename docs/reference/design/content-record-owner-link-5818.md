@@ -144,3 +144,7 @@ Rollback: drop new tables only in Development; Production rollback is “stop us
 - [x] Agreement-change path = propose → person approve
 - [x] Interaction with #5785 / #5786 / #5795 and `rights_evidence` / `permission_grants` stated
 - [x] Explicit: no Production Go in this Issue
+
+## Build status
+
+- Dark schema: migration `0116_content_owners_5818.sql` (#6045). Tables `content_owners`, `content_owner_agreements` (append-only supersede), `content_item_owners`; nullable `content_items.owner_id`. No reader, writer, backfill, or Production apply until Product Authority approves #6045 via #5752.
