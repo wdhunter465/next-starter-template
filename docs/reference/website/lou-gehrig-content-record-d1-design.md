@@ -180,7 +180,7 @@ Still open: the privacy layer's criteria for `not_applicable` (living people, mi
 - #4526: the communications tables (`permission_exchanges`, `permission_messages`, `permission_exchange_items`) and the append-only triggers. `content_items.permission_exchange_id` and `rights_evidence.exchange_id` exist without foreign keys until those tables are created.
 - #4528: selection and monitoring read `active_content_items.final_status`.
 - Channel-scoped party grants: `permission_grants.permitted_website` / `permitted_social` and views in `0093` / `0103` (Eig party added). **Design for #5774 conditional approvals (#5785 / PR #5788):** `docs/reference/design/channel-scoped-conditional-permission-approvals-5785.md` (lands with #5788). Gap: Eig grant currently allows social; views omit `eig` party columns; `0087` still blanket-denies `has_conditions`.
-- Master permit/deny authority (#5786): design in the next section. No Production shared-module or schema write until Go.
+- Master permit/deny authority (#5786): design in the next section. Built dark in `0115_use_decision_master_5786.sql` (#6043): `content_use_decision`, history, constraints and indexes. No reader/writer/backfill/runtime behavior exists; no Production apply until Product Authority approves the #5752 route.
 - Owner link + owner agreements (#5818): design in `docs/reference/design/content-record-owner-link-5818.md`. New `content_owners` / `content_owner_agreements`; record FK; agreement changes propose updates for person approval. No Production schema write until Go.
 
 ## Master permit/deny authority (#5786)
