@@ -1,0 +1,96 @@
+{
+  "schema": "social_audit_day/1",
+  "date": "2026-12-12",
+  "records": [
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-12-daily",
+      "platform": "x",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-12T10:00:00-05:00",
+      "text": "Questions about membership or the club? The Contact page on our website is the place to start.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "text_sha256": "160cf29bfad4d822f42769bb334021fae28c63aa8f9553bfad7ffd133ff39556",
+      "photo": {
+        "photo_id": 864,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-12-daily",
+        "image_sha256": "fe22aad5087af18efb0e499f835b4fef44268dbeb9d524e037c2524c9ea431d1",
+        "image_bytes": 3287027,
+        "width": 2424,
+        "height": 3397,
+        "alt_text": "Black-and-white printed portrait of Lou Gehrig in a cap and baseball jersey, smiling slightly. The page prints \"Henry Louis 'Lou' Gehrig. Idol of all American League fans and one of the greatest first basemen of all time. International News Photo.\"",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-12T15:04:05.662+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-12T15:04:05.662Z",
+          "by": "GitHub job \"Social Post to X\"",
+          "outcome": "ok",
+          "detail": "Buffer reports the post sent at 2026-12-12T15:04:10.395Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b1d6267bc9ba00e3271c643",
+        "url": null,
+        "created_at_utc": "2026-12-12T15:04:10.395Z",
+        "created_at_new_york": "2026-12-12T10:04:10-05:00"
+      },
+      "verified": {
+        "on": "2026-12-12",
+        "by": "GitHub job \"Social Post to X\"",
+        "method": "Buffer get_post after create_post"
+      }
+    },
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-12-daily",
+      "platform": "pinterest",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-12T10:00:00-05:00",
+      "text": "Questions about membership or the club? The Contact page on our website is the place to start.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "text_sha256": "160cf29bfad4d822f42769bb334021fae28c63aa8f9553bfad7ffd133ff39556",
+      "photo": {
+        "photo_id": 864,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-12-daily",
+        "image_sha256": "fe22aad5087af18efb0e499f835b4fef44268dbeb9d524e037c2524c9ea431d1",
+        "image_bytes": 3287027,
+        "width": 2424,
+        "height": 3397,
+        "alt_text": "Black-and-white printed portrait of Lou Gehrig in a cap and baseball jersey, smiling slightly. The page prints \"Henry Louis 'Lou' Gehrig. Idol of all American League fans and one of the greatest first basemen of all time. International News Photo.\"",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-12T15:04:12.021+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-12T15:04:12.021Z",
+          "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+          "outcome": "ok",
+          "detail": "Buffer reports the pin sent at 2026-12-12T15:04:14.443Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b1d626ce4127730e16a2561",
+        "url": null,
+        "created_at_utc": "2026-12-12T15:04:14.443Z",
+        "created_at_new_york": "2026-12-12T10:04:14-05:00"
+      },
+      "verified": {
+        "on": "2026-12-12",
+        "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+        "method": "Buffer get_post after create_post"
+      }
+    }
+  ]
+}
