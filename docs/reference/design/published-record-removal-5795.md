@@ -113,6 +113,10 @@ Residual risk until Mid/Later: historical posts without ids; Instagram always ne
 
 Design only. Schema, send-path instrumentation, and any automation need Issue → PR → merge → #5752 (and Production Go where required). No connector writes from agents.
 
+## Build status
+
+- Dark schema: migration `0117_publication_placements_5795.sql` (#6046). Append-only placements log with asset key, channel/platform, external id/url, and one-shot removal fields. No writer, backfill, or send-path change. Production apply needs Product Authority approval on #6046 via #5752.
+
 ## Acceptance map
 
 | AC | This note |
