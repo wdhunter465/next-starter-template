@@ -1,18 +1,20 @@
 // Scorecard page for the report site (#4976). Read-only: GITHUB_TOKEN only,
 // no Production access. The page is rebuilt with every dashboard build but the
-// numbers are recomputed at most once a day: a build reuses the last published
-// scorecard-data.json while it is younger than MAX_AGE_HOURS. A failure never
-// breaks the dashboard build; it shows the last good scorecard, or a notice.
+// numbers are recomputed at most every MAX_AGE_HOURS hours: a build reuses the
+// last published scorecard-data.json while it is younger than that threshold.
+// Trade-off (#6061): freshness vs GitHub API cost. A failure never breaks the
+// dashboard build; it shows the last good scorecard, or a notice.
 
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { applyReportNav } from './report-nav.mjs';
 
-export const MAX_AGE_HOURS = 23;
+/** Maximum age of a previously published scorecard before a new collect is attempted. */
+export const MAX_AGE_HOURS = 6;
 const HOUR_MS = 60 * 60 * 1000;
 
 function escapeHtml(value) {
-  return String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  return String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": '&#39;' }[ch]));
 }
 
 export function previousDataUrl(env = process.env) {
@@ -44,7 +46,16 @@ function ageHours(iso, now) {
 
 export async function resolveScorecard({ now = new Date(), fetchImpl, previousUrl, collect, maxAgeHours = MAX_AGE_HOURS } = {}) {
   const previous = await loadPrevious(previousUrl, fetchImpl);
-  if (previous && ageHours(previous.generatedAt, now) < maxAgeHours) return { ...previous, status: 'reused' };
+  if (previous) {
+    const age = ageHours(previous.generatedAt, now);
+    if (age < maxAgeHours) {
+      return {
+        ...previous,
+        status: 'reused',
+        note: `Reused previous scorecard (age ${age.toFixed(1)} h; threshold ${maxAgeHours} h). Next collect after the threshold or on the next scheduled refresh.`,
+      };
+    }
+  }
   if (!collect) {
     return previous
       ? { ...previous, status: 'stale', note: 'Not refreshed in this build: no GitHub token was available.' }
@@ -211,7 +222,8 @@ export function renderScorecardHtml(result, history = []) {
   const table = card
     ? `<div class="table-wrap"><table class="scorecard"><thead><tr><th>Row</th><th>Value</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>`
     : '';
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scorecard</title><link rel="stylesheet" href="assets/pmo-dashboard.css"></head><body><!--REPORT-NAV--><header><p class="eyebrow">Generated from GitHub issues, runs and pull requests</p><h1>Scorecard</h1><p class="meta">Last 7 days: ${windowText}. Generated ${escapeHtml(generatedAt)}. Refreshed daily. Data status: ${escapeHtml(status)}.</p><p>Operations scorecard: uptime probes, scheduled-job health, merged pull requests and their checks, outage restore time, the Operations queue, the daily D1 backup, and open Priority 1 projects. The weekly copy is also posted on the standing "Weekly scorecard" Issue (#4605). This page is reporting-only.</p></header><main id="scorecard">${notice}${table}${renderTrendHtml(history)}</main></body></html>`;
+  const statusLabel = status === 'reused' ? 'reused (within threshold)' : status;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scorecard</title><link rel="stylesheet" href="assets/pmo-dashboard.css"></head><body><!--REPORT-NAV--><header><p class="eyebrow">Generated from GitHub issues, runs and pull requests</p><h1>Scorecard</h1><p class="meta">Last 7 days: ${windowText}. Generated ${escapeHtml(generatedAt)}. Refresh threshold: ${MAX_AGE_HOURS} h. Data status: ${escapeHtml(statusLabel)}.</p><p>Operations scorecard: uptime probes, scheduled-job health, merged pull requests and their checks, outage restore time, the Operations queue, the daily D1 backup, and open Priority 1 projects. The weekly copy is also posted on the standing "Weekly scorecard" Issue (#4605). This page is reporting-only.</p></header><main id="scorecard">${notice}${table}${renderTrendHtml(history)}</main></body></html>`;
 }
 
 export async function generateScorecardPage({ outDir, env = process.env, now = new Date(), fetchImpl, collect } = {}) {
