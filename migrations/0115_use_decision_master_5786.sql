@@ -2,6 +2,7 @@
 -- #6043 / #5786: master permit/deny decision record, built dark.
 -- No reader, writer, backfill, existing trigger change, or Production apply is
 -- authorized by this migration. Production apply follows the #5752 route.
+-- Merging this file only lands the Development schema definition.
 
 PRAGMA foreign_keys = ON;
 
