@@ -24,14 +24,14 @@ This design turns the policy in the rights review model into D1 tables and colum
 
 ## What already exists (reuse)
 
-| Existing | Use |
-| --- | --- |
-| `sources` | The list of sites searched: domain, trust status, `blocked_at` |
-| `content_search_runs` | Search-run audit with counts and errors |
-| `content_items` | The found-item record: `candidate_id`, `source_url`, `source_domain`, `source_name`, `source_owner`, `credit_line`, `created_at`, `source_id`, `content_inventory_id`, `curator_decision` |
-| `rights_evidence` | Per-evaluation evidence: `evidence_text` (the origin's own wording), `evidence_url`, `recorded_at`, `reviewer`, `conclusion`, `usage_decision`, `channel`, `rights_holder`, `contact_info`, `tagging_requirements`; `evidence_type` already includes `cmg_grant` |
-| `content_inventory`, `content_inventory_events`, `content_inventory_placement_history`, Club Home editions | What is published and when; the usage log |
-| `editorial_audit_events` | General editorial audit |
+| Existing                                                                                                   | Use                                                                                                                                                                                                                                                              |
+| ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sources`                                                                                                  | The list of sites searched: domain, trust status, `blocked_at`                                                                                                                                                                                                   |
+| `content_search_runs`                                                                                      | Search-run audit with counts and errors                                                                                                                                                                                                                          |
+| `content_items`                                                                                            | The found-item record: `candidate_id`, `source_url`, `source_domain`, `source_name`, `source_owner`, `credit_line`, `created_at`, `source_id`, `content_inventory_id`, `curator_decision`                                                                        |
+| `rights_evidence`                                                                                          | Per-evaluation evidence: `evidence_text` (the origin's own wording), `evidence_url`, `recorded_at`, `reviewer`, `conclusion`, `usage_decision`, `channel`, `rights_holder`, `contact_info`, `tagging_requirements`; `evidence_type` already includes `cmg_grant` |
+| `content_inventory`, `content_inventory_events`, `content_inventory_placement_history`, Club Home editions | What is published and when; the usage log                                                                                                                                                                                                                        |
+| `editorial_audit_events`                                                                                   | General editorial audit                                                                                                                                                                                                                                          |
 
 ## Changes by table
 
@@ -39,27 +39,27 @@ This design turns the policy in the rights review model into D1 tables and colum
 
 Mapping of policy fields to existing columns:
 
-| Policy field | Column |
-| --- | --- |
-| Origin URL (cleaned https) | `source_url` |
-| Date found (the record date that orders records) | `created_at` |
-| Source site | `source_domain`, `source_id` |
-| Citation | `credit_line` |
+| Policy field                                     | Column                       |
+| ------------------------------------------------ | ---------------------------- |
+| Origin URL (cleaned https)                       | `source_url`                 |
+| Date found (the record date that orders records) | `created_at`                 |
+| Source site                                      | `source_domain`, `source_id` |
+| Citation                                         | `credit_line`                |
 
 New columns (each `NOT NULL DEFAULT` so existing rows backfill without a rebuild):
 
-| Column | Type and check | Default |
-| --- | --- | --- |
-| `origin_permission` | `permitted`, `not_permitted`, `not_applicable`, `for_admin_review` | `not_permitted` |
-| `cmg_permission` | same four values | `for_admin_review` |
-| `mlb_permission` | same four values | `for_admin_review` |
-| `yankees_permission` | same four values | `for_admin_review` |
-| `privacy_status` | same four values | `for_admin_review` |
-| `final_status` | `permitted`, `not_permitted`, `for_admin_review` | `not_permitted` |
-| `outcome_basis` | `origin_statement`, `email_permission`, `email_denial`, `no_response`, `fee_required`, `public_domain`, `manual_lgfc_decision`, `pending` | `pending` |
-| `outcome_set_at`, `outcome_set_by` | text | null |
-| `superseded_at`, `superseded_by` | text; `superseded_by` holds the newer `candidate_id` | null |
-| `permission_exchange_id` | integer, references the communications table | null |
+| Column                             | Type and check                                                                                                                            | Default            |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| `origin_permission`                | `permitted`, `not_permitted`, `not_applicable`, `for_admin_review`                                                                        | `not_permitted`    |
+| `cmg_permission`                   | same four values                                                                                                                          | `for_admin_review` |
+| `mlb_permission`                   | same four values                                                                                                                          | `for_admin_review` |
+| `yankees_permission`               | same four values                                                                                                                          | `for_admin_review` |
+| `privacy_status`                   | same four values                                                                                                                          | `for_admin_review` |
+| `final_status`                     | `permitted`, `not_permitted`, `for_admin_review`                                                                                          | `not_permitted`    |
+| `outcome_basis`                    | `origin_statement`, `email_permission`, `email_denial`, `no_response`, `fee_required`, `public_domain`, `manual_lgfc_decision`, `pending` | `pending`          |
+| `outcome_set_at`, `outcome_set_by` | text                                                                                                                                      | null               |
+| `superseded_at`, `superseded_by`   | text; `superseded_by` holds the newer `candidate_id`                                                                                      | null               |
+| `permission_exchange_id`           | integer, references the communications table                                                                                              | null               |
 
 Rules:
 
@@ -92,12 +92,12 @@ Rows are append-only in practice for collected records: a correction is a new ro
 
 New columns:
 
-| Column | Meaning |
-| --- | --- |
-| `cost_model` | `free`, `fee`, `subscription`, `api_key`, `unknown` (default `unknown`) |
-| `cost_notes`, `cost_flagged_at` | What the cost is and when it was recorded |
-| `search_enabled` | 1 or 0; set to 0 for flagged cost sources so searches skip them |
-| `standing`, `standing_at` | The origin's overall permit or deny for the site, which feeds each record's `origin_permission` |
+| Column                          | Meaning                                                                                         |
+| ------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `cost_model`                    | `free`, `fee`, `subscription`, `api_key`, `unknown` (default `unknown`)                         |
+| `cost_notes`, `cost_flagged_at` | What the cost is and when it was recorded                                                       |
+| `search_enabled`                | 1 or 0; set to 0 for flagged cost sources so searches skip them                                 |
+| `standing`, `standing_at`       | The origin's overall permit or deny for the site, which feeds each record's `origin_permission` |
 
 ### `content_search_runs` and search cycles
 
@@ -189,33 +189,33 @@ Parent decision #5774 point 7: **one** authoritative source decides permit/deny 
 
 ### Defaults (two-column model, #5774 — supersedes “no row = permit”)
 
-| Situation | Master `decision` |
-| --- | --- |
-| New record, no columns set yet | **deny** (pending/pending = do not use) |
-| Existing inventory default | pending/granted → **permit** until reviewed |
-| LGFC-owned | granted/granted → **permit** |
-| Nine-row “do not use” outcomes | **deny** |
-| Nine-row “use” outcomes | **permit** (still subject to channel / editorial gates) |
-| Channel excluded (`Website Only` on social, etc.) | **deny** for that channel |
-| Revocation / denial effective date reached | **deny** forward from that date |
-| Owner link `Multi` | lowest common denominator across owners |
+| Situation                                         | Master `decision`                                       |
+| ------------------------------------------------- | ------------------------------------------------------- |
+| New record, no columns set yet                    | **deny** (pending/pending = do not use)                 |
+| Existing inventory default                        | pending/granted → **permit** until reviewed             |
+| LGFC-owned                                        | granted/granted → **permit**                            |
+| Nine-row “do not use” outcomes                    | **deny**                                                |
+| Nine-row “use” outcomes                           | **permit** (still subject to channel / editorial gates) |
+| Channel excluded (`Website Only` on social, etc.) | **deny** for that channel                               |
+| Revocation / denial effective date reached        | **deny** forward from that date                         |
+| Owner link `Multi`                                | lowest common denominator across owners                 |
 
 Do not turn `CONTENT_PERMISSION_GATE_ENABLED` on without #4569 Go. Editorial
 `approved-for-public-copy` remains a separate publication gate (#5784).
 
 ### Mapping: two columns → `resolveContentUseDecision`
 
-| Col 1 | Col 2 | `decision` | Notes |
-| --- | --- | --- | --- |
-| granted | granted | permit | Unless channel / minor / date blocks |
-| granted | pending | deny | Under review |
-| granted | denied | deny | |
-| denied | granted | permit | Override requires named admin + dates on the row |
-| denied | pending | deny | |
-| denied | denied | deny | Trigger removal sweep (#5795) |
-| pending | granted | permit | Written still pending |
-| pending | pending | deny | **New-record default** |
-| pending | denied | deny | Trigger removal sweep |
+| Col 1   | Col 2   | `decision` | Notes                                            |
+| ------- | ------- | ---------- | ------------------------------------------------ |
+| granted | granted | permit     | Unless channel / minor / date blocks             |
+| granted | pending | deny       | Under review                                     |
+| granted | denied  | deny       |                                                  |
+| denied  | granted | permit     | Override requires named admin + dates on the row |
+| denied  | pending | deny       |                                                  |
+| denied  | denied  | deny       | Trigger removal sweep (#5795)                    |
+| pending | granted | permit     | Written still pending                            |
+| pending | pending | deny       | **New-record default**                           |
+| pending | denied  | deny       | Trigger removal sweep                            |
 
 `approvedUse` + requested `channel` may still force `deny` (Eig social).
 `ownerLink = Multi` picks the strictest linked owner outcome.
@@ -261,26 +261,26 @@ social enqueue, and inventory gates **only** call `resolveContentUseDecision`.
 
 Required by Product Authority on #5774. Design detail: `docs/reference/design/published-record-removal-5795.md` (#5795 / PR #5796).
 
-| Concern | Who / where |
-| --- | --- |
-| Who writes the log | Website publish path and social send path (after successful delivery) |
-| Where post id comes from | Platform API / Buffer / Zapier response when available; else URL pasted by operator |
-| How removal runs | Master deny → discover placements → website suppress / photo block → social API or **manual Instagram** checklist → notify owner |
-| Until instrumentation lands | Operator checklist from queue history + incomplete placement history |
+| Concern                     | Who / where                                                                                                                      |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Who writes the log          | Website publish path and social send path (after successful delivery)                                                            |
+| Where post id comes from    | Platform API / Buffer / Zapier response when available; else URL pasted by operator                                              |
+| How removal runs            | Master deny → discover placements → website suppress / photo block → social API or **manual Instagram** checklist → notify owner |
+| Until instrumentation lands | Operator checklist from queue history + incomplete placement history                                                             |
 
 Do not automate social delete jobs until master deny is authoritative and send paths store `external_id` where tools allow.
 
 ### Convert-to-read inventory (must not decide alone after Go)
 
-| Area | Paths (representative) | Today | After Go |
-| --- | --- | --- | --- |
-| Final status / conditions | `functions/_lib/content-permission-status.ts`, `tests/content-permission-conditions-4593.test.ts` | Computes usable / deny on conditions | Keep as **layer math** used only inside the master (or feed it); no direct “usable” export for product surfaces |
-| Inventory gate | `functions/_lib/content-inventory-permission-gate.ts`, `tests/content-inventory-permission-gate-4569.test.ts` | Gate on final status | Call master with `channel: 'website'` |
-| Rights evidence admin / queue | `functions/_lib/rights-evidence-*.ts`, `functions/api/admin/content-pipeline/rights-evidence/*` | Writes evidence + usage_decision | Write path unchanged; display/read paths show master result |
-| Batch / import / usage basis | `functions/_lib/content-pipeline-batch-rights-approval.ts`, `content-pipeline-candidate-import.ts`, `content-pipeline-usage-basis.ts`, `content-pipeline-license-conclusion-mapping.ts` | Local conclusions | After write, any “may we use” check goes through master |
-| Admin UI | `src/app/admin/rights-review/page.tsx` | Shows layers | Show master decision + channel matrix |
-| Social / ops scripts | Social queue builders, `scripts/content-pipeline/*` that filter by permission | Ad-hoc / manual Eig exclude | Master with `channel: 'social'` before enqueue |
-| Grant tests | `tests/permission-grants-eig-5226.test.mjs`, `tests/rights-codes-permission-grants-5095.test.ts` | Assert grant rows | Also assert master output for website vs social |
+| Area                          | Paths (representative)                                                                                                                                                                  | Today                                | After Go                                                                                                        |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| Final status / conditions     | `functions/_lib/content-permission-status.ts`, `tests/content-permission-conditions-4593.test.ts`                                                                                       | Computes usable / deny on conditions | Keep as **layer math** used only inside the master (or feed it); no direct “usable” export for product surfaces |
+| Inventory gate                | `functions/_lib/content-inventory-permission-gate.ts`, `tests/content-inventory-permission-gate-4569.test.ts`                                                                           | Gate on final status                 | Call master with `channel: 'website'`                                                                           |
+| Rights evidence admin / queue | `functions/_lib/rights-evidence-*.ts`, `functions/api/admin/content-pipeline/rights-evidence/*`                                                                                         | Writes evidence + usage_decision     | Write path unchanged; display/read paths show master result                                                     |
+| Batch / import / usage basis  | `functions/_lib/content-pipeline-batch-rights-approval.ts`, `content-pipeline-candidate-import.ts`, `content-pipeline-usage-basis.ts`, `content-pipeline-license-conclusion-mapping.ts` | Local conclusions                    | After write, any “may we use” check goes through master                                                         |
+| Admin UI                      | `src/app/admin/rights-review/page.tsx`                                                                                                                                                  | Shows layers                         | Show master decision + channel matrix                                                                           |
+| Social / ops scripts          | Social queue builders, `scripts/content-pipeline/*` that filter by permission                                                                                                           | Ad-hoc / manual Eig exclude          | Master with `channel: 'social'` before enqueue                                                                  |
+| Grant tests                   | `tests/permission-grants-eig-5226.test.mjs`, `tests/rights-codes-permission-grants-5095.test.ts`                                                                                        | Assert grant rows                    | Also assert master output for website vs social                                                                 |
 
 Broader `git grep` surfaces (30+ under `functions/`, `scripts/`, `tests/`) that mention `usage_decision`, `has_conditions`, or `permitted_social` must be classified at implementation: **writer**, **master-internal**, or **convert-to-read**.
 
