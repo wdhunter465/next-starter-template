@@ -30,13 +30,19 @@ function totalBanner(data) {
 function streamSection(data) {
   const streams = data.teamQueues?.streamQueues || [];
   if (!streams.length) return '';
+  const residual = data.teamQueues?.streamResidualQueue;
   const total = data.teamQueues?.totalOpenIssues;
-  const sum = streams.reduce((n, q) => n + (Number.isInteger(q.count) ? q.count : 0), 0);
+  const count = (q) => (Number.isInteger(q?.count) ? q.count : 0);
+  const labeled = streams.reduce((n, q) => n + count(q), 0);
+  const sum = labeled + count(residual);
   const match = Number.isInteger(total) && sum === total;
   const note = match
-    ? 'Work streams are mutually exclusive and sum to total open issues (AGENT-EXECUTION.md / #5698).'
-    : `Stream sum (${sum}) does not match total (${total}). Some open Issues may still lack a stream:* label or carry more than one.`;
-  return `<section class="queue-row"><h2>Work streams</h2><p class="meta">${esc(note)}</p>${cardGrid(streams)}</section>`;
+    ? count(residual) === 0
+      ? 'Work streams are mutually exclusive and sum to total open issues (AGENT-EXECUTION.md / #5698).'
+      : `Streams (${labeled}) plus unlabeled / ambiguous (${count(residual)}) equal total open issues (${total}). The unlabeled tile counts Issues with no stream:* label or more than one; label hygiene is a separate action.`
+    : `Stream sum (${sum}) does not match total (${total}); regenerate or verify live Issues.`;
+  const tiles = residual ? [...streams, residual] : streams;
+  return `<section class="queue-row"><h2>Work streams</h2><p class="meta">${esc(note)}</p>${cardGrid(tiles)}</section>`;
 }
 
 function breakoutSection(data) {
