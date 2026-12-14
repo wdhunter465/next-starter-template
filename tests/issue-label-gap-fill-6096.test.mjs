@@ -11,7 +11,7 @@ import {
 
 describe('issue label gap fill (#6096)', () => {
   it('adds team:operations and a missing_team comment when no team label', () => {
-    const plan = planIssueGapFill({ state: 'open', labels: ['status:ready'] });
+    const plan = planIssueGapFill({ state: 'open', labels: ['status:ready', 'stream:immediate'] });
     expect(plan.addLabels).toEqual([DEFAULT_TEAM_LABEL]);
     expect(plan.comments).toHaveLength(1);
     expect(plan.comments[0].kind).toBe('missing_team');
@@ -35,25 +35,21 @@ describe('issue label gap fill (#6096)', () => {
     expect(plan.filled).toBe(false);
   });
 
-  it('reports missing stream without changing it until a default is decided', () => {
-    expect(DEFAULT_STREAM_LABEL).toBeNull();
+  it('adds stream:immediate and a missing_stream comment when no stream label', () => {
+    expect(DEFAULT_STREAM_LABEL).toBe('stream:immediate');
     const plan = planIssueGapFill({ state: 'open', labels: ['team:operations'] });
-    expect(plan.addLabels).toEqual([]);
-    expect(plan.comments).toEqual([]);
-    expect(plan.reportOnly).toEqual([
-      { kind: 'missing_stream', detail: 'no stream:*; default not decided — not changed' },
-    ]);
-    expect(plan.flagged).toBe(true);
+    expect(plan.addLabels).toEqual(['stream:immediate']);
+    expect(plan.comments).toHaveLength(1);
+    expect(plan.comments[0].kind).toBe('missing_stream');
+    expect(plan.comments[0].body).toContain('<!-- issue-label-gap-fill:missing_stream -->');
+    expect(plan.filled).toBe(true);
+    expect(plan.reportOnly).toEqual([]);
   });
 
-  it('fills stream when a default is supplied', () => {
-    const plan = planIssueGapFill({
-      state: 'open',
-      labels: ['team:operations'],
-      streamDefault: 'stream:immediate',
-    });
-    expect(plan.addLabels).toEqual(['stream:immediate']);
-    expect(plan.comments[0].kind).toBe('missing_stream');
+  it('fills team and stream together when both are missing', () => {
+    const plan = planIssueGapFill({ state: 'open', labels: [] });
+    expect(plan.addLabels).toEqual([DEFAULT_TEAM_LABEL, 'stream:immediate']);
+    expect(plan.comments.map((c) => c.kind)).toEqual(['missing_team', 'missing_stream']);
     expect(plan.filled).toBe(true);
   });
 

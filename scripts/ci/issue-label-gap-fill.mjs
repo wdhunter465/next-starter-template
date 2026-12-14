@@ -6,7 +6,7 @@
  * Rules (never remove an existing team or stream label):
  * - No team:* → add team:operations + one marker comment.
  * - More than one team:* → comment once; do not relabel.
- * - No stream:* → until Product Authority sets DEFAULT_STREAM_LABEL, report only (no add).
+ * - No stream:* → add stream:immediate (Product Authority, 2026-12-14) + one marker comment.
  * - More than one stream:* → comment once; do not relabel.
  * Failure or gap volume over threshold → open/update one Operations Issue.
  */
@@ -17,8 +17,8 @@ import { pathToFileURL } from 'node:url';
 export const TEAM_PREFIX = 'team:';
 export const STREAM_PREFIX = 'stream:';
 export const DEFAULT_TEAM_LABEL = 'team:operations';
-/** null until Product Authority decides the default stream (#6096). */
-export const DEFAULT_STREAM_LABEL = null;
+/** Product Authority, 2026-12-14: default stream for a new Issue with none. */
+export const DEFAULT_STREAM_LABEL = 'stream:immediate';
 export const MARKER_PREFIX = '<!-- issue-label-gap-fill:';
 export const OPS_ALERT_MARKER = '<!-- issue-label-gap-fill:ops-alert -->';
 export const GAP_ALERT_THRESHOLD = 25;
