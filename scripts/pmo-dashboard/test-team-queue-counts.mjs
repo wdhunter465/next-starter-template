@@ -1,4 +1,4 @@
-import { buildTeamQueueCounts, classifyTeamQueue, classifyOpenIssuePartition, classifyStream } from './team-queue-counts.mjs';
+import { buildTeamQueueCounts, classifyTeamQueue, classifyTeamQueueTile, classifyOpenIssuePartition, classifyStream } from './team-queue-counts.mjs';
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -52,11 +52,19 @@ assert(
 assert(classifyTeamQueue(issue(6, { state: 'closed', labels: ['team:operations'] })) === null, 'closed omitted');
 assert(classifyTeamQueue(issue(7, { labels: ['team:operations', 'team:pmo'] })) === null, 'multi-team omitted');
 assert(
+  classifyTeamQueueTile(issue(7, { labels: ['team:operations', 'team:pmo'] })) === 'operations',
+  'multi-team has no clear owner: Operations triage catch-all tile'
+);
+assert(
   classifyTeamQueue(issue(8, { labels: ['team:pmo', 'pmo:active', 'pmo:pipeline'] })) === null,
   'dual lifecycle omitted'
 );
 assert(classifyTeamQueue(issue(9, { labels: ['team:pmo', 'pmo:priority:3'] })) === null, 'team:pmo without lifecycle omitted');
 assert(classifyTeamQueue(issue(10, { labels: ['pmo:active'] })) === null, 'no team omitted');
+assert(
+  classifyTeamQueueTile(issue(10, { labels: ['pmo:active'] })) === 'operations',
+  'no team label: Operations triage catch-all tile'
+);
 assert(classifyTeamQueue(issue(11, { labels: ['team:operations'], pull_request: {} })) === null, 'pull requests omitted');
 assert(
   classifyTeamQueue(issue(17, { state: 'closed', labels: ['ops-pr-escalation'] })) === null,
@@ -73,8 +81,16 @@ assert(
   'partition task wins over team label'
 );
 assert(
-  classifyOpenIssuePartition(issue(102, { labels: ['status:active'] })) === 'other',
-  'partition unassigned'
+  classifyOpenIssuePartition(issue(102, { labels: ['status:active'] })) === 'operations',
+  'partition: no team label goes to Operations (catch-all), never Other'
+);
+assert(
+  classifyOpenIssuePartition(issue(105, { labels: ['team:pmo', 'pmo:priority:3'] })) === 'pmoParents',
+  'partition: team:pmo without a lifecycle label is still PMO'
+);
+assert(
+  classifyOpenIssuePartition(issue(106, { labels: ['team:engineering', 'team:governance'] })) === 'operations',
+  'partition: more than one team has no clear owner, so Operations triage'
 );
 assert(
   classifyOpenIssuePartition(issue(103, { labels: ['team:pmo', 'pmo:active'] })) === 'pmoParents',
@@ -133,28 +149,31 @@ const counts = buildTeamQueueCounts(
 assert(counts.order.join(',') === 'operations,engineering,governance', 'team row order');
 assert(counts.queues.map((queue) => queue.title).join(',') === 'Operations,Engineering,Governance', 'team display titles');
 assert(
-  counts.queues.map((queue) => queue.count).join(',') === '5,1,1',
-  'team open counts including exception labels'
+  counts.queues.map((queue) => queue.count).join(',') === '7,1,1',
+  'team open counts including exception labels and the Operations catch-all (#7, #10, #22)'
 );
 assert(counts.pmoOrder.join(',') === 'pmoTracked,pmoPipeline,pmoActive', 'pmo row order');
 assert(counts.pmoQueues.map((queue) => queue.title).join(',') === 'PMO tracked,PMO Pipeline,PMO Active', 'pmo display titles');
-assert(counts.pmoQueues.map((queue) => queue.count).join(',') === '4,3,1', 'pmo parent counts: tracked = pipeline + active');
+assert(
+  counts.pmoQueues.map((queue) => queue.count).join(',') === '4,3,1',
+  'pmo parent counts: tracked is every PMO parent; here all have a lifecycle label'
+);
 
 // Open issues in the fixture (exclude closed #9): 15
 assert(counts.totalOpenIssues === 15, `totalOpenIssues expected 15 got ${counts.totalOpenIssues}`);
 assert(counts.pmoTaskQueue.id === 'pmoTasks', 'pmo task queue id');
 assert(counts.pmoTaskQueue.count === 2, 'pmo task count: #14 and #21');
-assert(counts.otherQueue.count === 2, 'other count: multi-team #10 and random #22');
+assert(counts.otherQueue === undefined, 'there is no Other queue');
+assert(counts.breakout.other === undefined, 'there is no Other breakout row');
 
 const b = counts.breakout;
-assert(b.operations === 5, 'breakout operations');
+assert(b.operations === 7, 'breakout operations includes the catch-all');
 assert(b.engineering === 1, 'breakout engineering');
 assert(b.governance === 1, 'breakout governance');
 assert(b.pmoParents === 4, 'breakout pmo parents');
 assert(b.pmoTasks === 2, 'breakout pmo tasks');
-assert(b.other === 2, 'breakout other');
 assert(
-  b.operations + b.engineering + b.governance + b.pmoParents + b.pmoTasks + b.other === b.totalOpenIssues,
+  b.operations + b.engineering + b.governance + b.pmoParents + b.pmoTasks === b.totalOpenIssues,
   'breakout partition sums to totalOpenIssues'
 );
 assert(b.totalOpenIssues === counts.totalOpenIssues, 'breakout total matches top-level');
@@ -219,6 +238,27 @@ assert(
 );
 assert(buildTeamQueueCounts([], {}).streamResidualQueue.count === 0, 'empty input has zero residual');
 
+// No Other category (#6097): every open Issue lands in one of the four teams or the PMO child count.
+const owned = buildTeamQueueCounts(
+  [
+    issue(400, { labels: ['team:pmo'] }),
+    issue(401, { labels: ['team:pmo', 'pmo:active'] }),
+    issue(402, { labels: [] }),
+    issue(403, { labels: ['team:engineering', 'team:pmo'] }),
+    issue(404, { labels: ['team:governance'] }),
+    issue(405, { labels: ['pmo:task'] })
+  ],
+  { owner: 'wdhunter465', repo: 'next-starter-template' }
+);
+const ob = owned.breakout;
+assert(ob.pmoParents === 2, 'team:pmo counts as PMO with or without a lifecycle label');
+assert(ob.operations === 2, 'no-team and multi-team Issues are Operations triage');
+assert(owned.pmoQueues[0].count === 2, 'PMO tracked tile counts every PMO parent');
+assert(
+  ob.operations + ob.engineering + ob.governance + ob.pmoParents + ob.pmoTasks === owned.totalOpenIssues,
+  'four teams plus PMO children equal total open Issues'
+);
+
 const expectedOpsQuery = encodeURIComponent(
   'is:open is:issue label:team:operations,ops-pr-escalation,post-merge-failure -label:pmo:task'
 );
@@ -233,8 +273,7 @@ for (const queue of [
   ...counts.queues,
   ...counts.pmoQueues,
   ...counts.streamQueues,
-  counts.pmoTaskQueue,
-  counts.otherQueue
+  counts.pmoTaskQueue
 ]) {
   assert(
     queue.issueSearchUrl.includes('is%3Aissue'),
@@ -261,9 +300,10 @@ assert(
   'pmo active search includes parent, lifecycle, and omits tasks'
 );
 assert(
-  counts.pmoQueues[0].issueSearchUrl.includes('label%3Apmo%3Aparent') &&
+  counts.pmoQueues[0].issueSearchUrl.includes('label%3Ateam%3Apmo') &&
+    !counts.pmoQueues[0].issueSearchUrl.includes('pmo%3Aparent') &&
     counts.pmoQueues[0].issueSearchUrl.includes('-label%3Apmo%3Atask'),
-  'pmo tracked search includes parent and omits tasks'
+  'pmo tracked search is every team:pmo parent, with or without a lifecycle label'
 );
 assert(
   counts.pmoTaskQueue.issueSearchUrl.includes('label%3Apmo%3Atask'),

@@ -53,8 +53,7 @@ function breakoutSection(data) {
     ['Engineering', b.engineering],
     ['Governance', b.governance],
     ['PMO parents', b.pmoParents],
-    ['PMO child / task', b.pmoTasks],
-    ['Other / unassigned', b.other]
+    ['PMO child / task', b.pmoTasks]
   ];
   const sum = rows.reduce((n, [, c]) => n + (Number.isInteger(c) ? c : 0), 0);
   const match = sum === b.totalOpenIssues;
@@ -72,20 +71,16 @@ fetch('dashboard-data.json')
   .then((data) => {
     const teams = data.teamQueues?.queues || [];
     const pmo = data.teamQueues?.pmoQueues || [];
-    const other = data.teamQueues?.otherQueue ? [data.teamQueues.otherQueue] : [];
     const teamsRow = teams.length
       ? `<section class="queue-row"><h2>Team queues</h2>${cardGrid(teams)}</section>`
       : '';
     const pmoRow = pmo.length
       ? `<section class="queue-row"><h2>PMO parent projects</h2>${cardGrid(pmo)}</section>`
       : '';
-    const otherRow = other.length
-      ? `<section class="queue-row"><h2>Other / unassigned</h2>${cardGrid(other)}</section>`
-      : '';
-    const body = teamsRow || pmoRow || otherRow
-      ? `${totalBanner(data)}${streamSection(data)}${teamsRow}${pmoRow}${otherRow}${breakoutSection(data)}`
+    const body = teamsRow || pmoRow
+      ? `${totalBanner(data)}${streamSection(data)}${teamsRow}${pmoRow}${breakoutSection(data)}`
       : '<p class="empty">Team-queue counts are not available in this generated snapshot.</p>';
-    document.getElementById('dashboard').innerHTML = `<p class="meta">Generated ${esc(new Date(data.generatedAt).toLocaleString())} from ${esc(data.repository)} GitHub Issues. Total open issues is the repository-wide open issue count (PRs excluded). Team tiles count standalone work only. Project children (a parent link or pmo:task) are omitted here and counted on the dashboard. Work streams partition every open Issue by stream:immediate / stream:blocked / stream:postponed. The assignment breakout still accounts for every open Issue.</p>${body}`;
+    document.getElementById('dashboard').innerHTML = `<p class="meta">Generated ${esc(new Date(data.generatedAt).toLocaleString())} from ${esc(data.repository)} GitHub Issues. Total open issues is the repository-wide open issue count (PRs excluded). Team tiles count standalone work only; an Issue with no clear single owner sits in Operations for triage. Project children (a parent link or pmo:task) are omitted here and counted on the dashboard. Work streams partition every open Issue by stream:immediate / stream:blocked / stream:postponed. The assignment breakout still accounts for every open Issue.</p>${body}`;
   })
   .catch((error) => {
     document.getElementById('dashboard').textContent = `Team-queue data could not be loaded: ${error.message}`;

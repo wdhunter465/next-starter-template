@@ -86,16 +86,16 @@ https://wdhunter465.github.io/next-starter-template/pmo-dashboard/scorecard-data
 The Team queues page reports:
 
 1. **Repository total open issues** (all open Issues; PRs excluded) above the team sections.
-2. **Exclusive team ownership** in this order: Operations, Engineering, Governance. Project children are omitted: an Issue with `pmo:child` (or historical `pmo:task`) or a parent link is not a team-queue row.
-3. **PMO parent projects** in this order: PMO tracked, PMO Pipeline, PMO Active. Tracked equals Pipeline plus Active. Child Issues are omitted from parent tiles.
-4. **Other / unassigned** open Issues that are not project children and not in the exclusive team or PMO parent partitions.
+2. **Team ownership** in this order: Operations, Engineering, Governance. Every Issue has one owning team. Operations is the catch-all: an Issue with no `team:*` label, or more than one, is counted under Operations for triage (Product Authority, 2026-12-14). Project children are omitted: an Issue with `pmo:child` (or historical `pmo:task`) or a parent link is not a team-queue row.
+3. **PMO parent projects** in this order: PMO tracked, PMO Pipeline, PMO Active. Tracked is every PMO-owned parent Issue (`team:pmo`, with or without a lifecycle label); Pipeline and Active are lifecycle sub-views. Child Issues are omitted from parent tiles.
+4. There is no Other category. A team that is missing or ambiguous is a triage case for Operations, not a separate bucket.
 5. An **assignment breakout** whose categories are mutually exclusive and sum to total open issues. The child category accounts for volume; it is not a team queue.
 
 The Queue worklist page (#4451) shows what each queue works on next. It lists open Issues per queue in the order defined in `docs/reference/pmo/queue-worklist-views-and-tiers.md`: the Operations interrupt first, then each queue by tier and priority, held and waiting Issues last. It is built by `scripts/pmo-dashboard/queue-worklist.mjs` in the same run as the other pages, from the same Issue data, and `validate-dashboard.mjs` fails the build when its accounting does not balance. To change the order, change the Issue's labels; there is no override file. The page also lists Issues with no `team:*` label or more than one, so a PMO Admin can correct them.
 
 The dashboard book page lists parent rows only. Its header counts are Active projects, Pipeline projects, open child Issues, and closed child Issues. Children are found through the parent task columns, not through a team queue.
 
-The `teamQueues` JSON object is reporting-only (`totalOpenIssues`, `queues`, `pmoQueues`, `pmoTaskQueue`, `otherQueue`, `breakout`). GitHub search links follow the same filters.
+The `teamQueues` JSON object is reporting-only (`totalOpenIssues`, `queues`, `pmoQueues`, `pmoTaskQueue`, `breakout`). GitHub search links follow the same filters.
 
 The former owner URL (`https://wdhunter645.github.io/next-starter-template/pmo-dashboard/`) returns 404 after the repository rename to `wdhunter465/next-starter-template`. Use only the `wdhunter465.github.io` URLs above.
 
@@ -243,6 +243,6 @@ Target validation must reject or quarantine:
 - peer work counted as child work;
 - invalid task math;
 - prohibited legacy priority such as `pmo:priority:none` or Pipeline `pmo:priority:idea` after migration;
-- missing Team queues total/breakout fields after #4620 (`totalOpenIssues`, `pmoTaskQueue`, `otherQueue`, `breakout` partition sum).
+- missing Team queues total/breakout fields after #4620 (`totalOpenIssues`, `pmoTaskQueue`, `breakout` partition sum).
 
 This how-to supersedes operator guidance that uses one PMO priority namespace for Active and Pipeline, requires priority on child tasks, treats Pipeline `pmo:priority:idea` as the target model, counts peer Operations/Engineering work as project completion, resolves ownership from Issue-body `Owner / Agent` text over `agent:*` labels, or describes the dashboard as schedule-only without issue-event refresh.
