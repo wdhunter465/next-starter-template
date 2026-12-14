@@ -53,6 +53,7 @@ Work order:
 Operating rule:
 
 - Operations Issues are the first responsibility.
+- Operations is the catch-all Team queue: an Issue opened without a clear owning team is routed to Operations for triage, remediation, or reassignment with a stated reason (Product Authority, 2026-12-14, #6095). Detail: `docs/governance/WORK-QUEUES-AND-COLLABORATION.md` (Team-ownership rule).
 - When no actionable Operations Issue remains, Operations capacity continuously unpins authorized Active work.
 - When Active work is unavailable/non-actionable, Operations capacity continues authorized Pipeline implementation/preparation work within role authority.
 - Waiting on review, checks, or another agent does not make the role idle when another eligible item exists.

@@ -84,6 +84,20 @@ An Issue must not carry multiple Team ownership labels simultaneously unless a s
 
 Collaboration adds participants but does not create dual Team ownership.
 
+### Team-ownership rule (Product Authority, 2026-12-14)
+
+Product Authority recorded this rule on 2026-12-14 (#6095):
+
+1. Every Issue is owned by exactly one team from the moment it is opened: Operations, Engineering, Governance, or PMO. There is no "Other" category.
+2. "Unassigned" means no specific agent holds the Issue (`agent:*`); it never means no team. That is expected over time.
+3. The catch-all team is **Operations**. An Issue opened without a clear owner goes to the Operations queue (`team:operations`).
+4. Operations triages it and either remediates it or reassigns it to a more appropriate team, **stating the reason for the reassignment** on the Issue.
+5. Reassigning is a normal action: change the one `team:*` label and record the reason. The receiving team is then responsible for resolving the Issue.
+
+Automation that fills a missing `team:*` (and the default `stream:immediate` when a stream is missing) is defined under #6096. Filling labels does not replace triage.
+
+**Triage versus Operations interrupt.** A qualifying Operations interrupt remains an open `team:operations` Issue with `ops:priority:1` to `ops:priority:4` (`docs/governance/AGENT-EXECUTION.md`, Queue order). A catch-all triage Issue that still needs priority assignment is not an interrupt. Product Authority chooses the triage marker on #6095 (for example a dedicated triage state label, or Operations assigning `ops:priority:N` during triage) so product rules that treat bare `team:operations` as mislabeled stay aligned. Until that marker is recorded, report a bare triage Issue once and do not treat it as an interrupt.
+
 ## Team ownership versus agent claim
 
 `team:*` and `agent:*` are orthogonal:
