@@ -279,9 +279,9 @@ if (data) {
       if (
         tracked && pipeline && active &&
         Number.isInteger(tracked.count) && Number.isInteger(pipeline.count) && Number.isInteger(active.count) &&
-        tracked.count !== pipeline.count + active.count
+        tracked.count < pipeline.count + active.count
       ) {
-        errors.push('teamQueues.pmoQueues tracked count must equal Pipeline plus Active');
+        errors.push('teamQueues.pmoQueues tracked count must be at least Pipeline plus Active (tracked is every PMO parent, with or without a lifecycle label)');
       }
     }
     validateQueueRow(errors, data.teamQueues.streamOrder, data.teamQueues.streamQueues, STREAM_QUEUE_ORDER, {
@@ -310,17 +310,11 @@ if (data) {
         errors.push('teamQueues.pmoTaskQueue.issueSearchUrl must be a valid URL');
       }
     }
-    const otherQ = data.teamQueues.otherQueue;
-    if (!otherQ || typeof otherQ !== 'object') {
-      errors.push('teamQueues.otherQueue must be present');
-    } else if (!Number.isInteger(otherQ.count) || otherQ.count < 0) {
-      errors.push('teamQueues.otherQueue.count must be a non-negative integer');
-    }
     const br = data.teamQueues.breakout;
     if (!br || typeof br !== 'object') {
       errors.push('teamQueues.breakout must be present');
     } else {
-      const keys = ['operations', 'engineering', 'governance', 'pmoParents', 'pmoTasks', 'other', 'totalOpenIssues'];
+      const keys = ['operations', 'engineering', 'governance', 'pmoParents', 'pmoTasks', 'totalOpenIssues'];
       for (const key of keys) {
         if (!Number.isInteger(br[key]) || br[key] < 0) {
           errors.push(`teamQueues.breakout.${key} must be a non-negative integer`);
@@ -328,10 +322,10 @@ if (data) {
       }
       if (
         Number.isInteger(br.operations) && Number.isInteger(br.engineering) && Number.isInteger(br.governance) &&
-        Number.isInteger(br.pmoParents) && Number.isInteger(br.pmoTasks) && Number.isInteger(br.other) &&
+        Number.isInteger(br.pmoParents) && Number.isInteger(br.pmoTasks) &&
         Number.isInteger(br.totalOpenIssues)
       ) {
-        const sum = br.operations + br.engineering + br.governance + br.pmoParents + br.pmoTasks + br.other;
+        const sum = br.operations + br.engineering + br.governance + br.pmoParents + br.pmoTasks;
         if (sum !== br.totalOpenIssues) {
           errors.push(`teamQueues.breakout categories (${sum}) must equal totalOpenIssues (${br.totalOpenIssues})`);
         }
