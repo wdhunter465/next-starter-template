@@ -1,0 +1,43 @@
+name: Issue label gap fill (#6096)
+
+# Self-healing team/stream labels: on open/reopen, and a recurring sweep so gaps
+# from outages or bulk imports are repaired. Never removes team/stream labels.
+# Stream default fill waits on Product Authority (see scripts/ci/issue-label-gap-fill.mjs).
+
+on:
+  issues:
+    types: [opened, reopened]
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: issue-label-gap-fill-${{ github.event.issue.number || 'sweep' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  fill:
+    if: github.repository == 'wdhunter465/next-starter-template'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+
+      - name: Fill gaps
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+          GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/ci/issue-label-gap-fill.mjs
