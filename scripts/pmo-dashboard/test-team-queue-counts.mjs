@@ -177,6 +177,48 @@ assert(
 );
 assert(b.streamImmediate === 6 && b.streamBlocked === 5 && b.streamPostponed === 4, 'breakout stream fields');
 
+// Residual stream tile (#5744): zero or ambiguous stream labels are counted so streams + residual = total.
+assert(counts.streamResidualQueue.id === 'streamUnlabeled', 'residual tile id');
+assert(counts.streamResidualQueue.count === 0, 'residual is 0 when every open issue has one stream label');
+assert(counts.streamPartitionTotal === counts.totalOpenIssues, 'partition total equals total (fully labeled)');
+assert(b.streamUnlabeled === 0, 'breakout residual is 0 when fully labeled');
+
+const mixed = buildTeamQueueCounts(
+  [
+    issue(300, { labels: ['stream:immediate'] }),
+    issue(301, { labels: ['stream:blocked', 'wait:product'] }),
+    issue(302, { labels: ['stream:postponed'] }),
+    issue(303, { labels: ['team:engineering'] }),
+    issue(304, { labels: [] }),
+    issue(305, { labels: ['stream:immediate', 'stream:blocked'] }),
+    issue(306, { state: 'closed', labels: [] }),
+    issue(307, { labels: ['team:operations'], pull_request: {} })
+  ],
+  { owner: 'wdhunter465', repo: 'next-starter-template' }
+);
+assert(mixed.totalOpenIssues === 6, 'mixed fixture open issues');
+assert(mixed.streamQueues.map((q) => q.count).join(',') === '1,1,1', 'mixed exclusive stream counts unchanged');
+assert(mixed.streamResidualQueue.count === 3, 'residual counts none (#303, #304) and ambiguous (#305)');
+assert(
+  mixed.streamQueues.reduce((n, q) => n + q.count, 0) + mixed.streamResidualQueue.count === mixed.totalOpenIssues,
+  'labeled streams + residual equal totalOpenIssues'
+);
+assert(mixed.streamPartitionTotal === mixed.totalOpenIssues, 'streamPartitionTotal equals totalOpenIssues');
+assert(mixed.breakout.streamUnlabeled === 3, 'breakout carries residual count');
+assert(
+  mixed.streamOrder.join(',') === 'streamImmediate,streamBlocked,streamPostponed',
+  'residual is not added to the exclusive stream order'
+);
+const residualUrl = decodeURIComponent(mixed.streamResidualQueue.issueSearchUrl);
+assert(
+  residualUrl.includes('is:issue') &&
+    residualUrl.includes('-label:stream:immediate') &&
+    residualUrl.includes('-label:stream:blocked') &&
+    residualUrl.includes('-label:stream:postponed'),
+  'residual search link finds open Issues with no stream:* label'
+);
+assert(buildTeamQueueCounts([], {}).streamResidualQueue.count === 0, 'empty input has zero residual');
+
 const expectedOpsQuery = encodeURIComponent(
   'is:open is:issue label:team:operations,ops-pr-escalation,post-merge-failure -label:pmo:task'
 );
