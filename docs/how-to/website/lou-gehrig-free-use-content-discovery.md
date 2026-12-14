@@ -93,6 +93,7 @@ Public-domain items from before 1931 can be reported from fields that already ex
 | Digital Commonwealth | Massachusetts library/museum collections (BPL Leslie Jones photos, etc.) | Per item (`rights_ss` / `license_ss` verbatim) | `sources` allowlisted (#5853). Adapter: `--sources digitalcommonwealth` (Blacklight `/search.json`). Also in the rotating hourly query plan after useful smoke (#5913 / #5914 / #5968). |
 | Trove, DigitalNC, Calisphere, NYPL Digital Collections | Tour/newspaper coverage, regional collections | Per item / API license fields | `sources` allowlisted (#5853); DigitalNC deferred (TLS); adapters later for keyed hosts |
 | SABR, Retrosheet | Biographies and box-score context | Often permission-needed (SABR); Retrosheet notice required | `sources` allowlisted (#5853). SABR: human citation only — no automated adapter (ToU / #5929). Retrosheet: adapter `--sources retrosheet` (event zips + `notice.txt`; never `/boxesetc/` or `/gamelogs/`). Also in the rotating hourly query plan after adapter merge (#6010 / #6013). Not rights-cleared. |
+| Crossref Works API | Bibliographic DOI metadata for Gehrig-related works | Per item license URL when present (evidence only) | `crossref.org` allowlisted (#5853). Adapter: `--sources crossref` (keyless REST). Opt-in only; not in the hourly default until a smoke shows useful hits. Not rights-cleared. |
 
 ### Images
 
