@@ -134,7 +134,7 @@ This supersedes the prior constitutional assumption that every agent used one sh
 
 ## Queue ownership invariants
 
-1. A source Issue belongs to at most one durable Team queue at a time.
+1. A source Issue belongs to at most one durable Team queue at a time. Every Issue has exactly one `team:*` from open; Operations is the catch-all when no clearer owner exists (Product Authority, 2026-12-14, #6095).
 2. Collaboration does not create dual queue ownership.
 3. `team:*` represents durable queue ownership; `agent:*` represents a current execution claim or explicit reservation.
 4. Priority is interpreted through the controlling domain contract; PMO priority is hierarchical/scoped and may be reused under different parents.
