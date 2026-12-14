@@ -5,7 +5,7 @@ const TEAM_QUEUE_ORDER = [
 ];
 
 const PMO_QUEUE_ORDER = [
-  { id: 'pmoTracked', title: 'PMO tracked', teamLabel: 'team:pmo', omitTask: true, parentLabel: 'pmo:parent' },
+  { id: 'pmoTracked', title: 'PMO tracked', teamLabel: 'team:pmo', omitTask: true },
   { id: 'pmoPipeline', title: 'PMO Pipeline', teamLabel: 'team:pmo', lifecycleLabel: 'pmo:pipeline', omitTask: true, parentLabel: 'pmo:parent' },
   { id: 'pmoActive', title: 'PMO Active', teamLabel: 'team:pmo', lifecycleLabel: 'pmo:active', omitTask: true, parentLabel: 'pmo:parent' }
 ];
@@ -95,6 +95,18 @@ export function classifyTeamQueue(issue) {
 }
 
 /**
+ * Team tile for reporting: classifyTeamQueue plus the Operations catch-all. An open, non-child Issue
+ * with no single approved team:* owner is counted under Operations for triage (Product Authority,
+ * 2026-12-14, #6097). The Queue worklist keeps using classifyTeamQueue, which does not.
+ */
+export function classifyTeamQueueTile(issue) {
+  const id = classifyTeamQueue(issue);
+  if (id) return id;
+  if (!isOpenIssue(issue) || isProjectChild(issue)) return null;
+  return exclusiveApprovedTeam(normalizeLabels(issue.labels)) ? null : 'operations';
+}
+
+/**
  * Exhaustive partition of one open issue for the full assignment breakout.
  * Categories are mutually exclusive so counts sum to totalOpenIssues.
  */
@@ -105,15 +117,13 @@ export function classifyOpenIssuePartition(issue) {
   if (isProjectChild(issue)) return 'pmoTasks';
   if (isOperationsException(labels)) return 'operations';
   const team = exclusiveApprovedTeam(labels);
-  if (team === 'team:operations') return 'operations';
   if (team === 'team:engineering') return 'engineering';
   if (team === 'team:governance') return 'governance';
-  if (team === 'team:pmo') {
-    const hasActive = labels.includes('pmo:active');
-    const hasPipeline = labels.includes('pmo:pipeline');
-    if (hasActive !== hasPipeline) return 'pmoParents';
-  }
-  return 'other';
+  // Every PMO-owned Issue counts as PMO, with or without a lifecycle stage (#6097).
+  if (team === 'team:pmo') return 'pmoParents';
+  // Operations is the catch-all and triage team: its own Issues, plus any Issue with no single
+  // approved owner. There is no "Other" category (Product Authority, 2026-12-14).
+  return 'operations';
 }
 
 /** Return the single stream id for an open issue, or null if none/ambiguous. */
@@ -140,15 +150,6 @@ function issueSearchUrl(owner, repo, queue) {
     // Finds Issues with no stream:* label. GitHub search cannot express "more than one", so
     // Issues carrying two or more stream labels are counted in the tile but not in this link.
     for (const stream of STREAM_QUEUE_ORDER) query.push(`-label:${stream.streamLabel}`);
-  } else if (queue.id === 'other') {
-    // Approximate residual set for operator drill-down (not a perfect partition filter).
-    query.push('-label:team:operations');
-    query.push('-label:team:engineering');
-    query.push('-label:team:governance');
-    query.push('-label:team:pmo');
-    query.push('-label:pmo:task');
-    query.push('-label:ops-pr-escalation');
-    query.push('-label:post-merge-failure');
   } else if (queue.teamLabel) {
     query.push(`label:${queue.teamLabel}`);
     if (!queue.omitTask) query.push('-label:pmo:task');
@@ -156,9 +157,6 @@ function issueSearchUrl(owner, repo, queue) {
   if (queue.lifecycleLabel) query.push(`label:${queue.lifecycleLabel}`);
   if (queue.parentLabel) query.push(`label:${queue.parentLabel}`);
   if (queue.omitTask) query.push('-label:pmo:task');
-  if (queue.id === 'pmoTracked') {
-    query.push('label:pmo:active,pmo:pipeline');
-  }
   return `https://github.com/${owner}/${repo}/issues?q=${encodeURIComponent(query.join(' '))}`;
 }
 
@@ -180,7 +178,6 @@ export function buildTeamQueueCounts(issues, { owner, repo } = {}) {
     [...TEAM_QUEUE_ORDER, ...PMO_QUEUE_ORDER, ...STREAM_QUEUE_ORDER].map((queue) => [queue.id, 0])
   );
   counts.pmoTasks = 0;
-  counts.other = 0;
   counts.streamUnlabeled = 0;
 
   let totalOpenIssues = 0;
@@ -189,15 +186,14 @@ export function buildTeamQueueCounts(issues, { owner, repo } = {}) {
     engineering: 0,
     governance: 0,
     pmoParents: 0,
-    pmoTasks: 0,
-    other: 0
+    pmoTasks: 0
   };
 
   for (const issue of issues || []) {
     if (!isOpenIssue(issue)) continue;
     totalOpenIssues += 1;
 
-    const parentId = classifyTeamQueue(issue);
+    const parentId = classifyTeamQueueTile(issue);
     if (parentId) counts[parentId] += 1;
 
     const partition = classifyOpenIssuePartition(issue);
@@ -210,22 +206,15 @@ export function buildTeamQueueCounts(issues, { owner, repo } = {}) {
     else counts.streamUnlabeled += 1;
   }
 
-  counts.pmoTracked = counts.pmoPipeline + counts.pmoActive;
+  // PMO tracked is every PMO-owned parent Issue; Pipeline and Active are lifecycle sub-views.
+  counts.pmoTracked = breakout.pmoParents;
   counts.pmoTasks = breakout.pmoTasks;
-  counts.other = breakout.other;
 
   const pmoTaskPayload = {
     id: PMO_TASK_QUEUE.id,
     title: PMO_TASK_QUEUE.title,
     count: counts.pmoTasks,
     issueSearchUrl: issueSearchUrl(owner, repo, PMO_TASK_QUEUE)
-  };
-
-  const otherPayload = {
-    id: 'other',
-    title: 'Other / unassigned',
-    count: counts.other,
-    issueSearchUrl: issueSearchUrl(owner, repo, { id: 'other' })
   };
 
   const streamResidualPayload = {
@@ -249,7 +238,6 @@ export function buildTeamQueueCounts(issues, { owner, repo } = {}) {
     // Labeled streams + residual always equal totalOpenIssues (every open Issue is counted once).
     streamPartitionTotal: streamLabeledTotal + counts.streamUnlabeled,
     pmoTaskQueue: pmoTaskPayload,
-    otherQueue: otherPayload,
     breakout: {
       ...breakout,
       totalOpenIssues,
