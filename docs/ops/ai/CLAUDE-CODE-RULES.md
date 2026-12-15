@@ -159,7 +159,7 @@ Claude Code manages all repository Issues and keeps Cursor busy, as a continuous
 
 ## Operations interrupt
 
-A qualifying actionable Operations Issue is an open Issue with `team:operations` and one of `ops:priority:1` to `ops:priority:4`. `ops:monitoring` and `ops:hold` do not interrupt (`docs/governance/OPERATIONS-AND-RECOVERY.md`, `docs/governance/WORK-QUEUES-AND-COLLABORATION.md`). An Issue with `team:operations` and no state label is mislabeled: report it, do not treat it as an interrupt.
+A qualifying actionable Operations Issue is an open Issue with `team:operations` and one of `ops:priority:1` to `ops:priority:4`. `ops:monitoring` and `ops:hold` do not interrupt (`docs/governance/OPERATIONS-AND-RECOVERY.md`, `docs/governance/WORK-QUEUES-AND-COLLABORATION.md`). `needs-triage` marks a `team:operations` Issue that awaits Operations triage (Product Authority, 2026-12-15, #6095): it is not an interrupt and not mislabeled. An Issue with `team:operations` and none of `needs-triage`, `ops:priority:*`, `ops:monitoring` or `ops:hold` is mislabeled: report it, do not treat it as an interrupt.
 
 Known limit: nothing in the repository wakes an idle or finished Claude Code session for a new Operations Issue. The wake workflow (`docs/reference/ci/claude-code-wake-contract.md`) is delivery-only for pull requests and the `CLAUDE CODE RESUME` marker, and a session that has ended is not monitoring. While a session is running with only waiting PRs left, keep a scheduled self check-in rather than ending silently. A push mechanism for Operations Issues would be a CI and controller design decision for Product Authority, outside this file.
 

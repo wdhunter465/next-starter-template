@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_STREAM_LABEL,
   DEFAULT_TEAM_LABEL,
+  TRIAGE_LABEL,
   GAP_ALERT_THRESHOLD,
   hasMarker,
   planIssueGapFill,
@@ -12,7 +13,7 @@ import {
 describe('issue label gap fill (#6096)', () => {
   it('adds team:operations and a missing_team comment when no team label', () => {
     const plan = planIssueGapFill({ state: 'open', labels: ['status:ready', 'stream:immediate'] });
-    expect(plan.addLabels).toEqual([DEFAULT_TEAM_LABEL]);
+    expect(plan.addLabels).toEqual([DEFAULT_TEAM_LABEL, TRIAGE_LABEL]);
     expect(plan.comments).toHaveLength(1);
     expect(plan.comments[0].kind).toBe('missing_team');
     expect(plan.comments[0].body).toContain('<!-- issue-label-gap-fill:missing_team -->');
@@ -48,7 +49,7 @@ describe('issue label gap fill (#6096)', () => {
 
   it('fills team and stream together when both are missing', () => {
     const plan = planIssueGapFill({ state: 'open', labels: [] });
-    expect(plan.addLabels).toEqual([DEFAULT_TEAM_LABEL, 'stream:immediate']);
+    expect(plan.addLabels).toEqual([DEFAULT_TEAM_LABEL, TRIAGE_LABEL, 'stream:immediate']);
     expect(plan.comments.map((c) => c.kind)).toEqual(['missing_team', 'missing_stream']);
     expect(plan.filled).toBe(true);
   });
