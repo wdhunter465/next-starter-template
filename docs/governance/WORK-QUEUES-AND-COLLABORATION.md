@@ -96,7 +96,9 @@ Product Authority recorded this rule on 2026-12-14 (#6095):
 
 Automation that fills a missing `team:*` (and the default `stream:immediate` when a stream is missing) is defined under #6096. Filling labels does not replace triage.
 
-**Triage versus Operations interrupt.** A qualifying Operations interrupt remains an open `team:operations` Issue with `ops:priority:1` to `ops:priority:4` (`docs/governance/AGENT-EXECUTION.md`, Queue order). A catch-all triage Issue that still needs priority assignment is not an interrupt. Product Authority chooses the triage marker on #6095 (for example a dedicated triage state label, or Operations assigning `ops:priority:N` during triage) so product rules that treat bare `team:operations` as mislabeled stay aligned. Until that marker is recorded, report a bare triage Issue once and do not treat it as an interrupt.
+**Triage marker (Product Authority, 2026-12-15, #6095).** The dedicated triage state label is `needs-triage`. An open `team:operations` Issue that still awaits Operations triage carries `needs-triage`. It is a state label, like `ops:monitoring` and `ops:hold`: it is neither "mislabeled" nor an Operations interrupt. Operations removes `needs-triage` when it triages the Issue, by either remediating it (assign `ops:priority:1` to `ops:priority:4`, or `ops:monitoring` / `ops:hold`) or reassigning it to another team with a stated reason.
+
+A qualifying Operations interrupt remains an open `team:operations` Issue with `ops:priority:1` to `ops:priority:4` (`docs/governance/AGENT-EXECUTION.md`, Queue order). A `team:operations` Issue with none of `needs-triage`, `ops:priority:*`, `ops:monitoring` or `ops:hold` is mislabeled: report it once and do not treat it as an interrupt. Automation that adds `team:operations` to an Issue with no team also adds `needs-triage` (#6096 follow-up).
 
 ## Team ownership versus agent claim
 
