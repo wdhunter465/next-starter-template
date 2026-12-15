@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import {
   b2KeyFromUrl,
+  parseArgs,
   parsePhotos,
   phashFromTags,
   renderReport,
@@ -92,6 +93,10 @@ describe('argument parsing and helpers (#5651)', () => {
     expect(() => parsePhotos('9547:file=../x.jpg')).toThrow();
     expect(() => parsePhotos('9547:file=a:b.jpg')).toThrow();
   });
+  it('parses --keep-media-assets and defaults it off (#6115)', () => {
+    expect(parseArgs(['--photos', '9691:2aec4a52da66b255']).keepMediaAssets).toBe(false);
+    expect(parseArgs(['--photos', '9691:2aec4a52da66b255', '--keep-media-assets']).keepMediaAssets).toBe(true);
+  });
   it('reads the phash tag and the B2 key', () => {
     expect(phashFromTags('a:b,phash:2AEC4A52DA66B255,c')).toBe('2aec4a52da66b255');
     expect(phashFromTags('a:b')).toBeNull();
@@ -139,6 +144,26 @@ describe('removal (#5651)', () => {
     expect(right.failed).toEqual([]);
     expect(deleted).toEqual(['discovery/LGFC_1234_Name.jpg']);
     expect(ids()).not.toContain(9547);
+  });
+
+  it('a media_assets record blocks removal unless keepMediaAssets is set, and the record is kept (#6115)', async () => {
+    sqlite.prepare('INSERT INTO media_assets (id, b2_key) VALUES (1, ?)').run('bulk/bulk-20261125-1642/9eecfefef02900cd.jpg');
+    const one = [{ id: 9691, phash: '2aec4a52da66b255' }];
+    const blocked = await runRemoval(db, one, { deleteObject, apply: true });
+    expect(blocked.plans[0].status).toBe('referenced');
+    expect(deleted).toEqual([]);
+    const done = await runRemoval(db, one, { deleteObject, apply: true, keepMediaAssets: true });
+    expect(done.failed).toEqual([]);
+    expect(deleted).toEqual(['bulk/bulk-20261125-1642/9eecfefef02900cd.jpg']);
+    expect(ids()).not.toContain(9691);
+    expect(sqlite.prepare('SELECT COUNT(*) AS n FROM media_assets').get().n).toBe(1);
+  });
+
+  it('keepMediaAssets still refuses a photo that a matchup or milestone uses (#6115)', async () => {
+    sqlite.prepare('INSERT INTO milestones (id, photo_id) VALUES (1, 9691)').run();
+    const report = await runRemoval(db, [{ id: 9691, phash: '2aec4a52da66b255' }], { deleteObject, apply: true, keepMediaAssets: true });
+    expect(report.plans[0].status).toBe('referenced');
+    expect(deleted).toEqual([]);
   });
 
   it('refuses an id that does not exist', async () => {
