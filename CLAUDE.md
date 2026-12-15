@@ -10,6 +10,18 @@ When opening a pull request in this repo, create it ready for review (`draft: fa
 
 Use one branch per Issue, named `claude/<issue-number>-<short-slug>`, cut from the latest `main`. Mechanics: `docs/ops/ai/CLAUDE-CODE-RULES.md` (Continuous run, Batching). Never push to `main` or to a branch someone else owns, and never put two Issues on one branch or in one pull request.
 
+## Connected accounts (settled; never ask again)
+
+- Claude connector, Gmail: the `billhunter71` mailbox (`mcp__Gmail__*`).
+- Claude connector, Google Calendar: the `lougehrigfanclub@gmail.com` club calendar (`mcp__Google_Calendar__*`).
+- Zapier connector, Gmail: the LouGehrigFanClub club mailbox (`mcp__Zapier__*`). Zapier's own Calendar app is not used.
+
+Detail and limits: `docs/ops/ai/CLAUDE-CODE-RULES.md` (Connected accounts).
+
+## Cursor, Issues and background work
+
+Claude Code is the CMO alternate for Cursor's pull requests, through an hourly fresh-session scheduled task. It manages all repository Issues and keeps Cursor busy. Every background task, reminder or subscription is recorded on an Issue and starts a fresh session each run, so closing a session loses nothing. Detail: `docs/ops/ai/CLAUDE-CODE-RULES.md` (Cursor pull requests; Issue management and keeping Cursor busy).
+
 ## Session start and continuous workflow
 
 `run startup` means the Startup section of `docs/ops/ai/CLAUDE-CODE-RULES.md`. After startup and catch-up, Claude Code waits for Product Authority to set the session topic (#5513). Session lifecycle and continuous run: `docs/governance/AGENT-EXECUTION.md`. Working checklist: `.claude/skills/continuous-workflow/SKILL.md`.

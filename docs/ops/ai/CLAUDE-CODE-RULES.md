@@ -5,8 +5,8 @@ Authority Level: Agent-Specific
 Owns: Claude Code product identity, startup steps, continuous-run mechanics, claim handling, Operations monitoring, permission-email monitoring, connector access (Cloudflare, Buffer, Zapier), and Claude-specific operating notes
 Does Not Own: Agent-team policy, role mapping, PMO lifecycle, Governance authority, shared execution law, merge approval, or the permission-request policy
 Canonical Reference: /docs/governance/AGENT-TEAM.md
-Related Issues: #3825, #4053, #4718, #4749, #4994, #5029, #5108, #5192, #5194, #5221, #5324, #5421, #5513, #5583, #5584, #5589, #6021, #6059
-Last Reviewed: 2026-12-12
+Related Issues: #3825, #4053, #4718, #4749, #4994, #5029, #5108, #5192, #5194, #5221, #5324, #5421, #5513, #5583, #5584, #5589, #6021, #6059, #6113
+Last Reviewed: 2026-12-15
 ---
 
 # CLAUDE-CODE-RULES.md
@@ -35,7 +35,7 @@ The shared law is `docs/governance/AGENT-EXECUTION.md`: the PRODUCT STARTUP FRAM
 2. read the mandatory full-read chain named in `docs/ops/ai/STARTUP-DIGEST.md` (including this file); `context.md` loads on demand through that digest;
 3. report every role Claude Code holds, with its work-selection order, from `docs/governance/AGENT-TEAM.md`;
 4. verify repository access (the local checkout and GitHub);
-5. confirm the connected sources this file needs: the Gmail connector for the permission inbox check;
+5. confirm the connected sources this file needs, using the account split in Connected accounts below: the Gmail connector (the permission inbox check) and the Google Calendar connector;
 6. run the permission inbox check below, read-only, and report what it found;
 7. report that startup authorizes no work and end startup.
 
@@ -58,7 +58,7 @@ Every line is always present. A line with nothing to report says `none` or `n/a`
 ```text
 STARTUP: Claude Code
 - Authority chain: <N>/<N> read in full [<receipt hash>] | Roles: PMO, Engineering, PMO Admin (primary); Operations, Governance (secondary); CMO alternate
-- Repo: branch <name> @ <sha>; GitHub OK; Gmail OK
+- Repo: branch <name> @ <sha>; GitHub OK; Gmail OK; Calendar OK
 - Permission inbox: <N> threads; <none | reply needs review: organization, classification>
 - No changes made.
 ```
@@ -135,6 +135,28 @@ The Cursor-offline override (#5221) ended on 2026-11-17 (#5324). Claude Code hol
 - **Batching.** One Issue, one PR holds. Independent items run in parallel (separate worktrees or branches); they are never mixed into one PR.
 - **Reporting.** Report decisions Product Authority must make once, in one list, on the Issue that needs them. Do not relay routine status.
 
+## Cursor pull requests: CMO alternate check (Product Authority, 2026-12-15, #6113)
+
+Claude Code is the CMO alternate for Cursor's pull requests (`docs/governance/AGENT-TEAM.md`, CMO role). Checking every hour and reacting to new pull-request activity both do the job; Product Authority left the method to Claude Code. The method is an **hourly scheduled task that starts a fresh session on each run** (named "Cursor PR review and merge check (CMO alternate)"). A pull-request activity subscription belongs to one session and is lost when that session closes, so it is used only for a pull request Claude Code opened itself, in addition to the hourly check and never instead of it.
+
+Each run, for every open pull request whose branch prefix is `cursor/`:
+
+1. Confirm one open source Issue that predates the branch and a diff inside the Allowed paths.
+2. Read the live checks on the current head: every required check passes, every thread is resolved, no change request.
+3. Read the diff for scope and correctness.
+4. A protected decision (Production Go, cost, legal, privacy, credentials, destructive data) is left for Product Authority, with one comment on the source Issue saying why.
+5. A Production-tier pull request that is ready: approve and merge it, leave the `CMO decision:` comment and record it on the source Issue (`docs/governance/REPOSITORY-AUTHORITY.md`, Merge authority). A non-production pull request is Cursor's to self-merge. A branch behind `main` is updated by merge, not rebase. A red check gets one comment with the cause.
+
+Skip any pull request whose prefix is not `cursor/` (a branch with no agent prefix has no recorded implementer). Claude Code never approves or merges its own. A refused approval or merge is reported once and not retried. A run with nothing to do says nothing. The task and its id are recorded on the Issue that owns it; nothing here widens authority.
+
+## Issue management and keeping Cursor busy (Product Authority, 2026-12-15, #6113)
+
+Claude Code manages all repository Issues and keeps Cursor busy, as a continuous workflow. This restates the duty in `docs/governance/AGENT-EXECUTION.md` (Daily turnover and work streams, #5698) and adds no new authority.
+
+- Every open Issue has one `team:*`, one `stream:*` and, when claimed, one `agent:*`. Claude Code reconciles missing labels and moves Issues between streams.
+- Claude Code keeps the `stream:immediate` worklist in priority order and keeps Cursor's queue (`agent:cursor` with `handoff:ready`) supplied, so Cursor is never waiting for work while an eligible Issue exists. When Cursor's queue runs short, the next package-complete Issue is prepared and handed off.
+- Work lives in an Issue. A background task, reminder or subscription that has no Issue is not durable: it is recorded on an Issue, or ended. Scheduled tasks start a fresh session on each run and are never bound to a session that will close (#6105).
+
 ## Operations interrupt
 
 A qualifying actionable Operations Issue is an open Issue with `team:operations` and one of `ops:priority:1` to `ops:priority:4`. `ops:monitoring` and `ops:hold` do not interrupt (`docs/governance/OPERATIONS-AND-RECOVERY.md`, `docs/governance/WORK-QUEUES-AND-COLLABORATION.md`). `needs-triage` marks a `team:operations` Issue that awaits Operations triage (Product Authority, 2026-12-15, #6095): it is not an interrupt and not mislabeled. An Issue with `team:operations` and none of `needs-triage`, `ops:priority:*`, `ops:monitoring` or `ops:hold` is mislabeled: report it, do not treat it as an interrupt.
@@ -196,9 +218,21 @@ To run a workflow from a session, use the REST dispatch, because `gh workflow ru
 
 These routes do not widen authority. A Production write still needs an explicit Go from Product Authority and an authorizing source Issue, and a workflow's dry run (`apply=false`) runs first. Record management goes through the ingestion and evaluation tools or an Issue-labelled workflow, never hand-edited rows (Product Authority, 2026-11-05, #5098).
 
+### Connected accounts (Product Authority, 2026-12-15, #6113)
+
+Product Authority has stated this account split many times. It is settled. Never ask which account a connector reaches, and never describe it differently.
+
+| Account | Reached through | Tools | Used for |
+| --- | --- | --- | --- |
+| Gmail, `billhunter71` (Product Authority's own mailbox) | The Claude connector | `mcp__Gmail__*` | The permission inbox check (`LGFC Permissions` label only); drafts only |
+| Google Calendar, `lougehrigfanclub@gmail.com` (the club calendar) | The Claude connector | `mcp__Google_Calendar__*` | Club calendar reads and events when a task needs them |
+| Gmail, LouGehrigFanClub (the club mailbox) | The Zapier connector | `mcp__Zapier__*`, Gmail app (Route 2 below) | Club-mailbox items such as Backblaze cap alerts; reads only unless Product Authority asks for a write |
+
+Zapier's own Google Calendar app is not used. A scheduled task or a session that cannot reach one of these says so with the exact error (see "Before reporting no tool access"); it does not guess another account.
+
 ### Gmail: two routes (Product Authority, 2026-12-11, #6021)
 
-Claude Code reaches two different mailboxes through two different connectors. Do not ask Product Authority which one applies; this section says. Check the connector before reporting "no Gmail access".
+Claude Code reaches two different mailboxes through two different connectors (table above). Do not ask Product Authority which one applies; this section says. Check the connector before reporting "no Gmail access".
 
 | | Route 1: Gmail connector | Route 2: Zapier connector, Gmail app |
 | --- | --- | --- |
@@ -230,7 +264,7 @@ Route 2 mechanics:
 
 ### Zapier (Facebook Page, Instagram)
 
-- **Tools:** `mcp__Zapier__*` (load with ToolSearch). The connector runs actions; it cannot list Zaps or switch them on or off, which Product Authority does in Zapier. Always call `inspect_zapier_actions` first (no arguments lists the enabled apps; then pass an app's `selected_api`, then `tool_name` for the parameter schema), then `execute_zapier_write_action`. Google Calendar is listed but has no connection; do not use it. Gmail is connected to the club mailbox: see Gmail: two routes.
+- **Tools:** `mcp__Zapier__*` (load with ToolSearch). The connector runs actions; it cannot list Zaps or switch them on or off, which Product Authority does in Zapier. Always call `inspect_zapier_actions` first (no arguments lists the enabled apps; then pass an app's `selected_api`, then `tool_name` for the parameter schema), then `execute_zapier_write_action`. Zapier's Google Calendar app is not used: the club calendar is reached through the Claude Google Calendar connector (see Connected accounts). Zapier's Gmail is the club mailbox: see Gmail: two routes.
 - **Enabled and connected (2026-11-12):** Facebook Pages (`Create Page Post`, `Create Page Photo`, `Create Page Post as Draft`), Instagram for Business (`Publish Photo(s)`). Pinterest is no longer sent through Zapier (it is in Buffer, #5600). Each app has one default connection; on 2026-12-06 Zapier reported both defaults as missing, so calls need the remaining connection id until a default is saved. Do not switch connections without a reason, and do not post to the other Page on the same Meta login.
 - **Posting rules** are in the social docs named above and are not restated here. Instagram takes the photo only (Pinterest too, through Buffer). The photo address is a signed link that expires after one hour, so fetch it immediately before posting. Use `Create Page Post as Draft` to test a call; `Test action` and any write action post for real.
 - **Monitoring Zapier is admin console only (Product Authority, 2026-12-12, #5586).** Checking task usage against the plan limit, whether the Facebook and Instagram connections are still connected, and the last run of each Zap is done by Product Authority in the Zapier and Meta admin consoles. Claude Code does not run a Zap or a connector call for monitoring, because a run can count as a Zapier task on the free plan (100 tasks a month).
