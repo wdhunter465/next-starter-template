@@ -20,13 +20,14 @@ const FILE_RE = /^[A-Za-z0-9._()-]{1,200}$/;
 const MAX_PHOTOS = 25;
 
 export function parseArgs(argv) {
-  const options = { database: 'lgfc_lite', target: 'remote', apply: false, photos: [] };
+  const options = { database: 'lgfc_lite', target: 'remote', apply: false, keepMediaAssets: false, photos: [] };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--database') options.database = argv[++i];
     else if (arg === '--local') options.target = 'local';
     else if (arg === '--remote') options.target = 'remote';
     else if (arg === '--apply') options.apply = true;
+    else if (arg === '--keep-media-assets') options.keepMediaAssets = true;
     else if (arg === '--photos') options.photos = parsePhotos(argv[++i]);
     else throw new Error(`Unknown argument: ${arg}`);
   }
@@ -104,7 +105,7 @@ async function tablesPresent(db) {
 }
 
 /** Checks one photo. Returns { id, status, ... }: ok | not_found | phash_mismatch | no_b2_key | referenced. */
-export async function planPhoto(db, entry, present) {
+export async function planPhoto(db, entry, present, { keepMediaAssets = false } = {}) {
   const row = await db.prepare('SELECT * FROM photos WHERE id = ?').bind(entry.id).first();
   if (!row) return { id: entry.id, status: 'not_found' };
   if (entry.file !== undefined) {
@@ -119,6 +120,8 @@ export async function planPhoto(db, entry, present) {
   const refs = {};
   for (const check of REFERENCE_CHECKS) {
     if (!present.has(check.table)) continue;
+    // #6115: with the switch, a media_assets record no longer blocks removal; the record itself is kept.
+    if (keepMediaAssets && check.table === 'media_assets') continue;
     const r = await db.prepare(check.sql).bind(...check.args({ id: entry.id, b2Key })).first();
     const n = Number(r?.n ?? 0);
     if (n > 0) refs[check.table] = n;
@@ -131,10 +134,10 @@ export async function planPhoto(db, entry, present) {
  * Plans every photo; removes them only when apply is true and every one is removable.
  * Returns { mode, plans, removed, failed }.
  */
-export async function runRemoval(db, entries, { deleteObject, apply = false } = {}) {
+export async function runRemoval(db, entries, { deleteObject, apply = false, keepMediaAssets = false } = {}) {
   const present = await tablesPresent(db);
   const plans = [];
-  for (const entry of entries) plans.push(await planPhoto(db, entry, present));
+  for (const entry of entries) plans.push(await planPhoto(db, entry, present, { keepMediaAssets }));
   const report = { mode: apply ? 'apply' : 'dry-run', plans, removed: [], failed: [] };
   const blocked = plans.filter((p) => p.status !== 'ok');
   if (blocked.length > 0) {

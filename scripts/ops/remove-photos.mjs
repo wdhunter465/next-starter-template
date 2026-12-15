@@ -8,7 +8,7 @@
  *   CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... \
  *   B2_ENDPOINT=... B2_BUCKET=... B2_KEY_ID=... B2_APP_KEY=... \
  *   node --experimental-strip-types scripts/ops/remove-photos.mjs \
- *     --photos 9691:2aec4a52da66b255,9689:26ae9ebe3e260100 [--database lgfc_lite] [--remote|--local] [--apply]
+ *     --photos 9691:2aec4a52da66b255,9689:26ae9ebe3e260100 [--database lgfc_lite] [--remote|--local] [--apply] [--keep-media-assets]
  */
 import path from 'node:path';
 import { register } from 'node:module';
@@ -45,7 +45,7 @@ async function main() {
     if (!b2.ok) throw new Error('--apply needs B2_ENDPOINT, B2_BUCKET, B2_KEY_ID and B2_APP_KEY.');
     deleteObject = (key) => deleteB2ObjectAllVersions(b2.cfg, key);
   }
-  const report = await runRemoval(db, options.photos, { deleteObject, apply: options.apply });
+  const report = await runRemoval(db, options.photos, { deleteObject, apply: options.apply, keepMediaAssets: options.keepMediaAssets });
   console.log(renderReport(report));
   if (report.removed.length > 0) {
     console.log('\nBefore-state of each removed row (kept for the record):');
