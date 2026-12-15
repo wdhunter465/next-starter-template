@@ -4,7 +4,7 @@
  *
  * Triggers: issue opened/reopened (single Issue) or scheduled / workflow_dispatch (sweep).
  * Rules (never remove an existing team or stream label):
- * - No team:* → add team:operations + one marker comment.
+ * - No team:* → add team:operations + needs-triage + one marker comment.
  * - More than one team:* → comment once; do not relabel.
  * - No stream:* → add stream:immediate (Product Authority, 2026-12-14) + one marker comment.
  * - More than one stream:* → comment once; do not relabel.
@@ -17,6 +17,8 @@ import { pathToFileURL } from 'node:url';
 export const TEAM_PREFIX = 'team:';
 export const STREAM_PREFIX = 'stream:';
 export const DEFAULT_TEAM_LABEL = 'team:operations';
+/** Product Authority, 2026-12-15 (#6095): triage state marker added with a missing-team fill. */
+export const TRIAGE_LABEL = 'needs-triage';
 /** Product Authority, 2026-12-14: default stream for a new Issue with none. */
 export const DEFAULT_STREAM_LABEL = 'stream:immediate';
 export const MARKER_PREFIX = '<!-- issue-label-gap-fill:';
@@ -55,13 +57,13 @@ export function planIssueGapFill({ state, labels, streamDefault = DEFAULT_STREAM
   let flagged = false;
 
   if (teams.length === 0) {
-    addLabels.push(DEFAULT_TEAM_LABEL);
+    addLabels.push(DEFAULT_TEAM_LABEL, TRIAGE_LABEL);
     comments.push({
       kind: 'missing_team',
       body: [
         `${MARKER_PREFIX}missing_team -->`,
         '',
-        'This Issue had no `team:*` label. Added `team:operations` so it is owned for triage.',
+        'This Issue had no `team:*` label. Added `team:operations` and `needs-triage` so it is owned and awaiting triage.',
         'Operations will remediate or reassign to the correct team with a stated reason.',
         '',
         '---',
