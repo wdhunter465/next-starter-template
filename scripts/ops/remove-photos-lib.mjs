@@ -6,8 +6,9 @@
 // need no network.
 //
 // Safety, in order:
-//   1. Every photo is named by id AND its expected perceptual hash (`phash:<16 hex>` in photos.tags). A row
-//      whose hash differs is refused, so a typo in an id can never delete the wrong photo.
+//   1. Every photo is named by id AND one proof of identity: its expected perceptual hash (`phash:<16 hex>` in
+//      photos.tags) or, when the row has no hash, its exact stored file name. A row that differs is refused, so
+//      a typo in an id can never delete the wrong photo.
 //   2. A photo that anything still points at is refused (reported as referenced), never unlinked.
 //   3. All photos are checked first. If any is not removable, nothing is deleted (apply or not).
 //   4. Order is B2 object (all versions), then the photos row. A failure part way leaves a state a re-run
@@ -15,6 +16,7 @@
 //   5. Each removed row's full before-state is returned so the run keeps a record.
 
 const PHASH_RE = /^[0-9a-f]{16}$/;
+const FILE_RE = /^[A-Za-z0-9._()-]{1,200}$/;
 const MAX_PHOTOS = 25;
 
 export function parseArgs(argv) {
@@ -32,20 +34,35 @@ export function parseArgs(argv) {
   return options;
 }
 
-/** "9691:2aec4a52da66b255,9689:26ae9ebe3e260100" -> [{ id, phash }]. Whole numbers and 16 hex digits only. */
+/**
+ * "9691:2aec4a52da66b255,9689:file=LGFC_1234_Name.jpg" -> [{ id, phash } | { id, file }].
+ * A photo is named by id and one proof of identity: its 16-hex perceptual hash, or, for a row that has no
+ * `phash:` tag (the LGFC_ discovery uploads), the exact stored file name (#6115).
+ */
 export function parsePhotos(text) {
   const parts = String(text ?? '').split(',').map((p) => p.trim()).filter(Boolean);
   if (parts.length === 0) throw new Error('--photos is empty.');
   if (parts.length > MAX_PHOTOS) throw new Error(`At most ${MAX_PHOTOS} photos per run.`);
   const seen = new Set();
   return parts.map((part) => {
-    const [idText, phash, extra] = part.split(':');
+    const cut = part.indexOf(':');
+    const idText = cut < 0 ? part : part.slice(0, cut);
+    const proof = cut < 0 ? undefined : part.slice(cut + 1);
     const id = Number(idText);
-    if (extra !== undefined || !Number.isInteger(id) || id <= 0) throw new Error(`Bad photo "${part}": use <id>:<16-hex phash>.`);
-    if (!PHASH_RE.test(String(phash ?? '').toLowerCase())) throw new Error(`Bad perceptual hash for photo ${id}: need 16 hex digits.`);
+    if (!Number.isInteger(id) || id <= 0) throw new Error(`Bad photo "${part}": use <id>:<16-hex phash> or <id>:file=<file name>.`);
     if (seen.has(id)) throw new Error(`Photo ${id} is listed twice.`);
+    let entry;
+    if (proof !== undefined && proof.startsWith('file=')) {
+      const file = proof.slice(5);
+      if (!FILE_RE.test(file)) throw new Error(`Bad file name for photo ${id}: letters, digits, dot, dash, underscore and parentheses only.`);
+      entry = { id, file };
+    } else {
+      if (proof !== undefined && proof.includes(':')) throw new Error(`Bad photo "${part}": use <id>:<16-hex phash> or <id>:file=<file name>.`);
+      if (!PHASH_RE.test(String(proof ?? '').toLowerCase())) throw new Error(`Bad perceptual hash for photo ${id}: need 16 hex digits.`);
+      entry = { id, phash: proof.toLowerCase() };
+    }
     seen.add(id);
-    return { id, phash: phash.toLowerCase() };
+    return entry;
   });
 }
 
@@ -90,8 +107,13 @@ async function tablesPresent(db) {
 export async function planPhoto(db, entry, present) {
   const row = await db.prepare('SELECT * FROM photos WHERE id = ?').bind(entry.id).first();
   if (!row) return { id: entry.id, status: 'not_found' };
+  if (entry.file !== undefined) {
+    const key = b2KeyFromUrl(row.url);
+    const storedFile = key ? key.split('/').pop() : null;
+    if (storedFile !== entry.file) return { id: entry.id, status: 'file_mismatch', expectedFile: entry.file, storedFile };
+  }
   const actual = phashFromTags(row.tags);
-  if (actual !== entry.phash) return { id: entry.id, status: 'phash_mismatch', expected: entry.phash, actual, title: row.title ?? null, url: row.url ?? null };
+  if (entry.file === undefined && actual !== entry.phash) return { id: entry.id, status: 'phash_mismatch', expected: entry.phash, actual, title: row.title ?? null, url: row.url ?? null };
   const b2Key = b2KeyFromUrl(row.url);
   if (!b2Key) return { id: entry.id, status: 'no_b2_key', url: row.url };
   const refs = {};
@@ -138,7 +160,7 @@ export function renderReport(report) {
   const lines = [`Mode: ${report.mode}. Removable: ${report.plans.filter((p) => p.status === 'ok').length} of ${report.plans.length}. Removed: ${report.removed.length}. Failed: ${report.failed.length}.`];
   for (const p of report.plans) {
     if (p.status === 'ok') lines.push(`- photo ${p.id}: matched; B2 object ${p.b2Key}; not referenced`);
-    else lines.push(`- photo ${p.id}: REFUSED (${p.status})${p.refs ? ` ${JSON.stringify(p.refs)}` : ''}${p.status === 'phash_mismatch' ? ` expected ${p.expected}, stored phash ${p.actual ?? 'none'}, title ${JSON.stringify(p.title ?? null)}, url ${p.url ?? 'none'}` : ''}`);
+    else lines.push(`- photo ${p.id}: REFUSED (${p.status})${p.refs ? ` ${JSON.stringify(p.refs)}` : ''}${p.status === 'file_mismatch' ? ` expected file ${p.expectedFile}, stored file ${p.storedFile ?? 'none'}` : ''}${p.status === 'phash_mismatch' ? ` expected ${p.expected}, stored phash ${p.actual ?? 'none'}, title ${JSON.stringify(p.title ?? null)}, url ${p.url ?? 'none'}` : ''}`);
   }
   for (const r of report.removed) lines.push(`- photo ${r.id}: REMOVED (B2 versions deleted: ${r.b2VersionsDeleted}); row recorded below`);
   for (const f of report.failed) lines.push(`- photo ${f.id}: FAILED ${f.error}`);

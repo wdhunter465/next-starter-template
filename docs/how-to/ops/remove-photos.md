@@ -5,8 +5,8 @@ Authority Level: Procedure
 Owns: How a photo uploaded in error is removed from D1 and Backblaze through the governed removal workflow
 Does Not Own: The decision to remove a photo, rights decisions, or the archive sweep for archive records
 Canonical Reference: /docs/how-to/ops/takedown-soft-delete-and-recovery.md
-Related Issues: #5651, #5098
-Last Reviewed: 2026-12-02
+Related Issues: #5651, #5098, #6115
+Last Reviewed: 2026-12-15
 ---
 
 # Remove photos uploaded in error
@@ -26,6 +26,7 @@ Deleting a B2 object cannot be undone from this repository. Each removed row's f
 ## Steps
 
 1. **Find the photos.** Read the row for each photo: its id and the `phash:<16 hex>` tag in `photos.tags`. The hash is unique per picture; the file name shown in the gallery is not.
+   Rows added by content discovery (file names that start `LGFC_`) have no `phash:` tag. For those, name the photo as `<id>:file=<exact stored file name>` instead (for example `9547:file=LGFC_1234_Name.jpg`). The name is the last part of the B2 key and must match exactly, so a wrong id is still refused (#6115). A refused photo in the dry run shows its stored hash, title and address, so the proof can be read from a dry run with a placeholder.
 2. **Open or use the source Issue** that records Product Authority's decision and lists each photo as `<id>:<phash>`.
 3. **Dry run.** Actions, **OPS — Remove photos (#5651)**, Run workflow: enter the Issue number, the photos (`9691:2aec4a52da66b255,9689:26ae9ebe3e260100`), leave `apply` false. The job summary lists each photo as matched with its B2 object, or REFUSED with the reason.
 4. **Read the result.** A photo is refused when its id does not exist, its hash differs, its address cannot be read, or anything still references it (milestones, matchups, join requests, the media records). If any photo is refused, nothing is deleted, even on apply: fix the list and run the dry run again.

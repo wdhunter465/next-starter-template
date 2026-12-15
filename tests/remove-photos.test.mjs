@@ -83,6 +83,15 @@ describe('argument parsing and helpers (#5651)', () => {
     expect(() => parsePhotos('9691:2aec4a52da66b255,9691:2aec4a52da66b255')).toThrow();
     expect(() => parsePhotos('')).toThrow();
   });
+  it('parses id:file=name proofs for rows that have no phash tag (#6115)', () => {
+    expect(parsePhotos('9547:file=LGFC_1234_Name.jpg,9544:2aec4a52da66b255')).toEqual([
+      { id: 9547, file: 'LGFC_1234_Name.jpg' },
+      { id: 9544, phash: '2aec4a52da66b255' },
+    ]);
+    expect(() => parsePhotos('9547:file=')).toThrow();
+    expect(() => parsePhotos('9547:file=../x.jpg')).toThrow();
+    expect(() => parsePhotos('9547:file=a:b.jpg')).toThrow();
+  });
   it('reads the phash tag and the B2 key', () => {
     expect(phashFromTags('a:b,phash:2AEC4A52DA66B255,c')).toBe('2aec4a52da66b255');
     expect(phashFromTags('a:b')).toBeNull();
@@ -118,6 +127,18 @@ describe('removal (#5651)', () => {
     expect(deleted).toEqual([]);
     expect(ids().length).toBe(5);
     expect(renderReport(report)).toMatch(/photo 9689: REFUSED \(phash_mismatch\) expected ffffffffffffffff, stored phash [0-9a-f]{16}/);
+  });
+
+  it('removes a row that has no phash when the exact file name is given, and refuses a wrong name (#6115)', async () => {
+    sqlite.prepare('INSERT INTO photos (id, photo_id, url, tags) VALUES (9547, ?, ?, ?)').run('lgfc', 'https://s3.us-east-005.backblazeb2.com/LouGehrigFanClub/discovery/LGFC_1234_Name.jpg', 'source:wikimedia');
+    const wrong = await runRemoval(db, [{ id: 9547, file: 'LGFC_9999_Other.jpg' }], { deleteObject, apply: true });
+    expect(wrong.plans[0].status).toBe('file_mismatch');
+    expect(renderReport(wrong)).toContain('expected file LGFC_9999_Other.jpg, stored file LGFC_1234_Name.jpg');
+    expect(deleted).toEqual([]);
+    const right = await runRemoval(db, [{ id: 9547, file: 'LGFC_1234_Name.jpg' }], { deleteObject, apply: true });
+    expect(right.failed).toEqual([]);
+    expect(deleted).toEqual(['discovery/LGFC_1234_Name.jpg']);
+    expect(ids()).not.toContain(9547);
   });
 
   it('refuses an id that does not exist', async () => {
