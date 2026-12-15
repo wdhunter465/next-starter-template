@@ -91,7 +91,7 @@ export async function planPhoto(db, entry, present) {
   const row = await db.prepare('SELECT * FROM photos WHERE id = ?').bind(entry.id).first();
   if (!row) return { id: entry.id, status: 'not_found' };
   const actual = phashFromTags(row.tags);
-  if (actual !== entry.phash) return { id: entry.id, status: 'phash_mismatch', expected: entry.phash, actual };
+  if (actual !== entry.phash) return { id: entry.id, status: 'phash_mismatch', expected: entry.phash, actual, title: row.title ?? null, url: row.url ?? null };
   const b2Key = b2KeyFromUrl(row.url);
   if (!b2Key) return { id: entry.id, status: 'no_b2_key', url: row.url };
   const refs = {};
@@ -138,7 +138,7 @@ export function renderReport(report) {
   const lines = [`Mode: ${report.mode}. Removable: ${report.plans.filter((p) => p.status === 'ok').length} of ${report.plans.length}. Removed: ${report.removed.length}. Failed: ${report.failed.length}.`];
   for (const p of report.plans) {
     if (p.status === 'ok') lines.push(`- photo ${p.id}: matched; B2 object ${p.b2Key}; not referenced`);
-    else lines.push(`- photo ${p.id}: REFUSED (${p.status})${p.refs ? ` ${JSON.stringify(p.refs)}` : ''}`);
+    else lines.push(`- photo ${p.id}: REFUSED (${p.status})${p.refs ? ` ${JSON.stringify(p.refs)}` : ''}${p.status === 'phash_mismatch' ? ` expected ${p.expected}, stored phash ${p.actual ?? 'none'}, title ${JSON.stringify(p.title ?? null)}, url ${p.url ?? 'none'}` : ''}`);
   }
   for (const r of report.removed) lines.push(`- photo ${r.id}: REMOVED (B2 versions deleted: ${r.b2VersionsDeleted}); row recorded below`);
   for (const f of report.failed) lines.push(`- photo ${f.id}: FAILED ${f.error}`);

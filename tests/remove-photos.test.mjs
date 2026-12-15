@@ -8,6 +8,7 @@ import {
   b2KeyFromUrl,
   parsePhotos,
   phashFromTags,
+  renderReport,
   runRemoval,
 } from '../scripts/ops/remove-photos-lib.mjs';
 
@@ -116,6 +117,7 @@ describe('removal (#5651)', () => {
     expect(report.removed).toEqual([]);
     expect(deleted).toEqual([]);
     expect(ids().length).toBe(5);
+    expect(renderReport(report)).toMatch(/photo 9689: REFUSED \(phash_mismatch\) expected ffffffffffffffff, stored phash [0-9a-f]{16}/);
   });
 
   it('refuses an id that does not exist', async () => {
