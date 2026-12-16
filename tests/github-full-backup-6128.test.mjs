@@ -3,13 +3,17 @@ import {
   BACKUP_PREFIX,
   exportIssueCommentsByNumber,
   gitHttpAuthHeader,
+  githubApiJson,
+  githubRateLimitWaitMs,
   isApplyConfirm,
+  isGithubRateLimit,
   issueNumbersForComments,
   issuesWithoutPulls,
   namesOnly,
   objectKey,
   repositoryName,
   requireUploadEnv,
+  resetGithubBackupPace,
   sha256Hex,
   stripInventoryValues,
 } from '../scripts/ops/github-full-backup-6128.mjs';
@@ -134,5 +138,53 @@ describe('issue comment export', () => {
     expect(calls.some((url) => url.includes('/issues/comments'))).toBe(false);
     expect(calls.some((url) => url.includes('/issues/7/comments'))).toBe(true);
     expect(calls.some((url) => url.includes('/issues/9/comments'))).toBe(true);
+  });
+});
+
+describe('GitHub rate-limit retry', () => {
+  it('detects installation rate-limit responses', () => {
+    expect(isGithubRateLimit(403, { message: 'API rate limit exceeded for installation.' })).toBe(true);
+    expect(isGithubRateLimit(429, { message: 'slow down' })).toBe(true);
+    expect(isGithubRateLimit(403, { message: 'Resource not accessible by integration' })).toBe(false);
+  });
+
+  it('honors Retry-After and otherwise waits for the secondary limit', () => {
+    expect(githubRateLimitWaitMs({ retryAfter: '12' })).toBe(12000);
+    expect(githubRateLimitWaitMs({ remaining: '0', reset: '100', nowMs: 40000 })).toBe(60000);
+    expect(githubRateLimitWaitMs({ attempt: 0 })).toBe(60000);
+  });
+
+  it('retries a rate-limited GitHub API call and then returns the successful body', async () => {
+    resetGithubBackupPace();
+    const waits = [];
+    let calls = 0;
+    const fetchImpl = async () => {
+      calls += 1;
+      if (calls === 1) {
+        return {
+          ok: false,
+          status: 403,
+          headers: { get: (name) => (name === 'retry-after' ? '1' : '') },
+          text: async () => JSON.stringify({ message: 'API rate limit exceeded for installation.' }),
+        };
+      }
+      return {
+        ok: true,
+        status: 200,
+        headers: { get: () => '' },
+        text: async () => JSON.stringify({ object: { sha: 'abc123' } }),
+      };
+    };
+    const result = await githubApiJson('/repos/owner/repo/git/ref/heads/main', {
+      token: 'test-token',
+      fetchImpl,
+      sleepImpl: async (ms) => {
+        waits.push(ms);
+      },
+    });
+    expect(result.ok).toBe(true);
+    expect(result.body.object.sha).toBe('abc123');
+    expect(calls).toBe(2);
+    expect(waits).toContain(1000);
   });
 });
