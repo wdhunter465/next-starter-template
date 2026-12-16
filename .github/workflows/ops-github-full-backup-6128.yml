@@ -1,0 +1,73 @@
+name: OPS — GitHub Full Backup (#6128)
+
+# Mirror clone of the repository plus a GitHub API export (Issues, PRs,
+# comments, labels, milestones, releases) and names-only secret/variable
+# inventory. Default is a dry run. Upload to the private R2 backup bucket
+# only when workflow_dispatch sets backup_apply=confirm.
+# Claude Code triggers the final live run on or after 2026-12-28.
+# Never stores secret values. Never writes Production D1, Pages, or GitHub settings.
+
+on:
+  workflow_dispatch:
+    inputs:
+      backup_apply:
+        description: 'Type "confirm" to upload the backup package to R2; any other value is a dry run'
+        required: false
+        type: string
+
+concurrency:
+  group: github-full-backup-6128
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+  actions: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run GitHub full backup (dry run unless confirm)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          BACKUP_APPLY: ${{ github.event_name == 'workflow_dispatch' && inputs.backup_apply || '' }}
+        run: node scripts/ops/github-full-backup-6128.mjs
+
+      - name: Upload result evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: github-full-backup-6128-result
+          path: |
+            github-full-backup-6128-result.json
+            github-full-backup-6128-result.md
+          if-no-files-found: warn
+
+      - name: Write step summary
+        if: always() && hashFiles('github-full-backup-6128-result.md') != ''
+        run: cat github-full-backup-6128-result.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Record result on #6128
+        if: always() && hashFiles('github-full-backup-6128-result.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue comment 6128 --body-file github-full-backup-6128-result.md
