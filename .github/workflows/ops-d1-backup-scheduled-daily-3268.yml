@@ -10,7 +10,8 @@ name: OPS — D1 Backup Scheduled Daily Export (#3268 Phase 3)
 #
 # This workflow never writes to, restores into, or otherwise mutates lgfc_lite in
 # any way. Cadence matches the #3268-documented baseline: daily, complete SQL
-# export, 30-day retention (pruning is a tracked follow-up — see #3268).
+# export, 30-day retention (#6129 adds a dry-run retention report after a
+# successful export; live prune stays on the dedicated retention workflow).
 #
 # Kept as a separate file rather than editing
 # ops-d1-backup-phase2-export-upload-3268.yml, since that file is protected-path
@@ -70,6 +71,15 @@ jobs:
           D1_DATABASE_NAME: ${{ secrets.D1_DATABASE_NAME }}
         run: node scripts/ci/d1_backup_phase2_export_upload_3268.mjs
 
+      - name: Report 30-day retention (dry run; #6129)
+        if: success()
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/ops/d1-backup-retention-6129.mjs
+
       - name: Upload result evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -78,6 +88,8 @@ jobs:
           path: |
             d1-backup-phase2-export-upload-3268-result.json
             d1-backup-phase2-export-upload-3268-result.md
+            d1-backup-retention-6129-result.json
+            d1-backup-retention-6129-result.md
           if-no-files-found: warn
 
       - name: Write step summary
