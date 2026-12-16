@@ -1,0 +1,62 @@
+name: OPS — D1 Backup Missing Alert (#6129)
+
+# Opens one Operations Issue when the daily D1 export has no successful run
+# in 26 hours. A run that never starts currently raises no failure on its own.
+# Dedupes on an already-open Issue with the same title. No Production D1 write.
+
+on:
+  schedule:
+    - cron: '20 * * * *' # Hourly, so a missed 09:00 UTC export is visible the same day.
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Type "yes" to report only, without opening or commenting on an Issue'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+  issues: write
+
+jobs:
+  missing-alert:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+
+      - name: Check daily export freshness
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "yes" ]; then
+            node scripts/ops/d1-backup-missing-alert-6129.mjs --dry-run
+          else
+            node scripts/ops/d1-backup-missing-alert-6129.mjs
+          fi
+
+      - name: Upload result evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: d1-backup-missing-alert-6129-result
+          path: |
+            d1-backup-missing-alert-6129-result.json
+            d1-backup-missing-alert-6129-result.md
+          if-no-files-found: warn
+
+      - name: Write step summary
+        if: always() && hashFiles('d1-backup-missing-alert-6129-result.md') != ''
+        run: cat d1-backup-missing-alert-6129-result.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Record result on #6129
+        if: always() && hashFiles('d1-backup-missing-alert-6129-result.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue comment 6129 --body-file d1-backup-missing-alert-6129-result.md

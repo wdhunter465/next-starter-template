@@ -24,6 +24,10 @@ export const JOBS = [
   { file: 'pmo-dashboard-ci-build.yml', maxAgeHours: 4 },
   { file: 'production-audit.yml', maxAgeHours: 26 },
   { file: 'ops-d1-backup-scheduled-daily-3268.yml', maxAgeHours: 30 },
+  // Daily dry-run retention report after the 09:00 UTC export (#6129).
+  { file: 'ops-d1-backup-retention-6129.yml', maxAgeHours: 30 },
+  // Hourly missing-export alert (#6129); 3h window matches other frequent ops monitors.
+  { file: 'ops-d1-backup-missing-alert-6129.yml', maxAgeHours: 3 },
   { file: 'snapshot.yml', maxAgeHours: 30 },
   { file: 'b2-d1-daily-sync.yml', maxAgeHours: 30 },
   { file: 'b2-s3-smoke-test.yml', maxAgeHours: 30 },
