@@ -1,0 +1,78 @@
+name: OPS — B2 Inventory and Second Copy (#6130)
+
+# Read-only against the Production B2 bucket: list objects, checksum bytes,
+# read versioning and lifecycle. Default is a dry run. A second copy to the
+# private R2 backup bucket happens only when copy_apply=confirm.
+# After the copy (or dry-run inventory), run the existing public relationship
+# check against Production. Never writes B2. Never writes Production D1.
+# A later copy after the last upload before the freeze is a second operator run.
+
+on:
+  workflow_dispatch:
+    inputs:
+      copy_apply:
+        description: 'Type "confirm" to copy objects to R2; any other value is a dry run'
+        required: false
+        type: string
+
+concurrency:
+  group: b2-second-copy-6130
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Inventory and optional second copy
+        env:
+          B2_ENDPOINT: ${{ secrets.B2_ENDPOINT }}
+          B2_BUCKET: ${{ secrets.B2_BUCKET }}
+          B2_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APP_KEY: ${{ secrets.B2_APP_KEY }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          COPY_APPLY: ${{ github.event_name == 'workflow_dispatch' && inputs.copy_apply || '' }}
+        run: node scripts/ops/b2-second-copy-6130.mjs
+
+      - name: Production relationship check (read-only)
+        if: always()
+        run: node scripts/ops/b2-d1-relationship-check.mjs --base https://www.lougehrigfanclub.com --fail-on-missing
+
+      - name: Upload result evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: b2-second-copy-6130-result
+          path: |
+            b2-second-copy-6130-result.json
+            b2-second-copy-6130-result.md
+            b2-second-copy-6130-inventory.json
+          if-no-files-found: warn
+
+      - name: Write step summary
+        if: always() && hashFiles('b2-second-copy-6130-result.md') != ''
+        run: cat b2-second-copy-6130-result.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Record result on #6130
+        if: always() && hashFiles('b2-second-copy-6130-result.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue comment 6130 --body-file b2-second-copy-6130-result.md

@@ -1,0 +1,82 @@
+name: OPS — Cloudflare Configuration Export (#6131)
+
+# Read-only export of Pages settings and binding names, the last Production
+# deployment id and commit, DNS records, Workers and routes, rulesets, and
+# email routing. Secret values are stripped. Default is a dry run. Upload to
+# the private R2 backup bucket only when export_apply=confirm.
+# Uses the existing GitHub Actions Cloudflare API token because the local
+# Cloudflare connector lacks D1 and account-list permission.
+# Never writes Pages, DNS, Workers, or D1. Never prints secret values.
+
+on:
+  workflow_dispatch:
+    inputs:
+      export_apply:
+        description: 'Type "confirm" to upload the export to R2; any other value is a dry run'
+        required: false
+        type: string
+
+concurrency:
+  group: cloudflare-config-export-6131
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+  actions: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: List GitHub Actions secret names
+        id: secrets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          names=$(gh api "repos/${GITHUB_REPOSITORY}/actions/secrets" --paginate --jq '.secrets[].name' | paste -sd, -)
+          echo "names=${names}" >> "$GITHUB_OUTPUT"
+
+      - name: Run read-only Cloudflare export
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_PROJECT_NAME: ${{ secrets.CLOUDFLARE_PROJECT_NAME }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          GITHUB_SECRET_NAMES: ${{ steps.secrets.outputs.names }}
+          EXPORT_APPLY: ${{ github.event_name == 'workflow_dispatch' && inputs.export_apply || '' }}
+        run: node scripts/ops/cloudflare-config-export-6131.mjs
+
+      - name: Upload result evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloudflare-config-export-6131-result
+          path: |
+            cloudflare-config-export-6131-result.json
+            cloudflare-config-export-6131-result.md
+            cloudflare-config-export-6131.json
+          if-no-files-found: warn
+
+      - name: Write step summary
+        if: always() && hashFiles('cloudflare-config-export-6131-result.md') != ''
+        run: cat cloudflare-config-export-6131-result.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Record result on #6131
+        if: always() && hashFiles('cloudflare-config-export-6131-result.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue comment 6131 --body-file cloudflare-config-export-6131-result.md
