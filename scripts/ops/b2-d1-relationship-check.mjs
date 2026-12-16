@@ -7,6 +7,11 @@ import { pathToFileURL } from 'node:url';
 
 export const PAGE_SIZE = 100;
 export const MAX_PHOTOS = 1000;
+export const DEFAULT_BASE = 'https://www.lougehrigfanclub.com';
+
+export function resolvePhotoUrl(url, base = DEFAULT_BASE) {
+  return new URL(String(url || ''), `${String(base || DEFAULT_BASE).replace(/\/$/, '')}/`).toString();
+}
 
 export async function listPublicPhotos(base, { fetchImpl = fetch, timeoutMs = 20_000 } = {}) {
   const photos = [];
@@ -23,12 +28,12 @@ export async function listPublicPhotos(base, { fetchImpl = fetch, timeoutMs = 20
   return photos;
 }
 
-export async function checkPhotoAddress(photo, { fetchImpl = fetch, timeoutMs = 20_000 } = {}) {
+export async function checkPhotoAddress(photo, { fetchImpl = fetch, timeoutMs = 20_000, base = DEFAULT_BASE } = {}) {
   const result = { id: photo.id, photoId: photo.photo_id ?? null, ok: false, status: null, contentType: null, reason: null };
   try {
     // A signed link (private bucket, #5131) is valid only for the method it was signed for, GET, so a HEAD
     // probe is refused with 403. Ask for the first byte with a GET instead (206 or 200, tiny body).
-    const response = await fetchImpl(photo.url, {
+    const response = await fetchImpl(resolvePhotoUrl(photo.url, base), {
       method: 'GET',
       headers: { Range: 'bytes=0-0' },
       redirect: 'follow',
@@ -49,7 +54,7 @@ export async function checkPhotoAddress(photo, { fetchImpl = fetch, timeoutMs = 
 export async function runRelationshipCheck(base, options = {}) {
   const photos = await listPublicPhotos(base, options);
   const results = [];
-  for (const photo of photos) results.push(await checkPhotoAddress(photo, options));
+  for (const photo of photos) results.push(await checkPhotoAddress(photo, { ...options, base }));
   const failed = results.filter((result) => !result.ok);
   return { base, total: results.length, ok: results.length - failed.length, failed };
 }

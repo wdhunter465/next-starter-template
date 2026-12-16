@@ -4,6 +4,7 @@ import {
   checkPhotoAddress,
   listPublicPhotos,
   renderReport,
+  resolvePhotoUrl,
   runRelationshipCheck,
 } from '../scripts/ops/b2-d1-relationship-check.mjs';
 
@@ -76,6 +77,23 @@ describe('checkPhotoAddress probes with GET, not HEAD (#5137)', () => {
     expect(seen.range).toBe('bytes=0-0');
     expect(result.ok).toBe(true);
     expect(result.status).toBe(206);
+  });
+
+  it('resolves a site-relative photo-media address against the check base', async () => {
+    expect(resolvePhotoUrl('/api/photo-media/9772', 'https://www.lougehrigfanclub.com')).toBe(
+      'https://www.lougehrigfanclub.com/api/photo-media/9772',
+    );
+    let seen = null;
+    const fetchImpl = async (url) => {
+      seen = url;
+      return new Response('x', { status: 200, headers: { 'content-type': 'image/jpeg' } });
+    };
+    const result = await checkPhotoAddress(
+      { id: 9772, url: '/api/photo-media/9772' },
+      { fetchImpl, base: 'https://www.lougehrigfanclub.com' },
+    );
+    expect(seen).toBe('https://www.lougehrigfanclub.com/api/photo-media/9772');
+    expect(result.ok).toBe(true);
   });
 
   it('still fails a non-image or an error status', async () => {
