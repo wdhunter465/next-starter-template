@@ -33,8 +33,8 @@ Secret **names** only: `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NA
 ### 1. Dry run (default)
 
 1. After this change is on `main`, open Actions and run **OPS — GitHub Full Backup (#6128)**.
-2. Leave `backup_apply` empty. The job writes the mirror, the API export, checksums, and a restore check (the mirror clones and HEAD is compared to Production `main`).
-3. Read the comment on #6128. Confirm SHA, sizes, checksums, and that no secret values appear.
+2. Leave `backup_apply` empty. The job writes the mirror, the API export, checksums, and a restore check (the mirror clones and HEAD is compared to Production `main`). The clone uses Git HTTP basic auth with the workflow token. Issue comments are exported per Issue and pull request so the repository comment list cap does not truncate the package.
+3. Read the comment on #6128. Confirm SHA, sizes, checksums, and that no secret values appear. The workflow token cannot list Actions secret names; record those names from an operator token. Names only.
 
 ### 2. Live upload
 
