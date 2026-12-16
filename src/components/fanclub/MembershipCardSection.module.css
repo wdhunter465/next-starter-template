@@ -12,6 +12,18 @@
   min-width: 0;
 }
 
+.figure button {
+  width: 100%;
+}
+
+.figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+
 .caption {
   font-size: 13px;
   opacity: 0.75;
