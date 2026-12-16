@@ -56,7 +56,7 @@ describe('#2858 fanclub responsive completion', () => {
 
   it('keeps membership card figures fluid without requiring control tap targets', () => {
     const css = readFileSync('src/components/fanclub/MembershipCardSection.module.css', 'utf8');
-    expect(css).toContain('max-width: min(190px, 100%)');
+    expect(css).toContain('max-width: min(320px, 100%)'); // enlarged from 190px in #6126
     expect(css).toContain('@media (max-width: 390px)');
   });
 
@@ -77,6 +77,8 @@ describe('#2858 fanclub responsive completion', () => {
     const source = readFileSync('src/components/fanclub/MembershipCardSection.tsx', 'utf8');
     expect(source).toContain("import styles from './MembershipCardSection.module.css'");
     expect(source).toContain('className={styles.figures}');
-    expect(source).toContain('className={styles.cardImage}');
+    // Card images are rendered by the shared lightbox button and sized by the CSS module (#6126).
+    expect(source).toContain('<ClubHomePhotoButton');
+    expect(readFileSync('src/components/fanclub/MembershipCardSection.module.css', 'utf8')).toContain('.figure img');
   });
 });

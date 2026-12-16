@@ -7,15 +7,18 @@
 
 .figure {
   margin: 0;
-  flex: 1 1 160px;
-  max-width: min(190px, 100%);
+  flex: 1 1 200px;
+  max-width: min(320px, 100%);
   min-width: 0;
 }
 
-.cardImage {
+.figure button {
+  width: 100%;
+}
+
+.figure img {
   display: block;
   width: 100%;
-  max-width: 190px;
   height: auto;
   border-radius: 10px;
   border: 1px solid rgba(0, 0, 0, 0.12);
@@ -31,10 +34,6 @@
 @media (max-width: 390px) {
   .figure {
     flex-basis: 100%;
-    max-width: 100%;
-  }
-
-  .cardImage {
     max-width: 100%;
   }
 }

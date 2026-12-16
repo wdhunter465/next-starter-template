@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import ClubHomePhotoButton from './ClubHomePhotoLightbox';
 import { clubHomeMutedText, clubHomeSectionCard, clubHomeSectionTitle } from './clubHomeStyles';
 import styles from './MembershipCardSection.module.css';
 
@@ -60,11 +61,12 @@ export default function MembershipCardSection() {
 
       <div className={styles.figures}>
         <figure className={styles.figure}>
-          <img src="/membercard-front.png" alt="Membership card - front" className={styles.cardImage} />
+          {/* Opens full size in the shared lightbox; the card print is only readable enlarged (#6126). */}
+          <ClubHomePhotoButton photo={{ previewUrl: '/membercard-front.png', alt: 'Membership card - front' }} />
           <figcaption className={styles.caption}>Front</figcaption>
         </figure>
         <figure className={styles.figure}>
-          <img src="/membercard-back.png" alt="Membership card - back" className={styles.cardImage} />
+          <ClubHomePhotoButton photo={{ previewUrl: '/membercard-back.png', alt: 'Membership card - back' }} />
           <figcaption className={styles.caption}>Back</figcaption>
         </figure>
       </div>
