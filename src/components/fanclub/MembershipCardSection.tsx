@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import ClubHomePhotoButton from './ClubHomePhotoLightbox';
 import { clubHomeMutedText, clubHomeSectionCard, clubHomeSectionTitle } from './clubHomeStyles';
 import styles from './MembershipCardSection.module.css';
 
@@ -10,6 +11,17 @@ type MemberCardContent = {
   body_md: string | null;
   updated_at: string | null;
 };
+
+// Printed 2027 card, 1050x600. The small print on the back is only readable full size, so each
+// card opens in the shared lightbox on click or tap (#6126).
+const cardButtonStyle = { width: '100%' } as const;
+const cardImageStyle = {
+  display: 'block',
+  width: '100%',
+  height: 'auto',
+  borderRadius: 10,
+  border: '1px solid rgba(0, 0, 0, 0.12)',
+} as const;
 
 export default function MembershipCardSection() {
   const [content, setContent] = useState<MemberCardContent | null>(null);
@@ -60,11 +72,19 @@ export default function MembershipCardSection() {
 
       <div className={styles.figures}>
         <figure className={styles.figure}>
-          <img src="/membercard-front.png" alt="Membership card - front" className={styles.cardImage} />
+          <ClubHomePhotoButton
+            photo={{ previewUrl: '/membercard-front.png', alt: 'Membership card - front' }}
+            style={cardButtonStyle}
+            imgStyle={cardImageStyle}
+          />
           <figcaption className={styles.caption}>Front</figcaption>
         </figure>
         <figure className={styles.figure}>
-          <img src="/membercard-back.png" alt="Membership card - back" className={styles.cardImage} />
+          <ClubHomePhotoButton
+            photo={{ previewUrl: '/membercard-back.png', alt: 'Membership card - back' }}
+            style={cardButtonStyle}
+            imgStyle={cardImageStyle}
+          />
           <figcaption className={styles.caption}>Back</figcaption>
         </figure>
       </div>
