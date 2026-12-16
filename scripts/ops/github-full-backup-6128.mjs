@@ -15,6 +15,10 @@
  * Required env for upload (names only): R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY,
  * R2_BUCKET_NAME, CLOUDFLARE_ACCOUNT_ID (alias CF_ACCOUNT_ID).
  * GitHub API: GH_TOKEN or GITHUB_TOKEN; GITHUB_REPOSITORY.
+ * Mirror clone uses Git HTTP basic auth (`x-access-token`) because bearer
+ * extraHeader is rejected. Issue comments are listed per Issue/PR number
+ * because `/issues/comments` stops at 30000 rows. The Actions workflow token
+ * cannot list secret names; those names are an operator names-only record.
  */
 
 import crypto from 'node:crypto';
@@ -163,13 +167,41 @@ export async function paginateGithub(pathname, { token, fetchImpl = fetch } = {}
   return { ok: true, status: 200, items };
 }
 
+export function gitHttpAuthHeader(token) {
+  const value = String(token || '').trim();
+  if (!value) return '';
+  return `AUTHORIZATION: basic ${Buffer.from(`x-access-token:${value}`, 'utf8').toString('base64')}`;
+}
+
+export function issueNumbersForComments(issues) {
+  return [...new Set((issues || []).map((issue) => issue && issue.number).filter((n) => Number.isInteger(n) && n > 0))];
+}
+
 async function fetchNamedList(pathname, key, { token, fetchImpl }) {
-  const page = await githubApiJson(`${pathname}?per_page=100`, { token, fetchImpl });
-  if (!page.ok) {
-    return { ok: false, status: page.status, error: page.body?.message || `HTTP ${page.status}`, names: [] };
+  const listed = await paginateGithub(`${pathname}?per_page=100`, { token, fetchImpl });
+  if (!listed.ok) {
+    return { ok: false, status: listed.status, error: listed.error || `HTTP ${listed.status}`, names: [] };
   }
-  const list = page.body?.[key] || page.body || [];
-  return { ok: true, status: 200, names: namesOnly(list), count: page.body?.total_count ?? namesOnly(list).length };
+  const names = [];
+  for (const page of listed.items) {
+    const list = page?.[key] || (Array.isArray(page) ? page : []);
+    names.push(...namesOnly(list));
+  }
+  return { ok: true, status: 200, names: [...new Set(names)].sort(), count: names.length };
+}
+
+export async function exportIssueCommentsByNumber({ repo, token, issues, fetchImpl = fetch }) {
+  const items = [];
+  const errors = [];
+  for (const number of issueNumbersForComments(issues)) {
+    const page = await paginateGithub(`/repos/${repo}/issues/${number}/comments`, { token, fetchImpl });
+    if (!page.ok) {
+      errors.push(`issue ${number} comments: ${page.error}`);
+      continue;
+    }
+    items.push(...page.items);
+  }
+  return { ok: errors.length === 0, status: errors.length ? 0 : 200, error: errors[0] || '', exportErrors: errors, items };
 }
 
 export async function exportGithubApi({ repo, token, fetchImpl = fetch }) {
@@ -179,7 +211,9 @@ export async function exportGithubApi({ repo, token, fetchImpl = fetch }) {
   const labels = await paginateGithub(`/repos/${ownerRepo}/labels`, { token, fetchImpl });
   const milestones = await paginateGithub(`/repos/${ownerRepo}/milestones?state=all`, { token, fetchImpl });
   const releases = await paginateGithub(`/repos/${ownerRepo}/releases`, { token, fetchImpl });
-  const issueComments = await paginateGithub(`/repos/${ownerRepo}/issues/comments`, { token, fetchImpl });
+  const issueComments = issues.ok
+    ? await exportIssueCommentsByNumber({ repo: ownerRepo, token, issues: issues.items, fetchImpl })
+    : { ok: false, error: issues.error || 'issues export failed', items: [], exportErrors: [issues.error || 'issues export failed'] };
   const reviewComments = await paginateGithub(`/repos/${ownerRepo}/pulls/comments`, { token, fetchImpl });
   const secrets = await fetchNamedList(`/repos/${ownerRepo}/actions/secrets`, 'secrets', { token, fetchImpl });
   const variables = await fetchNamedList(`/repos/${ownerRepo}/actions/variables`, 'variables', { token, fetchImpl });
@@ -198,13 +232,18 @@ export async function exportGithubApi({ repo, token, fetchImpl = fetch }) {
   });
 
   const exportErrors = [
-    issues, pulls, labels, milestones, releases, issueComments, reviewComments,
+    issues, pulls, labels, milestones, releases, reviewComments,
   ]
     .filter((part) => !part.ok)
     .map((part) => part.error);
+  if (!issueComments.ok) exportErrors.push(...(issueComments.exportErrors || [issueComments.error || 'issue comments export failed']));
 
   return {
     ok: issues.ok && pulls.ok && labels.ok && milestones.ok && releases.ok && issueComments.ok && reviewComments.ok,
+    limitations: [
+      secrets.ok ? '' : `secret names: ${secrets.error || 'unreadable'}`,
+      variables.ok ? '' : `variable names: ${variables.error || 'unreadable'}`,
+    ].filter(Boolean),
     exportErrors,
     files: {
       'issues.json': issuesWithoutPulls(issues.items),
@@ -260,7 +299,7 @@ export function cloneMirror({ destDir, repo, token, secretsToRedact }) {
   const env = { ...process.env, GIT_TERMINAL_PROMPT: '0' };
   const args = ['clone', '--mirror', cloneUrl, destDir];
   if (token) {
-    args.unshift('-c', `http.extraHeader=AUTHORIZATION: bearer ${token}`);
+    args.unshift('-c', `http.extraHeader=${gitHttpAuthHeader(token)}`);
   }
   const cloned = runGit(args, { env, redactSecretsList: secretsToRedact });
   if (cloned.status !== 0) {
@@ -356,6 +395,9 @@ function renderMarkdown(result) {
     `- Variables: ${(result.variableNames || []).join(', ') || '(none or unreadable)'}`,
     '',
   ];
+  if (result.limitations?.length) {
+    lines.push('### Limitations', '', ...result.limitations.map((item) => `- ${item}`), '');
+  }
   if (result.errors?.length) {
     lines.push('### Errors', '', ...result.errors.map((err) => `- ${err}`), '');
   }
@@ -395,6 +437,7 @@ export async function runBackup(options = {}) {
     uploadedKeys: [],
     location: { store: 'cloudflare-r2', prefix: BACKUP_PREFIX, readAccess: READ_ACCESS },
     errors: [],
+    limitations: [],
   };
 
   if (!token) {
@@ -424,6 +467,7 @@ export async function runBackup(options = {}) {
   result.secretNames = api.files?.['secret-names.json']?.names || [];
   result.variableNames = api.files?.['variable-names.json']?.names || [];
   if (!api.ok) result.errors.push(...(api.exportErrors || ['API export failed']));
+  result.limitations = api.limitations || [];
   if (api.productionHeadError) result.errors.push(`production HEAD: ${api.productionHeadError}`);
 
   for (const [name, value] of Object.entries(api.files || {})) {
