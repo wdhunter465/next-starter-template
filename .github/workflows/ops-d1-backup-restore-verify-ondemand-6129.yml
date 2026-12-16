@@ -1,0 +1,74 @@
+name: OPS — D1 Backup Restore Verify On Demand (#6129)
+
+# On-demand wrapper around the existing isolated restore-verify script
+# (`scripts/ci/d1_backup_phase2_restore_verify_3268.mjs`). Restores the latest
+# R2 backup into a throwaway D1 database, checks table counts, then deletes
+# that database. Never writes Production D1. Requires confirm=confirm.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_restore_verify:
+        description: 'Type "confirm" to run the isolated restore-verify drill now'
+        required: true
+        type: string
+
+concurrency:
+  group: d1-backup-phase2-restore-verify-3268
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  restore-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require explicit confirmation
+        run: |
+          if [ "${{ inputs.confirm_restore_verify }}" != "confirm" ]; then
+            echo "confirm_restore_verify must be exactly 'confirm' — refusing to run."
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run isolated restore-verify
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          D1_DATABASE_NAME: ${{ secrets.D1_DATABASE_NAME }}
+        run: node scripts/ci/d1_backup_phase2_restore_verify_3268.mjs
+
+      - name: Upload result evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: d1-backup-restore-verify-ondemand-6129-result
+          path: |
+            d1-backup-phase2-restore-verify-3268-result.json
+            d1-backup-phase2-restore-verify-3268-result.md
+          if-no-files-found: warn
+
+      - name: Write step summary
+        if: always() && hashFiles('d1-backup-phase2-restore-verify-3268-result.md') != ''
+        run: cat d1-backup-phase2-restore-verify-3268-result.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Record result on #6129
+        if: always() && hashFiles('d1-backup-phase2-restore-verify-3268-result.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue comment 6129 --body-file d1-backup-phase2-restore-verify-3268-result.md
