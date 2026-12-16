@@ -34,7 +34,7 @@ The existing B2 photo key is limited to the photo bucket, so the second copy use
 ### 1. Dry run (default)
 
 1. After this change is on `main`, open Actions and run **OPS — B2 Inventory and Second Copy (#6130)**.
-2. Leave `copy_apply` empty. The job inventories objects, records versioning and lifecycle, and runs the relationship check.
+2. Leave `copy_apply` empty. The job inventories objects, records versioning and lifecycle, and runs the relationship check. The relationship check resolves site-relative photo addresses such as `/api/photo-media/<id>` against the Production base before it fetches.
 3. Read the comment on #6130. Confirm the inventory checksum and that no secret values appear.
 
 ### 2. Live second copy
