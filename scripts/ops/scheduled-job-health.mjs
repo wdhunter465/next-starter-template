@@ -36,6 +36,7 @@ export const JOBS = [
   { file: 'ops-design-compliance-audit.yml', maxAgeHours: 30 },
   { file: 'ops-post-merge-self-healing.yml', maxAgeHours: 30 },
   { file: 'ops-scheduled-content-publish.yml', maxAgeHours: 30 },
+  { file: 'ops-gehrig-memorabilia-report.yml', maxAgeHours: 24 * 33 },
   { file: 'ops-scheduled-post-presence.yml', maxAgeHours: 30 },
   { file: 'ops-social-post-dry-run.yml', maxAgeHours: 30 },
   { file: 'ops-social-post-x.yml', maxAgeHours: 30 },
