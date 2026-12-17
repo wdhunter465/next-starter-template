@@ -316,3 +316,22 @@ ${introHtml}
 
 	return sendMailChannels({ env: opts.env, to: [to], subject, text, html });
 }
+
+// #6156: private report email to a single recipient held in a secret (GEHRIG_REPORT_TO).
+// The recipient is never in the repository. Sent from the club's support@ address.
+export async function sendPrivateReportEmail(opts: {
+	env: any;
+	toEmail: string;
+	subject: string;
+	text: string;
+	html: string;
+}): Promise<MailSendResult> {
+	return sendMailChannels({
+		env: opts.env,
+		to: [{ email: opts.toEmail }],
+		subject: opts.subject,
+		text: opts.text,
+		html: opts.html,
+		senderOverride: 'Lou Gehrig Fan Club <support@lougehrigfanclub.com>',
+	});
+}
