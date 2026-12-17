@@ -1,8 +1,15 @@
-# Website-first content schedule, 2026-12-18 to 2027-03-31
-
+---
+Doc Type: Reference
+Audience: Product Authority, Operations, and implementation agents
+Authority Level: Draft
 Owns: The dated list of content to publish to the website and, one week later, to social media
 Does Not Own: The social posting rules and standing authorization (`social-daily-post-queue-2026-11.md`, `social-posting-strategy-revised-2026-11.md`); the Fundraiser Daily Details feed from 2027-02-01 (`docs/how-to/ops/run-scheduled-content-publish.md`)
-Source: #6160 (Product Authority, 2026-12-17)
+Canonical Reference: /docs/reference/operations/social-daily-post-queue-2026-11.md
+Related Issues: #6160, #6134, #5037, #4743
+Last Reviewed: 2026-12-17
+---
+
+# Website-first content schedule, 2026-12-18 to 2027-03-31
 
 ## Rule
 
