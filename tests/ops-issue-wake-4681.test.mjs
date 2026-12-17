@@ -6,6 +6,8 @@ import {
   WAKE_MARKER,
   escalationComment,
   evaluateIssue,
+  gh,
+  isTransientGhError,
   parseArgs,
   planPosts,
   wakeComment,
@@ -147,6 +149,52 @@ describe('ops issue wake (#4681): command line', () => {
     expect(() => parseArgs(['--mode=delete'])).toThrow(/scan or apply/);
     expect(() => parseArgs(['--window-minutes=0'])).toThrow(/positive/);
     expect(() => parseArgs(['--max-posts=abc'])).toThrow(/positive/);
+  });
+});
+
+describe('ops issue wake (#4681): GitHub API retry handling', () => {
+  it('classifies transient GitHub API failures', () => {
+    expect(isTransientGhError({ stderr: 'gh: No server is currently available to service your request. (HTTP 503)' })).toBe(true);
+    expect(isTransientGhError({ stderr: 'gh: API rate limit exceeded for installation (HTTP 403)' })).toBe(true);
+    expect(isTransientGhError({ stderr: 'gh: Resource not accessible by integration (HTTP 403)' })).toBe(false);
+  });
+
+  it('retries transient gh failures before succeeding', () => {
+    const calls = [];
+    const transient = new Error('Command failed');
+    transient.stderr = 'gh: No server is currently available to service your request. (HTTP 503)';
+    const result = gh(['api', 'repos/wdhunter465/next-starter-template/issues'], undefined, {
+      maxAttempts: 3,
+      sleep: (ms) => calls.push(['sleep', ms]),
+      execFile: (...args) => {
+        calls.push(['exec', args[1]]);
+        if (calls.filter(([kind]) => kind === 'exec').length === 1) throw transient;
+        return '[]';
+      },
+    });
+
+    expect(result).toBe('[]');
+    expect(calls).toEqual([
+      ['exec', ['api', 'repos/wdhunter465/next-starter-template/issues']],
+      ['sleep', 500],
+      ['exec', ['api', 'repos/wdhunter465/next-starter-template/issues']],
+    ]);
+  });
+
+  it('does not retry permanent authorization failures', () => {
+    const permanent = new Error('Command failed');
+    permanent.stderr = 'gh: Resource not accessible by integration (HTTP 403)';
+    let execCount = 0;
+    expect(() => gh(['api', 'repos/wdhunter465/next-starter-template/issues'], undefined, {
+      sleep: () => {
+        throw new Error('sleep should not be called');
+      },
+      execFile: () => {
+        execCount += 1;
+        throw permanent;
+      },
+    })).toThrow(/Command failed/);
+    expect(execCount).toBe(1);
   });
 });
 

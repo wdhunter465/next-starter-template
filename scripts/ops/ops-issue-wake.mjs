@@ -150,8 +150,46 @@ export function parseArgs(argv) {
   return options;
 }
 
-function gh(args, input) {
-  return execFileSync('gh', args, { encoding: 'utf8', input, maxBuffer: 32 * 1024 * 1024 });
+export function isTransientGhError(error) {
+  const text = [
+    error?.message,
+    error?.stderr,
+    error?.stdout,
+    error?.status,
+  ].filter(Boolean).join('\n');
+  return /HTTP (502|503|504)\b/i.test(text)
+    || /API rate limit exceeded/i.test(text)
+    || /secondary rate limit/i.test(text)
+    || /No server is currently available/i.test(text)
+    || /Please try resubmitting your request/i.test(text);
+}
+
+export function retryDelayMs(attemptIndex) {
+  return Math.min(5000, 500 * (2 ** attemptIndex));
+}
+
+function sleepMs(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+export function gh(args, input, {
+  execFile = execFileSync,
+  sleep = sleepMs,
+  maxAttempts = 4,
+} = {}) {
+  let lastError;
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    try {
+      return execFile('gh', args, { encoding: 'utf8', input, maxBuffer: 32 * 1024 * 1024 });
+    } catch (error) {
+      lastError = error;
+      if (!isTransientGhError(error) || attempt === maxAttempts - 1) throw error;
+      const delay = retryDelayMs(attempt);
+      console.warn(`gh api transient failure; retrying in ${delay}ms (${attempt + 1}/${maxAttempts})`);
+      sleep(delay);
+    }
+  }
+  throw lastError;
 }
 
 function ghJson(path) {
