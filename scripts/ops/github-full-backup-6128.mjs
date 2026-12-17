@@ -118,24 +118,92 @@ function redact(text, secrets) {
   return redactSecrets(String(text || ''), secrets.filter(Boolean));
 }
 
-export async function githubApiJson(pathname, { token, fetchImpl = fetch } = {}) {
-  const url = pathname.startsWith('http') ? pathname : `https://api.github.com${pathname}`;
-  const response = await fetchImpl(url, {
-    headers: {
-      Accept: 'application/vnd.github+json',
-      Authorization: `Bearer ${token}`,
-      'X-GitHub-Api-Version': '2022-11-28',
-      'User-Agent': 'lgfc-github-full-backup-6128',
-    },
-  });
-  const text = await response.text();
-  let body = null;
-  try {
-    body = text ? JSON.parse(text) : null;
-  } catch {
-    body = { message: text.slice(0, 200) };
+const githubApiPace = { delayMs: 0 };
+
+export function resetGithubBackupPace() {
+  githubApiPace.delayMs = 0;
+}
+
+function headerValue(headers, name) {
+  if (!headers) return '';
+  if (typeof headers.get === 'function') return headers.get(name) || '';
+  return headers[name] || headers[String(name).toLowerCase()] || '';
+}
+
+export function isGithubRateLimit(status, body) {
+  const message = String(body?.message || '').toLowerCase();
+  if (status === 429) return true;
+  return status === 403 && message.includes('rate limit');
+}
+
+export function githubRateLimitWaitMs({
+  retryAfter = '',
+  remaining = '',
+  reset = '',
+  attempt = 0,
+  nowMs = Date.now(),
+} = {}) {
+  const retrySeconds = Number(retryAfter);
+  if (Number.isFinite(retrySeconds) && retrySeconds > 0) {
+    return Math.min(Math.max(retrySeconds, 1) * 1000, 120000);
   }
-  return { ok: response.ok, status: response.status, body, link: response.headers.get('link') || '' };
+  if (String(remaining) === '0') {
+    const resetMs = Number(reset) * 1000;
+    if (Number.isFinite(resetMs) && resetMs > nowMs) {
+      return Math.min(Math.max(resetMs - nowMs, 1000), 15 * 60 * 1000);
+    }
+  }
+  return Math.min(60000 * (Number(attempt) + 1), 120000);
+}
+
+function defaultSleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export async function githubApiJson(pathname, {
+  token,
+  fetchImpl = fetch,
+  sleepImpl = defaultSleep,
+  maxRetries = 6,
+} = {}) {
+  const url = pathname.startsWith('http') ? pathname : `https://api.github.com${pathname}`;
+  if (githubApiPace.delayMs > 0) await sleepImpl(githubApiPace.delayMs);
+
+  let last = { ok: false, status: 0, body: null, link: '' };
+  for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+    const response = await fetchImpl(url, {
+      headers: {
+        Accept: 'application/vnd.github+json',
+        Authorization: `Bearer ${token}`,
+        'X-GitHub-Api-Version': '2022-11-28',
+        'User-Agent': 'lgfc-github-full-backup-6128',
+      },
+    });
+    const text = await response.text();
+    let body = null;
+    try {
+      body = text ? JSON.parse(text) : null;
+    } catch {
+      body = { message: text.slice(0, 200) };
+    }
+    last = {
+      ok: response.ok,
+      status: response.status,
+      body,
+      link: headerValue(response.headers, 'link'),
+    };
+    if (last.ok || !isGithubRateLimit(last.status, last.body) || attempt === maxRetries) {
+      return last;
+    }
+    githubApiPace.delayMs = 250;
+    await sleepImpl(githubRateLimitWaitMs({
+      retryAfter: headerValue(response.headers, 'retry-after'),
+      remaining: headerValue(response.headers, 'x-ratelimit-remaining'),
+      reset: headerValue(response.headers, 'x-ratelimit-reset'),
+      attempt,
+    }));
+  }
+  return last;
 }
 
 function nextLink(linkHeader) {
@@ -147,7 +215,7 @@ function nextLink(linkHeader) {
   return '';
 }
 
-export async function paginateGithub(pathname, { token, fetchImpl = fetch } = {}) {
+export async function paginateGithub(pathname, { token, fetchImpl = fetch, sleepImpl, maxRetries } = {}) {
   const items = [];
   let url = pathname.includes('?')
     ? `https://api.github.com${pathname}`
@@ -156,7 +224,7 @@ export async function paginateGithub(pathname, { token, fetchImpl = fetch } = {}
     url += pathname.includes('?') ? '&per_page=100' : '';
   }
   while (url) {
-    const page = await githubApiJson(url, { token, fetchImpl });
+    const page = await githubApiJson(url, { token, fetchImpl, sleepImpl, maxRetries });
     if (!page.ok) {
       return { ok: false, status: page.status, error: page.body?.message || `HTTP ${page.status}`, items };
     }
@@ -177,8 +245,8 @@ export function issueNumbersForComments(issues) {
   return [...new Set((issues || []).map((issue) => issue && issue.number).filter((n) => Number.isInteger(n) && n > 0))];
 }
 
-async function fetchNamedList(pathname, key, { token, fetchImpl }) {
-  const listed = await paginateGithub(`${pathname}?per_page=100`, { token, fetchImpl });
+async function fetchNamedList(pathname, key, { token, fetchImpl, sleepImpl, maxRetries }) {
+  const listed = await paginateGithub(`${pathname}?per_page=100`, { token, fetchImpl, sleepImpl, maxRetries });
   if (!listed.ok) {
     return { ok: false, status: listed.status, error: listed.error || `HTTP ${listed.status}`, names: [] };
   }
@@ -190,11 +258,23 @@ async function fetchNamedList(pathname, key, { token, fetchImpl }) {
   return { ok: true, status: 200, names: [...new Set(names)].sort(), count: names.length };
 }
 
-export async function exportIssueCommentsByNumber({ repo, token, issues, fetchImpl = fetch }) {
+export async function exportIssueCommentsByNumber({
+  repo,
+  token,
+  issues,
+  fetchImpl = fetch,
+  sleepImpl,
+  maxRetries,
+} = {}) {
   const items = [];
   const errors = [];
   for (const number of issueNumbersForComments(issues)) {
-    const page = await paginateGithub(`/repos/${repo}/issues/${number}/comments`, { token, fetchImpl });
+    const page = await paginateGithub(`/repos/${repo}/issues/${number}/comments`, {
+      token,
+      fetchImpl,
+      sleepImpl,
+      maxRetries,
+    });
     if (!page.ok) {
       errors.push(`issue ${number} comments: ${page.error}`);
       continue;
@@ -204,21 +284,23 @@ export async function exportIssueCommentsByNumber({ repo, token, issues, fetchIm
   return { ok: errors.length === 0, status: errors.length ? 0 : 200, error: errors[0] || '', exportErrors: errors, items };
 }
 
-export async function exportGithubApi({ repo, token, fetchImpl = fetch }) {
+export async function exportGithubApi({ repo, token, fetchImpl = fetch, sleepImpl, maxRetries } = {}) {
+  resetGithubBackupPace();
   const ownerRepo = repo;
-  const issues = await paginateGithub(`/repos/${ownerRepo}/issues?state=all`, { token, fetchImpl });
-  const pulls = await paginateGithub(`/repos/${ownerRepo}/pulls?state=all`, { token, fetchImpl });
-  const labels = await paginateGithub(`/repos/${ownerRepo}/labels`, { token, fetchImpl });
-  const milestones = await paginateGithub(`/repos/${ownerRepo}/milestones?state=all`, { token, fetchImpl });
-  const releases = await paginateGithub(`/repos/${ownerRepo}/releases`, { token, fetchImpl });
+  const apiOpts = { token, fetchImpl, sleepImpl, maxRetries };
+  const issues = await paginateGithub(`/repos/${ownerRepo}/issues?state=all`, apiOpts);
+  const pulls = await paginateGithub(`/repos/${ownerRepo}/pulls?state=all`, apiOpts);
+  const labels = await paginateGithub(`/repos/${ownerRepo}/labels`, apiOpts);
+  const milestones = await paginateGithub(`/repos/${ownerRepo}/milestones?state=all`, apiOpts);
+  const releases = await paginateGithub(`/repos/${ownerRepo}/releases`, apiOpts);
   const issueComments = issues.ok
-    ? await exportIssueCommentsByNumber({ repo: ownerRepo, token, issues: issues.items, fetchImpl })
+    ? await exportIssueCommentsByNumber({ repo: ownerRepo, issues: issues.items, ...apiOpts })
     : { ok: false, error: issues.error || 'issues export failed', items: [], exportErrors: [issues.error || 'issues export failed'] };
-  const reviewComments = await paginateGithub(`/repos/${ownerRepo}/pulls/comments`, { token, fetchImpl });
-  const secrets = await fetchNamedList(`/repos/${ownerRepo}/actions/secrets`, 'secrets', { token, fetchImpl });
-  const variables = await fetchNamedList(`/repos/${ownerRepo}/actions/variables`, 'variables', { token, fetchImpl });
-  const protection = await githubApiJson(`/repos/${ownerRepo}/branches/main/protection`, { token, fetchImpl });
-  const mainRef = await githubApiJson(`/repos/${ownerRepo}/git/ref/heads/main`, { token, fetchImpl });
+  const reviewComments = await paginateGithub(`/repos/${ownerRepo}/pulls/comments`, apiOpts);
+  const secrets = await fetchNamedList(`/repos/${ownerRepo}/actions/secrets`, 'secrets', apiOpts);
+  const variables = await fetchNamedList(`/repos/${ownerRepo}/actions/variables`, 'variables', apiOpts);
+  const protection = await githubApiJson(`/repos/${ownerRepo}/branches/main/protection`, apiOpts);
+  const mainRef = await githubApiJson(`/repos/${ownerRepo}/git/ref/heads/main`, apiOpts);
 
   const secretInventory = stripInventoryValues({
     names: secrets.ok ? secrets.names : [],
