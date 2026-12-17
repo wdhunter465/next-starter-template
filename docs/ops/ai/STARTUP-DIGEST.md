@@ -56,3 +56,4 @@ Hard stops and mandatory stop conditions: `docs/governance/AGENT-EXECUTION.md`. 
 | Cursor Local wake / queue file | `docs/ops/ai/CURSOR-RULES.md`; `docs/reference/ci/cursor-ready-queue-contract.md` |
 | Cursor Local read gate | `docs/ops/ai/CURSOR-RULES.md` (Startup read gate); `.agents/startup/read-manifest.json` (`cursor` group); `scripts/cursor-wake/hooks/*` |
 | Claude Code read gate / catch-up | `docs/ops/ai/CLAUDE-CODE-RULES.md`; `.agents/startup/read-manifest.json` (`startup` group) |
+| Social connectors (Zapier, Buffer) | `docs/how-to/ops/social-connectors.md` |
