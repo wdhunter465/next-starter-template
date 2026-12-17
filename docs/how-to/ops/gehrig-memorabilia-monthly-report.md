@@ -22,5 +22,10 @@ On the 1st of each month (13:00 UTC) `.github/workflows/ops-gehrig-memorabilia-r
 
 Until `GEHRIG_REPORT_TO` and `GEHRIG_REPORT_SEARCH_API_KEY` are set the endpoint returns `skipped: true` and sends nothing.
 
+## Steps
+1. Set the secrets above (Product Authority go required for each).
+2. Run the workflow by hand as a test run.
+3. Check the inbox of the configured recipient.
+
 ## Test run
 Actions → "OPS — Monthly Gehrig Memorabilia Report" → Run workflow. Failures are commented on #6156.
