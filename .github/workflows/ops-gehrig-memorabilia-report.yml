@@ -1,0 +1,41 @@
+name: OPS — Monthly Gehrig Memorabilia Report (#6156)
+
+# #6156: first of each month, ask the site to search for vintage Gehrig memorabilia
+# listings and articles and email a private report. The endpoint does nothing until
+# its secrets are configured. No recipient address appears in this repository.
+
+on:
+  schedule:
+    - cron: '0 13 1 * *'
+  workflow_dispatch: {}
+
+concurrency:
+  group: ops-gehrig-memorabilia-report
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request report
+        id: run
+        env:
+          BASE_URL: https://www.lougehrigfanclub.com
+          SCHEDULED_CONTENT_BRIDGE_TOKEN: ${{ secrets.SCHEDULED_CONTENT_BRIDGE_TOKEN }}
+        run: |
+          set -euo pipefail
+          status=$(curl -sS -o "$RUNNER_TEMP/resp.json" -w '%{http_code}' \
+            -X POST "$BASE_URL/api/scheduled-content/gehrig-memorabilia-report" \
+            -H "Authorization: Bearer $SCHEDULED_CONTENT_BRIDGE_TOKEN")
+          echo "HTTP $status"; cat "$RUNNER_TEMP/resp.json"; echo
+          [[ "$status" == "200" ]]
+
+      - name: Record failure on #6156
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue comment 6156 --body "Monthly Gehrig report FAILED: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
