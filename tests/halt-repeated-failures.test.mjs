@@ -5,13 +5,18 @@ import { exceptionMarker } from '../scripts/ci/ops-exception-markers.mjs';
 import {
   ALERT_ONLY,
   FAILURE_LIMIT,
+  MAX_RETRY_WAIT_MS,
+  RETRY_LIMIT,
   SELF,
   consecutiveFailures,
   findRecord,
   isScheduled,
   listScheduledWorkflows,
+  makeApi,
   markerFor,
   lastRunMarker,
+  rateLimitWaitMs,
+  readCallBound,
   sweep,
 } from '../scripts/ops/halt-repeated-failures.mjs';
 
@@ -24,12 +29,19 @@ const run = (id, conclusion, event = 'schedule') => ({
 });
 
 // A fake GitHub: workflows by file, runs newest first, existing Issues.
-function fakeApi({ workflows, runs, issues = [] }) {
+function fakeApi({ workflows, runs, issues = [], listing = true }) {
   const calls = [];
   const state = { issues: [...issues], nextIssue: Math.max(899, ...issues.map((i) => i.number)) + 1 };
   async function api(method, route, body) {
     calls.push({ method, route, body });
     let match;
+    if (method === 'GET' && /\/actions\/workflows\?/.test(route)) {
+      if (!listing) throw new Error('500');
+      const listed = Object.entries(workflows)
+        .filter(([file]) => !file.startsWith('__'))
+        .map(([file, workflow]) => ({ ...workflow, path: `.github/workflows/${file}` }));
+      return { total_count: listed.length, workflows: listed };
+    }
     if (method === 'GET' && (match = route.match(/\/actions\/workflows\/([^/?]+)\/runs/))) {
       return { workflow_runs: runs[match[1]] || [] };
     }
@@ -276,5 +288,80 @@ describe('findRecord', () => {
     ];
     expect(findRecord(issues, 'a.yml')).toMatchObject({ number: 2, state: 'open', lastRunId: 77 });
     expect(findRecord(issues, 'b.yml')).toBeNull();
+  });
+});
+
+describe('API budget (#6151)', () => {
+  const base = { repo: 'o/r', branch: 'main' };
+  const many = (count) => Object.fromEntries(Array.from({ length: count }, (_, i) => [`w${i}.yml`, active(`W${i}`)]));
+
+  it('lists workflows once per sweep and never looks each one up', async () => {
+    const workflows = { ...many(46), 'off.yml': { state: 'disabled_manually', name: 'Off' } };
+    const files = Object.keys(workflows);
+    const { api, calls } = fakeApi({ workflows, runs: {} });
+    const out = await sweep({ ...base, files, api });
+    expect(out.filter((o) => o.action === 'ok')).toHaveLength(46);
+    expect(out.find((o) => o.file === 'off.yml')).toMatchObject({ action: 'skipped' });
+    const reads = calls.filter((c) => c.method === 'GET');
+    expect(reads.filter((c) => /\/actions\/workflows\?/.test(c.route))).toHaveLength(1);
+    expect(reads.filter((c) => /\/actions\/workflows\/[^/?]+$/.test(c.route))).toHaveLength(0);
+    expect(reads.length).toBeLessThanOrEqual(readCallBound(files.length));
+    expect(reads.length).toBe(1 + 1 + 46);
+  });
+
+  it('falls back to one lookup per workflow when the listing fails, and still halts', async () => {
+    const { api, calls } = fakeApi({
+      workflows: { 'a.yml': active('A') },
+      runs: { 'a.yml': [run(3, 'failure'), run(2, 'failure'), run(1, 'failure')] },
+      listing: false,
+    });
+    const out = await sweep({ ...base, files: ['a.yml'], api });
+    expect(out).toEqual([{ file: 'a.yml', action: 'halted', number: 900 }]);
+    expect(calls.some((c) => c.method === 'GET' && c.route.endsWith('/actions/workflows/a.yml'))).toBe(true);
+  });
+
+  it('looks up a file the listing does not include', async () => {
+    const f = fakeApi({ workflows: { 'a.yml': active('A') }, runs: {} });
+    const listingWithout = async (method, route, body) => (/\/actions\/workflows\?/.test(route) ? { total_count: 0, workflows: [] } : f.api(method, route, body));
+    const out = await sweep({ ...base, files: ['a.yml'], api: listingWithout });
+    expect(out).toEqual([{ file: 'a.yml', action: 'ok' }]);
+    expect(f.calls.some((c) => c.route.endsWith('/actions/workflows/a.yml'))).toBe(true);
+  });
+});
+
+describe('rate-limit retry (#6151)', () => {
+  const headers = (h = {}) => new Headers(h);
+  const response = (status, h = {}, body = '{}') => new Response(status === 204 ? null : body, { status, headers: headers(h) });
+
+  it('waits on 429 and on a rate-limited 403, and not on a permission 403', () => {
+    expect(rateLimitWaitMs({ status: 429, headers: headers() }, 0)).toBe(1000);
+    expect(rateLimitWaitMs({ status: 403, headers: headers({ 'retry-after': '5' }) }, 0)).toBe(5000);
+    expect(rateLimitWaitMs({ status: 403, headers: headers(), text: 'API rate limit exceeded for installation' }, 1)).toBe(2000);
+    expect(rateLimitWaitMs({ status: 403, headers: headers({ 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': '110' }) }, 0, 100_000)).toBe(10_000);
+    expect(rateLimitWaitMs({ status: 403, headers: headers(), text: 'Resource not accessible by integration' }, 0)).toBeNull();
+    expect(rateLimitWaitMs({ status: 500, headers: headers() }, 0)).toBeNull();
+  });
+
+  it('does not wait for an hourly reset that is past the cap', () => {
+    const reset = String((100_000 + MAX_RETRY_WAIT_MS + 5_000) / 1000);
+    expect(rateLimitWaitMs({ status: 403, headers: headers({ 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': reset }) }, 0, 100_000)).toBeNull();
+  });
+
+  it('retries a rate-limited call and counts every request', async () => {
+    const replies = [response(429), response(403, {}, '{"message":"API rate limit exceeded"}'), response(200, {}, '{"ok":true}')];
+    const slept = [];
+    const api = makeApi('t', { fetchImpl: async () => replies.shift(), sleep: async (ms) => { slept.push(ms); } });
+    await expect(api('GET', '/repos/o/r/issues?x')).resolves.toEqual({ ok: true });
+    expect(slept).toEqual([1000, 2000]);
+    expect(api.stats).toMatchObject({ reads: 3, writes: 0, retries: 2 });
+  });
+
+  it('gives up after the retry limit and does not retry other errors', async () => {
+    const limited = makeApi('t', { fetchImpl: async () => response(429), sleep: async () => {} });
+    await expect(limited('GET', '/x')).rejects.toThrow('failed: 429');
+    expect(limited.stats.reads).toBe(RETRY_LIMIT + 1);
+    const denied = makeApi('t', { fetchImpl: async () => response(403, {}, '{"message":"Resource not accessible by integration"}'), sleep: async () => {} });
+    await expect(denied('PUT', '/x/disable')).rejects.toThrow('failed: 403');
+    expect(denied.stats).toMatchObject({ writes: 1, retries: 0 });
   });
 });
