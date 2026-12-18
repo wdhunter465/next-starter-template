@@ -5,8 +5,8 @@ Authority Level: Procedure
 Owns: Search strategy for finding Lou Gehrig content (stories and images) that is free to use with source credit
 Does Not Own: Rights conclusions, the source allowlist, collector code, or publication approval
 Canonical Reference: /docs/reference/content-pipeline-rights-data-dictionary.md
-Related issues: #4521, #3551, #4405, #4727, #5774, #5784, #5853, #5910, #5914, #5955, #5958, #5968, #6013
-Last Reviewed: 2026-12-10
+Related issues: #4521, #3551, #4405, #4727, #5774, #5784, #5853, #5910, #5914, #5955, #5958, #5968, #6013, #6081
+Last Reviewed: 2026-12-18
 ---
 
 # Lou Gehrig Free-Use Content Discovery
@@ -78,12 +78,16 @@ Public-domain items from before 1931 can be reported from fields that already ex
 
 ## Where to search, by what each is good for
 
+### loc.gov is off (Product Authority, 2026-12-18, #6081)
+
+Automated discovery sends no request to loc.gov. The `loc` (Library of Congress photos) and `chroniclingamerica` sources are dropped from every discovery run, including the scheduled and hourly runs and the approved fallback list, and the `loc` and `chroniclingamerica` steps are left out of the hourly query plan. The code path stays in place: setting `DISCOVERY_ENABLE_LOC=true` for a run turns both sources back on. Rows already imported from loc.gov stay, and archive ingest of those rows is unchanged.
+
 ### Text stories
 
 | Source | What to look for | Reuse terms | Status |
 | --- | --- | --- | --- |
 | Wikipedia and Wikisource (API) | Gehrig, 1927 Yankees, "Luckiest Man" speech, Gehrig's Appreciation Day | CC BY-SA text | Not yet collected |
-| Library of Congress, Chronicling America | Newspaper stories on Gehrig, 1920–1930 | Public domain before 1931 | Chronicling America adapter is keyless (`--sources chroniclingamerica`). Also in the rotating hourly query plan (#5968). LOC photos remain the `loc` plan source. |
+| Library of Congress, Chronicling America | Newspaper stories on Gehrig, 1920–1930 | Public domain before 1931 | Off (#6081): no automated requests; see "loc.gov is off" above. The keyless adapter (`--sources chroniclingamerica`) and the LOC photos source (`loc`) run only with `DISCOVERY_ENABLE_LOC=true`. |
 | Internet Archive | Books, magazines, newsreels before 1931; 1927 column series "Following the Babe" (Oakland Tribune, Pittsburgh Press, Ottawa Daily Citizen) | Per item; check each license field | Keyless adapter (`--sources internetarchive`). Also in the rotating hourly query plan (#5968). |
 | National Archives (NARA) | "An Awful Lot to Live For: Lou Gehrig's Final Season in the News" text and the Universal News newsreel | Government-held; host a copy only after rights are verified | Lead found, rights to verify |
 | NPS, NIH, and other US agencies | ALS history and Gehrig stories | US government work | Not yet collected |

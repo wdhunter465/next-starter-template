@@ -26,10 +26,11 @@ describe('hourly discovery falls back to an approved source (#5569)', () => {
     for (const name of ['DISCOVERY_RETRY_BASE_DELAY_MS', 'DISCOVERY_LOC_INTERVAL_MS', 'DISCOVERY_WIKIMEDIA_INTERVAL_MS', 'DISCOVERY_LOC_RETRY_BASE_DELAY_MS', 'DISCOVERY_QUERY_PAUSE_MS']) {
       process.env[name] = '0';
     }
+    process.env.DISCOVERY_ENABLE_LOC = 'true'; // #6081: loc.gov is opt-in
     outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gehrig-fallback-'));
   });
   afterEach(() => {
-    for (const name of ['DISCOVERY_RETRY_BASE_DELAY_MS', 'DISCOVERY_LOC_INTERVAL_MS', 'DISCOVERY_WIKIMEDIA_INTERVAL_MS', 'DISCOVERY_LOC_RETRY_BASE_DELAY_MS', 'DISCOVERY_QUERY_PAUSE_MS']) {
+    for (const name of ['DISCOVERY_RETRY_BASE_DELAY_MS', 'DISCOVERY_LOC_INTERVAL_MS', 'DISCOVERY_WIKIMEDIA_INTERVAL_MS', 'DISCOVERY_LOC_RETRY_BASE_DELAY_MS', 'DISCOVERY_QUERY_PAUSE_MS', 'DISCOVERY_ENABLE_LOC']) {
       delete process.env[name];
     }
     fs.rmSync(outDir, { recursive: true, force: true });
