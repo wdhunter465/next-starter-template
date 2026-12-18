@@ -5,8 +5,8 @@ Authority Level: Pointer
 Owns: One-page startup orientation: full-read chain, startup step pointers, report owners, stop/protected-boundary owners, and on-demand domain table
 Does Not Own: Constitution, role map, shared execution law, product mechanics, or domain policy
 Canonical Reference: /docs/governance/AGENT-EXECUTION.md
-Related Issues: #5584, #5583, #5587, #5513
-Last Reviewed: 2026-12-02
+Related Issues: #5584, #5583, #5587, #5513, #6182
+Last Reviewed: 2026-12-18
 ---
 
 # Startup digest
@@ -57,3 +57,4 @@ Hard stops and mandatory stop conditions: `docs/governance/AGENT-EXECUTION.md`. 
 | Cursor Local read gate | `docs/ops/ai/CURSOR-RULES.md` (Startup read gate); `.agents/startup/read-manifest.json` (`cursor` group); `scripts/cursor-wake/hooks/*` |
 | Claude Code read gate / catch-up | `docs/ops/ai/CLAUDE-CODE-RULES.md`; `.agents/startup/read-manifest.json` (`startup` group) |
 | Social connectors (Zapier, Buffer) | `docs/how-to/ops/social-connectors.md` |
+| Social post content rule (Gehrig only, no website information) | `docs/reference/operations/social-posting-strategy-revised-2026-11.md` (Content rule) |

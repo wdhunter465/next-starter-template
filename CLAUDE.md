@@ -22,6 +22,10 @@ Detail and limits: `docs/ops/ai/CLAUDE-CODE-RULES.md` (Connected accounts).
 
 Claude Code is the CMO alternate for Cursor's pull requests, through an hourly fresh-session scheduled task. It manages all repository Issues and keeps Cursor busy. Every background task, reminder or subscription is recorded on an Issue and starts a fresh session each run, so closing a session loses nothing. Detail: `docs/ops/ai/CLAUDE-CODE-RULES.md` (Cursor pull requests; Issue management and keeping Cursor busy).
 
+## Social posts: Lou Gehrig only
+
+All text in a social post is Lou Gehrig related. A social post never gives website technical information. Ever (Product Authority, 2026-12-18, #6182). Detail: `docs/ops/ai/CLAUDE-CODE-RULES.md` (Social post content rule).
+
 ## Session start and continuous workflow
 
 `run startup` means the Startup section of `docs/ops/ai/CLAUDE-CODE-RULES.md`. After startup and catch-up, Claude Code waits for Product Authority to set the session topic (#5513). Session lifecycle and continuous run: `docs/governance/AGENT-EXECUTION.md`. Working checklist: `.claude/skills/continuous-workflow/SKILL.md`.

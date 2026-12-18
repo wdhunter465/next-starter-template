@@ -77,6 +77,25 @@ export function validateQueueShape(queue) {
   return problems;
 }
 
+// Product Authority, 2026-12-18 (#6182): all social text is Lou Gehrig related; never website technical information.
+export const WEBSITE_INFO_GUARD_FROM = '2026-12-19T00:00:00-05:00';
+const WEBSITE_INFO_PATTERNS = [
+  /^\s*website\b/i,
+  /\bWCAG\b/i,
+  /\baccessibility (statement|page)\b/i,
+  /\bsign(?:s|ed)?[- ]?in\b/i,
+  /\blog(?:s|ged)?[- ]?in\b/i,
+  /\b(?:contact|about|search|store|ask a question)\b[^.\n]{0,20}\b(?:page|form)\b/i,
+  /\bon the (?:about|contact|faq) page\b/i,
+  /\bmember (?:library|area|submissions?)\b/i,
+];
+/** First website-information pattern found in a post's topic or text, or null. */
+export function websiteInfoHit(post) {
+  const hay = [String(post?.topic ?? ''), String(post?.text ?? '')];
+  for (const re of WEBSITE_INFO_PATTERNS) if (hay.some((h) => re.test(h))) return String(re);
+  return null;
+}
+
 /** Problems with one post. Pure; returns an array of messages (empty means valid). */
 export function validatePost(post, queue) {
   const problems = [];
@@ -99,6 +118,11 @@ export function validatePost(post, queue) {
   else for (const p of post.platforms) if (!PLATFORMS.includes(p)) add(`unknown platform ${p}`);
   if (typeof post?.sources !== 'string' || !post.sources.trim()) add('sources is required');
   if (!['approved', 'draft', 'skipped'].includes(post?.status)) add('status must be approved, draft or skipped');
+  // Gehrig-only guard (#6182): from 2026-12-19, an approved post may not give website information.
+  if (post?.status === 'approved' && Date.parse(post.publish_at) >= Date.parse(WEBSITE_INFO_GUARD_FROM)) {
+    const hit = websiteInfoHit(post);
+    if (hit) add(`gives website information (${hit}); social text must be Lou Gehrig related only (#6182)`);
+  }
   // Interim Eig website-only guard (#5865). Replaced later by master decideUse (#5786).
   const excluded = findExcludedTermInPost(post, queue);
   if (excluded) add(`excluded source term "${excluded}" (website only)`);

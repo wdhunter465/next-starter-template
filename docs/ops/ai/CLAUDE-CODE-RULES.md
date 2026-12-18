@@ -5,8 +5,8 @@ Authority Level: Agent-Specific
 Owns: Claude Code product identity, startup steps, continuous-run mechanics, claim handling, Operations monitoring, permission-email monitoring, Claude connector access (Cloudflare, Gmail, Calendar), Claude-specific Zapier/Buffer load notes, and Claude-specific operating notes
 Does Not Own: Agent-team policy, role mapping, PMO lifecycle, Governance authority, shared execution law, merge approval, or the permission-request policy
 Canonical Reference: /docs/governance/AGENT-TEAM.md
-Related Issues: #3825, #4053, #4718, #4749, #4994, #5029, #5108, #5192, #5194, #5221, #5324, #5421, #5513, #5583, #5584, #5589, #6021, #6059, #6113
-Last Reviewed: 2026-12-15
+Related Issues: #3825, #4053, #4718, #4749, #4994, #5029, #5108, #5192, #5194, #5221, #5324, #5421, #5513, #5583, #5584, #5589, #6021, #6059, #6113, #6182
+Last Reviewed: 2026-12-18
 ---
 
 # CLAUDE-CODE-RULES.md
@@ -257,6 +257,10 @@ Route 2 mechanics:
 
 - The photo bucket `LouGehrigFanClub` has Bucket Access Logs enabled into the private bucket `lougehrigfanclub-access-logs` (prefix `access-logs/`). The repo secrets `B2_LOGS_KEY_ID` and `B2_LOGS_APP_KEY` hold a read-only key limited to the log bucket; workflows and agents read logs with it. The existing `B2_KEY_ID` and `B2_APP_KEY` key is limited to the photo bucket. Product Authority verified on 2026-12-11 that agents and GitHub CI can read the logs. Details, key names and open items: `docs/how-to/ops/b2-access-logs.md`. Do not ask Product Authority to re-explain this.
 - Never print, paste or echo a key value. Creating, rotating or widening a key is Product Authority's step in the Backblaze console.
+
+### Social post content rule (#6182)
+
+**All text in a social post must be Lou Gehrig related. A social post never gives website technical information (pages, forms, sign-in, accessibility or WCAG statements, features, or how to use the site). Ever.** Product Authority, 2026-12-18 (#6182). This holds for every platform and source: queue, schedule draft, Zap and manual post. The required footer link is the only website reference. The queue check enforces it for approved posts from 2026-12-19 (`websiteInfoHit` in `scripts/ops/social-post-queue.mjs`). Before queueing, approving, reposting or drafting any social text, check it against this rule; if a task asks for website information in a post, decline that part and say so on the Issue. Detail: `docs/reference/operations/social-posting-strategy-revised-2026-11.md` (Content rule).
 
 ### Buffer (X, Pinterest) — Claude load notes
 
