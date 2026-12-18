@@ -9,6 +9,7 @@
  * - No stream:* → add stream:immediate (Product Authority, 2026-12-14) + one marker comment.
  * - More than one stream:* → comment once; do not relabel.
  * Failure or gap volume over threshold → open/update one Operations Issue.
+ * API spend (#6153): rate-limited calls (429, rate-limit 403) retry with capped backoff.
  */
 
 import fs from 'node:fs';
@@ -133,22 +134,73 @@ export function hasMarker(comments, kind) {
   return (comments || []).some((c) => typeof c?.body === 'string' && c.body.includes(marker));
 }
 
-async function api(path, { method = 'GET', body } = {}) {
-  const res = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}${path}`, {
-    method,
-    headers: {
-      Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
-      Accept: 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28',
-      ...(body ? { 'Content-Type': 'application/json' } : {}),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  if (!res.ok && !(method === 'DELETE' && res.status === 404)) {
-    throw new Error(`${method} ${path} -> HTTP ${res.status}`);
-  }
-  return res.status === 204 ? null : res.json().catch(() => null);
+/** #6153: bounded retry for GitHub rate limits (403 rate-limit, 429). */
+export const RATE_LIMIT_MAX_RETRIES = 3;
+export const RATE_LIMIT_BASE_DELAY_MS = 2000;
+export const RATE_LIMIT_MAX_DELAY_MS = 60000;
+/** All waits in one run stay well inside the 15-minute job timeout. */
+export const RATE_LIMIT_MAX_TOTAL_WAIT_MS = 180000;
+
+function header(res, name) {
+  return res?.headers?.get ? res.headers.get(name) : null;
 }
+
+/** Pure. A 429, or a 403 that GitHub marks as a primary or secondary rate limit. */
+export function isRateLimited(res) {
+  if (!res) return false;
+  if (res.status === 429) return true;
+  if (res.status !== 403) return false;
+  return header(res, 'x-ratelimit-remaining') === '0' || header(res, 'retry-after') !== null;
+}
+
+/** Pure. Delay before retry `attempt` (0-based): Retry-After, then rate-limit reset, then exponential; capped. */
+export function rateLimitDelayMs(res, attempt, { nowMs = Date.now(), baseMs = RATE_LIMIT_BASE_DELAY_MS, maxMs = RATE_LIMIT_MAX_DELAY_MS } = {}) {
+  const retryAfter = Number(header(res, 'retry-after'));
+  if (Number.isFinite(retryAfter) && retryAfter > 0) return Math.min(retryAfter * 1000, maxMs);
+  const reset = Number(header(res, 'x-ratelimit-reset'));
+  if (header(res, 'x-ratelimit-remaining') === '0' && Number.isFinite(reset) && reset > 0) {
+    return Math.min(Math.max(reset * 1000 - nowMs, baseMs), maxMs);
+  }
+  return Math.min(baseMs * 2 ** attempt, maxMs);
+}
+
+export function createApi({
+  token = process.env.GITHUB_TOKEN,
+  repository = process.env.GITHUB_REPOSITORY,
+  fetchImpl = (...args) => fetch(...args),
+  sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  maxRetries = RATE_LIMIT_MAX_RETRIES,
+  maxTotalWaitMs = RATE_LIMIT_MAX_TOTAL_WAIT_MS,
+} = {}) {
+  let waitedMs = 0;
+  return async function api(path, { method = 'GET', body } = {}) {
+    for (let attempt = 0; ; attempt += 1) {
+      const res = await fetchImpl(`https://api.github.com/repos/${repository}${path}`, {
+        method,
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28',
+          ...(body ? { 'Content-Type': 'application/json' } : {}),
+        },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const delay = isRateLimited(res) && attempt < maxRetries ? rateLimitDelayMs(res, attempt) : null;
+      if (delay !== null && waitedMs + delay <= maxTotalWaitMs) {
+        waitedMs += delay;
+        console.warn(`${method} ${path} -> HTTP ${res.status} rate limited; retry ${attempt + 1}/${maxRetries} in ${delay}ms`);
+        await sleep(delay);
+        continue;
+      }
+      if (!res.ok && !(method === 'DELETE' && res.status === 404)) {
+        throw new Error(`${method} ${path} -> HTTP ${res.status}`);
+      }
+      return res.status === 204 ? null : res.json().catch(() => null);
+    }
+  };
+}
+
+let api = createApi();
 
 async function listOpenIssues() {
   const out = [];
@@ -206,9 +258,16 @@ export function renderOpsAlertBody({ failure, filledCount, flaggedCount, runUrl,
     .join('\n');
 }
 
+/** One filtered call: the alert Issue always carries `ops-exception`. */
+async function findOpenOpsAlert() {
+  const batch = await api('/issues?state=open&labels=ops-exception&per_page=100');
+  return (Array.isArray(batch) ? batch : []).find(
+    (i) => !i.pull_request && typeof i.body === 'string' && i.body.includes(OPS_ALERT_MARKER),
+  );
+}
+
 async function ensureOpsAlert(payload) {
-  const open = await listOpenIssues();
-  const existing = open.find((i) => typeof i.body === 'string' && i.body.includes(OPS_ALERT_MARKER));
+  const existing = await findOpenOpsAlert();
   const body = renderOpsAlertBody(payload);
   if (existing) {
     await api(`/issues/${existing.number}/comments`, {
@@ -241,10 +300,11 @@ async function processOneIssue(issue) {
   return applyPlan(issue.number, plan);
 }
 
-export async function main() {
+export async function main({ apiImpl } = {}) {
   if (!process.env.GITHUB_TOKEN || !process.env.GITHUB_REPOSITORY) {
     throw new Error('GITHUB_TOKEN and GITHUB_REPOSITORY are required');
   }
+  api = apiImpl || createApi();
 
   const eventName = process.env.GITHUB_EVENT_NAME || '';
   const runUrl = process.env.GITHUB_RUN_URL || '';
