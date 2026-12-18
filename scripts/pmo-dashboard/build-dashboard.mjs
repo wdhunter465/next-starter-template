@@ -3,7 +3,7 @@ import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { applyReportNav } from './report-nav.mjs';
 import { generateScorecardPage } from './build-scorecard-page.mjs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   analyzeQueueLabels,
   isPeerEngineeringPreparation,
@@ -18,6 +18,25 @@ const REPO = (process.env.GITHUB_REPOSITORY || 'wdhunter465/next-starter-templat
 const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
 const OUT_DIR = process.env.PMO_DASHBOARD_OUT_DIR || 'site/pmo-dashboard';
 const API = process.env.GITHUB_API_URL || 'https://api.github.com';
+// API spend cap (#6152): closed-Issue history is re-paged in full at most once per refresh window;
+// between full reads only closed Issues updated since the cached snapshot are fetched.
+const CLOSED_CACHE = process.env.PMO_DASHBOARD_CLOSED_CACHE;
+const STATS_PATH = process.env.PMO_DASHBOARD_API_STATS;
+const CLOSED_FULL_REFRESH_HOURS = Number(process.env.PMO_DASHBOARD_CLOSED_FULL_REFRESH_HOURS || 24);
+const CLOSED_SNAPSHOT_VERSION = 1;
+const SINCE_OVERLAP_MS = 10 * 60 * 1000;
+const RATE_LIMIT_RETRIES = 3;
+const RATE_LIMIT_MAX_WAIT_MS = 120 * 1000;
+const SNAPSHOT_FIELDS = ['number', 'title', 'body', 'state', 'labels', 'html_url', 'closed_at', 'updated_at', 'assignees'];
+
+export const apiStats = {
+  calls: 0,
+  retries: 0,
+  pages: { open: 0, closed: 0 },
+  closedMode: 'fixture',
+  closedSnapshotAgeHours: null,
+  rateLimitRemaining: null
+};
 
 const TITLE_PREFIXES = [
   { pattern: /^PROGRAM CANDIDATE:\s*/i, type: 'program-candidate' },
@@ -80,12 +99,39 @@ const AGENT_DISPLAY = {
   cloudflareai: 'Cloudflare AI'
 };
 
-async function github(pathname) {
+/**
+ * Milliseconds to wait before retrying a rate-limited response, or null when it is not a rate limit.
+ * Primary limit: wait until x-ratelimit-reset. Secondary limit: retry-after, else exponential backoff.
+ */
+export function rateLimitWaitMs({ status, headers, bodyText = '', attempt = 0, nowMs = Date.now() }) {
+  const remaining = headers.get('x-ratelimit-remaining');
+  const isRateLimit = status === 429 || (status === 403 && (remaining === '0' || /rate limit/i.test(bodyText)));
+  if (!isRateLimit) return null;
+  const retryAfter = Number(headers.get('retry-after'));
+  if (Number.isFinite(retryAfter) && retryAfter > 0) return retryAfter * 1000;
+  const reset = Number(headers.get('x-ratelimit-reset'));
+  if (remaining === '0' && Number.isFinite(reset) && reset > 0) return Math.max(0, reset * 1000 - nowMs) + 1000;
+  return 5000 * 2 ** attempt;
+}
+
+export async function github(pathname, { fetchImpl = fetch, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
   const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'pmo-dashboard-generator' };
   if (TOKEN) headers.Authorization = `Bearer ${TOKEN}`;
-  const res = await fetch(`${API}${pathname}`, { headers });
-  if (!res.ok) throw new Error(`GitHub API ${res.status} for ${pathname}: ${await res.text()}`);
-  return { data: await res.json(), headers: res.headers };
+  for (let attempt = 0; ; attempt += 1) {
+    const res = await fetchImpl(`${API}${pathname}`, { headers });
+    apiStats.calls += 1;
+    const remaining = res.headers.get('x-ratelimit-remaining');
+    if (remaining != null) apiStats.rateLimitRemaining = Number(remaining);
+    if (res.ok) return { data: await res.json(), headers: res.headers };
+    const bodyText = await res.text();
+    const waitMs = rateLimitWaitMs({ status: res.status, headers: res.headers, bodyText, attempt });
+    if (waitMs == null || attempt >= RATE_LIMIT_RETRIES || waitMs > RATE_LIMIT_MAX_WAIT_MS) {
+      throw new Error(`GitHub API ${res.status} for ${pathname}: ${bodyText}`);
+    }
+    apiStats.retries += 1;
+    console.warn(`GitHub API ${res.status} rate limit for ${pathname}; retry ${attempt + 1} in ${Math.ceil(waitMs / 1000)}s`);
+    await sleep(waitMs);
+  }
 }
 
 function nextLinkPath(linkHeader) {
@@ -95,11 +141,12 @@ function nextLinkPath(linkHeader) {
   return `${next.pathname}${next.search}`;
 }
 
-async function fetchIssuesForState(issueState) {
+async function fetchIssuesForState(issueState, since = null) {
   const all = [];
-  let pathname = `/repos/${OWNER}/${REPO}/issues?state=${issueState}&per_page=100`;
+  let pathname = `/repos/${OWNER}/${REPO}/issues?state=${issueState}&per_page=100${since ? `&since=${encodeURIComponent(since)}` : ''}`;
   for (;;) {
     const { data: batch, headers } = await github(pathname);
+    apiStats.pages[issueState] += 1;
     all.push(...batch.filter((issue) => !issue.pull_request));
     const nextPath = nextLinkPath(headers.get('link'));
     if (!nextPath) break;
@@ -108,13 +155,71 @@ async function fetchIssuesForState(issueState) {
   return all;
 }
 
+function snapshotIssue(issue) {
+  const kept = Object.fromEntries(SNAPSHOT_FIELDS.filter((key) => key in issue).map((key) => [key, issue[key]]));
+  kept.labels = labels(issue).map((name) => ({ name }));
+  kept.assignees = (issue.assignees || []).map((assignee) => ({ login: assignee.login }));
+  return kept;
+}
+
+/**
+ * Closed set = snapshot, overwritten by the closed-since delta, minus anything now open (reopened).
+ */
+export function mergeClosedIssues(snapshotIssues, deltaIssues, openIssues) {
+  const byNumber = new Map(snapshotIssues.map((issue) => [issue.number, issue]));
+  for (const issue of deltaIssues) {
+    if (issue.state === 'closed') byNumber.set(issue.number, issue);
+    else byNumber.delete(issue.number);
+  }
+  for (const issue of openIssues) byNumber.delete(issue.number);
+  return [...byNumber.values()].sort((a, b) => b.number - a.number);
+}
+
+export function usableSnapshot(snapshot, { nowMs = Date.now(), maxAgeHours = CLOSED_FULL_REFRESH_HOURS } = {}) {
+  if (!snapshot || snapshot.version !== CLOSED_SNAPSHOT_VERSION || !Array.isArray(snapshot.issues)) return null;
+  const fetchedMs = Date.parse(snapshot.fetchedAt);
+  if (!Number.isFinite(fetchedMs) || fetchedMs > nowMs) return null;
+  const ageHours = (nowMs - fetchedMs) / 3_600_000;
+  return ageHours < maxAgeHours ? { ...snapshot, ageHours } : null;
+}
+
+async function readSnapshot(file) {
+  try {
+    return JSON.parse(await readFile(file, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+async function fetchClosedIssues(openIssues) {
+  if (!CLOSED_CACHE) {
+    apiStats.closedMode = 'full-uncached';
+    return fetchIssuesForState('closed');
+  }
+  const snapshot = usableSnapshot(await readSnapshot(CLOSED_CACHE));
+  if (snapshot) {
+    apiStats.closedMode = 'incremental';
+    apiStats.closedSnapshotAgeHours = Number(snapshot.ageHours.toFixed(2));
+    const since = new Date(Date.parse(snapshot.fetchedAt) - SINCE_OVERLAP_MS).toISOString();
+    const delta = await fetchIssuesForState('closed', since);
+    return mergeClosedIssues(snapshot.issues, delta, openIssues);
+  }
+  apiStats.closedMode = 'full';
+  const fetchedAt = new Date().toISOString();
+  const closed = await fetchIssuesForState('closed');
+  await mkdir(path.dirname(CLOSED_CACHE), { recursive: true });
+  await writeFile(CLOSED_CACHE, JSON.stringify({ version: CLOSED_SNAPSHOT_VERSION, fetchedAt, issues: closed.map(snapshotIssue) }));
+  return closed;
+}
+
 async function fetchIssues(state) {
   if (process.env.PMO_DASHBOARD_ISSUES_FIXTURE) {
     const fixture = JSON.parse(await readFile(process.env.PMO_DASHBOARD_ISSUES_FIXTURE, 'utf8'));
     return fixture.filter((issue) => !issue.pull_request && (state === 'all' || issue.state === state));
   }
   if (state === 'all') {
-    return [...await fetchIssuesForState('open'), ...await fetchIssuesForState('closed')];
+    const open = await fetchIssuesForState('open');
+    return [...open, ...await fetchClosedIssues(open)];
   }
   return fetchIssuesForState(state);
 }
@@ -645,7 +750,19 @@ async function main() {
   console.log(`Generated PMO dashboard with ${currentBook.parentStandaloneCount} current-book parent/standalone rows, ${nestedCount} nested child rows, and team-queue counts at ${OUT_DIR}`);
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+async function writeApiStats() {
+  console.log(`GitHub API calls this build: ${apiStats.calls} (open pages ${apiStats.pages.open}, closed pages ${apiStats.pages.closed}, closed mode ${apiStats.closedMode}, retries ${apiStats.retries}, rate-limit remaining ${apiStats.rateLimitRemaining ?? 'n/a'})`);
+  if (!STATS_PATH) return;
+  await mkdir(path.dirname(STATS_PATH), { recursive: true });
+  await writeFile(STATS_PATH, `${JSON.stringify(apiStats)}\n`);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  main()
+    .then(writeApiStats)
+    .catch(async (error) => {
+      console.error(error);
+      await writeApiStats().catch(() => {});
+      process.exit(1);
+    });
+}

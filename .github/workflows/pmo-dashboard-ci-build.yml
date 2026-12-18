@@ -7,7 +7,8 @@ on:
     - cron: "*/30 * * * *"
   # Event-driven refresh when PMO-relevant Issue state changes (#3615).
   # Limited to main-branch operational runs; feature-branch pushes still use fixtures only.
-  # Concurrency cancel-in-progress coalesces event bursts. Dashboard output is published
+  # Concurrency cancel-in-progress coalesces event bursts; the debounce step below runs before
+  # any GitHub API call, so a cancelled run spends none (#6152). Dashboard output is published
   # via Pages artifact (not committed), so rebuilds cannot self-trigger a loop.
   issues:
     types: [opened, reopened, closed, labeled, unlabeled, assigned, unassigned, edited]
@@ -24,6 +25,8 @@ permissions:
 
 env:
   PMO_DASHBOARD_OUT_DIR: site/pmo-dashboard
+  PMO_DASHBOARD_CLOSED_CACHE: .cache/pmo-dashboard/closed-issues.json
+  PMO_DASHBOARD_API_STATS: .cache/pmo-dashboard/api-stats.json
 
 concurrency:
   group: pmo-dashboard-build-${{ github.repository }}
@@ -67,6 +70,10 @@ jobs:
       pull-requests: read
       checks: read
     steps:
+      - name: Debounce issue-event bursts
+        if: ${{ github.event_name == 'issues' }}
+        run: sleep 60
+
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -75,10 +82,30 @@ jobs:
         with:
           node-version: 22
 
+      # Closed-Issue snapshot (#6152): refreshed in full at most once per 24 hours by the builder;
+      # other builds read only closed Issues updated since the snapshot.
+      - name: Restore closed-Issue snapshot
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.PMO_DASHBOARD_CLOSED_CACHE }}
+          key: pmo-dashboard-closed-issues-v1-${{ github.run_id }}
+          restore-keys: |
+            pmo-dashboard-closed-issues-v1-
+
       - name: Generate dashboard
+        id: generate
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/pmo-dashboard/run-dashboard-build.mjs
+        run: |
+          node scripts/pmo-dashboard/run-dashboard-build.mjs
+          echo "closed_mode=$(jq -r '.closedMode' "$PMO_DASHBOARD_API_STATS")" >> "$GITHUB_OUTPUT"
+
+      - name: Save closed-Issue snapshot after a full refresh
+        if: ${{ steps.generate.outputs.closed_mode == 'full' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.PMO_DASHBOARD_CLOSED_CACHE }}
+          key: pmo-dashboard-closed-issues-v1-${{ github.run_id }}
 
       - name: Validate dashboard
         run: node scripts/pmo-dashboard/validate-dashboard.mjs "$PMO_DASHBOARD_OUT_DIR"
@@ -97,3 +124,6 @@ jobs:
           echo "Validated live GitHub issue inventory output at \`$PMO_DASHBOARD_OUT_DIR/\`." >> "$GITHUB_STEP_SUMMARY"
           echo "Trigger: ${{ github.event_name }} (schedule remains reconciliation fallback; issue events refresh ownership/lifecycle without waiting 30m)." >> "$GITHUB_STEP_SUMMARY"
           echo "Publish path: deploy workflow consumes this artifact via workflow_run (Pages artifact, no commit loop)." >> "$GITHUB_STEP_SUMMARY"
+          if [ -f "$PMO_DASHBOARD_API_STATS" ]; then
+            jq -r '"GitHub API calls: \(.calls) (open pages \(.pages.open), closed pages \(.pages.closed), closed mode \(.closedMode), retries \(.retries), rate-limit remaining \(.rateLimitRemaining // "n/a"))"' "$PMO_DASHBOARD_API_STATS" >> "$GITHUB_STEP_SUMMARY"
+          fi
