@@ -9,9 +9,18 @@ import { fileURLToPath } from 'node:url';
 export const PLAN_PATH = join(dirname(fileURLToPath(import.meta.url)), 'gehrig-discovery-query-plan.json');
 const PRE_1931_END = '1930-12-31';
 
-export function loadQueryPlan(path = PLAN_PATH) {
+// #6081: loc.gov is off for discovery. These sources send no request unless DISCOVERY_ENABLE_LOC=true.
+export const LOC_SOURCES = ['loc', 'chroniclingamerica'];
+export const LOC_OFF_MESSAGE = 'loc.gov discovery is off (#6081); set DISCOVERY_ENABLE_LOC=true to opt in';
+
+export function locDiscoveryEnabled(env = process.env) {
+  return String(env.DISCOVERY_ENABLE_LOC ?? '').trim().toLowerCase() === 'true';
+}
+
+export function loadQueryPlan(path = PLAN_PATH, { includeLoc = locDiscoveryEnabled() } = {}) {
   const plan = JSON.parse(readFileSync(path, 'utf8'));
   if (!Array.isArray(plan.steps) || plan.steps.length === 0) throw new Error('Discovery query plan has no steps');
+  if (!includeLoc) plan.steps = plan.steps.filter((step) => !LOC_SOURCES.includes(step.source));
   return plan;
 }
 
@@ -61,6 +70,7 @@ export function buildDiscoveryUrl(source, { query, limit, page = 1, dateEnd = nu
     return `https://api.openverse.org/v1/images/?q=${q}&page_size=${limit}${pageParam}`;
   }
   if (source === 'loc') {
+    if (!locDiscoveryEnabled()) throw new Error(LOC_OFF_MESSAGE);
     const year = dateEnd ? dateEnd.slice(0, 4) : '';
     const dates = year ? `&dates=1903/${year}` : '';
     const sp = page > 1 ? `&sp=${page}` : '';
