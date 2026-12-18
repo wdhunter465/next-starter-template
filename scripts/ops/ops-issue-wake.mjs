@@ -15,14 +15,19 @@
  * Why a sweep and not only an `issues` trigger: Issues opened with the built-in token (the failure watcher's
  * exception Issues) do not trigger workflows, so only a scheduled sweep sees them.
  *
+ * API budget (#6149): comments are fetched only for an Issue whose action depends on them (open, unclaimed, inside
+ * the age cap, and with at least one comment), at most --max-comment-fetches pages per run, oldest Issue first.
+ * Every other Issue is decided from the Issue list alone. Each run logs the GitHub API calls it made.
+ *
  * Modes:  scan  read only, print what it would post
  *         apply scan, then post (default in the workflow)
  * Usage:  node scripts/ops/ops-issue-wake.mjs --mode=scan|apply --repo=wdhunter465/next-starter-template \
- *           [--window-minutes=30] [--max-age-days=7] [--max-posts=5]
+ *           [--window-minutes=30] [--max-age-days=7] [--max-posts=5] [--max-comment-fetches=20]
  * Requires the gh CLI with GH_TOKEN for scan and apply.
  */
 
 import { execFileSync } from 'node:child_process';
+import { appendFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 export const DEFAULT_REPO = 'wdhunter465/next-starter-template';
@@ -31,6 +36,8 @@ export const ESCALATION_MARKER = '<!-- ops-issue-escalation:v1 -->';
 export const DEFAULT_WINDOW_MINUTES = 30;
 export const DEFAULT_MAX_AGE_DAYS = 7;
 export const DEFAULT_MAX_POSTS = 5;
+export const DEFAULT_MAX_COMMENT_FETCHES = 20;
+export const COMMENTS_PER_PAGE = 100;
 export const BOT_LOGIN = 'github-actions[bot]';
 // ops:monitoring and ops:hold do not interrupt (docs/governance/OPERATIONS-AND-RECOVERY.md).
 export const NON_INTERRUPT_LABELS = ['ops:monitoring', 'ops:hold'];
@@ -77,6 +84,42 @@ export function evaluateIssue({ issue, comments = [], now, windowMinutes = DEFAU
   if (comments.some((c) => String(c.body ?? '').includes(ESCALATION_MARKER))) return { action: 'none', reason: 'already_escalated' };
   if (nowMs - wakeAt < windowMinutes * MINUTE) return { action: 'none', reason: 'inside_window' };
   return { action: 'escalate', reason: 'not_acknowledged_in_window' };
+}
+
+/** Comment pages the sweep must read before it can decide this Issue; 0 when the Issue list alone decides it. */
+export function commentPagesNeeded({ issue, now, windowMinutes, maxAgeDays }) {
+  const bare = evaluateIssue({ issue, comments: [], now, windowMinutes, maxAgeDays });
+  if (bare.action === 'none') return 0;
+  const count = Number(issue.comments);
+  if (!Number.isFinite(count)) return 1;
+  return Math.ceil(count / COMMENTS_PER_PAGE);
+}
+
+/**
+ * Splits Issues into those to fetch comments for (oldest first, within the page budget) and those deferred to a later
+ * run. An Issue that needs no comment pages is decided with an empty comment list.
+ */
+export function planCommentFetches({ issues, now, windowMinutes, maxAgeDays, maxCommentFetches = DEFAULT_MAX_COMMENT_FETCHES }) {
+  const decided = [];
+  const candidates = [];
+  for (const issue of issues) {
+    const pages = commentPagesNeeded({ issue, now, windowMinutes, maxAgeDays });
+    if (pages === 0) decided.push(issue);
+    else candidates.push({ issue, pages });
+  }
+  candidates.sort((a, b) => Date.parse(a.issue.created_at) - Date.parse(b.issue.created_at));
+  const fetch = [];
+  const deferred = [];
+  let budget = maxCommentFetches;
+  for (const c of candidates) {
+    if (c.pages <= budget) {
+      fetch.push(c.issue);
+      budget -= c.pages;
+    } else {
+      deferred.push(c.issue.number);
+    }
+  }
+  return { decided, fetch, deferred };
 }
 
 export function wakeComment(issue) {
@@ -132,6 +175,7 @@ export function parseArgs(argv) {
     windowMinutes: DEFAULT_WINDOW_MINUTES,
     maxAgeDays: DEFAULT_MAX_AGE_DAYS,
     maxPosts: DEFAULT_MAX_POSTS,
+    maxCommentFetches: DEFAULT_MAX_COMMENT_FETCHES,
   };
   for (const arg of argv) {
     const [key, value = ''] = arg.replace(/^--/, '').split('=');
@@ -140,11 +184,17 @@ export function parseArgs(argv) {
     else if (key === 'window-minutes') options.windowMinutes = Number(value);
     else if (key === 'max-age-days') options.maxAgeDays = Number(value);
     else if (key === 'max-posts') options.maxPosts = Number(value);
+    else if (key === 'max-comment-fetches') options.maxCommentFetches = Number(value);
     else throw new Error(`Unknown argument: ${arg}`);
   }
   if (!['scan', 'apply'].includes(options.mode)) throw new Error('mode must be scan or apply');
   if (options.repo !== DEFAULT_REPO) throw new Error(`repo is locked to ${DEFAULT_REPO}`);
-  for (const [name, v] of [['window-minutes', options.windowMinutes], ['max-age-days', options.maxAgeDays], ['max-posts', options.maxPosts]]) {
+  for (const [name, v] of [
+    ['window-minutes', options.windowMinutes],
+    ['max-age-days', options.maxAgeDays],
+    ['max-posts', options.maxPosts],
+    ['max-comment-fetches', options.maxCommentFetches],
+  ]) {
     if (!Number.isFinite(v) || v <= 0) throw new Error(`${name} must be a positive number`);
   }
   return options;
@@ -157,7 +207,7 @@ export function isTransientGhError(error) {
     error?.stdout,
     error?.status,
   ].filter(Boolean).join('\n');
-  return /HTTP (502|503|504)\b/i.test(text)
+  return /HTTP (429|502|503|504)\b/i.test(text)
     || /API rate limit exceeded/i.test(text)
     || /secondary rate limit/i.test(text)
     || /No server is currently available/i.test(text)
@@ -192,26 +242,52 @@ export function gh(args, input, {
   throw lastError;
 }
 
-function ghJson(path) {
-  return JSON.parse(gh(['api', '--paginate', '--slurp', path])).flat();
+/** Reads every page of a list endpoint. calls.pages counts the pages read (one API call each). */
+export function ghJson(path, calls, run = gh) {
+  const pages = JSON.parse(run(['api', '--paginate', '--slurp', path]));
+  calls.pages += Math.max(1, pages.length);
+  return pages.flat();
+}
+
+export function callSummary(calls) {
+  const total = calls.listPages + calls.commentPages + calls.posts;
+  return `GitHub API calls this run: ${total} (issue list pages ${calls.listPages}, comment pages ${calls.commentPages}, posts ${calls.posts})`;
 }
 
 export async function main(argv = process.argv.slice(2)) {
   const options = parseArgs(argv);
   const now = Date.now();
+  const calls = { listPages: 0, commentPages: 0, posts: 0 };
   // A failed API call throws and fails the run. The sweep never reports "nothing to do" when it could not look.
-  const issues = ghJson(`repos/${options.repo}/issues?state=open&labels=team:operations&per_page=100`).filter((i) => !i.pull_request);
-  const items = issues.map((issue) => ({ issue, comments: ghJson(`repos/${options.repo}/issues/${issue.number}/comments?per_page=100`) }));
-  const { planned, deferred } = planPosts({ items, now, windowMinutes: options.windowMinutes, maxAgeDays: options.maxAgeDays, maxPosts: options.maxPosts });
+  const listCounter = { pages: 0 };
+  const issues = ghJson(`repos/${options.repo}/issues?state=open&labels=team:operations&per_page=100`, listCounter).filter((i) => !i.pull_request);
+  calls.listPages = listCounter.pages;
 
-  console.log(`open team:operations Issues: ${issues.length}; to post: ${planned.length}; deferred to the next run: ${deferred.length}`);
+  const window = { now, windowMinutes: options.windowMinutes, maxAgeDays: options.maxAgeDays };
+  const { decided, fetch, deferred: fetchDeferred } = planCommentFetches({ issues, ...window, maxCommentFetches: options.maxCommentFetches });
+  const commentCounter = { pages: 0 };
+  const items = [
+    ...decided.map((issue) => ({ issue, comments: [] })),
+    ...fetch.map((issue) => ({ issue, comments: ghJson(`repos/${options.repo}/issues/${issue.number}/comments?per_page=${COMMENTS_PER_PAGE}`, commentCounter) })),
+  ];
+  calls.commentPages = commentCounter.pages;
+  const { planned, deferred } = planPosts({ items, ...window, maxPosts: options.maxPosts });
+
+  console.log(`open team:operations Issues: ${issues.length}; comments read for: ${fetch.length}; to post: ${planned.length}; deferred to the next run: ${deferred.length + fetchDeferred.length}`);
+  if (fetchDeferred.length) console.log(`comment budget reached; deferred: ${fetchDeferred.map((n) => `#${n}`).join(', ')}`);
   for (const p of planned) console.log(`- #${p.number}: ${p.action} (${p.reason})`);
 
-  if (options.mode !== 'apply') return;
-  for (const p of planned) {
-    gh(['api', `repos/${options.repo}/issues/${p.number}/comments`, '-X', 'POST', '-F', 'body=@-'], p.body);
-    console.log(`posted ${p.action} on #${p.number}`);
+  if (options.mode === 'apply') {
+    for (const p of planned) {
+      gh(['api', `repos/${options.repo}/issues/${p.number}/comments`, '-X', 'POST', '-F', 'body=@-'], p.body);
+      calls.posts += 1;
+      console.log(`posted ${p.action} on #${p.number}`);
+    }
   }
+
+  const summary = callSummary(calls);
+  console.log(summary);
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

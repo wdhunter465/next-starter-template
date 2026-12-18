@@ -5,6 +5,8 @@ name: OPS — Operations Issue wake (#4681)
 # The sweep (every 15 minutes) is the reliable path: Issues opened with the built-in token, such as the failure
 # watcher's exception Issues, do not trigger `issues` workflows. The `issues` trigger is a fast path for Issues a
 # person opens. See docs/how-to/ops/ops-issue-wake.md.
+# API budget (#6149): comments are read only for Issues whose action depends on them, capped per run; each run logs
+# its GitHub API call count to the step summary.
 
 on:
   schedule:
@@ -56,4 +58,5 @@ jobs:
             --mode="${MODE}" \
             --repo=wdhunter465/next-starter-template \
             --window-minutes=30 \
-            --max-posts=5
+            --max-posts=5 \
+            --max-comment-fetches=20
