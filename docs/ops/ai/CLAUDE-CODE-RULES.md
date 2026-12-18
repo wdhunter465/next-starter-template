@@ -135,9 +135,11 @@ The Cursor-offline override (#5221) ended on 2026-11-17 (#5324). Claude Code hol
 - **Batching.** One Issue, one PR holds. Independent items run in parallel (separate worktrees or branches); they are never mixed into one PR.
 - **Reporting.** Report decisions Product Authority must make once, in one list, on the Issue that needs them. Do not relay routine status.
 
-## Cursor pull requests: CMO alternate check (Product Authority, 2026-12-15, #6113)
+## Cursor pull requests: CMO alternate check (Product Authority, 2026-12-15, #6113; method corrected 2026-12-18, #6105)
 
-Claude Code is the CMO alternate for Cursor's pull requests (`docs/governance/AGENT-TEAM.md`, CMO role). Checking every hour and reacting to new pull-request activity both do the job; Product Authority left the method to Claude Code. The method is an **hourly scheduled task that starts a fresh session on each run** (named "Cursor PR review and merge check (CMO alternate)"). A pull-request activity subscription belongs to one session and is lost when that session closes, so it is used only for a pull request Claude Code opened itself, in addition to the hourly check and never instead of it.
+Claude Code is the CMO alternate for Cursor's pull requests (`docs/governance/AGENT-TEAM.md`, CMO role). Product Authority's standing instruction (2026-12-17): Claude Code approves then merges every ready Cursor pull request, and Cursor does the same for Claude Code's. Cursor pull requests sat unmerged for hours on 2026-12-16 and 2026-12-17; the causes and the fixes are below.
+
+**Method.** A scheduled task that starts a fresh session has no repository or GitHub access and fails, so the hourly check is a **session-bound** scheduled task (it fires into the live Claude Code session). Add a session-only in-session job every 15 minutes in each session, because the scheduled-task service allows one hour at minimum. A pull-request activity subscription is lost when its session closes, so it covers only a pull request Claude Code opened. If no session is live, nothing merges: say so in the next startup report.
 
 Each run, for every open pull request whose branch prefix is `cursor/`:
 
@@ -145,9 +147,10 @@ Each run, for every open pull request whose branch prefix is `cursor/`:
 2. Read the live checks on the current head: every required check passes, every thread is resolved, no change request.
 3. Read the diff for scope and correctness.
 4. A protected decision (Production Go, cost, legal, privacy, credentials, destructive data) is left for Product Authority, with one comment on the source Issue saying why.
-5. A Production-tier pull request that is ready: approve and merge it, leave the `CMO decision:` comment and record it on the source Issue (`docs/governance/REPOSITORY-AUTHORITY.md`, Merge authority). A non-production pull request is Cursor's to self-merge. A branch behind `main` is updated by merge, not rebase. A red check gets one comment with the cause.
+5. A ready pull request, Production-tier or not, is approved once and merged, and the `CMO decision:` comment is left on it and on the source Issue (`docs/governance/REPOSITORY-AUTHORITY.md`, Merge authority). Claude Code and Cursor act through one GitHub identity, so the approval is refused (422, "Can not approve your own pull request"). That refusal is expected: merge anyway on the standing instruction. Do not hold, and do not wait for Cursor to merge a non-production pull request. A branch behind `main` is updated by merge, not rebase.
+6. **Never hold a ready pull request or ask Cursor for a change over a minor or documentation-accuracy nit.** Merge it, then fix the nit in a small follow-up pull request on a `claude/` branch under the same source Issue and say so in the `CMO decision:` comment. Only a real defect, an out-of-scope diff, a red check or a protected decision stops a merge. A red check gets one comment with the cause.
 
-Skip any pull request whose prefix is not `cursor/` (a branch with no agent prefix has no recorded implementer). Claude Code never approves or merges its own. A refused approval or merge is reported once and not retried. A run with nothing to do says nothing. The task and its id are recorded on the Issue that owns it; nothing here widens authority.
+Skip any pull request whose prefix is not `cursor/` (a branch with no agent prefix has no recorded implementer). Claude Code never approves or merges its own. A refused merge is reported once. A run with nothing to do says nothing. Known open item: a separate GitHub identity for Claude Code would let approvals succeed (Product Authority decision).
 
 ## Issue management and keeping Cursor busy (Product Authority, 2026-12-15, #6113)
 
