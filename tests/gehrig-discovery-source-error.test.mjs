@@ -44,6 +44,7 @@ describe('Gehrig discovery source errors (#4588)', () => {
     process.env.DISCOVERY_LOC_INTERVAL_MS = '0'; // #5074: no request spacing in tests
     process.env.DISCOVERY_WIKIMEDIA_INTERVAL_MS = '0';
     process.env.DISCOVERY_LOC_RETRY_BASE_DELAY_MS = '0';
+    process.env.DISCOVERY_ENABLE_LOC = 'true'; // #6081: loc.gov is opt-in
     outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gehrig-discovery-'));
   });
 
@@ -52,6 +53,7 @@ describe('Gehrig discovery source errors (#4588)', () => {
     delete process.env.DISCOVERY_LOC_INTERVAL_MS;
     delete process.env.DISCOVERY_WIKIMEDIA_INTERVAL_MS;
     delete process.env.DISCOVERY_LOC_RETRY_BASE_DELAY_MS;
+    delete process.env.DISCOVERY_ENABLE_LOC;
     fs.rmSync(outDir, { recursive: true, force: true });
   });
 
@@ -162,7 +164,7 @@ describe('Gehrig discovery halt (#4588)', () => {
 
   it('stops asking a Library of Congress host that refused us, and keeps the other sources running (#5082)', async () => {
     const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gehrig-discovery-'));
-    const env = { DISCOVERY_RETRY_BASE_DELAY_MS: '0', DISCOVERY_LOC_INTERVAL_MS: '0', DISCOVERY_WIKIMEDIA_INTERVAL_MS: '0', DISCOVERY_LOC_RETRY_BASE_DELAY_MS: '0', DISCOVERY_QUERY_PAUSE_MS: '0' };
+    const env = { DISCOVERY_RETRY_BASE_DELAY_MS: '0', DISCOVERY_LOC_INTERVAL_MS: '0', DISCOVERY_WIKIMEDIA_INTERVAL_MS: '0', DISCOVERY_LOC_RETRY_BASE_DELAY_MS: '0', DISCOVERY_QUERY_PAUSE_MS: '0', DISCOVERY_ENABLE_LOC: 'true' };
     Object.assign(process.env, env);
     const locCalls = [];
     const wikimediaCalls = [];
@@ -222,7 +224,7 @@ describe('Gehrig discovery halt (#4588)', () => {
 
   it('records that detail on the search run when a source answers HTTP 429 (#5093)', async () => {
     const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gehrig-discovery-'));
-    const env = { DISCOVERY_RETRY_BASE_DELAY_MS: '0', DISCOVERY_LOC_INTERVAL_MS: '0', DISCOVERY_WIKIMEDIA_INTERVAL_MS: '0', DISCOVERY_LOC_RETRY_BASE_DELAY_MS: '0', DISCOVERY_QUERY_PAUSE_MS: '0' };
+    const env = { DISCOVERY_RETRY_BASE_DELAY_MS: '0', DISCOVERY_LOC_INTERVAL_MS: '0', DISCOVERY_WIKIMEDIA_INTERVAL_MS: '0', DISCOVERY_LOC_RETRY_BASE_DELAY_MS: '0', DISCOVERY_QUERY_PAUSE_MS: '0', DISCOVERY_ENABLE_LOC: 'true' };
     Object.assign(process.env, env);
     let result;
     try {

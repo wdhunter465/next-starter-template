@@ -3,10 +3,11 @@ name: OPS — Stale communication detector
 # #3188: source-Issue-first stale / unanswered communication exceptions.
 # The job never acknowledges, reassigns, or invents a role decision.
 # Pull requests run offline self-test only.
+# #6150: hourly, off the top of the hour, with a per-run API call cap (--max-calls).
 
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '23 * * * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -53,4 +54,5 @@ jobs:
           node scripts/ops/detect-stale-communication.mjs \
             --mode="${MODE}" \
             --repo=wdhunter465/next-starter-template \
-            --max-posts=3
+            --max-posts=3 \
+            --max-calls=120
