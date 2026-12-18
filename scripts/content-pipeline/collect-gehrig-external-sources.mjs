@@ -56,7 +56,7 @@
  *
  * Usage:
  *   node --experimental-strip-types scripts/content-pipeline/collect-gehrig-external-sources.mjs \
- *     [--query "Lou Gehrig"] [--sources openverse,loc,wikimedia] [--limit 20] \
+ *     [--query "Lou Gehrig"] [--sources openverse,wikimedia] [--limit 20] \
  *     [--out data/research/lou-gehrig-content-candidates-external-discovery.json]
  */
 
@@ -83,7 +83,7 @@ import {
 } from '../../functions/_lib/content-pipeline-digitalcommonwealth-adapter.ts';
 import { fetchRetrosheetSeasonCandidates } from '../../functions/_lib/content-pipeline-retrosheet-adapter.ts';
 import { normalizeSourceUrl } from '../../functions/_lib/content-pipeline-url-normalize.ts';
-import { buildDiscoveryUrl } from './discovery-query-plan.mjs';
+import { LOC_OFF_MESSAGE, LOC_SOURCES, buildDiscoveryUrl, locDiscoveryEnabled } from './discovery-query-plan.mjs';
 import {
   LOUGEHRIG_ORIGIN,
   LOUGEHRIG_REST,
@@ -123,10 +123,10 @@ const DEFAULT_QUERY = 'Lou Gehrig';
 // registered DPLA_API_KEY. It's included in the default run only when that
 // key is actually configured, so the script stays runnable without secrets
 // but doesn't require operators to remember --sources dpla once a key
-// exists. Force it off explicitly with --sources openverse,loc,wikimedia.
-const DEFAULT_SOURCES = [
+// exists. Force it off explicitly with --sources openverse,wikimedia.
+// #6081: loc.gov is off; `loc` left the default set and is dropped from any run unless DISCOVERY_ENABLE_LOC=true.
+export const DEFAULT_SOURCES = [
   'openverse',
-  'loc',
   'wikimedia',
   ...((process.env.DPLA_API_KEY ?? '').trim() ? ['dpla'] : []),
 ];
@@ -144,6 +144,7 @@ function printUsage() {
     'Usage: node --experimental-strip-types scripts/content-pipeline/collect-gehrig-external-sources.mjs [--query "Lou Gehrig"] [--sources openverse,loc,wikimedia,commonscat,dpla,internetarchive,chroniclingamerica,nara,europeana,smithsonian,wikidata,hathitrust,digitalcommonwealth,metmuseum,retrosheet,crossref] [--limit 20] [--out <file>]',
   );
   console.log('  DPLA requires the DPLA_API_KEY environment variable; it is included by default only when that key is set.');
+  console.log('  loc.gov is off (loc, chroniclingamerica): they are skipped, even when named, unless DISCOVERY_ENABLE_LOC=true. #6081');
   console.log('  Internet Archive is opt-in (--sources internetarchive). It is not in the default set. #4789');
   console.log('  Chronicling America is opt-in (--sources chroniclingamerica). It is not in the default set. #4788');
   console.log('  National Archives Catalog is opt-in (--sources nara) and sends no request without NARA_CATALOG_API_KEY. #4846');
@@ -1201,16 +1202,23 @@ async function runDiscoveryWithFetch(options) {
     });
   };
 
-  for (const source of options.sources) {
+  const locOn = locDiscoveryEnabled();
+  const isOff = (source) => !locOn && LOC_SOURCES.includes(source);
+  const skipped = options.sources.filter(isOff);
+  if (skipped.length > 0) console.log(`Skipped ${skipped.join(', ')}: ${LOC_OFF_MESSAGE}.`);
+  const sources = options.sources.filter((source) => !isOff(source));
+  const fallbackSources = (options.fallbackSources ?? []).filter((source) => !isOff(source));
+
+  for (const source of sources) {
     for (const [queryIndex, query] of queries.entries()) await attempt(source, queryIndex, query);
   }
 
   // #5569: when the planned source failed or found nothing new, draw from the approved list until one source
   // brings in at least one new candidate, so every run reaches the archive when any approved source can.
-  if ((options.fallbackSources ?? []).length > 0 && allCandidates.length === 0) {
+  if (fallbackSources.length > 0 && allCandidates.length === 0) {
     const tried = new Set(options.sources);
     const plannedLabel = options.sources.join(',');
-    for (const source of options.fallbackSources) {
+    for (const source of fallbackSources) {
       if (tried.has(source)) continue;
       tried.add(source);
       for (const [queryIndex, query] of queries.entries()) await attempt(source, queryIndex, query, { fallbackFor: plannedLabel, page: 1 });
@@ -1245,11 +1253,11 @@ async function runDiscoveryWithFetch(options) {
     fs.writeFileSync(licenseNotesOutPath, JSON.stringify({ license_notes: licenseNotes }, null, 2) + '\n', 'utf8');
     console.log(`Wrote ${licenseNotes.length} Wikimedia Commons license note(s) to ${path.relative(repoRoot, licenseNotesOutPath)}`);
   }
-  const exitCode = decideDiscoveryExit(errors.length, options.sources.length * queries.length);
+  const exitCode = decideDiscoveryExit(errors.length, sources.length * queries.length);
   if (errors.length > 0) {
     console.error(`\n${errors.length} error(s) occurred:`);
     for (const error of errors) console.error(`  - ${error}`);
-    if (errors.length < options.sources.length * queries.length) {
+    if (errors.length < searchRuns.length) {
       console.error(
         'Other sources still produced candidates. Import those results. The discovery job reports this source outage after import.',
       );
