@@ -8,7 +8,7 @@ export const CAMPAIGN_SPOTLIGHT_LEADERBOARD_MIN_ENTRIES = 3;
 export const CAMPAIGN_SPOTLIGHT_LEADERBOARD_DISPLAY_COUNT = 3;
 
 export const CAMPAIGN_SPOTLIGHT_GIVEBUTTER_CAMPAIGN_URL =
-  'https://givebutter.com/LouGehrigFanClub2026';
+  'https://givebutter.com/c/LouGehrigFanClub2027';
 export const CAMPAIGN_SPOTLIGHT_GIVEBUTTER_AUCTION_URL =
   'https://givebutter.com/c/LouGehrigFanClub2026/auction';
 
