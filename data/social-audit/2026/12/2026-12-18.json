@@ -1,0 +1,96 @@
+{
+  "schema": "social_audit_day/1",
+  "date": "2026-12-18",
+  "records": [
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-18-daily",
+      "platform": "x",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-18T10:00:00-05:00",
+      "text": "Our website has an accessibility statement. We build toward WCAG 2.x Level AA so more fans can enjoy Gehrig history.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "text_sha256": "85f1b874450057c13a0797bc097b65bad33e5a0edfe8425d678f1f61993ce29c",
+      "photo": {
+        "photo_id": 862,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-18-daily",
+        "image_sha256": "f70b89de63313c9b132ce9f5832574d70b4d9e5515bf16d3aca771833f7d5f2f",
+        "image_bytes": 319189,
+        "width": 1859,
+        "height": 2015,
+        "alt_text": "Sepia photo of four men standing in front of a crowd behind chicken-wire fencing. One wears a \"Larrupin' Lous\" jersey and one wears a \"Bustin' Babes\" jersey and a bowler hat. Between them a man in an overcoat and a cap marked \"LL\" holds a baseball, and at the left a man wears a white cardigan and a bow tie.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-18T15:03:29.230+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-18T15:03:29.230Z",
+          "by": "GitHub job \"Social Post to X\"",
+          "outcome": "ok",
+          "detail": "Buffer reports the post sent at 2026-12-18T15:03:34.030Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b254b445b3076075f73af5b",
+        "url": null,
+        "created_at_utc": "2026-12-18T15:03:34.030Z",
+        "created_at_new_york": "2026-12-18T10:03:34-05:00"
+      },
+      "verified": {
+        "on": "2026-12-18",
+        "by": "GitHub job \"Social Post to X\"",
+        "method": "Buffer get_post after create_post"
+      }
+    },
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-18-daily",
+      "platform": "pinterest",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-18T10:00:00-05:00",
+      "text": "Our website has an accessibility statement. We build toward WCAG 2.x Level AA so more fans can enjoy Gehrig history.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "text_sha256": "85f1b874450057c13a0797bc097b65bad33e5a0edfe8425d678f1f61993ce29c",
+      "photo": {
+        "photo_id": 862,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-18-daily",
+        "image_sha256": "f70b89de63313c9b132ce9f5832574d70b4d9e5515bf16d3aca771833f7d5f2f",
+        "image_bytes": 319189,
+        "width": 1859,
+        "height": 2015,
+        "alt_text": "Sepia photo of four men standing in front of a crowd behind chicken-wire fencing. One wears a \"Larrupin' Lous\" jersey and one wears a \"Bustin' Babes\" jersey and a bowler hat. Between them a man in an overcoat and a cap marked \"LL\" holds a baseball, and at the left a man wears a white cardigan and a bow tie.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-18T15:03:36.541+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-18T15:03:36.541Z",
+          "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+          "outcome": "ok",
+          "detail": "Buffer reports the pin sent at 2026-12-18T15:03:40.577Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b254b49409cda5916686bc1",
+        "url": null,
+        "created_at_utc": "2026-12-18T15:03:40.577Z",
+        "created_at_new_york": "2026-12-18T10:03:40-05:00"
+      },
+      "verified": {
+        "on": "2026-12-18",
+        "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+        "method": "Buffer get_post after create_post"
+      }
+    }
+  ]
+}
