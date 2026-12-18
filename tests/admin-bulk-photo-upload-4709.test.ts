@@ -170,6 +170,52 @@ describe('POST /api/admin/photos/bulk-upload (#4709)', () => {
     vi.restoreAllMocks();
   });
 
+  it('stores intake year, place and title when supplied (#6171)', async () => {
+    const { sqlite, db } = freshDb();
+    seedAdminSession(sqlite);
+    mockB2Put();
+    const res = await onRequestPost({
+      request: formRequest(
+        { batch_id: 'b6171', rights_class: 'lgfc_collection', year: '1927', location: 'Oakland, CA', title: 'Program' },
+        { bytes: ORDINARY_PNG, name: 'a.png', type: 'image/png' },
+        ADMIN_SESSION_COOKIE,
+      ),
+      env: { DB: withAdminSession(db), ...B2_ENV },
+    });
+    expect(res.status).toBe(201);
+    const row = sqlite.prepare('SELECT year, location, title FROM photos').get() as Record<string, unknown>;
+    expect(row).toEqual({ year: 1927, location: 'Oakland, CA', title: 'Program' });
+  });
+
+  it('tags an explicitly unknown year and rejects year plus year_unknown (#6171)', async () => {
+    const { sqlite, db } = freshDb();
+    seedAdminSession(sqlite);
+    mockB2Put();
+    const ok = await onRequestPost({
+      request: formRequest(
+        { batch_id: 'b6171u', rights_class: 'lgfc_collection', year_unknown: '1' },
+        { bytes: ORDINARY_PNG, name: 'a.png', type: 'image/png' },
+        ADMIN_SESSION_COOKIE,
+      ),
+      env: { DB: withAdminSession(db), ...B2_ENV },
+    });
+    expect(ok.status).toBe(201);
+    const row = sqlite.prepare('SELECT year, tags FROM photos').get() as { year: number | null; tags: string };
+    expect(row.year).toBeNull();
+    expect(row.tags).toContain('year:unknown');
+
+    const bad = await onRequestPost({
+      request: formRequest(
+        { batch_id: 'b6171x', rights_class: 'lgfc_collection', year: '1927', year_unknown: '1' },
+        { bytes: ORDINARY_PNG, name: 'b.png', type: 'image/png' },
+        ADMIN_SESSION_COOKIE,
+      ),
+      env: { DB: withAdminSession(db), ...B2_ENV },
+    });
+    expect(bad.status).toBe(400);
+    expect((await bad.json()).code).toBe('year_conflict');
+  });
+
   it('refuses anonymous callers before B2', async () => {
     const { db } = freshDb();
     const fetchSpy = mockB2Put();
