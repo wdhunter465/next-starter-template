@@ -32,7 +32,7 @@ Each agent verifies its own row from a live session. Do not copy another agent's
 
 | Agent | Zapier | Buffer | GitHub | Verification |
 | --- | --- | --- | --- | --- |
-| Claude Code | Not verified on #6158 yet. Last Claude-recorded facts are in the Buffer and Zapier sections below, sourced from `docs/ops/ai/CLAUDE-CODE-RULES.md` as of 2026-12-17. | Same. | Yes, in ordinary Claude Code sessions. | Claude Code must post a live check on #6158. |
+| Claude Code | Yes. Live check 2026-12-17 (#6158): `inspect_zapier_actions` listed Facebook Pages, Instagram for Business, Pinterest and Gmail with default connections; one Facebook read, one Instagram read and one Instagram repost (Product Authority's instruction) ran through `mcp__Zapier__*`. | Yes, reads only. `get_account` and `list_channels` worked (organization LGFC, free plan, X and Pinterest connected). No Buffer write made. | Yes, in ordinary Claude Code sessions (REST `gh api` only). | Claude Code live check on #6158, 2026-12-17. Deferred tools load with ToolSearch first. |
 | Cursor (Chromebook) | No. Cursor Local session 2026-12-17: MCP namespace `Zapier` not found. | No. Same session: namespace `Buffer` not found. | Yes. `gh` as the repository identity. | Cursor live check, #6158, 2026-12-17. GitHub only. |
 | GitHub Copilot | Not verified. | Not verified. | Pull-request review only (`docs/governance/AGENT-TEAM.md`). | None recorded. |
 | Grok Bot | Not verified. | Not verified. | Documentation-maintenance reads and docs-only PRs. | None recorded. |
