@@ -47,9 +47,14 @@ describe('Gehrig discovery query plan (#4787)', () => {
 
   it('keeps the current discovery URLs unless a later page or date bound is asked for', () => {
     expect(buildDiscoveryUrl('openverse', { query: 'Lou Gehrig', limit: 10 })).toBe('https://api.openverse.org/v1/images/?q=Lou%20Gehrig&page_size=10');
-    expect(buildDiscoveryUrl('loc', { query: 'Lou Gehrig', limit: 10 })).toBe('https://www.loc.gov/photos/?q=Lou%20Gehrig&fo=json&c=10');
+    process.env.DISCOVERY_ENABLE_LOC = 'true'; // #6081: loc.gov is opt-in
+    try {
+      expect(buildDiscoveryUrl('loc', { query: 'Lou Gehrig', limit: 10 })).toBe('https://www.loc.gov/photos/?q=Lou%20Gehrig&fo=json&c=10');
+      expect(buildDiscoveryUrl('loc', { query: 'Lou Gehrig 1927', limit: 10, page: 2, dateEnd: '1930-12-31' })).toBe('https://www.loc.gov/photos/?q=Lou%20Gehrig%201927&fo=json&c=10&dates=1903/1930&sp=2');
+    } finally {
+      delete process.env.DISCOVERY_ENABLE_LOC;
+    }
     expect(buildDiscoveryUrl('wikimedia', { query: 'Lou Gehrig', limit: 10 })).toBe('https://commons.wikimedia.org/w/api.php?action=query&list=search&srsearch=Lou%20Gehrig&srnamespace=6&srlimit=10&format=json&origin=*');
-    expect(buildDiscoveryUrl('loc', { query: 'Lou Gehrig 1927', limit: 10, page: 2, dateEnd: '1930-12-31' })).toBe('https://www.loc.gov/photos/?q=Lou%20Gehrig%201927&fo=json&c=10&dates=1903/1930&sp=2');
     expect(buildDiscoveryUrl('wikimedia', { query: 'Lou Gehrig', limit: 10, page: 2 })).toContain('sroffset=10');
     expect(buildDiscoveryUrl('openverse', { query: 'Lou Gehrig', limit: 10, page: 2 })).toContain('&page=2');
   });

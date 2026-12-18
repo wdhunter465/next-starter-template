@@ -15,10 +15,16 @@
  *
  * Live repo slug is locked to wdhunter465/next-starter-template.
  *
+ * API spend (#6150): candidates not updated inside the historical window are
+ * not fetched (nothing on them can be stale); comments are read 100 per page;
+ * each run stops fetching at --max-calls; 403/429 rate-limit responses are
+ * retried with a bounded wait; calls per run are logged and summarized.
+ *
  * Requirements: Node 18+; gh CLI for scan/apply.
  */
 
 import { execFileSync } from 'node:child_process';
+import { appendFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const DEFAULT_LGFC_REPO = 'wdhunter465/next-starter-template';
@@ -26,6 +32,12 @@ const ALLOWED_REPOS = new Set([DEFAULT_LGFC_REPO]);
 const SLO_MS = 5 * 60 * 1000;
 const HISTORICAL_MS = 14 * 24 * 60 * 60 * 1000;
 const DEFAULT_MAX_POSTS = 3;
+export const DEFAULT_MAX_CALLS = 120;
+export const COMMENTS_PER_PAGE = 100;
+export const MAX_COMMENT_PAGES = 10;
+export const RETRY_LIMIT = 3;
+export const MAX_RETRY_WAIT_MS = 60_000;
+export const RETRY_BUDGET_MS = 180_000;
 const EXCEPTION_HEADING = 'COMMUNICATION EXCEPTION';
 const MARKER_PREFIX = 'lgfc-stale-communication';
 
@@ -251,22 +263,59 @@ PR comments, chat, and external notifications do not satisfy this requirement.
 `;
 }
 
-function runGh(ghArgs) {
-  try {
-    return execFileSync('gh', ghArgs, {
-      encoding: 'utf8',
-      maxBuffer: 1024 * 1024 * 16,
-    });
-  } catch (error) {
-    const err = new Error(`gh command failed: gh ${ghArgs.join(' ')}\n${error.message}`);
-    err.cause = error;
-    throw err;
+// Wait before retrying a failed gh call, or null when it is not a rate limit or the wait
+// would exceed MAX_RETRY_WAIT_MS (an exhausted hourly limit is not worth waiting for).
+export function rateLimitWaitMs(errorText, attempt) {
+  const text = String(errorText || '');
+  if (!/HTTP 429/.test(text) && !/rate limit/i.test(text)) return null;
+  const retryAfter = Number((text.match(/retry-after:\s*(\d+)/i) || [])[1]);
+  const wait = retryAfter > 0 ? retryAfter * 1000 : 1000 * 2 ** attempt;
+  return wait <= MAX_RETRY_WAIT_MS ? wait : null;
+}
+
+function sleepSync(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+export function createStats(maxCalls = DEFAULT_MAX_CALLS) {
+  return { maxCalls, calls: 0, retries: 0, waitedMs: 0 };
+}
+
+function runGh(ghArgs, stats) {
+  for (let attempt = 0; ; attempt += 1) {
+    stats.calls += 1;
+    try {
+      return execFileSync('gh', ghArgs, {
+        encoding: 'utf8',
+        maxBuffer: 1024 * 1024 * 16,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+    } catch (error) {
+      const text = `${error.stderr || ''}\n${error.message}`;
+      const wait = attempt < RETRY_LIMIT ? rateLimitWaitMs(text, attempt) : null;
+      if (wait === null || stats.waitedMs + wait > RETRY_BUDGET_MS) {
+        const err = new Error(`gh command failed: gh ${ghArgs.join(' ')}\n${text}`);
+        err.cause = error;
+        throw err;
+      }
+      console.error(`WARN: gh rate-limited; retrying in ${Math.ceil(wait / 1000)}s`);
+      stats.retries += 1;
+      stats.waitedMs += wait;
+      sleepSync(wait);
+    }
   }
 }
 
 const SEARCH_LIMIT = 100;
 
-function searchOpenIssues(repo, phrase) {
+/** Issues untouched for the historical window hold no comment that can still be stale. */
+export function needsCommentFetch(issue, now = new Date(), historicalMs = HISTORICAL_MS) {
+  const updated = Date.parse(issue?.updatedAt);
+  if (!Number.isFinite(updated)) return true;
+  return now.getTime() - updated < historicalMs;
+}
+
+function searchOpenIssues(repo, phrase, stats) {
   const output = runGh([
     'search',
     'issues',
@@ -279,7 +328,7 @@ function searchOpenIssues(repo, phrase) {
     '--json',
     'number,title,updatedAt',
     phrase,
-  ]);
+  ], stats);
   const hits = JSON.parse(output || '[]');
   if (hits.length >= SEARCH_LIMIT) {
     console.error(
@@ -289,13 +338,20 @@ function searchOpenIssues(repo, phrase) {
   return hits;
 }
 
-function fetchComments(repo, issueNumber) {
-  const output = runGh([
-    'api',
-    `repos/${repo}/issues/${issueNumber}/comments`,
-    '--paginate',
-  ]);
-  const comments = JSON.parse(output || '[]');
+function fetchComments(repo, issueNumber, stats) {
+  const comments = [];
+  for (let page = 1; page <= MAX_COMMENT_PAGES; page += 1) {
+    const output = runGh([
+      'api',
+      `repos/${repo}/issues/${issueNumber}/comments?per_page=${COMMENTS_PER_PAGE}&page=${page}`,
+    ], stats);
+    const batch = JSON.parse(output || '[]');
+    comments.push(...batch);
+    if (batch.length < COMMENTS_PER_PAGE) break;
+    if (page === MAX_COMMENT_PAGES) {
+      console.error(`WARN: #${issueNumber} comments truncated at ${MAX_COMMENT_PAGES} pages`);
+    }
+  }
   return comments.map((comment) => ({
     id: comment.id,
     body: comment.body || '',
@@ -304,26 +360,46 @@ function fetchComments(repo, issueNumber) {
   }));
 }
 
-function postComment(repo, issueNumber, body) {
-  runGh(['issue', 'comment', String(issueNumber), '--repo', repo, '--body', body]);
+function postComment(repo, issueNumber, body, stats) {
+  runGh(['issue', 'comment', String(issueNumber), '--repo', repo, '--body', body], stats);
 }
 
-function collectCandidateIssues(repo) {
+function collectCandidateIssues(repo, stats) {
   const seen = new Map();
   for (const phrase of Object.keys(REQUEST_EVENTS)) {
-    for (const issue of searchOpenIssues(repo, `"${phrase}"`)) {
+    for (const issue of searchOpenIssues(repo, `"${phrase}"`, stats)) {
       seen.set(issue.number, issue);
     }
   }
-  return [...seen.values()];
+  return [...seen.values()].sort(
+    (a, b) => (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0),
+  );
 }
 
-function runScan(repo, { apply = false, maxPosts = DEFAULT_MAX_POSTS, now = new Date() } = {}) {
-  const issues = collectCandidateIssues(repo);
+// Candidates are newest-updated first, so a run that reaches the call cap leaves the
+// oldest for the next run. A multi-page comment list may pass the cap by its extra pages.
+function runScan(
+  repo,
+  { apply = false, maxPosts = DEFAULT_MAX_POSTS, maxCalls = DEFAULT_MAX_CALLS, now = new Date() } = {},
+) {
+  const stats = createStats(maxCalls);
+  const issues = collectCandidateIssues(repo, stats);
   const allFindings = [];
   let posted = 0;
+  let skippedOverBudget = 0;
+  let skippedHistorical = 0;
+  let fetched = 0;
   for (const issue of issues) {
-    const comments = fetchComments(repo, issue.number);
+    if (!needsCommentFetch(issue, now)) {
+      skippedHistorical += 1;
+      continue;
+    }
+    if (stats.calls + 1 > maxCalls) {
+      skippedOverBudget += 1;
+      continue;
+    }
+    fetched += 1;
+    const comments = fetchComments(repo, issue.number, stats);
     const findings = evaluateStaleCommunication(comments, {
       now,
       issueNumber: issue.number,
@@ -342,12 +418,32 @@ function runScan(repo, { apply = false, maxPosts = DEFAULT_MAX_POSTS, now = new 
           sourceCommentId: finding.sourceCommentId,
           exceptionId: finding.exceptionId,
         }),
+        stats,
       );
       posted += 1;
       finding.posted = true;
     }
   }
-  return { issues: issues.length, findings: allFindings, posted };
+  if (skippedOverBudget > 0) {
+    console.error(`WARN: call cap ${maxCalls} reached; ${skippedOverBudget} candidate(s) left for the next run`);
+  }
+  return {
+    issues: issues.length,
+    fetched,
+    skippedHistorical,
+    skippedOverBudget,
+    findings: allFindings,
+    posted,
+    stats,
+  };
+}
+
+export function summarizeCalls({ stats, issues, fetched, skippedHistorical, skippedOverBudget }) {
+  return (
+    `GitHub API calls this run: ${stats.calls} (cap ${stats.maxCalls}, ${stats.retries} retries); ` +
+    `${issues} candidates, ${fetched} fetched, ${skippedHistorical} historical skipped, ` +
+    `${skippedOverBudget} left for next run.`
+  );
 }
 
 function assert(condition, message) {
@@ -565,6 +661,32 @@ function runSelfTest() {
   assert(refused, 'non-LGFC repo must be refused');
   assert(resolveRepo(DEFAULT_LGFC_REPO) === DEFAULT_LGFC_REPO, 'live LGFC repo is allowed');
 
+  assert(needsCommentFetch({ updatedAt: isoMinutesAgo(60, now) }, now), 'recently updated Issue is fetched');
+  assert(
+    !needsCommentFetch({ updatedAt: isoMinutesAgo(15 * 24 * 60, now) }, now),
+    'Issue untouched past the historical window is skipped',
+  );
+  assert(needsCommentFetch({}, now), 'missing updatedAt is fetched, not skipped');
+
+  assert(
+    rateLimitWaitMs('HTTP 403: API rate limit exceeded for installation', 0) === 1000,
+    '403 rate limit retries with backoff',
+  );
+  assert(rateLimitWaitMs('HTTP 429: Too Many Requests', 2) === 4000, '429 backs off exponentially');
+  assert(rateLimitWaitMs('HTTP 429\nretry-after: 30', 0) === 30000, 'retry-after is honoured');
+  assert(rateLimitWaitMs('HTTP 429\nretry-after: 3600', 0) === null, 'waits past the cap are not retried');
+  assert(rateLimitWaitMs('HTTP 403: Resource not accessible by integration', 0) === null, 'plain 403 is not retried');
+  assert(rateLimitWaitMs('HTTP 404: Not Found', 0) === null, '404 is not retried');
+
+  const summary = summarizeCalls({
+    stats: { calls: 12, maxCalls: DEFAULT_MAX_CALLS, retries: 1 },
+    issues: 42,
+    fetched: 8,
+    skippedHistorical: 34,
+    skippedOverBudget: 0,
+  });
+  assert(summary.includes(`12 (cap ${DEFAULT_MAX_CALLS}, 1 retries)`), 'call summary records calls, cap and retries');
+
   console.log('detect-stale-communication self-test PASS');
 }
 
@@ -580,9 +702,13 @@ function main() {
   if (!Number.isFinite(maxPosts) || maxPosts < 0 || maxPosts > 10) {
     fail('--max-posts must be 0–10');
   }
+  const maxCalls = Number(getArg('max-calls', String(DEFAULT_MAX_CALLS)));
+  if (!Number.isInteger(maxCalls) || maxCalls < 5 || maxCalls > 500) {
+    fail('--max-calls must be an integer 5–500');
+  }
 
   if (mode === 'scan' || mode === 'apply') {
-    const result = runScan(repo, { apply: mode === 'apply', maxPosts });
+    const result = runScan(repo, { apply: mode === 'apply', maxPosts, maxCalls });
     const stale = result.findings.filter((row) => row.status === 'stale');
     console.log(
       JSON.stringify(
@@ -590,6 +716,12 @@ function main() {
           repo,
           mode,
           issuesScanned: result.issues,
+          issuesFetched: result.fetched,
+          skippedHistorical: result.skippedHistorical,
+          skippedOverBudget: result.skippedOverBudget,
+          apiCalls: result.stats.calls,
+          apiCallCap: result.stats.maxCalls,
+          apiRetries: result.stats.retries,
           findings: result.findings.length,
           stale: stale.length,
           posted: result.posted,
@@ -599,6 +731,11 @@ function main() {
         2,
       ),
     );
+    const summary = summarizeCalls(result);
+    console.log(summary);
+    if (process.env.GITHUB_STEP_SUMMARY) {
+      appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n`);
+    }
     return;
   }
 
