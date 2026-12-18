@@ -4,11 +4,15 @@ import { describe, expect, it } from 'vitest';
 import {
   ESCALATION_MARKER,
   WAKE_MARKER,
+  callSummary,
+  commentPagesNeeded,
   escalationComment,
   evaluateIssue,
   gh,
+  ghJson,
   isTransientGhError,
   parseArgs,
+  planCommentFetches,
   planPosts,
   wakeComment,
 } from '../scripts/ops/ops-issue-wake.mjs';
@@ -140,7 +144,12 @@ describe('ops issue wake (#4681): comments and planning', () => {
 
 describe('ops issue wake (#4681): command line', () => {
   it('defaults to a read-only scan with the documented 30 minute window', () => {
-    expect(parseArgs([])).toMatchObject({ mode: 'scan', windowMinutes: 30, maxAgeDays: 7, maxPosts: 5 });
+    expect(parseArgs([])).toMatchObject({ mode: 'scan', windowMinutes: 30, maxAgeDays: 7, maxPosts: 5, maxCommentFetches: 20 });
+  });
+
+  it('accepts a comment fetch cap and rejects a non-positive one', () => {
+    expect(parseArgs(['--max-comment-fetches=8']).maxCommentFetches).toBe(8);
+    expect(() => parseArgs(['--max-comment-fetches=0'])).toThrow(/positive/);
   });
 
   it('rejects unknown arguments, another repository, bad modes and non-positive numbers', () => {
@@ -156,6 +165,7 @@ describe('ops issue wake (#4681): GitHub API retry handling', () => {
   it('classifies transient GitHub API failures', () => {
     expect(isTransientGhError({ stderr: 'gh: No server is currently available to service your request. (HTTP 503)' })).toBe(true);
     expect(isTransientGhError({ stderr: 'gh: API rate limit exceeded for installation (HTTP 403)' })).toBe(true);
+    expect(isTransientGhError({ stderr: 'gh: Too Many Requests (HTTP 429)' })).toBe(true);
     expect(isTransientGhError({ stderr: 'gh: Resource not accessible by integration (HTTP 403)' })).toBe(false);
   });
 
@@ -198,6 +208,68 @@ describe('ops issue wake (#4681): GitHub API retry handling', () => {
   });
 });
 
+describe('ops issue wake (#6149): GitHub API budget', () => {
+  const claimed = (n) => issue({ number: n, comments: 4, labels: [{ name: 'team:operations' }, { name: 'agent:cursor' }] });
+  const old = (n) => issue({ number: n, comments: 9, created_at: minutes(-60 * 24 * 8) });
+  const monitoring = (n) => issue({ number: n, comments: 2, labels: [{ name: 'team:operations' }, { name: 'ops:monitoring' }] });
+  const fresh = (n, comments, at = -5) => issue({ number: n, comments, created_at: minutes(at) });
+  const window = { now: T0, windowMinutes: 30, maxAgeDays: 7 };
+
+  it('reads no comments for an Issue the list alone decides', () => {
+    for (const i of [claimed(1), old(2), monitoring(3), issue({ number: 4, state: 'closed', comments: 3 })]) {
+      expect(commentPagesNeeded({ issue: i, ...window })).toBe(0);
+    }
+  });
+
+  it('reads no comments for an unclaimed Issue with zero comments, and still wakes it', () => {
+    const i = fresh(5, 0);
+    expect(commentPagesNeeded({ issue: i, ...window })).toBe(0);
+    const { decided, fetch } = planCommentFetches({ issues: [i], ...window });
+    expect(fetch).toEqual([]);
+    expect(planPosts({ items: decided.map((x) => ({ issue: x, comments: [] })), ...window }).planned.map((p) => p.action)).toEqual(['wake']);
+  });
+
+  it('reads comments for an unclaimed recent Issue that has comments, one page per 100', () => {
+    expect(commentPagesNeeded({ issue: fresh(6, 1), ...window })).toBe(1);
+    expect(commentPagesNeeded({ issue: fresh(7, 250), ...window })).toBe(3);
+    expect(commentPagesNeeded({ issue: issue({ number: 8 }), ...window })).toBe(1);
+  });
+
+  it('keeps escalation coverage: a woken, unacknowledged Issue is still read and escalated', () => {
+    const i = fresh(9, 1, -60);
+    const { fetch } = planCommentFetches({ issues: [i], ...window });
+    expect(fetch.map((x) => x.number)).toEqual([9]);
+    expect(planPosts({ items: [{ issue: i, comments: [wake(-40)] }], ...window }).planned[0].action).toBe('escalate');
+  });
+
+  it('caps comment pages per run, oldest Issue first, and defers the rest', () => {
+    const issues = [fresh(10, 1, -10), fresh(11, 1, -40), fresh(12, 150, -30), claimed(13), fresh(14, 1, -20)];
+    const { decided, fetch, deferred } = planCommentFetches({ issues, ...window, maxCommentFetches: 3 });
+    expect(decided.map((x) => x.number)).toEqual([13]);
+    expect(fetch.map((x) => x.number)).toEqual([11, 12]);
+    expect(deferred).toEqual([14, 10]);
+  });
+
+  it('bounds the calls of a run like the #6144 measurement: 56 Issues, 1 list page, no comment reads', () => {
+    const issues = Array.from({ length: 56 }, (_, n) => (n % 2 ? claimed(100 + n) : old(100 + n)));
+    const { fetch } = planCommentFetches({ issues, ...window });
+    expect(fetch).toEqual([]);
+  });
+
+  it('counts each page it reads as one API call', () => {
+    const counter = { pages: 0 };
+    const rows = ghJson('repos/x/issues', counter, () => JSON.stringify([[{ id: 1 }, { id: 2 }], [{ id: 3 }]]));
+    expect(rows).toEqual([{ id: 1 }, { id: 2 }, { id: 3 }]);
+    expect(counter.pages).toBe(2);
+    ghJson('repos/x/issues/1/comments', counter, () => '[]');
+    expect(counter.pages).toBe(3);
+  });
+
+  it('records the calls per run', () => {
+    expect(callSummary({ listPages: 1, commentPages: 4, posts: 2 })).toBe('GitHub API calls this run: 7 (issue list pages 1, comment pages 4, posts 2)');
+  });
+});
+
 describe('ops issue wake (#4681): the workflow', () => {
   const workflow = fs.readFileSync('.github/workflows/ops-issue-wake.yml', 'utf8');
 
@@ -215,6 +287,10 @@ describe('ops issue wake (#4681): the workflow', () => {
   it('applies on the schedule and the issue trigger, and scans by default when run by hand', () => {
     expect(workflow).toMatch(/github\.event_name == 'workflow_dispatch' && github\.event\.inputs\.mode \|\| 'apply'/);
     expect(workflow).toMatch(/default: 'scan'/);
+  });
+
+  it('caps comment reads per run (#6149)', () => {
+    expect(workflow).toMatch(/--max-comment-fetches=20/);
   });
 
   it('serializes runs so two sweeps cannot post the same wake', () => {
