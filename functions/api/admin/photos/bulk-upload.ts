@@ -24,6 +24,7 @@ import { validatePhotoUpload } from '../../../_lib/photo-upload-validation';
 import { sha256Hex } from '../../../_lib/b2-ingest-validation';
 import { buildPhotoObjectKey } from '../../../_lib/content-pipeline-media-key';
 import { suggestStatusBarCrop } from '../../../_lib/status-bar-crop';
+import { readIntakeMetadata, YEAR_UNKNOWN_TAG } from '../../../_lib/photo-intake-metadata';
 
 const HEIC_MESSAGE =
   'HEIC/HEIF uploads are not accepted. Convert to JPEG or PNG and try again.';
@@ -191,6 +192,12 @@ export const onRequestPost = async (context: any): Promise<Response> => {
   }
   const rightsDecision = rights as Exclude<typeof rights, { ok: false }>;
 
+  const intakeMeta = readIntakeMetadata(form);
+  if (!intakeMeta.ok) {
+    return jsonResponse({ ok: false, error: intakeMeta.error, code: intakeMeta.code }, 400);
+  }
+  const meta = intakeMeta.value;
+
   const bytes = new Uint8Array(await file.arrayBuffer());
   const validated = validatePhotoUpload({ bytes, declaredMimeType: file.type });
   if (!validated.ok) {
@@ -288,8 +295,9 @@ export const onRequestPost = async (context: any): Promise<Response> => {
       `INSERT INTO photos (
         photo_id, url, source, description, tags, rights_notes,
         rights_hold, rights_hold_reason, publication_eligible, rights_status,
-        is_memorabilia, is_matchup_eligible, source_filename, processed_at
-      ) VALUES (?, ?, ?, ?, ?, ?, 1, ?, 0, 'unreviewed', 0, 0, ?, datetime('now'))`,
+        is_memorabilia, is_matchup_eligible, source_filename, processed_at,
+        title, year, location, people, teams
+      ) VALUES (?, ?, ?, ?, ?, ?, 1, ?, 0, 'unreviewed', 0, 0, ?, datetime('now'), ?, ?, ?, ?, ?)`,
     )
     .bind(
       contentSha,
@@ -301,6 +309,11 @@ export const onRequestPost = async (context: any): Promise<Response> => {
       '',
       'bulk_upload_unpublished',
       checkName.slice(0, 255),
+      meta.title,
+      meta.year,
+      meta.location,
+      meta.people,
+      meta.teams,
     )
     .run();
 
@@ -349,7 +362,7 @@ export const onRequestPost = async (context: any): Promise<Response> => {
   const url = bulkB2ObjectUrl(b2.cfg, key);
   await d1.db
     .prepare(`UPDATE photos SET url = ?, tags = ?, rights_notes = ? WHERE id = ?`)
-    .bind(url, tags, rightsNotes, id)
+    .bind(url, meta.yearUnknown ? (tags ? `${tags},${YEAR_UNKNOWN_TAG}` : YEAR_UNKNOWN_TAG) : tags, rightsNotes, id)
     .run();
 
   // #5765 PR3: suggest only — never persist a crop from detection.
