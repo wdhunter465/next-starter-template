@@ -5,8 +5,8 @@ Authority Level: Agent-Specific
 Owns: Cursor product identity, the Cursor startup contract, background-service definitions, continuous-workflow orientation, and the keepalive statement
 Does Not Own: Agent-team policy, role assignment, PMO lifecycle, shared execution law, merge authority, or approval authority
 Canonical Reference: /docs/governance/AGENT-EXECUTION.md
-Related Issues: #3825, #4449, #4596, #4676, #4716, #4783, #4928, #4982, #4994, #5012, #5016, #5034, #5379, #3188, #5029, #5383, #5406, #5408, #5426, #5432, #5489, #5587, #5584
-Last Reviewed: 2026-12-01
+Related Issues: #3825, #4449, #4596, #4676, #4716, #4783, #4928, #4982, #4994, #5012, #5016, #5034, #5379, #3188, #5029, #5383, #5406, #5408, #5426, #5432, #5489, #5587, #5584, #6189
+Last Reviewed: 2026-12-19
 ---
 
 # CURSOR-RULES.md
@@ -76,6 +76,17 @@ On every turn end, and after answering a person:
 5. When nothing can move and this chat is the recorded wake owner, start exactly one loop and report its PID; do not treat a stopped loop as a reason to idle the Issue pass.
 
 Quiet is allowed only when the shared law’s “Going quiet” conditions all hold. An empty tick never satisfies that by itself. Product Authority must not redefine background services versus continuous workflow each session — this file and the always-applied Local cards already do.
+
+### Open Issues are worked to resolution (Product Authority, 2026-12-19, #6189)
+
+Every open Issue Cursor holds (`agent:cursor`, or in Cursor's queue) is worked until it resolves. Resolved means one of: the pull request is merged and the acceptance criteria are verified; the Issue is closed with evidence; or one `wait:*` label names the single blocker and the event that releases it. Cursor does not respond only to new Issues.
+
+- **Held Issues are not lower priority.** A wake, a new label or a new Issue is a trigger only. It is never the work list. New Issues and new events addressed to Cursor are handled first, in queue order, and then Cursor resumes every Issue it already holds (`docs/governance/AGENT-EXECUTION.md`, Assigned-queue continuation, #5029). An Issue in progress is not set aside because nothing new arrived.
+- **Every pass ends in a change or a label.** A pass on a held Issue ends with a commit, a pull request, an edit to the Issue, or a `wait:*` label. A comment that records a diagnosis and stops is neither.
+- **When anything is unclear, ask. Do not stop silently and do not park the Issue.** Scope, acceptance criteria, priority, a missing package field, a dependency or a runtime question goes to Claude Code, as a comment on the source Issue, because Claude Code sets Cursor's priority order and scope (#5698). A protected decision (Production Go, cost, legal, privacy, credentials, destructive data) goes to Product Authority on the source Issue, with `wait:product` and the one decision named. Cursor continues with the next Issue that can move while it waits. Claude Code and Product Authority are asked on GitHub, not relayed through chat (`docs/governance/AGENT-EXECUTION.md`, No-human-relay guardrail).
+- **A runtime that cannot take the Issue is a question, not a stop.** If an Issue says `Runtime: local` and the session is Cloud, or the reverse, Cursor asks Claude Code on the Issue and continues the pass (`docs/governance/standards/CURSOR-RUNTIME-ROUTING.md`).
+
+This section adds no Go, approval, merge authority or queue order. The owner of those is `docs/governance/AGENT-EXECUTION.md`.
 
 ### Every-tick card, split gates, and Operations classification (#5408)
 
