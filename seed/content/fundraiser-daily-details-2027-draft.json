@@ -1,0 +1,408 @@
+{
+  "_notes": "DRAFT for Product Authority review (#4434). Authored 2026-12-18. Nothing is staged in Production. Bracketed text [LIKE THIS] is a placeholder for data not yet decided or received (prize names and descriptions, points rules, fund-use statement, contest rules, auction details, registration link). image_url and image_alt are empty until images are chosen and cleared; every image needs alt text. Validate with: node scripts/content-pipeline/validate-fundraiser-details.mjs --input seed/content/fundraiser-daily-details-2027-draft.json. Staging into Production uses POST /api/admin/fundraiser-details/create only after Bill approves; the validator rejects the pack until every placeholder is replaced and does not itself block placeholders, so a manual placeholder check is part of the approval.",
+  "rows": [
+    {
+      "publish_date": "2027-02-01",
+      "publish_time": "10:00",
+      "title": "Fundraiser Details begin: registration opens today",
+      "body_md": "The Lou Gehrig Fan Club ALS fundraiser is coming. Starting today, fans can sign up to take part as participants. Our goal is $10,000 for ALS. Donations open March 25, 2027.\n\nRegister here: [REGISTRATION LINK]",
+      "social_caption": "Registration for the Lou Gehrig Fan Club ALS fundraiser opens today. Goal: $10,000. Donations open March 25.",
+      "image_url": "",
+      "image_alt": "",
+      "status": "draft",
+      "placeholders": [
+        "REGISTRATION LINK",
+        "IMAGE (none chosen yet)"
+      ]
+    },
+    {
+      "publish_date": "2027-02-02",
+      "publish_time": "10:00",
+      "title": "What this fundraiser is",
+      "body_md": "The Lou Gehrig Fan Club is raising money for ALS, the disease that bears Lou Gehrig's name. The goal is $10,000. Fans can take part as participants, share their pages and invite friends to give.\n\nDonations are handled by Givebutter. Details on where funds go: [FUND USE STATEMENT PENDING].",
+      "social_caption": "We are raising $10,000 for ALS in Lou Gehrig's name. Join in.",
+      "image_url": "",
+      "image_alt": "",
+      "status": "draft",
+      "placeholders": [
+        "FUND USE STATEMENT",
+        "IMAGE (none chosen yet)"
+      ]
+    },
+    {
+      "publish_date": "2027-02-03",
+      "publish_time": "10:00",
+      "title": "Three awards, one leaderboard",
+      "body_md": "There are three awards, one for each way to lead: the most funds raised, the most donors, and the most points. Each award goes to the highest funds, donors or points on the leaderboard as of the close. Donations are handled by Givebutter.\n\nNames and details of each award: [PRIZE NAMES PENDING].",
+      "social_caption": "Three awards: most funds, most donors, most points. Details coming.",
+      "image_url": "",
+      "image_alt": "",
+      "status": "draft",
+      "placeholders": [
+        "PRIZE NAMES",
+        "IMAGE (none chosen yet)"
+      ]
+    },
+    {
+      "publish_date": "2027-02-04",
+      "publish_time": "10:00",
+      "title": "Award one: most funds raised",
+      "body_md": "The first award goes to the participant who raises the most funds. [PRIZE 1 NAME]: [PRIZE 1 DESCRIPTION]. Each award goes to the highest funds, donors or points on the leaderboard as of the close. Donations are handled by Givebutter.",
+      "social_caption": "Award one goes to the participant with the most funds raised.",
+      "image_url": "",
+      "image_alt": "",
+      "status": "draft",
+      "placeholders": [
+        "PRIZE 1 NAME",
+        "PRIZE 1 DESCRIPTION",
+        "IMAGE (none chosen yet)"
+      ]
+    },
+    {
+      "publish_date": "2027-02-05",
+      "publish_time": "10:00",
+      "title": "Award two: most donors",
+      "body_md": "The second award goes to the participant with the most donors, so every gift counts the same no matter its size. [PRIZE 2 NAME]: [PRIZE 2 DESCRIPTION]. Each award goes to the highest funds, donors or points on the leaderboard as of the close. Donations are handled by Givebutter.",
+      "social_caption": "Award two goes to the participant with the most donors.",
+      "image_url": "",
+      "image_alt": "",
+      "status": "draft",
+      "placeholders": [
+        "PRIZE 2 NAME",
+        "PRIZE 2 DESCRIPTION",
+        "IMAGE (none chosen yet)"
+      ]
+    },
+    {
+      "publish_date": "2027-02-06",
+      "publish_time": "10:00",
+      "title": "Award three: most points",
+      "body_md": "The third award goes to the participant with the most points. Points reward the many ways to help, not only giving. [PRIZE 3 NAME]: [PRIZE 3 DESCRIPTION]. Each award goes to the highest funds, donors or points on the leaderboard as of the close. Donations are handled by Givebutter.",
+      "social_caption": "Award three goes to the participant with the most points.",
+      "image_url": "",
+      "image_alt": "",
+      "status": "draft",
+      "placeholders": [
+        "PRIZE 3 NAME",
+        "PRIZE 3 DESCRIPTION",
+        "IMAGE (none chosen yet)"
+      ]
+    },
+    {
+      "publish_date": "2027-02-07",
+      "publish_time": "10:00",
+      "title": "How to take part as a participant",
+      "body_md": "Taking part takes a few minutes: register, set up your page, tell your story and share it. Your page collects gifts through Givebutter.\n\nRegister here: [REGISTRATION LINK]",
+      "social_caption": "Take part in four steps: register, set up your page, tell your story, share it.",
+      "image_url": "",
+      "image_alt": "",
+      "status": "draft",
+      "placeholders": [
+        "REGISTRATION LINK",
+        "IMAGE (none chosen yet)"
+      ]
+    },
+    {
+      "publish_date": "2027-02-08",
+      "publish_time": "10:00",
+      "title": "How points work",
+      "body_md": "Points will reward actions that help the fundraiser. The scoring table is still being finalized: [POINTS RULES PENDING]. We will post the full rules here before donations open.",
+      "social_caption": "How points work will be posted here before donations open.",
+      "image_url": "",
+      "image_alt": "",
+      "status": "draft",
+      "placeholders": [
+        "POINTS RULES",
+        "IMAGE (none chosen yet)"
+      ]
+    },
+    {
+      "publish_date": "2027-02-09",
+      "publish_time": "10:00",
+      "title": "Why Lou Gehrig, and why ALS",
+      "body_md": "Lou Gehrig played 2,130 consecutive games and later stepped away from baseball because of ALS. Today the disease is still called Lou Gehrig's disease. This fundraiser keeps his name connected to the fight against it.",
+      "social_caption": "Lou Gehrig's name is still tied to ALS. This fundraiser keeps it tied to the fight against it.",
+      "image_url": "",
+      "image_alt": "",
+      "status": "draft",
+      "placeholders": [
+        "IMAGE (none chosen yet)"
+      ]
+    },
+    {
+      "publish_date": "2027-02-10",
+      "publish_time": "10:00",
+      "title": "Watch the bases fill up",
+      "body_md": "A baseball-diamond graphic, Rounding the Bases, will show progress toward the $10,000 goal once the fundraiser begins. Auction results count toward the goal as well as donations.",
+      "social_caption": "Rounding the Bases will show progress toward our $10,000 goal.",
+      "image_url": "",
+      "image_alt": "",
+      "status": "draft",
+      "placeholders": [
+        "IMAGE (none chosen yet)"
+      ]
+    },
+    {
+      "publish_date": "2027-02-11",
+      "publish_time": "10:00",
+      "title": "Prize spotlight: [PRIZE 1 NAME]",
+      "body_md": "A closer look at the first award: [PRIZE 1 DESCRIPTION]. Each award goes to the highest funds, donors or points on the leaderboard as of the close. Donations are handled by Givebutter.",
+      "social_caption": "A closer look at award one: [PRIZE 1 NAME].",
+      "image_url": "",
+      "image_alt": "",
+      "status": "draft",
+      "placeholders": [
+        "PRIZE 1 NAME",
+        "PRIZE 1 DESCRIPTION",
+        "IMAGE (none chosen yet)"
+      ]
+    },
+    {
+      "publish_date": "2027-02-12",
+      "publish_time": "10:00",
+      "title": "Teams make it easier",
+      "body_md": "Participants can join or form teams. A team combines its members' funds, donors and points, and it is a good way to bring a family, a club chapter or a group of friends into the fundraiser.\n\nRegister here: [REGISTRATION LINK]",
+      "social_caption": "Join or form a team. Teams combine funds, donors and points.",
+      "image_url": "",
+      "image_alt": "",
+      "status": "draft",
+      "placeholders": [
+        "REGISTRATION LINK",
+        "IMAGE (none chosen yet)"
+      ]
+    },
+    {
+      "publish_date": "2027-02-13",
+      "publish_time": "10:00",
+      "title": "A tip for first-time fundraisers",
+      "body_md": "Start with five people who already care about you. Send each a short, personal message with your page link. First gifts matter: a page with early support is easier to share. Your story can be one or two sentences.",
+      "social_caption": "First-time fundraiser? Start with five people and a short personal note.",
+      "image_url": "",
+      "image_alt": "",
+      "status": "draft",
+      "placeholders": [
+        "IMAGE (none chosen yet)"
+      ]
+    },
+    {
+      "publish_date": "2027-02-14",
+      "publish_time": "10:00",
+      "title": "Share the love for the Iron Horse",
+      "body_md": "Lou Gehrig was nicknamed the Iron Horse for his durability. Honor that spirit this Valentine's weekend: share the fundraiser with someone who loves the game.",
+      "social_caption": "Honor the Iron Horse: share the fundraiser with someone who loves the game.",
+      "image_url": "",
+      "image_alt": "",
+      "status": "draft",
+      "placeholders": [
+        "IMAGE (none chosen yet)"
+      ]
+    },
+    {
+      "publish_date": "2027-02-15",
+      "publish_time": "10:00",
+      "title": "Join us: become a participant",
+      "body_md": "Registration is open and there is room for you. Register, set up your page and be part of the Lou Gehrig Fan Club ALS fundraiser.\n\nRegister here: [REGISTRATION LINK]",
+      "social_caption": "Registration is open. Become a participant in the Lou Gehrig Fan Club ALS fundraiser.",
+      "image_url": "",
+      "image_alt": "",
+      "status": "draft",
+      "placeholders": [
+        "REGISTRATION LINK",
+        "IMAGE (none chosen yet)"
+      ]
+    },
+    {
+      "publish_date": "2027-02-16",
+      "publish_time": "10:00",
+      "title": "Prize spotlight: [PRIZE 2 NAME]",
+      "body_md": "A closer look at the second award: [PRIZE 2 DESCRIPTION]. Each award goes to the highest funds, donors or points on the leaderboard as of the close. Donations are handled by Givebutter.",
+      "social_caption": "A closer look at award two: [PRIZE 2 NAME].",
+      "image_url": "",
+      "image_alt": "",
+      "status": "draft",
+      "placeholders": [
+        "PRIZE 2 NAME",
+        "PRIZE 2 DESCRIPTION",
+        "IMAGE (none chosen yet)"
+      ]
+    },
+    {
+      "publish_date": "2027-02-17",
+      "publish_time": "10:00",
+      "title": "Share your page",
+      "body_md": "Your page link works best when it comes with your reason for taking part. Post it, send it, and tell people what Lou Gehrig's story means to you. Donations are handled by Givebutter.",
+      "social_caption": "Share your page with your reason for taking part.",
+      "image_url": "",
+      "image_alt": "",
+      "status": "draft",
+      "placeholders": [
+        "IMAGE (none chosen yet)"
+      ]
+    },
+    {
+      "publish_date": "2027-02-18",
+      "publish_time": "10:00",
+      "title": "Our goal: $10,000",
+      "body_md": "The goal is $10,000. Every participant, every donor and every share moves it closer. Donations open March 25, 2027.",
+      "social_caption": "Our goal is $10,000. Donations open March 25.",
+      "image_url": "",
+      "image_alt": "",
+      "status": "draft",
+      "placeholders": [
+        "IMAGE (none chosen yet)"
+      ]
+    },
+    {
+      "publish_date": "2027-02-19",
+      "publish_time": "10:00",
+      "title": "Prize spotlight: [PRIZE 3 NAME]",
+      "body_md": "A closer look at the third award: [PRIZE 3 DESCRIPTION]. Each award goes to the highest funds, donors or points on the leaderboard as of the close. Donations are handled by Givebutter.",
+      "social_caption": "A closer look at award three: [PRIZE 3 NAME].",
+      "image_url": "",
+      "image_alt": "",
+      "status": "draft",
+      "placeholders": [
+        "PRIZE 3 NAME",
+        "PRIZE 3 DESCRIPTION",
+        "IMAGE (none chosen yet)"
+      ]
+    },
+    {
+      "publish_date": "2027-02-20",
+      "publish_time": "10:00",
+      "title": "Where do donations go?",
+      "body_md": "Donations are handled by Givebutter. [FUND USE STATEMENT PENDING]. We will publish exactly where funds go before donations open.",
+      "social_caption": "Where donations go will be published before donations open.",
+      "image_url": "",
+      "image_alt": "",
+      "status": "draft",
+      "placeholders": [
+        "FUND USE STATEMENT",
+        "IMAGE (none chosen yet)"
+      ]
+    },
+    {
+      "publish_date": "2027-02-21",
+      "publish_time": "10:00",
+      "title": "The Iron Horse streak: 2,130 games",
+      "body_md": "From 1925 to 1939 Lou Gehrig played 2,130 consecutive games. Staying power is the theme of this fundraiser too: small steps, kept up, add up.",
+      "social_caption": "2,130 consecutive games. Staying power is the theme of this fundraiser too.",
+      "image_url": "",
+      "image_alt": "",
+      "status": "draft",
+      "placeholders": [
+        "IMAGE (none chosen yet)"
+      ]
+    },
+    {
+      "publish_date": "2027-02-22",
+      "publish_time": "10:00",
+      "title": "The leaderboard is coming",
+      "body_md": "The leaderboard opens when donations open on March 25, 2027. It will rank participants by funds, donors and points and update through the campaign. Sample boards are shown on our admin preview only until then.",
+      "social_caption": "The leaderboard opens when donations open on March 25.",
+      "image_url": "",
+      "image_alt": "",
+      "status": "draft",
+      "placeholders": [
+        "IMAGE (none chosen yet)"
+      ]
+    },
+    {
+      "publish_date": "2027-02-23",
+      "publish_time": "10:00",
+      "title": "Contests and giveaways",
+      "body_md": "Contests and giveaways will run alongside the fundraiser. Details and rules: [CONTEST AND GIVEAWAY RULES PENDING]. Check back here before donations open.",
+      "social_caption": "Contests and giveaways are coming. Rules will be posted here.",
+      "image_url": "",
+      "image_alt": "",
+      "status": "draft",
+      "placeholders": [
+        "CONTEST RULES",
+        "IMAGE (none chosen yet)"
+      ]
+    },
+    {
+      "publish_date": "2027-02-24",
+      "publish_time": "10:00",
+      "title": "Auction: details coming",
+      "body_md": "A fundraiser auction will run later in the campaign. Item preview and bidder registration details: [AUCTION DETAILS PENDING]. Auction results count toward the $10,000 goal.",
+      "social_caption": "An auction is coming later in the campaign. Details to follow.",
+      "image_url": "",
+      "image_alt": "",
+      "status": "draft",
+      "placeholders": [
+        "AUCTION DETAILS",
+        "IMAGE (none chosen yet)"
+      ]
+    },
+    {
+      "publish_date": "2027-02-25",
+      "publish_time": "10:00",
+      "title": "Tell your story",
+      "body_md": "Your page works best with a few words about why you are taking part. Lou Gehrig's story reaches people in different ways. Tell yours.",
+      "social_caption": "Why are you taking part? Tell your story on your page.",
+      "image_url": "",
+      "image_alt": "",
+      "status": "draft",
+      "placeholders": [
+        "IMAGE (none chosen yet)"
+      ]
+    },
+    {
+      "publish_date": "2027-02-26",
+      "publish_time": "10:00",
+      "title": "One month until donations open",
+      "body_md": "Donations open March 25, 2027, one month from today. Register now so your page is ready on day one.\n\nRegister here: [REGISTRATION LINK]",
+      "social_caption": "One month until donations open. Register now so your page is ready.",
+      "image_url": "",
+      "image_alt": "",
+      "status": "draft",
+      "placeholders": [
+        "REGISTRATION LINK",
+        "IMAGE (none chosen yet)"
+      ]
+    },
+    {
+      "publish_date": "2027-02-27",
+      "publish_time": "10:00",
+      "title": "Recap: the three awards",
+      "body_md": "Three ways to lead: the most funds, the most donors, the most points. Each award goes to the highest funds, donors or points on the leaderboard as of the close. Donations are handled by Givebutter. Names and details: [PRIZE NAMES PENDING].",
+      "social_caption": "Recap: three awards, three ways to lead.",
+      "image_url": "",
+      "image_alt": "",
+      "status": "draft",
+      "placeholders": [
+        "PRIZE NAMES",
+        "IMAGE (none chosen yet)"
+      ]
+    },
+    {
+      "publish_date": "2027-02-28",
+      "publish_time": "10:00",
+      "title": "Tomorrow: last call to join",
+      "body_md": "Tomorrow is the last Fundraiser Details post before the countdown to donations. If you have been thinking about taking part, now is the time.\n\nRegister here: [REGISTRATION LINK]",
+      "social_caption": "Tomorrow is the last call to join as a participant.",
+      "image_url": "",
+      "image_alt": "",
+      "status": "draft",
+      "placeholders": [
+        "REGISTRATION LINK",
+        "IMAGE (none chosen yet)"
+      ]
+    },
+    {
+      "publish_date": "2027-03-01",
+      "publish_time": "10:00",
+      "title": "Last call: join as a participant",
+      "body_md": "This is the final Fundraiser Details post. Register to take part in the Lou Gehrig Fan Club ALS fundraiser. Donations open March 25, 2027.\n\nRegister here: [REGISTRATION LINK]",
+      "social_caption": "Last call to join as a participant. Donations open March 25.",
+      "image_url": "",
+      "image_alt": "",
+      "status": "draft",
+      "placeholders": [
+        "REGISTRATION LINK",
+        "IMAGE (none chosen yet)"
+      ]
+    }
+  ]
+}
