@@ -5,8 +5,8 @@ Authority Level: Controlled
 Owns: The revised social posting strategy: how a post moves from the repository to the tools to the platforms, the daily schedule, and the messaging calendar through June 2027
 Does Not Own: The post texts and photos (see data/social-post-queue.json); platform accounts, plans and credentials; the original design and its history (see /docs/reference/operations/social-daily-post-automation-design.md)
 Canonical Reference: /docs/reference/operations/social-daily-post-automation-design.md
-Related Issues: #5173, #5143, #5158, #5170, #4416, #5196, #5714, #5774, #5863
-Last Reviewed: 2026-12-10
+Related Issues: #5173, #5143, #5158, #5170, #4416, #5196, #5714, #5774, #5863, #6182
+Last Reviewed: 2026-12-18
 ---
 
 # Revised social posting strategy (2026-11-10)
@@ -14,6 +14,12 @@ Last Reviewed: 2026-12-10
 ## Decision
 
 Product Authority, 2026-11-10: consistency of daily posting comes first. The RSS feed path (#5158) was awkward in practice: field-mapping mistakes put two wrong posts on the Facebook Page on 2026-11-09, polling can run 15 minutes late, and each Zap had to interpret a feed. It was retired from the daily path, and Product Authority removed the Zapier RSS Zaps and the feed route from the repository on 2026-11-12 (#5158).
+
+## Content rule (2026-12-18, #6182)
+
+**All text in a social post must be Lou Gehrig related. A social post never gives website technical information (pages, forms, sign-in, accessibility or WCAG statements, features, or how to use the site). Ever.** Product Authority, 2026-12-18 (#6182). This holds for every platform and source: queue, schedule draft, Zap and manual post. The required footer link is the only website reference. The queue check enforces it for approved posts from 2026-12-19 (`websiteInfoHit` in `scripts/ops/social-post-queue.mjs`).
+
+Posts published before the rule (the 2026-11-13 to 2026-11-30 relaunch series, the 2026-12-05 Ask a Question and 2026-12-12 Contact posts, and the 2026-12-18 accessibility post) stay on record. Four queued "Website:" posts (2026-12-23, 2027-01-08, 2027-01-15, 2027-01-22) are skipped.
 
 ## Flow
 

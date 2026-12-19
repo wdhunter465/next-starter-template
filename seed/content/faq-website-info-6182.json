@@ -1,0 +1,12 @@
+{
+  "_notes": "DRAFT FAQ entries (#6182). Product Authority, 2026-12-18: website technical information does not go on social; it belongs in the FAQ. Wording comes from the social posts that were queued or published (accessibility statement, About, member library, member submissions, sign-in, Ask a Question, Contact). Entries are unpublished (published: false) until Product Authority approves; add through POST /api/admin/faq/create from an admin session, or the FAQ Queue at /admin/faq. Check each answer against the live site before publishing.",
+  "entries": [
+    { "question": "Does the Lou Gehrig Fan Club website have an accessibility statement?", "answer": "Yes. The website has an accessibility statement. The site is built toward WCAG 2.x Level AA so more fans can enjoy Gehrig history.", "published": false, "pinned": 0 },
+    { "question": "Who is behind the Lou Gehrig Fan Club, and what does it do?", "answer": "The About page on the website explains who the Lou Gehrig Fan Club is and what it does.", "published": false, "pinned": 0 },
+    { "question": "What can members see in the Fan Club library?", "answer": "Members can explore the Fan Club library, photos and memorabilia on the website. Joining is free.", "published": false, "pinned": 0 },
+    { "question": "Can I share Gehrig photos or memorabilia with the club?", "answer": "Yes. Members can submit photos or memorabilia through the Fan Club area of the website when submissions are open.", "published": false, "pinned": 0 },
+    { "question": "How do members sign in?", "answer": "Members sign in on the website to reach the Fan Club area. New here? Joining is free.", "published": false, "pinned": 0 },
+    { "question": "How do I ask a question about Lou Gehrig or the club?", "answer": "Use the Ask a Question form on the website. Approved answers appear in this FAQ.", "published": false, "pinned": 0 },
+    { "question": "Who do I contact about membership or the club?", "answer": "The Contact page on the website is the place to start for questions about membership or the club.", "published": false, "pinned": 0 }
+  ]
+}

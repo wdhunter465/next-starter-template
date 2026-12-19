@@ -1,0 +1,32 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { validatePost, websiteInfoHit } from '../scripts/ops/social-post-queue.mjs';
+
+const real = JSON.parse(readFileSync('data/social-post-queue.json', 'utf8'));
+const footer = real.footer_required;
+const base = {
+  id: 'p', publish_at: '2026-12-30T10:00:00-05:00', topic: 'Career runs scored',
+  text: `Gehrig scored 1,888 runs.\n\n${footer}`, alt_text: 'A photo', photo_id: real.rights_cleared_photo_ids[0],
+  platforms: ['x'], sources: 'Baseball-Reference', status: 'approved',
+};
+
+describe('Gehrig-only social text (#6182)', () => {
+  it('accepts a Gehrig fact', () => {
+    expect(validatePost(base, real).filter((m) => /website information/.test(m))).toEqual([]);
+  });
+  it('rejects a Website topic', () => {
+    expect(validatePost({ ...base, topic: 'Website: About page' }, real).join()).toMatch(/website information/);
+  });
+  it('rejects sign-in and accessibility wording', () => {
+    expect(websiteInfoHit({ topic: 'x', text: 'Members sign in on our site.' })).not.toBeNull();
+    expect(websiteInfoHit({ topic: 'x', text: 'We build toward WCAG 2.x Level AA.' })).not.toBeNull();
+  });
+  it('does not apply to skipped posts or to posts before 2026-12-19', () => {
+    expect(validatePost({ ...base, topic: 'Website: About page', status: 'skipped' }, real).join()).not.toMatch(/website information/);
+    expect(validatePost({ ...base, publish_at: '2026-12-05T10:00:00-05:00', topic: 'Website: Contact page' }, real).join()).not.toMatch(/website information/);
+  });
+  it('leaves no approved post from 2026-12-19 giving website information', () => {
+    const bad = real.posts.filter((p) => p.status === 'approved' && Date.parse(p.publish_at) >= Date.parse('2026-12-19T00:00:00-05:00') && websiteInfoHit(p));
+    expect(bad.map((p) => p.id)).toEqual([]);
+  });
+});
