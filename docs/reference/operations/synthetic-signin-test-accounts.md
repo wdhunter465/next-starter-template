@@ -6,12 +6,14 @@ Owns: The design of the synthetic sign-in check's test accounts (#4682): which a
 Does Not Own: Member and admin authentication rules (the auth model), the check script and how to run it, Production writes, or the scheduled workflow
 Canonical Reference: /docs/reference/design/auth-model.md
 Related Issues: #4682, #4657, #4443, #4414
-Last Reviewed: 2026-11-20
+Last Reviewed: 2026-12-18
 ---
 
 # Synthetic sign-in check: test accounts
 
 ## Decisions of record
+
+- **Product Authority, 2026-12-02 and 2026-12-05 (#4682), checked 2026-12-18:** an existing Production member is the synthetic member: the club mailbox `lougehrigfanclub@gmail.com`, which is the test inbox. A manual member-only run on 2026-12-18 signed in and passed every member check. `test@lougehrigfanclub.com` has no Production row (`email_not_found`), so the scheduled check uses the club mailbox address.
 
 - **Product Authority, 2026-11-19 (#4682):** the test accounts are email addresses that log in to the website. They are documented in design documentation in the repository (this page) and are added to the Production `members` table in D1 with all other member addresses. They are **not** repository secrets.
 - **Product Authority, 2026-10-28 (#4657):** the test member uses `test@lougehrigfanclub.com`. No GitHub Actions secret is created for test credentials.
@@ -29,7 +31,7 @@ If Product Authority prefers the admin address documented here anyway, that is P
 
 | Account | Address | Role in D1 | Used for | Not used for |
 | --- | --- | --- | --- | --- |
-| Synthetic member | `test@lougehrigfanclub.com` | `member` | Member sign-in, session, member-only Club Home data, the Fan Club page, and proving a plain member is refused by an admin endpoint | Anything public |
+| Synthetic member | `lougehrigfanclub@gmail.com` | `member` | Member sign-in, session, member-only Club Home data, the Fan Club page, and proving a plain member is refused by an admin endpoint | Anything public |
 | Synthetic admin | Not recorded in the repository (see above) | `admin` | Admin sign-in, one admin endpoint, one admin page | Real administration |
 
 Both rows need `email_verified_at` set. Login answers `email_not_verified` for an unverified member (auth model, Email verification, 2026-11-06), so a new test row without it would fail every run. Set it through the admin tooling when the row is created, not by sending a verification email.
