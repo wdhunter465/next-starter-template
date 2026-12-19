@@ -1,7 +1,7 @@
 name: OPS — Synthetic sign-in check
 
 # Option C for #4682: member-only scheduled sign-in check against Production.
-# Uses the public synthetic member address from the design page (not a secret).
+# Uses the club mailbox member account as the synthetic member (a public address, not a secret).
 # Stays inert until repository variable SYNTHETIC_SIGNIN_READY=yes after Product
 # Authority creates the Production member row. Failure opens one Operations Issue.
 
@@ -46,8 +46,9 @@ jobs:
         if: steps.gate.outputs.enabled == 'true'
         env:
           SYNTHETIC_BASE_URL: https://www.lougehrigfanclub.com
-          # Public design address (docs/reference/operations/synthetic-signin-test-accounts.md). Not a secret.
-          SYNTHETIC_MEMBER_EMAIL: test@lougehrigfanclub.com
+          # Existing Production member (club mailbox, the test inbox). Public address, not a secret.
+          # test@lougehrigfanclub.com has no Production member row (email_not_found), so it is not used.
+          SYNTHETIC_MEMBER_EMAIL: lougehrigfanclub@gmail.com
           SYNTHETIC_PRODUCTION_ACK: yes
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
