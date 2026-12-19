@@ -6,7 +6,7 @@ Owns: The Cursor ready-queue file, the queries it holds, what a Cursor tick does
 Does Not Own: Runtime selection (docs/governance/standards/CURSOR-RUNTIME-ROUTING.md), the shared execution law, queue-state label definitions, or the local poller implementation
 Canonical Reference: /docs/governance/AGENT-EXECUTION.md
 Related Issues: #4982, #4362, #4966, #4994, #5016, #5007, #5379, #3188, #5405, #5029
-Last Reviewed: 2026-11-30
+Last Reviewed: 2026-12-19
 ---
 
 # Cursor ready-queue contract
@@ -62,7 +62,7 @@ The eight searchable lines are the shared queue order: line 1 is step 1, line 2 
 
 ### Queue and summary hygiene (#5405)
 
-1. **Query 5 excludes `social-post`.** Daily social hand-off Issues carry `team:operations` and `social-post` but are Zapier-owned. Without `-label:social-post`, query 5 mixed hand-offs into unassigned Operations/governance work.
+1. **Query 5 excludes `social-post`.** Daily social hand-off Issues carry `team:operations` and `social-post` but are Zapier-owned. Cursor has no Zapier access. Product Authority decided on 2026-12-18 that an agent with Zapier access may read back Facebook and Instagram and repost when asked in chat, once per account, with no polling. That decision does not move these hand-offs onto Cursor's queue. Without `-label:social-post`, query 5 mixed hand-offs into unassigned Operations/governance work.
 2. **Loop summary uses `ops_interrupt=` for priorities 1–4.** The always-on loop snapshot once printed only `ops_p1=` from `ops:priority:1`, while query 1 already covers priorities 1–4. The field is now `ops_interrupt=` and the search matches query 1.
 3. **Poller wait-label resume.** `applyIssueWaitLabelsToResumeQueue` in `scripts/cursor-wake/poll-github.mjs` stays in the repository copy so `verify.sh` matches the host; a fresh `install.sh` must not drop it.
 

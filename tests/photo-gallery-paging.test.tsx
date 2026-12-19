@@ -145,4 +145,40 @@ describe('#5667 photo gallery paging', () => {
     });
     expect(screen.queryByText('Later page')).toBeNull();
   });
+
+  it('uses contain framing on gallery tiles and the opened photo (#6120)', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = resolveFetchUrl(input);
+      if (url.includes('/api/fanclub/photos/tags')) {
+        return jsonResponse({ ok: true, tags: [] }) as never;
+      }
+      return jsonResponse({
+        ok: true,
+        page: 1,
+        page_size: 24,
+        total: 1,
+        items: [
+          {
+            id: 1,
+            thumbnail_url: 'https://cdn.example/thumb.jpg',
+            url: 'https://cdn.example/full.jpg',
+            title: 'Framing sample',
+          },
+        ],
+      }) as never;
+    });
+
+    render(<FanclubPhotoGalleryPage />);
+    const tile = await screen.findByRole('img', { name: 'Framing sample' });
+    expect(tile).toHaveAttribute('src', 'https://cdn.example/thumb.jpg');
+    expect(tile).toHaveStyle({ objectFit: 'contain' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open Framing sample' }));
+    const openedImages = await screen.findAllByRole('img', { name: 'Framing sample' });
+    expect(openedImages).toHaveLength(2);
+    const opened = openedImages.find((img) => img.getAttribute('src') === 'https://cdn.example/full.jpg');
+    expect(opened).toBeTruthy();
+    expect(opened).toHaveStyle({ objectFit: 'contain' });
+    expect(tile).toHaveStyle({ objectFit: 'contain' });
+  });
 });
