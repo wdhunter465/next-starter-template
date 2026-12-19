@@ -245,7 +245,7 @@ export default function FanclubPhotoGalleryPage() {
               >
                 <div style={{ aspectRatio: '4/3', background: 'rgba(255,255,255,0.04)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   {photoUrl ? (
-                    <img src={photoUrl} alt={title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <img src={photoUrl} alt={title} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
                   ) : (
                     <span style={{ opacity: 0.75, fontSize: 13, padding: 10 }}>Photo media unavailable</span>
                   )}
