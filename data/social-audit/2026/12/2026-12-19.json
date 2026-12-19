@@ -1,0 +1,96 @@
+{
+  "schema": "social_audit_day/1",
+  "date": "2026-12-19",
+  "records": [
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-19-daily",
+      "platform": "x",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-19T10:00:00-05:00",
+      "text": "The 1942 film The Pride of the Yankees starred Gary Cooper as Gehrig and won an Academy Award for film editing. More on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "text_sha256": "d9b35cd6100ef709d36f8f7e35630a9efd9013792123927a94b029baade33f35",
+      "photo": {
+        "photo_id": 858,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-19-daily",
+        "image_sha256": "952d6db96f72f0f698decb7dd8a289f40df6c95a411900c63e43f3f2cd681fc1",
+        "image_bytes": 1762737,
+        "width": 1858,
+        "height": 2914,
+        "alt_text": "Souvenir program with a decorative border. It reads \"Busting Babes vs. Larruping Lous\" above a halftone photo of Babe Ruth and Lou Gehrig in Yankees uniforms, each resting a hand on a bat, with \"Oakland Baseball Park, Sunday, October 23, 1927\" below.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-19T15:03:01.961+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-19T15:03:01.961Z",
+          "by": "GitHub job \"Social Post to X\"",
+          "outcome": "ok",
+          "detail": "Buffer reports the post sent at 2026-12-19T15:03:06.511Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b269ca87424fca923e714c8",
+        "url": null,
+        "created_at_utc": "2026-12-19T15:03:06.511Z",
+        "created_at_new_york": "2026-12-19T10:03:06-05:00"
+      },
+      "verified": {
+        "on": "2026-12-19",
+        "by": "GitHub job \"Social Post to X\"",
+        "method": "Buffer get_post after create_post"
+      }
+    },
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-19-daily",
+      "platform": "pinterest",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-19T10:00:00-05:00",
+      "text": "The 1942 film The Pride of the Yankees starred Gary Cooper as Gehrig and won an Academy Award for film editing. More on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "text_sha256": "d9b35cd6100ef709d36f8f7e35630a9efd9013792123927a94b029baade33f35",
+      "photo": {
+        "photo_id": 858,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-19-daily",
+        "image_sha256": "952d6db96f72f0f698decb7dd8a289f40df6c95a411900c63e43f3f2cd681fc1",
+        "image_bytes": 1762737,
+        "width": 1858,
+        "height": 2914,
+        "alt_text": "Souvenir program with a decorative border. It reads \"Busting Babes vs. Larruping Lous\" above a halftone photo of Babe Ruth and Lou Gehrig in Yankees uniforms, each resting a hand on a bat, with \"Oakland Baseball Park, Sunday, October 23, 1927\" below.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-19T15:03:09.302+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-19T15:03:09.302Z",
+          "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+          "outcome": "ok",
+          "detail": "Buffer reports the pin sent at 2026-12-19T15:03:12.508Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b269caebd21f8f7dd262355",
+        "url": null,
+        "created_at_utc": "2026-12-19T15:03:12.508Z",
+        "created_at_new_york": "2026-12-19T10:03:12-05:00"
+      },
+      "verified": {
+        "on": "2026-12-19",
+        "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+        "method": "Buffer get_post after create_post"
+      }
+    }
+  ]
+}
