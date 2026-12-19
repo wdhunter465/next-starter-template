@@ -142,7 +142,7 @@ export default function PhotoDetailPanel({
           </p>
         ) : (
           <>
-            <div style={{ marginTop: 14, aspectRatio: '4/3', background: 'rgba(255,255,255,0.04)', display: 'grid', placeItems: 'center', borderRadius: 12, overflow: 'hidden' }}>
+            <div style={{ marginTop: 14, aspectRatio: '4/3', background: 'rgba(255,255,255,0.04)', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 12, overflow: 'hidden' }}>
               {mediaUrl ? (
                 <img src={mediaUrl} alt={label} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
               ) : (
