@@ -3,10 +3,10 @@ Doc Type: How-To
 Audience: Human + AI
 Authority Level: Procedure
 Owns: Shared Zapier and Buffer connector facts for all LGFC agents: tools, accounts, channel split, read-back, repost steps, task-cost limits, the #5586 monitoring rule, and the recorded per-agent access table
-Does Not Own: Daily posting rules or the standing authorization (`docs/reference/operations/social-daily-post-queue-2026-11.md`, `docs/reference/operations/social-posting-strategy-revised-2026-11.md`); Zap setup (`docs/how-to/ops/social-feed-zaps-setup.md`); Claude Code Gmail/Calendar connectors; Cursor queue wording for `social-post` hand-offs (#5405, Product Authority decision still open on #6158)
+Does Not Own: Daily posting rules or the standing authorization (`docs/reference/operations/social-daily-post-queue-2026-11.md`, `docs/reference/operations/social-posting-strategy-revised-2026-11.md`); Zap setup (`docs/how-to/ops/social-feed-zaps-setup.md`); Claude Code Gmail/Calendar connectors; Cursor queue wording for `social-post` hand-offs (#5405)
 Canonical Reference: /docs/reference/operations/social-posting-strategy-revised-2026-11.md
 Related Issues: #6158, #6154, #5586, #5405, #5722, #5600, #5197, #5536
-Last Reviewed: 2026-12-17
+Last Reviewed: 2026-12-19
 ---
 
 # Social connectors: Zapier and Buffer
@@ -17,7 +17,7 @@ Shared how-to for every LGFC agent. The connector facts used to live only in `do
 
 Posting rules and the 2026-11-04 standing authorization stay in the social reference docs. This page does not change them.
 
-Item 4 on #6158 (whether Cursor may read back or repost, and any `#5405` wording change) is a Product Authority decision. Until that decision is recorded, no agent treats this page as permission to post or repost.
+Product Authority decided on 2026-12-18 (#6158): an agent with Zapier access may read back Facebook and Instagram and repost when Product Authority asks in chat, once per account, with no polling. Today Claude Code is the only agent with Zapier and Buffer access. Cursor has neither. The #5586 monitoring rule is unchanged. This page is still not permission to post or repost except under that recorded decision and the standing authorization.
 
 ## Current known truth
 
@@ -39,7 +39,7 @@ Each agent verifies its own row from a live session. Do not copy another agent's
 | Grok (AI Agent) | Not verified. | Not verified. | Only when Product Authority assigns an Issue. | None recorded. |
 | GitHub Actions | No session MCP. Zaps watch `social-post` Issues. | Jobs use the Buffer key already held for X and Pinterest. | Yes. | Workflows, not agent connectors. |
 
-Cursor's current ready-queue contract still excludes `social-post` hand-offs as Zapier-owned (#5405). That wording stays until Product Authority answers item 4 on #6158.
+Cursor's ready-queue contract still excludes `social-post` hand-offs as Zapier-owned (#5405). That exclusion stays because Cursor has no Zapier access. The 2026-12-18 decision lets an agent that does have Zapier access read back and repost when Product Authority asks in chat. It does not move those hand-offs onto Cursor's queue.
 
 ## Steps
 
@@ -84,7 +84,7 @@ This is not monitoring. When Product Authority asks whether a post went out, rea
 - Results are large (signed image links). Save to a file and extract date, first words, and permalink.
 - A missing post is reported on #5536. Do not re-post without Product Authority's Go.
 
-Cursor may run this read-back only if Product Authority later records that permission on #6158. Today's Cursor session has no Zapier tools.
+An agent with Zapier access may run this read-back when Product Authority asks in chat, once per account, with no polling (Product Authority, 2026-12-18, #6158). Cursor still has no Zapier tools, so Cursor does not run it.
 
 ### 5. Instagram repost
 
