@@ -6,7 +6,7 @@ Owns: Claude Code product identity, startup steps, continuous-run mechanics, cla
 Does Not Own: Agent-team policy, role mapping, PMO lifecycle, Governance authority, shared execution law, merge approval, or the permission-request policy
 Canonical Reference: /docs/governance/AGENT-TEAM.md
 Related Issues: #3825, #4053, #4718, #4749, #4994, #5029, #5108, #5192, #5194, #5221, #5324, #5421, #5513, #5583, #5584, #5589, #6021, #6059, #6113, #6182
-Last Reviewed: 2026-12-18
+Last Reviewed: 2026-12-19
 ---
 
 # CLAUDE-CODE-RULES.md
@@ -271,7 +271,7 @@ Shared Buffer facts: `docs/how-to/ops/social-connectors.md`.
 
 ### Zapier (Facebook Page, Instagram) — Claude load notes
 
-Shared Zapier facts, read-back, repost, task cost, and #5586: `docs/how-to/ops/social-connectors.md`.
+Shared Zapier facts, read-back, repost, task cost, and #5586: `docs/how-to/ops/social-connectors.md`. Product Authority decided on 2026-12-18 that an agent with Zapier access may read back Facebook and Instagram and repost when asked in chat, once per account, with no polling. Claude Code currently has that access. The #5586 monitoring rule is unchanged. Cursor queue exclusion of `social-post` hand-offs (#5405) stays, because Cursor has no Zapier access.
 
 - **Tools:** `mcp__Zapier__*` (load with ToolSearch). Always call `inspect_zapier_actions` first, then the read or write execute tool. Zapier's Google Calendar app is not used (see Connected accounts). Zapier's Gmail is the club mailbox: see Gmail: two routes.
 - **Zapier access is available to Claude Code. Do not report "no Zapier access" without the steps in "Before reporting no tool access".** The usual cause of confusion is a deferred tool: load the schemas with ToolSearch (`select:mcp__Zapier__inspect_zapier_actions,mcp__Zapier__execute_zapier_read_action`), then call. Reads use `execute_zapier_read_action`; writes use `execute_zapier_write_action` and post for real.
