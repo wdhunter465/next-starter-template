@@ -8,7 +8,9 @@
 #   ~/.cursor/lgfc-wake-ctl.sh resume
 #   ~/.cursor/lgfc-wake-ctl.sh bind --session <id>
 #   ~/.cursor/lgfc-wake-ctl.sh rebind --session <id>
-#   ~/.cursor/lgfc-wake-ctl.sh startup --session <id>
+#   ~/.cursor/lgfc-wake-ctl.sh startup --session <id> [--model <model>]
+#   ~/.cursor/lgfc-wake-ctl.sh start-loop --session <id> [--model <model>]
+#   ~/.cursor/lgfc-wake-ctl.sh model-check [--model <model>]
 #   ~/.cursor/lgfc-wake-ctl.sh doctor
 #   ~/.cursor/lgfc-wake-ctl.sh release [--session <id>]
 #   ~/.cursor/lgfc-wake-ctl.sh status
@@ -27,9 +29,16 @@
 # Product Authority "take over" is the same sequence when another chat
 # still holds the recorded owner. Startup never runs that sequence.
 #
-# `startup` reports status. It does not take ownership from another chat.
-# A second chat may bind only when the live-session file is empty (#4783).
-# An aborted loop is left stopped.
+# `startup` is the Session takeover (AGENT-EXECUTION.md, #6222 / #6223) for an
+# interactive Local chat: it checks that the model is Auto, then stops the
+# prior sessions' loops and watchdog, binds this chat, starts one watchdog,
+# and names `start-loop`. A model that is not Auto (or unknown) is reported
+# as LGFC_MODEL_BLOCKED and nothing is stopped or started. A halt still wins.
+# Dispatch-launched headless sessions (GITHUB_ACTIONS=true or
+# LGFC_WAKE_DISPATCH=1) only report: they have no chat to receive ticks.
+# `start-loop` is the only loop entry point. It execs the loop in the
+# foreground so the caller's notify_on_output sees the ticks, and refuses
+# a second loop.
 # Poll results: ~/.cursor/lgfc-wake-poll-inbox.json
 # First-turn bind MUST pass --session <this chat uuid>.
 # Product `run startup` executes the PRODUCT STARTUP FRAMEWORK in
@@ -40,16 +49,24 @@
 # Never touches the GitHub Actions runner.
 set -euo pipefail
 
+# LGFC_WAKE_STATE_DIR and the *_SRC overrides exist so verify.sh can run the
+# takeover against fake processes without touching the live loop.
+STATE_DIR="${LGFC_WAKE_STATE_DIR:-/tmp}"
 CTL_LOG="${LGFC_WAKE_CTL_LOG:-/tmp/lgfc-wake-ctl.log}"
-LIVE_FILE="/tmp/lgfc-wake-live-session"
-GRACE_FILE="/tmp/lgfc-wake-bind-grace"
-HALT_FILE="${HOME}/.cursor/lgfc-wake-halt"
-WATCHDOG_PID_FILE="/tmp/lgfc-wake-watchdog.pid"
-LOOP_PID_FILE="/tmp/lgfc-always-on-loop.pid"
-HEARTBEAT="/tmp/lgfc-always-on-loop.heartbeat"
-LOOP_SRC="${HOME}/.cursor/lgfc-always-on-loop.sh"
-LOOP_RUN="/tmp/lgfc-always-on-loop.sh"
-LOOP_LOG="/tmp/lgfc-always-on-loop.log"
+LIVE_FILE="${STATE_DIR}/lgfc-wake-live-session"
+GRACE_FILE="${STATE_DIR}/lgfc-wake-bind-grace"
+HALT_FILE="${LGFC_WAKE_HALT_FILE:-${HOME}/.cursor/lgfc-wake-halt}"
+WATCHDOG_PID_FILE="${STATE_DIR}/lgfc-wake-watchdog.pid"
+LOOP_PID_FILE="${STATE_DIR}/lgfc-always-on-loop.pid"
+HEARTBEAT="${STATE_DIR}/lgfc-always-on-loop.heartbeat"
+LOOP_SRC="${LGFC_WAKE_LOOP_SRC:-${HOME}/.cursor/lgfc-always-on-loop.sh}"
+LOOP_NAME="$(basename "$LOOP_SRC")"
+LOOP_RUN="${STATE_DIR}/${LOOP_NAME}"
+LOOP_LOG="${STATE_DIR}/lgfc-always-on-loop.log"
+WATCHDOG_SRC="${LGFC_WAKE_WATCHDOG_SRC:-${HOME}/.cursor/lgfc-wake-watchdog.sh}"
+WATCHDOG_NAME="$(basename "$WATCHDOG_SRC")"
+WATCHDOG_LOG="${STATE_DIR}/lgfc-wake-watchdog.log"
+CLI_CONFIG="${LGFC_CURSOR_CLI_CONFIG:-${HOME}/.cursor/cli-config.json}"
 POLLER="${HOME}/.cursor/github-poller/poll-github.mjs"
 REPO_ROOT_CACHE="${LGFC_WAKE_REPO_ROOT_CACHE:-/tmp/lgfc-wake-repo-root}"
 RUNNER_UNIT="${LGFC_RUNNER_UNIT:-actions.runner.wdhunter465-next-starter-template.lgfc-cursor-chromebook.service}"
@@ -57,11 +74,13 @@ GRACE_SEC="${LGFC_WAKE_BIND_GRACE_SEC:-120}"
 STALL_SEC="${LGFC_WATCHDOG_STALL_SEC:-180}"
 
 # Same match list everywhere. Kill these in every session; never the runner.
-WAKE_MATCH_PATTERNS=(
-  'lgfc-always-on-loop\.sh'
-  'poll-wake-loop'
-  'github-poller/poll-loop\.sh'
-)
+WAKE_MATCH_PATTERNS=("${LOOP_NAME//./\\.}")
+if [[ "${LGFC_WAKE_ISOLATED:-}" != "1" ]]; then
+  WAKE_MATCH_PATTERNS+=(
+    'poll-wake-loop'
+    'github-poller/poll-loop\.sh'
+  )
+fi
 
 log() {
   echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] $*" >>"$CTL_LOG"
@@ -169,7 +188,7 @@ stop_watchdog() {
   while read -r p; do
     [[ "$p" =~ ^[0-9]+$ ]] || continue
     pids+=("$p")
-  done < <(pgrep -f 'lgfc-wake-watchdog\.sh' || true)
+  done < <(pgrep -f "${WATCHDOG_NAME//./\\.}" || true)
   if [[ ${#pids[@]} -eq 0 ]]; then
     rm -f "$WATCHDOG_PID_FILE"
     echo "watchdog stopped pids=none"
@@ -235,12 +254,61 @@ live_session() {
 }
 
 write_live() {
-  local sid="${1:-unknown}"
+  local sid="${1:-unknown}" model="${2:-}"
   cat >"$LIVE_FILE" <<EOF
 session_id=$sid
 bound_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 pid=$$
+model=$model
 EOF
+}
+
+live_model() {
+  [[ -f "$LIVE_FILE" ]] || return 0
+  awk -F= '/^model=/{print $2; exit}' "$LIVE_FILE" 2>/dev/null || true
+}
+
+dispatch_launched() {
+  [[ "${GITHUB_ACTIONS:-}" == "true" || "${LGFC_WAKE_DISPATCH:-}" == "1" ]]
+}
+
+# Model source order: --model (hook payload), LGFC_CURSOR_MODEL, then the
+# Cursor CLI config. The CLI records Model Auto as modelId "default".
+resolve_model() {
+  local m="${1:-}"
+  [[ -n "$m" ]] || m="${LGFC_CURSOR_MODEL:-}"
+  if [[ -z "$m" && -f "$CLI_CONFIG" ]]; then
+    m="$(python3 - "$CLI_CONFIG" <<'PY' 2>/dev/null || true
+import json, sys
+try:
+    m = json.load(open(sys.argv[1])).get("model") or ""
+    print(m.get("modelId", "") if isinstance(m, dict) else m)
+except Exception:
+    print("")
+PY
+)"
+  fi
+  printf '%s\n' "$m"
+}
+
+model_is_auto() {
+  local m="${1,,}"
+  [[ "$m" == "auto" || "$m" == "default" ]]
+}
+
+model_check() {
+  local m
+  m="$(resolve_model "${1:-}")"
+  if model_is_auto "$m"; then
+    echo "LGFC_MODEL_OK model=$m"
+    return 0
+  fi
+  log "model blocked model=${m:-unknown} required=Auto"
+  echo "LGFC_MODEL_BLOCKED model=${m:-unknown} required=Auto"
+  echo "This Cursor session is not on Model Auto, so its wake services were not started"
+  echo "(docs/governance/AGENT-EXECUTION.md, Session takeover; #6223). Switch the chat to"
+  echo "Auto and start a new session. No prior session's loop was stopped."
+  return 3
 }
 
 cmdline_of() {
@@ -252,7 +320,7 @@ is_protected_pid() {
   cmd="$(cmdline_of "$pid")"
   [[ "$cmd" == *actions.runner* ]] && return 0
   [[ "$cmd" == *lgfc-cursor-chromebook* ]] && return 0
-  [[ "$cmd" == *lgfc-wake-watchdog.sh* ]] && return 0
+  [[ "$cmd" == *"$WATCHDOG_NAME"* ]] && return 0
   [[ "$cmd" == *lgfc-wake-ctl.sh* ]] && return 0
   [[ "$pid" == "$$" ]] && return 0
   return 1
@@ -341,7 +409,7 @@ is_loop_pid() {
   [[ "$pid" =~ ^[0-9]+$ ]] || return 1
   [[ -d "/proc/$pid" ]] || return 1
   cmd="$(cmdline_of "$pid")"
-  [[ "$cmd" == *lgfc-always-on-loop.sh* ]]
+  [[ "$cmd" == *"$LOOP_NAME"* ]]
 }
 
 loop_state() {
@@ -468,9 +536,10 @@ The literal command \`run startup\` is mandatory for Cursor Local. Do it
 before any other repo work, then stop. Host bind is step 0, not a substitute.
 
 Cursor Local \`run startup\`:
-0. Report wake status from startup --session. Do not rebind. Start one
-   loop only when the live-session file is empty and the halt file is
-   absent. Report owner, runner, and loop PID.
+0. Report wake status from startup --session. In an interactive chat on
+   Model Auto, startup has already taken over (LGFC_TAKEOVER): start the
+   one loop with start-loop --session <this chat uuid>. LGFC_MODEL_BLOCKED
+   means no service was started. Report owner, runner, and loop PID.
 1. Read, from the doctor repo_root above (never a nested lgfc-* worktree):
    - AGENTS.md
    - docs/governance/REPOSITORY-AUTHORITY.md
@@ -485,11 +554,13 @@ Cursor Local \`run startup\`:
    PR, or file edit.
 5. End startup. Continue Session lifecycle phase 2 in the same turn (#5012).
 
-Wake ownership (#4783 / #5012):
+Wake ownership (#4783 / #5012 / Session takeover #6222):
 - One owner. Identify this chat uuid. Never run unnamed \`bind\`.
-- Do not \`rebind\` during startup. Do not stop another session's loop.
-- Do not start a second loop.
-- If live_session is another chat: that chat stays the owner. Name the
+- Interactive startup on Model Auto takes over from prior sessions and
+  names start-loop. Do not start a second loop.
+- Dispatch-launched (headless) startup only reports and never takes over.
+- If live_session is another chat after a dispatch or blocked startup:
+  that chat stays the owner. Name the
   next command and do not run it until Product Authority says take over:
   \`resume\` when halted, then \`rebind --session <this chat uuid>\`,
   then start this chat's loop. Continue the open-Issue pass; do not idle
@@ -532,21 +603,111 @@ assignment. handoff:ready is not website Go. Do not self-merge.
 EOF
 }
 
+run_doctor() {
+  [[ "${LGFC_WAKE_SKIP_DOCTOR:-}" == "1" ]] && return 0
+  doctor || true
+}
+
+start_watchdog() {
+  local p
+  if [[ ! -f "$WATCHDOG_SRC" ]]; then
+    echo "watchdog not started missing=$WATCHDOG_SRC"
+    return 0
+  fi
+  if command -v setsid >/dev/null 2>&1; then
+    setsid nohup bash "$WATCHDOG_SRC" >>"$WATCHDOG_LOG" 2>&1 </dev/null &
+  else
+    nohup bash "$WATCHDOG_SRC" >>"$WATCHDOG_LOG" 2>&1 </dev/null &
+  fi
+  p=$!
+  echo "$p" >"$WATCHDOG_PID_FILE"
+  log "watchdog started pid=$p"
+  echo "watchdog started pid=$p"
+}
+
+# Session takeover (#6222): stop the prior sessions' services, then start
+# exactly one set for this chat. The loop itself is started by start-loop.
+takeover() {
+  local sid="$1" model="$2" prior
+  prior="$(live_session)"
+  log "takeover session=$sid prior=${prior:-none} model=$model"
+  stop_all || true
+  stop_watchdog || true
+  rm -f "$LIVE_FILE"
+  write_live "$sid" "$model"
+  write_grace
+  start_watchdog
+  echo "LGFC_TAKEOVER session=$sid prior=${prior:-none} model=$model"
+  echo "Start exactly one loop in this chat (Shell, notify_on_output ^AGENT_LOOP_TICK_lgfc_always_on):"
+  echo "  ${HOME}/.cursor/lgfc-wake-ctl.sh start-loop --session $sid"
+}
+
+start_loop() {
+  local sid="${1:-unknown}" model="${2:-}" live
+  if refuse_if_halted "start-loop session=$sid"; then
+    return 1
+  fi
+  if [[ -z "$sid" || "$sid" == "unknown" ]]; then
+    echo "start-loop requires --session <this chat uuid>" >&2
+    return 2
+  fi
+  live="$(live_session)"
+  if [[ "$live" != "$sid" ]]; then
+    log "start-loop refused session=$sid live=${live:-none}"
+    echo "refused start-loop session=$sid live=${live:-none} (run startup --session $sid first)"
+    return 1
+  fi
+  [[ -n "$model" ]] || model="$(live_model)"
+  model_check "$model" || return 3
+  if [[ "$(loop_state)" != "stopped" || -n "$(matching_pids)" ]]; then
+    log "start-loop refused session=$sid running pid=$(loop_pid)"
+    echo "refused start-loop reason=loop-running pid=$(loop_pid) (exactly one loop)"
+    return 1
+  fi
+  if [[ ! -f "$LOOP_SRC" ]]; then
+    log "ERROR missing $LOOP_SRC"
+    return 1
+  fi
+  cp -f "$LOOP_SRC" "$LOOP_RUN"
+  chmod +x "$LOOP_RUN"
+  log "start-loop session=$sid"
+  exec bash "$LOOP_RUN"
+}
+
 startup() {
-  local sid="${1:-unknown}" current state
+  local sid="${1:-unknown}" model="${2:-}"
   if halted; then
     log "startup halted session=$sid (no bind, no loop)"
     echo "Wake services are halted. Do not bind, rebind, or start a loop."
-    doctor || true
+    run_doctor
     print_session_ready
     return 0
   fi
+  if dispatch_launched || [[ -z "$sid" || "$sid" == "unknown" ]]; then
+    startup_report "$sid"
+    run_doctor
+    print_session_ready
+    return 0
+  fi
+  if ! model_check "$model"; then
+    log "startup blocked session=$sid (model not Auto; nothing stopped or started)"
+    print_status
+    return 3
+  fi
+  takeover "$sid" "$(resolve_model "$model")"
+  run_doctor
+  print_session_ready
+}
+
+# Report-only startup for dispatch-launched headless sessions.
+startup_report() {
+  local sid="${1:-unknown}" current state
   current="$(live_session)"
   state="$(loop_state)"
   if [[ -n "$current" && "$current" != "unknown" && "$current" != "$sid" ]]; then
     log "startup left session=$sid live=$current loop=$state pid=$(loop_pid)"
     echo "Wake owner is session=$current loop=$state pid=$(loop_pid)."
-    echo "Startup does not take over. Do not start a second loop. An aborted loop stays stopped."
+    echo "A dispatch-launched session does not take over. Do not start a second loop."
     echo "After Product Authority says \"take over\" / \"only this session is primary\":"
     echo "  ~/.cursor/lgfc-wake-ctl.sh resume"
     echo "  ~/.cursor/lgfc-wake-ctl.sh rebind --session $sid"
@@ -566,8 +727,6 @@ startup() {
     echo "Live session was empty and the loop was stopped."
     echo "This chat may start exactly one loop. Do not rebind."
   fi
-  doctor || true
-  print_session_ready
 }
 
 bind() {
@@ -631,17 +790,22 @@ release() {
 }
 
 usage() {
-  echo "usage: $0 stop|halt|resume|bind --session id|rebind --session id|startup --session id|doctor|release [--session id]|status|start-fallback" >&2
+  echo "usage: $0 stop|halt|resume|bind --session id|rebind --session id|startup --session id [--model m]|start-loop --session id [--model m]|model-check [--model m]|doctor|release [--session id]|status|start-fallback" >&2
   exit 2
 }
 
 cmd="${1:-}"
 shift || true
 session=""
+model=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --session)
       session="${2:-}"
+      shift 2
+      ;;
+    --model)
+      model="${2:-}"
       shift 2
       ;;
     *)
@@ -656,7 +820,9 @@ case "$cmd" in
   resume) resume_services ;;
   bind) bind "${session:-unknown}" ;;
   rebind) rebind "${session:-unknown}" ;;
-  startup) startup "${session:-unknown}" ;;
+  startup) startup "${session:-unknown}" "$model" ;;
+  start-loop) start_loop "${session:-unknown}" "$model" ;;
+  model-check) model_check "$model" ;;
   doctor) doctor ;;
   release) release "$session" ;;
   status) print_status ;;

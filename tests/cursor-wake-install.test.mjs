@@ -64,7 +64,7 @@ describe('cursor wake install', () => {
     expect(userHooks).not.toMatch(/"stop"/);
   });
 
-  it('reports match after install and drift after a change', () => {
+  it('reports match after install and drift after a change', { timeout: 30000 }, () => {
     const dest = mkdtempSync(path.join(tmpdir(), 'lgfc-cursor-wake-'));
     const env = { ...process.env, LGFC_CURSOR_HOME: dest };
     const installed = execFileSync('bash', ['scripts/cursor-wake/install.sh'], {
@@ -80,6 +80,16 @@ describe('cursor wake install', () => {
     });
     for (const label of readManifestDestLabels()) {
       expect(matched).toMatch(new RegExp(`^match ${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'm'));
+    }
+    // #6223: Session takeover and the Model Auto check.
+    for (const check of [
+      'takeover-startup',
+      'takeover-one-loop',
+      'model-auto-blocks',
+      'model-auto-default',
+      'dispatch-report-only',
+    ]) {
+      expect(matched).toMatch(new RegExp(`^pass ${check}$`, 'm'));
     }
     writeFileSync(path.join(dest, 'lgfc-tick-prompt.txt'), 'rewritten\n');
     let drifted = '';
@@ -114,7 +124,7 @@ describe('cursor wake install', () => {
     expect(dry).toBe('');
   });
 
-  it('verify fails on unexpected LGFC-shaped host files (#5427)', () => {
+  it('verify fails on unexpected LGFC-shaped host files (#5427)', { timeout: 30000 }, () => {
     const dest = mkdtempSync(path.join(tmpdir(), 'lgfc-cursor-wake-unexpected-'));
     const env = { ...process.env, LGFC_CURSOR_HOME: dest };
     execFileSync('bash', ['scripts/cursor-wake/install.sh'], { cwd: root, env, encoding: 'utf8' });
@@ -147,6 +157,12 @@ describe('cursor wake install', () => {
     });
     expect(out).toMatch(/skip wake install/);
     expect(existsSync(path.join(dest, 'lgfc-always-on-loop.sh'))).toBe(false);
+  });
+
+  it('session-start hook passes the payload model to startup (#6223)', () => {
+    const hook = readFileSync(path.join(root, 'scripts/cursor-wake/hooks/lgfc-session-start-bind.sh'), 'utf8');
+    expect(hook).toMatch(/startup --session "\$sid" --model "\$model"/);
+    expect(hook).toMatch(/j\.get\("model"\)/);
   });
 
   it('wake-ctl resolves only AGENTS.md and CURSOR-RULES forbids host skills (#5427)', () => {
