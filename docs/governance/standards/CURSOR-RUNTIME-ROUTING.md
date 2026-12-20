@@ -89,6 +89,8 @@ For LGFC work:
 - `cloud` or `either` requires explicit issue authorization;
 - a runtime change requires a new GitHub-recorded decision before execution continues.
 
+Per repo event (#6226 / #6217): call Local, retry Local once, then Cloud only when that Issue authorizes `Runtime: cloud` or `Runtime: either`. The next event starts at Local again. A failed event never reroutes later events, and a `Runtime: local` Issue is not switched to Cloud because Local failed.
+
 ## Local authority sources
 
 Local Cursor resumes from repository-controlled state, not chat memory. The detailed procedures are:
