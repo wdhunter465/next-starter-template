@@ -20,6 +20,13 @@ export const CURSOR_HANDOFF_LABEL = 'handoff:ready';
 /** #4982: a ready, package-complete Issue wakes Cursor the same way `handoff:ready` does. */
 export const CURSOR_STATUS_READY_LABEL = 'status:ready';
 
+/**
+ * Actors allowed to start a manual wake. `github-actions[bot]` is the held-Issue sweep
+ * (#6191), which dispatches with the workflow token; the dispatch workflow still requires
+ * the `main` ref and the CURSOR_DISPATCH confirmation.
+ */
+export const DISPATCH_ACTORS = Object.freeze(['wdhunter465', 'github-actions[bot]']);
+
 /** Agent labels that route work away from Cursor Local. */
 export const NON_CURSOR_AGENT_LABELS = Object.freeze([
   'agent:ChatGPT',
@@ -118,7 +125,7 @@ export function shouldDeliverCursorWake(event = {}) {
   }
 
   if (event.eventName === 'workflow_dispatch') {
-    if (event.actor !== 'wdhunter465') {
+    if (!DISPATCH_ACTORS.includes(event.actor)) {
       return { deliver: false, reason: 'dispatch_actor_not_authorized' };
     }
     if (!labels.includes(CURSOR_AGENT_LABEL)) {

@@ -371,4 +371,27 @@ describe('cursor-only wake ingress / packet boundary (label-driven)', () => {
       }).deliver,
     ).toBe(false);
   });
+
+  it('manual dispatch accepts the workflow bot (held-Issue sweep, #6191) and no other actor', () => {
+    const wake = (actor) =>
+      shouldDeliverCursorWake({
+        repository: repo,
+        eventName: 'workflow_dispatch',
+        actor,
+        issueLabels: ['agent:cursor'],
+      });
+    expect(wake('github-actions[bot]')).toEqual({ deliver: true, reason: 'manual_dispatch_cursor_routed' });
+    expect(wake('wdhunter645')).toEqual({ deliver: false, reason: 'dispatch_actor_not_authorized' });
+    expect(wake('dependabot[bot]')).toEqual({ deliver: false, reason: 'dispatch_actor_not_authorized' });
+    expect(wake('')).toEqual({ deliver: false, reason: 'dispatch_actor_not_authorized' });
+    // The bot still needs Cursor routing.
+    expect(
+      shouldDeliverCursorWake({
+        repository: repo,
+        eventName: 'workflow_dispatch',
+        actor: 'github-actions[bot]',
+        issueLabels: ['agent:claude'],
+      }).deliver,
+    ).toBe(false);
+  });
 });
