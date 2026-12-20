@@ -21,7 +21,8 @@ permissions:
   contents: read
   # Required to start lgfc-cursor-dispatch with workflow_dispatch.
   actions: write
-  issues: read
+  # Required to label an adopted unassigned Issue agent:cursor (#6228).
+  issues: write
 
 concurrency:
   group: lgfc-cursor-held-sweep
