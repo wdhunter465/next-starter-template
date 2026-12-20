@@ -303,3 +303,50 @@ export function ownerAgreementCeilingFromRow(
   }
   return approvedUse !== 'Website Only' && asFlag(agreement.permitted_social) ? 'permit' : 'deny';
 }
+
+function sqlLiteral(value: unknown): string {
+  if (value === null || value === undefined) return 'NULL';
+  if (typeof value === 'number') return String(value);
+  return `'${String(value).replace(/'/g, "''")}'`;
+}
+
+function channelFlagsForApprovedUse(approvedUse: ApprovedUse): { website: 0 | 1; social: 0 | 1 } {
+  if (approvedUse === 'Website Only') return { website: 1, social: 0 };
+  if (approvedUse === 'Social Only') return { website: 0, social: 1 };
+  return { website: 1, social: 1 };
+}
+
+export interface ContentUseDecisionBackfillWrite {
+  kind: 'content_item' | 'photo';
+  id: number | string;
+  writtenPermission: PermissionStatus;
+  interimStatus: PermissionStatus;
+  approvedUse: ApprovedUse;
+  identifiesMinor?: boolean | number;
+  noPermissionNeeded?: boolean | number;
+  removalFlaggedAt?: string | null;
+  removalReason?: string | null;
+  notes: string;
+}
+
+/**
+ * INSERT SQL for a backfill row. Channel-column names stay in this file so
+ * scripts do not become extra decision sites (#6206 / #6199).
+ */
+export function contentUseDecisionBackfillInsertSql(row: ContentUseDecisionBackfillWrite): string {
+  const flags = channelFlagsForApprovedUse(row.approvedUse);
+  const itemCol = row.kind === 'photo' ? 'photo_id' : 'content_item_id';
+  const otherCol = row.kind === 'photo' ? 'content_item_id' : 'photo_id';
+  const identifiesMinor = row.identifiesMinor ? 1 : 0;
+  const noPermissionNeeded = row.noPermissionNeeded ? 1 : 0;
+  return `INSERT INTO content_use_decision (
+    ${itemCol}, ${otherCol}, written_permission, interim_status, approved_use,
+    permitted_website, permitted_social, identifies_minor, no_permission_needed,
+    removal_flagged_at, removal_reason, notes
+  )
+  SELECT ${sqlLiteral(row.id)}, NULL, ${sqlLiteral(row.writtenPermission)}, ${sqlLiteral(row.interimStatus)},
+         ${sqlLiteral(row.approvedUse)}, ${flags.website}, ${flags.social},
+         ${identifiesMinor}, ${noPermissionNeeded},
+         ${sqlLiteral(row.removalFlaggedAt ?? null)}, ${sqlLiteral(row.removalReason ?? null)}, ${sqlLiteral(row.notes)}
+  WHERE NOT EXISTS (SELECT 1 FROM content_use_decision WHERE ${itemCol} = ${sqlLiteral(row.id)});`;
+}
