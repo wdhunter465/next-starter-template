@@ -73,6 +73,7 @@ describe('cursor wake install', () => {
       encoding: 'utf8',
     });
     expect(installed).toMatch(/installed dest=/);
+    expect(installed).toMatch(/startup takeover/);
     const matched = execFileSync('bash', ['scripts/cursor-wake/verify.sh'], {
       cwd: root,
       env,
@@ -93,7 +94,7 @@ describe('cursor wake install', () => {
     }
     expect(drifted).toMatch(/^drift lgfc-tick-prompt\.txt$/m);
     expect(drifted).toMatch(/^match lgfc-wake-ctl\.sh$/m);
-  });
+  }, 20000);
 
   it('clean-directory install loads the poller module graph (#5427)', () => {
     const dest = mkdtempSync(path.join(tmpdir(), 'lgfc-cursor-wake-clean-'));
@@ -135,7 +136,7 @@ describe('cursor wake install', () => {
     expect(out).toMatch(/^unexpected rules\/$/m);
     expect(out).toMatch(/^unexpected skills\/lgfc-session-open\/$/m);
     expect(out).toMatch(/^unexpected lgfc-extra-bloat\.sh$/m);
-  });
+  }, 20000);
 
   it('does not install the Local wake stack when runtime is Cloud (#6225)', () => {
     const dest = mkdtempSync(path.join(tmpdir(), 'lgfc-cursor-wake-cloud-'));

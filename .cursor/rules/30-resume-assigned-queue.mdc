@@ -58,9 +58,10 @@ interrupt). An empty tick never satisfies that by itself.
    and report its PID. A halt stays until Product Authority says resume
    or take over. A non-owner stays on standby for the loop and still
    continues any Issue work it can own.
-7. New-session primary: `halt`, then `resume`, then
-   `rebind --session <this chat uuid>`, then start this chat's loop.
-   Running `halt` alone is wrong. Owner restart never overrides a halt.
+7. New-session startup runs `lgfc-wake-ctl.sh startup --session <this chat uuid>`,
+   which takes over prior Cursor wake services and starts exactly one loop
+   (#6223). Running `halt` alone is wrong. A halt stays until Product
+   Authority says resume.
 8. End each pass with one short line naming what was covered (Issues or
    PRs touched or skipped) **and any collaboration/review request seen
    (acted or waiting)** so a silent skip is visible.
