@@ -57,13 +57,13 @@ async function main() {
     issue({
       number: 3879,
       title: 'TASK: Defective linked child with team label',
-      labels: ['pmo', 'pmo:task', 'pmo:active', 'team:pmo'],
+      labels: ['pmo', 'pmo:task', 'pmo:active', 'team:operations'],
       body: 'Parent Project: #2682\n'
     }),
     issue({
       number: 3880,
       title: 'TASK: Second defective linked child',
-      labels: ['pmo', 'pmo:task', 'pmo:pipeline', 'team:pmo'],
+      labels: ['pmo', 'pmo:task', 'pmo:pipeline', 'team:operations'],
       body: 'Parent Project: #2682\n'
     }),
     issue({
@@ -71,7 +71,7 @@ async function main() {
       title: 'TASK: Closed defective linked child',
       state: 'closed',
       closed_at: '2026-09-10T00:00:00Z',
-      labels: ['pmo', 'pmo:task', 'pmo:closed', 'team:pmo'],
+      labels: ['pmo', 'pmo:task', 'pmo:closed', 'team:operations'],
       body: 'Parent Project: #2682\n'
     }),
     issue({

@@ -76,6 +76,52 @@
       }
     },
     {
+      "id": "pmo-child-owned-by-team-pmo-dispatches",
+      "description": "PMO child carrying exactly team:pmo stays dispatchable (#6095 / #6196)",
+      "issue": {
+        "number": 2004,
+        "state": "open",
+        "title": "TASK: child",
+        "labels": ["pmo", "pmo:task", "pmo:active", "team:pmo"],
+        "body": "Parent: #2001\n"
+      },
+      "context": {
+        "parent": {
+          "number": 2001,
+          "state": "open",
+          "labels": ["pmo", "pmo:active", "team:pmo", "pmo:priority:1"]
+        },
+        "implementationAuthorized": true,
+        "childSequenceReady": true
+      },
+      "expect": {
+        "lane": "pmo_active",
+        "action": "dispatch",
+        "precedenceRank": 2,
+        "eligible": true
+      }
+    },
+    {
+      "id": "pmo-child-with-non-pmo-team-ineligible",
+      "description": "PMO child carrying a team other than team:pmo fails closed",
+      "issue": {
+        "number": 2005,
+        "state": "open",
+        "labels": ["pmo", "pmo:task", "pmo:active", "team:operations"],
+        "body": "Parent: #2001\n"
+      },
+      "context": {
+        "parent": {
+          "number": 2001,
+          "labels": ["pmo", "pmo:active", "team:pmo", "pmo:priority:1"]
+        }
+      },
+      "expect": {
+        "eligible": false,
+        "failClosed": true
+      }
+    },
+    {
       "id": "pmo-child-with-team-priority-ineligible",
       "description": "PMO child with team priority is ineligible",
       "issue": {

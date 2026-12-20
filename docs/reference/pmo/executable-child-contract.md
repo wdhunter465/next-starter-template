@@ -151,8 +151,9 @@ also enforces the core queue invariants already codified in
 `role: 'task'` — runtime role name for a PMO Child; Issue type classifier is
 `pmo:child`):
 
-- no `team:*` owner on a project child — `team:*` is a portfolio-parent
-  concern, so a child carrying any `team:*` label fails closed;
+- a project child carries at most `team:pmo` (every Issue has one team,
+  #6095 / #6196); a child carrying any other `team:*` label fails closed,
+  and the child's team never sets its priority;
 - no cross-namespace priority combination (`pmo:priority:*`,
   `pmo:pipeline-priority:*`, `eng:priority:*`, `ops:*`, `gov:*` are
   prohibited on a `pmo:child` Issue; historical live label `pmo:task` until
