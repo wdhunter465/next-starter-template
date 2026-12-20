@@ -89,6 +89,8 @@ Triggers for adopting the ideal: social volume reaches the 2027 ramp (daily from
 
 ## The decision for Product Authority
 
+**Decided (Product Authority, 2026-12-20, in session, #5862): option B, the ideal design now, stands.** The master `content_use_decision` table is the authority and the design evolves away from extending `permission_grants`. The recommendation below (best-case now) and the 2026-12-18 note from #5928 are superseded. The plan is #6042. The options stay below as the record of what was weighed.
+
 Choose one:
 
 1. **Best-case now, ideal when a trigger is met (recommended).** Approve building the additive schema, the shared function and the rogue-detector test, in separate Issues, each through #5752. Nothing in it prevents the ideal later.
