@@ -226,7 +226,7 @@ Continuous workflow runs 24x7. Product Authority directed the following.
 
 - **Cursor** is first responder to Operations Issues and implements from the actionable worklist (`stream:immediate` with `handoff:ready`). Anything Cursor works on is at the direction of Claude Code, which sets the priority order.
 - **Claude Code** holds Engineering, CMO alternate and PMO. It keeps the worklist in priority order and keeps work moving 24x7. The CMO alternate limits above are unchanged: it may not approve or merge its own implementation.
-- **Three work streams** account for every open Issue: `stream:immediate` (active implementation assigned to Cursor), `stream:blocked` (reviewed in the daily blocked review), and `stream:postponed` (deferred work not tied to the 2027-01-01 website launch or the 2027-02-01 fundraiser). Daily turnover and the blocked review: `docs/governance/AGENT-EXECUTION.md` (Daily turnover and work streams).
+- **Four work streams** account for every open Issue: `stream:immediate` (progress now, complete as soon as possible), `stream:scheduled` (reviewed, with a defined date to resume), `stream:postponed` (cannot proceed until a date is defined) and `stream:blocked` (cannot proceed until an answer or decision is made; reviewed in the daily blocked review, target zero). An Issue with no stream label or more than one defaults to `team:operations` and `stream:immediate`. Daily turnover and the blocked review: `docs/governance/AGENT-EXECUTION.md` (Daily turnover and work streams).
 
 ## PMO Admin and CMO holders
 
