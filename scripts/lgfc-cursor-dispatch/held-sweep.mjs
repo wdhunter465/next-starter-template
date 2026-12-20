@@ -4,9 +4,9 @@
  *
  * `lgfc-cursor-dispatch` fires only when a routing label is added, so an Issue that
  * Cursor already holds gets no wake. This sweep lists the eligible held Issues and
- * starts the existing wake route with `workflow_dispatch`. It never re-labels (events
- * made with GITHUB_TOKEN do not start other workflows; `workflow_dispatch` does), never
- * comments on an Issue, and keeps API calls to a handful per run (#6144).
+ * starts the existing wake route with `workflow_dispatch` (events made with GITHUB_TOKEN do
+ * not start other workflows; `workflow_dispatch` does). The only label it ever adds is
+ * `agent:cursor` on an unassigned Issue it adopts (#6228). It never comments on an Issue, and keeps API calls to a handful per run (#6144).
  *
  * Identifiers only: Issue bodies are read to find `Runtime: cloud` and are never passed
  * to a shell or a CLI argument.
@@ -19,6 +19,7 @@ export const REPO = 'wdhunter465/next-starter-template';
 export const DISPATCH_WORKFLOW = 'lgfc-cursor-dispatch.yml';
 export const HEALTH_WORKFLOW = 'lgfc-cursor-runner-health.yml';
 export const MAX_PER_SWEEP = 3;
+export const MAX_ADOPT_PER_SWEEP = 1;
 export const RECENT_UPDATE_MS = 2 * 60 * 60 * 1000;
 
 const AGENT_LABEL = 'agent:cursor';
@@ -71,6 +72,33 @@ export function skipReason(issue, now = Date.now()) {
 }
 
 /**
+ * An open Issue nobody owns (no `agent:*` label) that is immediate, has a work label and no
+ * blocker. The sweep may adopt it for Cursor (#6228).
+ */
+export function isAdoptable(issue, now = Date.now()) {
+  if (issue.pull_request) return false;
+  if (issue.state && issue.state !== 'open') return false;
+  const names = labelNames(issue);
+  if (names.some((n) => n.startsWith('agent:'))) return false;
+  if (!names.includes(STREAM_LABEL)) return false;
+  if (!WORK_LABELS.some((n) => names.includes(n))) return false;
+  if (BLOCKING_LABELS.some((n) => names.includes(n))) return false;
+  if (declaresCloudRuntime(issue)) return false;
+  const updated = Date.parse(issue.updated_at || '');
+  if (Number.isFinite(updated) && now - updated < RECENT_UPDATE_MS) return false;
+  return true;
+}
+
+/** Operations interrupts first, then oldest `updated_at`, then lowest number. */
+function byPriority(a, b) {
+  const ops = Number(isOperationsInterrupt(b)) - Number(isOperationsInterrupt(a));
+  if (ops !== 0) return ops;
+  const byUpdated = Date.parse(a.updated_at) - Date.parse(b.updated_at);
+  if (byUpdated !== 0) return byUpdated;
+  return a.number - b.number;
+}
+
+/**
  * Pure selection: considered, chosen (at most `max`), skipped with reasons.
  * Operations interrupts first, then oldest `updated_at` first, then lowest number.
  */
@@ -82,13 +110,7 @@ export function selectIssues(issues, { now = Date.now(), max = MAX_PER_SWEEP } =
     if (reason) skipped.push({ number: issue.number, reason });
     else eligible.push(issue);
   }
-  eligible.sort((a, b) => {
-    const ops = Number(isOperationsInterrupt(b)) - Number(isOperationsInterrupt(a));
-    if (ops !== 0) return ops;
-    const byUpdated = Date.parse(a.updated_at) - Date.parse(b.updated_at);
-    if (byUpdated !== 0) return byUpdated;
-    return a.number - b.number;
-  });
+  eligible.sort(byPriority);
   const chosen = eligible.slice(0, max);
   for (const issue of eligible.slice(max)) skipped.push({ number: issue.number, reason: 'over_cap' });
   return { considered: issues.length, chosen, skipped };
@@ -124,7 +146,7 @@ function api(token, fetchImpl) {
  */
 export async function runSweep({ token, dryRun = true, now = Date.now(), fetchImpl = fetch, repo = REPO } = {}) {
   const call = api(token, fetchImpl);
-  const result = { dryRun, skippedSweep: null, considered: 0, dispatched: [], failed: [], skipped: [], wouldDispatch: [] };
+  const result = { dryRun, skippedSweep: null, considered: 0, dispatched: [], failed: [], skipped: [], wouldDispatch: [], adopted: [], wouldAdopt: [], waitProduct: [] };
 
   // 1. Runner health: the sweep does nothing while the last completed check did not succeed.
   const health = await call(
@@ -162,8 +184,38 @@ export async function runSweep({ token, dryRun = true, now = Date.now(), fetchIm
   result.considered = considered;
   result.skipped = skipped;
 
+  // 2b. All open Issues: adopt unassigned ones with spare capacity, and list wait:product (#6228).
+  const all = [];
+  for (let page = 1; page <= 2; page += 1) {
+    const res = await call(`/repos/${repo}/issues?state=open&per_page=100&page=${page}`);
+    if (!res.ok) break;
+    all.push(...(res.body || []));
+    if ((res.body || []).length < 100) break;
+  }
+  result.waitProduct = all
+    .filter((i) => !i.pull_request && labelNames(i).includes('wait:product'))
+    .map((i) => i.number)
+    .sort((a, b) => a - b);
+  const spare = Math.min(MAX_ADOPT_PER_SWEEP, MAX_PER_SWEEP - chosen.length);
+  const adopt = all.filter((i) => isAdoptable(i, now)).sort(byPriority).slice(0, Math.max(0, spare));
+  const toDispatch = [...chosen];
+  for (const issue of adopt) {
+    if (dryRun) {
+      result.wouldAdopt.push(issue.number);
+      continue;
+    }
+    const res = await call(`/repos/${repo}/issues/${issue.number}/labels`, {
+      method: 'POST',
+      body: JSON.stringify({ labels: [AGENT_LABEL] }),
+    });
+    if (res.ok) {
+      result.adopted.push(issue.number);
+      toDispatch.push(issue);
+    } else result.failed.push({ number: issue.number, status: res.status });
+  }
+
   // 3. One dispatch per Issue; dry run lists and sends nothing.
-  for (const issue of chosen) {
+  for (const issue of toDispatch) {
     if (dryRun) {
       result.wouldDispatch.push(issue.number);
       continue;
@@ -194,6 +246,9 @@ export function formatSummary(result) {
     lines.push(`- Dispatched: ${result.dispatched.map((n) => `#${n}`).join(', ') || 'none'}`);
     for (const f of result.failed) lines.push(`- Dispatch refused for #${f.number}: HTTP ${f.status}`);
   }
+  if (result.dryRun) lines.push(`- Would adopt (unassigned): ${result.wouldAdopt.map((n) => `#${n}`).join(', ') || 'none'}`);
+  else lines.push(`- Adopted (unassigned, labeled agent:cursor): ${result.adopted.map((n) => `#${n}`).join(', ') || 'none'}`);
+  lines.push(`- wait:product digest for Product Authority (${result.waitProduct.length}): ${result.waitProduct.map((n) => `#${n}`).join(', ') || 'none'}`);
   const counts = {};
   for (const s of result.skipped) counts[s.reason] = (counts[s.reason] || 0) + 1;
   lines.push('- Skipped:');

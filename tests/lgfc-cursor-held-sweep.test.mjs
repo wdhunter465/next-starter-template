@@ -6,6 +6,7 @@ import {
   BLOCKING_LABELS,
   declaresCloudRuntime,
   formatSummary,
+  isAdoptable,
   isOperationsInterrupt,
   runSweep,
   selectIssues,
@@ -131,7 +132,7 @@ describe('selectIssues', () => {
   });
 });
 
-function fakeFetch({ healthConclusion = 'success', healthStatus = 200, issues = [], dispatchStatus = 204 } = {}) {
+function fakeFetch({ healthConclusion = 'success', healthStatus = 200, issues = [], allIssues = null, dispatchStatus = 204 } = {}) {
   const calls = [];
   const impl = async (url, init = {}) => {
     calls.push({ url, method: init.method || 'GET', body: init.body ? JSON.parse(init.body) : null });
@@ -139,7 +140,9 @@ function fakeFetch({ healthConclusion = 'success', healthStatus = 200, issues = 
     if (url.includes('/lgfc-cursor-runner-health.yml/runs')) {
       return respond(healthStatus, { workflow_runs: healthConclusion ? [{ conclusion: healthConclusion }] : [] });
     }
-    if (url.includes('/issues?')) return respond(200, issues);
+    if (url.includes('/issues?') && url.includes('labels=')) return respond(200, issues);
+    if (url.includes('/issues?')) return respond(200, allIssues ?? issues);
+    if (url.includes('/labels')) return respond(200, []);
     if (url.includes('/lgfc-cursor-dispatch.yml/dispatches')) return respond(dispatchStatus, null);
     return respond(404, {});
   };
@@ -210,6 +213,76 @@ describe('runSweep', () => {
   });
 });
 
+function unassigned(number, labels = [], extra = {}) {
+  return {
+    number,
+    state: 'open',
+    updated_at: OLD,
+    body: '',
+    labels: ['stream:immediate', 'status:active', ...labels].map((name) => ({ name })),
+    ...extra,
+  };
+}
+
+describe('adopting unassigned Issues (#6228)', () => {
+  it('isAdoptable accepts only unowned, immediate, unblocked, idle work', () => {
+    expect(isAdoptable(unassigned(1), NOW)).toBe(true);
+    expect(isAdoptable(unassigned(1, ['agent:claude']), NOW)).toBe(false);
+    expect(isAdoptable(unassigned(1, ['wait:product']), NOW)).toBe(false);
+    expect(isAdoptable(unassigned(1, [], { pull_request: {} }), NOW)).toBe(false);
+    expect(isAdoptable(unassigned(1, [], { body: 'Runtime: cloud' }), NOW)).toBe(false);
+    expect(isAdoptable(unassigned(1, [], { updated_at: '2026-12-20T11:30:00Z' }), NOW)).toBe(false);
+    const noWork = unassigned(1);
+    noWork.labels = [{ name: 'stream:immediate' }];
+    expect(isAdoptable(noWork, NOW)).toBe(false);
+  });
+
+  it('live sweep labels one unassigned Issue agent:cursor, then dispatches it', async () => {
+    const { impl, calls } = fakeFetch({ issues: [], allIssues: [unassigned(5), unassigned(6)] });
+    const result = await runSweep({ token: 't', dryRun: false, now: NOW, fetchImpl: impl });
+    expect(result.adopted).toEqual([5]);
+    expect(result.dispatched).toEqual([5]);
+    const label = calls.find((c) => c.url.includes('/issues/5/labels'));
+    expect(label.body).toEqual({ labels: ['agent:cursor'] });
+    expect(calls.some((c) => c.url.includes('/issues/6/labels'))).toBe(false);
+  });
+
+  it('adopts only with spare capacity under the cap of 3', async () => {
+    const held = [1, 2, 3].map((n) => issue(n));
+    const { impl, calls } = fakeFetch({ issues: held, allIssues: [unassigned(9)] });
+    const result = await runSweep({ token: 't', dryRun: false, now: NOW, fetchImpl: impl });
+    expect(result.dispatched).toEqual([1, 2, 3]);
+    expect(result.adopted).toEqual([]);
+    expect(calls.some((c) => c.url.includes('/labels'))).toBe(false);
+  });
+
+  it('dry run adopts nothing and the summary carries the wait:product digest', async () => {
+    const { impl, calls } = fakeFetch({ issues: [], allIssues: [unassigned(5), unassigned(7, ['wait:product', 'agent:claude'])] });
+    const result = await runSweep({ token: 't', dryRun: true, now: NOW, fetchImpl: impl });
+    expect(result.wouldAdopt).toEqual([5]);
+    expect(calls.some((c) => c.method === 'POST')).toBe(false);
+    const summary = formatSummary(result);
+    expect(summary).toContain('Would adopt (unassigned): #5');
+    expect(summary).toContain('wait:product digest for Product Authority (1): #7');
+  });
+
+  it('does not dispatch an Issue whose adopt label call was refused', async () => {
+    const calls = [];
+    const base = fakeFetch({ issues: [], allIssues: [unassigned(5)] });
+    const impl = async (url, init = {}) => {
+      if (url.includes('/labels')) {
+        calls.push(url);
+        return { ok: false, status: 403, async json() { return {}; } };
+      }
+      return base.impl(url, init);
+    };
+    const result = await runSweep({ token: 't', dryRun: false, now: NOW, fetchImpl: impl });
+    expect(result.adopted).toEqual([]);
+    expect(result.dispatched).toEqual([]);
+    expect(result.failed).toEqual([{ number: 5, status: 403 }]);
+  });
+});
+
 describe('workflow file', () => {
   const workflow = fs.readFileSync('.github/workflows/lgfc-cursor-held-sweep.yml', 'utf8');
   const dispatch = fs.readFileSync('.github/workflows/lgfc-cursor-dispatch.yml', 'utf8');
@@ -225,16 +298,16 @@ describe('workflow file', () => {
 
   it('uses only the workflow token, with the narrowest permissions the dispatch needs', () => {
     expect(workflow).not.toMatch(/secrets\./);
-    expect(workflow).toMatch(/permissions:\s*\n\s+contents: read\s*\n(?:\s+#.*\n)?\s+actions: write\s*\n\s+issues: read/);
+    expect(workflow).toMatch(/permissions:\s*\n\s+contents: read\s*\n(?:\s+#.*\n)?\s+actions: write\s*\n(?:\s+#.*\n)?\s+issues: write/);
     expect(workflow).toContain('runs-on: ubuntu-latest');
   });
 
-  it('serializes sweeps and never re-labels or comments', () => {
+  it('serializes sweeps, labels only to adopt (#6228) and never comments', () => {
     expect(workflow).toMatch(/group: lgfc-cursor-held-sweep/);
     expect(workflow).toMatch(/cancel-in-progress: false/);
-    expect(workflow).not.toMatch(/issues: write/);
     const script = fs.readFileSync('scripts/lgfc-cursor-dispatch/held-sweep.mjs', 'utf8');
-    expect(script).not.toMatch(/\/labels|\/comments/);
+    expect(script).not.toMatch(/\/comments/);
+    expect(script.match(/\/labels/g)).toHaveLength(1);
   });
 
   it('leaves the per-Issue concurrency group of lgfc-cursor-dispatch unchanged (#5275)', () => {
