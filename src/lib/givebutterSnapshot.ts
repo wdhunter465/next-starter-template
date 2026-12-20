@@ -82,3 +82,36 @@ export const SAMPLE_LEADERBOARD_SNAPSHOT: LeaderboardSnapshot = {
     { id: 't2', name: 'Sample Team Two', raised: 750, goal: 2000, supporters: 18, members: 2 },
   ],
 };
+
+/**
+ * Display-only overlay for the admin spotlight preview (#4430): the live campaign totals and the
+ * live top teams replace the typed-in raised, goal and supporter fields and the sample list.
+ * Never used for Save Draft or Publish, so a live number is not written to the CMS by accident.
+ * When no team exists yet the list is empty and the card hides "Top Teams".
+ */
+export function overlayLiveSnapshotForPreview<
+  T extends {
+    raisedAmount: string;
+    goalAmount: string;
+    supporterCount: string;
+    leaderboard: { name: string; type: 'individual' | 'team'; funds: number; supporters: number; points: number }[];
+  },
+>(config: T, snapshot: LeaderboardSnapshot): T {
+  const { campaign } = snapshot;
+  const supporters = campaign.supporters;
+  return {
+    ...config,
+    raisedAmount: formatDollars(campaign.raised),
+    goalAmount: campaign.goal === null ? config.goalAmount : formatDollars(campaign.goal),
+    supporterCount: `${supporters} ${supporters === 1 ? 'supporter' : 'supporters'}`,
+    leaderboard: rankTeams(snapshot.teams)
+      .slice(0, 3)
+      .map((team) => ({
+        name: team.name,
+        type: 'team' as const,
+        funds: team.raised,
+        supporters: team.supporters,
+        points: Math.round(team.raised + team.supporters),
+      })),
+  };
+}
