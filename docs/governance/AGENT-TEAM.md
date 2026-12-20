@@ -5,8 +5,8 @@ Authority Level: Domain Policy
 Owns: Durable LGFC agent roles, recognized agent products, current member mapping, role work-selection order, approval authority, protected stops, and role-transition state
 Does Not Own: PMO lifecycle/stage semantics, detailed queue-label implementation, delivery-profile mechanics, CI implementation, or Production recovery procedure
 Canonical Reference: /docs/governance/REPOSITORY-AUTHORITY.md
-Related Issues: #5419, #3240, #3629, #3693, #3825, #4074, #4134, #4165, #4173, #4174, #4399, #4447, #4449, #4982, #5221, #5324, #5370, #5391, #5392, #5696, #5698
-Last Reviewed: 2026-12-05
+Related Issues: #5419, #3240, #3629, #3693, #3825, #4074, #4134, #4165, #4173, #4174, #4399, #4447, #4449, #4982, #5221, #5324, #5370, #5391, #5392, #5696, #5698, #6222
+Last Reviewed: 2026-12-20
 ---
 
 # Agent Team
@@ -40,7 +40,7 @@ A qualifying numbered Operations interrupt remains repository-wide interrupt wor
 
 Until the end of 2027-01-01, the go-live precedence overlay in `docs/governance/WORK-QUEUES-AND-COLLABORATION.md` (Go-live precedence overlay, #4447) orders `go-live-2027` Issues first within a step of any role's order. It changes sequencing only.
 
-Every role's order continues past its own queues (#4982): when assigned work is resolved, closed or at a stop point, the role checks its primary queue and then its secondary queue, and then reviews every unassigned open Issue and takes ownership of it to resolve it. The steps are in `docs/governance/AGENT-EXECUTION.md` (Session lifecycle). A task list from Product Authority orders this work; it is not required for the work to start.
+Every role's order continues past its own queues (#4982): when assigned work is resolved, closed or at a stop point, the role checks its primary queue and then its secondary queue, and then reviews every unassigned open Issue and takes ownership of it to resolve it. The steps are in `docs/governance/AGENT-EXECUTION.md` (Session lifecycle). A new session of a product takes over from that product's earlier sessions as `docs/governance/AGENT-EXECUTION.md` (Session takeover, #6222) says. A task list from Product Authority orders this work; it is not required for the work to start.
 
 ### Operations role
 

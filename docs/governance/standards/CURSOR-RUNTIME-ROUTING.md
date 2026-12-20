@@ -5,8 +5,8 @@ Authority Level: Binding
 Owns: LGFC Cursor runtime selection, local-versus-cloud invocation boundary, assignment runtime metadata, and local resume routing
 Does Not Own: Cursor product configuration, local poller implementation, implementation scope, merge approval, or cloud billing
 Canonical Reference: /AGENTS.md
-Related Issues: #2477, #2489, #2667, #2997, #3013, #3212, #3424, #3605, #3611, #4296, #4311, #4783, #4982, #5029
-Last Reviewed: 2026-12-02
+Related Issues: #2477, #2489, #2667, #2997, #3013, #3212, #3424, #3605, #3611, #4296, #4311, #4783, #4982, #5029, #6217, #6222
+Last Reviewed: 2026-12-20
 ---
 
 # Cursor Runtime Routing
@@ -112,6 +112,12 @@ Do not:
 - switch an assignment from local to cloud because local execution is delayed;
 - invent an additional comment-marker gate on top of labels/status — labels and status are the sole execution authorization (#3013);
 - rely on chat-only instructions for local resume.
+
+## Session takeover and event routing (#6222)
+
+A new Cursor session takes over from earlier Cursor sessions by the shared steps in `docs/governance/AGENT-EXECUTION.md` (Session takeover). Cursor adds the Model Auto check (Cursor only) and keeps one wake loop (#6223).
+
+Each repository event is routed on its own (Product Authority, 2026-12-20, #6217): try Local, retry Local once (two attempts in all), then Cloud only where the source Issue authorizes it (Exception path below). The next event starts at Local again, and one failed response never reroutes later events. A Cloud session may summon Local by launching a session on the `penguin` worker. This adds no Cloud authorization of its own.
 
 ## Exception path
 
