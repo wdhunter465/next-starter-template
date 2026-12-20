@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import { assessModelCPaths, isModelCRootException } from './model_c_path_gate.mjs';
 import { auditDiataxisFiles } from './diataxis_folder_audit.mjs';
+import { postMergeIssueDispositionSection, dispositionKeepsSourceOpen } from './post_merge_source_issue_closeout.mjs';
 
 export function assessModelCPostMerge({
   changedFiles = [],
@@ -15,6 +16,7 @@ export function assessModelCPostMerge({
   issueClosed = null,
   prMerged = null,
   baseRef = null,
+  prBody = '',
   skipDiataxis = false,
 } = {}) {
   const errors = [];
@@ -58,7 +60,9 @@ export function assessModelCPostMerge({
   // merged into a stacked parent branch legitimately leaves the Issue open (#4667).
   // An unknown base keeps the strict check.
   const mergedIntoMain = baseRef === null || baseRef === 'main';
-  if (prMerged === true && issueClosed === false && mergedIntoMain) {
+  // A PR that declares POST-MERGE ISSUE DISPOSITION keep-open preserves the Issue on purpose.
+  const keepsOpen = dispositionKeepsSourceOpen(postMergeIssueDispositionSection(prBody));
+  if (prMerged === true && issueClosed === false && mergedIntoMain && !keepsOpen) {
     errors.push({
       code: 'source_issue_open',
       message: 'Source Issue remains open after Model C merge; closeout evidence incomplete.',
@@ -99,6 +103,7 @@ export function runCli(env = process.env) {
     issueClosed: env.MODEL_C_ISSUE_CLOSED === 'true' ? true : env.MODEL_C_ISSUE_CLOSED === 'false' ? false : null,
     prMerged: env.MODEL_C_PR_MERGED === 'true' ? true : env.MODEL_C_PR_MERGED === 'false' ? false : null,
     baseRef: env.MODEL_C_BASE_REF ? env.MODEL_C_BASE_REF : null,
+    prBody: env.MODEL_C_PR_BODY_FILE && fs.existsSync(env.MODEL_C_PR_BODY_FILE) ? fs.readFileSync(env.MODEL_C_PR_BODY_FILE, 'utf8') : '',
     skipDiataxis: env.MODEL_C_SKIP_DIATAXIS === 'true',
   });
   console.log(renderModelCPostMergeReport(result));
