@@ -3,6 +3,8 @@ name: LGFC Cursor Dispatch
 # Phase 2 prototype (#3212): wake Cursor Local via dedicated lgfc-cursor runner.
 # Identifiers only — never interpolate Issue/comment bodies into shell or CLI argv.
 # Does NOT use pull_request / pull_request_target / fork-head checkout.
+# Per event (#6226): Local, retry Local once, then Cloud only if the Issue authorizes it.
+# The next event starts at Local again. Label wakes and the #6191 held-sweep share this route.
 
 on:
   issues:
