@@ -5,8 +5,8 @@ Authority Level: Procedure
 Owns: Host registration and verification procedure for the dedicated `lgfc-cursor` GitHub Actions runner used by #3212 dispatch (primary after Phase 4)
 Does Not Own: Historical Cursor Bridge package internals or Production website deployment
 Canonical Reference: /docs/how-to/ci/configure-lgfc-cursor-dispatch-runner.md
-Related Issues: #3212, #3347, #2636, #4567, #4570, #4587, #4982
-Last Reviewed: 2026-10-27
+Related Issues: #3212, #3347, #2636, #4567, #4570, #4587, #4982, #6191
+Last Reviewed: 2026-12-20
 ---
 
 # Configure the LGFC Cursor dispatch runner
@@ -123,6 +123,25 @@ To keep the host awake when dispatch must be available overnight:
 
 - ChromeOS **Settings > System preferences > Power**: set **While charging** to **Keep display on** (or **Turn off display** without sleep), keep the Chromebook on power, and turn off **Sleep when cover is closed**.
 - Leave the Linux development environment running; the runner service `actions.runner.wdhunter465-next-starter-template.lgfc-cursor-chromebook.service` reconnects by itself when the host wakes.
+
+## Held-Issue sweep (#6191)
+
+`lgfc-cursor-dispatch` fires only when a routing label is added, so an Issue that Cursor already holds gets no wake. The scheduled workflow `.github/workflows/lgfc-cursor-held-sweep.yml` (script `scripts/lgfc-cursor-dispatch/held-sweep.mjs`) wakes Cursor for those Issues. It runs hourly at minute 23 on a GitHub-hosted runner, not on the Chromebook.
+
+What one sweep does:
+
+1. Reads the last completed `lgfc-cursor-runner-health` run. If it did not succeed, the sweep dispatches nothing and the run summary says why (`runner_health_not_success:<conclusion>`). A failed lookup or no completed run is skipped the same way.
+2. Lists open Issues with `agent:cursor`. An Issue is eligible when it has `stream:immediate` and one of `status:active`, `status:ready` or `handoff:ready`, and none of `wait:product`, `wait:review`, `wait:dependency`, `status:hold`, `ops:hold`, `ops:monitoring`.
+3. Leaves out an Issue with conflicting `agent:*` labels, an Issue that declares `Runtime: cloud` (cloud needs explicit authorization, `docs/governance/standards/CURSOR-RUNTIME-ROUTING.md`), and an Issue whose `updated_at` is within the last 2 hours. The 2-hour rule uses the Issue's last update by anyone, because reading Cursor's own activity would cost more API calls.
+4. Orders the rest with Operations interrupts first (`team:operations` with `ops:priority:1` to `4`), then oldest `updated_at` first, and takes at most 3.
+5. Starts `lgfc-cursor-dispatch` once per chosen Issue with `workflow_dispatch` (`issue_number`, `confirmation: CURSOR_DISPATCH`, `dry_run: false`). It never re-labels and never comments, so the per-Issue concurrency group of the dispatch workflow is unchanged.
+6. Writes a run summary: Issues considered, dispatched, and skipped with the reason for each.
+
+A sweep makes about four to six API calls (one health lookup, one or two Issue list pages, at most three dispatches) because the shared API rate limit is tracked in #6144.
+
+To see what a sweep would do without waking anything, run **LGFC Cursor Held Sweep** from the Actions tab (`dry_run` defaults to true). To stop the sweep, disable the workflow: `gh workflow disable lgfc-cursor-held-sweep.yml`. Scheduled runs are live; manual runs follow the `dry_run` input.
+
+The dispatch workflow accepts a manual wake only when the actor is `wdhunter465`. A dispatch started by the sweep's workflow token may not carry that actor; check the first live run's summary and the dispatch workflow's run list before relying on the sweep (#6191).
 
 ## Security rules
 

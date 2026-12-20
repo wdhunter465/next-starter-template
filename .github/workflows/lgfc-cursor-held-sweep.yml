@@ -1,0 +1,54 @@
+name: LGFC Cursor Held Sweep
+
+# #6191: wake Cursor for held, unblocked Issues. `lgfc-cursor-dispatch` fires only on label
+# events, so an Issue Cursor already holds gets no wake. This sweep lists the eligible Issues
+# and starts that workflow with workflow_dispatch (never by re-labelling).
+# To stop it: disable this workflow (docs/how-to/ci/configure-lgfc-cursor-dispatch-runner.md).
+
+on:
+  schedule:
+    # Hourly, not at minute 0.
+    - cron: "23 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: If true, list what would be dispatched and dispatch nothing
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  # Required to start lgfc-cursor-dispatch with workflow_dispatch.
+  actions: write
+  issues: read
+
+concurrency:
+  group: lgfc-cursor-held-sweep
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    name: Sweep held Cursor Issues
+    if: github.repository == 'wdhunter465/next-starter-template'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout main only
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run sweep
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          # A scheduled run is live. A manual run follows its dry_run input (default true).
+          SWEEP_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+        run: node scripts/lgfc-cursor-dispatch/held-sweep.mjs
