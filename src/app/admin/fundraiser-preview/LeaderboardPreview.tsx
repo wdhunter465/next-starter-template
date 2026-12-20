@@ -145,7 +145,7 @@ export default function LeaderboardPreview() {
       setSnapshot(SAMPLE_LEADERBOARD_SNAPSHOT);
       setSource('sample');
       setMessage(
-        'Not configured: GIVEBUTTER_API_KEY and GIVEBUTTER_CAMPAIGN_ID are not set. Showing synthetic sample data.',
+        'Not configured: GIVEBUTTER_API_KEY and GIVEBUTTER_CAMPAIGN_ID are not set on Cloudflare Pages. Run the "OPS — Check Givebutter key and sync to Cloudflare Pages" workflow (#4430) with apply on, then check again. Showing synthetic sample data.',
       );
       return;
     }

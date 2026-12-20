@@ -1,0 +1,94 @@
+name: OPS — Check Givebutter key and sync to Cloudflare Pages (#4430)
+
+# GitHub to Givebutter, and GitHub to Cloudflare. No agent is in this path.
+# Reads the repository Actions secret API_GIVEBUTTER (the LiveLikeLou Givebutter API key).
+# Step 1 always runs: ONE read-only call, GET /v1/campaigns/{id}. Prints only the HTTP status and
+# the campaign title, status, goal and raised totals. Never prints the key or a donor field.
+# Step 2 runs only when apply=true: copies GIVEBUTTER_API_KEY and GIVEBUTTER_CAMPAIGN_ID into
+# Cloudflare Pages secrets so /api/admin/givebutter-snapshot (the admin fundraiser preview) can
+# read the campaign. Refuses to write if Givebutter did not answer 200.
+# Uses existing repo secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_PROJECT_NAME.
+# Dry run by default; apply=true needs a Product Authority Go on #4430.
+on:
+  workflow_dispatch:
+    inputs:
+      campaign_id:
+        description: Numeric Givebutter campaign id (594479 is code VLY2WN)
+        required: false
+        default: '594479'
+        type: string
+      apply:
+        description: Write the secrets to Pages (default false = check only, writes nothing)
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+      target_environment:
+        description: Cloudflare Pages environment
+        required: false
+        default: 'production'
+        type: choice
+        options:
+          - 'production'
+          - 'preview'
+
+permissions:
+  contents: read
+
+jobs:
+  check-and-sync:
+    runs-on: ubuntu-latest
+    env:
+      GIVEBUTTER_API_KEY: ${{ secrets.API_GIVEBUTTER }}
+      GIVEBUTTER_CAMPAIGN_ID: ${{ inputs.campaign_id }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_PROJECT_NAME: ${{ secrets.CLOUDFLARE_PROJECT_NAME }}
+      APPLY: ${{ inputs.apply }}
+      GIVEBUTTER_TARGET_ENV: ${{ inputs.target_environment }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Guard the key is present
+        run: |
+          set -euo pipefail
+          if [ -z "${GIVEBUTTER_API_KEY}" ]; then
+            echo "Missing repo secret: API_GIVEBUTTER"
+            exit 1
+          fi
+          echo "API_GIVEBUTTER is present (value not logged)."
+
+      - name: Check the key against Givebutter, compare with Pages, and write when apply=true
+        run: node scripts/ops/sync-givebutter-secrets-to-pages.mjs
+
+      - name: Redeploy so the secrets apply
+        if: ${{ inputs.apply == 'true' }}
+        run: |
+          set -euo pipefail
+          PROJECT="${CLOUDFLARE_PROJECT_NAME:-next-starter-template}"
+          TARGET="${{ inputs.target_environment }}"
+          url="https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects/${PROJECT}/deployments?per_page=20"
+          resp=$(curl -fsSL -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" -H "Accept: application/json" "$url")
+          dep=$(printf '%s' "$resp" | TARGET="$TARGET" node -e '
+            let d=""; process.stdin.on("data",c=>d+=c); process.stdin.on("end",()=>{
+              const j=JSON.parse(d); const list=j.result||[];
+              const match=list.find(x=>x.environment===process.env.TARGET);
+              if(!match){ console.error("FAIL-CLOSED: no deployment found for " + process.env.TARGET); process.exit(2); }
+              console.log(match.id);
+            });
+          ')
+          echo "Retrying ${TARGET} deployment ${dep}…"
+          curl -fsS -X POST \
+            -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            -H "Content-Type: application/json" \
+            "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects/${PROJECT}/deployments/${dep}/retry" \
+            >/dev/null
+          echo "Redeploy requested. Then open /admin/fundraiser-preview and press Check connection."
