@@ -59,3 +59,15 @@ describe('text-only footer from 2027-04-01 (#6182)', () => {
     expect(validateQueueShape({ ...real, footer_text_only: 'Visit https://x.com' }).join()).toMatch(/must not contain a URL/);
   });
 });
+
+describe('text-only footer before the cutoff (#6182)', () => {
+  it('accepts either footer on a post before footer_text_only_from, and rejects a URL on the text-only one', async () => {
+    const { validatePost } = await import('../scripts/ops/social-post-queue.mjs');
+    const queue = JSON.parse((await import('node:fs')).readFileSync('data/social-post-queue.json', 'utf8'));
+    const base = queue.posts.find((p) => p.id === '2026-12-22-daily');
+    const textOnly = { ...base, text: `Gehrig played 2,130 straight games.\n\n${queue.footer_text_only}` };
+    expect(validatePost(textOnly, queue)).toEqual([]);
+    const withUrl = { ...base, text: `See https://example.com\n\n${queue.footer_text_only}` };
+    expect(validatePost(withUrl, queue).join(' ')).toMatch(/URL/);
+  });
+});

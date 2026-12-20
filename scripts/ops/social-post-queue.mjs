@@ -133,8 +133,11 @@ export function validatePost(post, queue) {
   else {
     if (post.text.length > X_LIMIT) add(`text is ${post.text.length} characters, over ${X_LIMIT}`);
     const rule = footerRuleFor(queue, post?.publish_at);
-    if (rule.footer && !post.text.endsWith(rule.footer)) add(rule.textOnly ? 'text does not end with the required text-only footer' : 'text does not end with the required footer');
-    if (rule.textOnly && post?.status === 'approved' && hasUrl(post.text)) add('text contains a URL; from the text-only date a post names the site in words (Facebook penalizes external links, #6182)');
+    // Before the cutoff either footer is accepted: drafted posts keep the URL footer, new posts may use the text-only one (#6182).
+    const usesTextOnly = rule.textOnly || (typeof queue.footer_text_only === 'string' && queue.footer_text_only.trim() && post.text.endsWith(queue.footer_text_only));
+    if (rule.footer && !usesTextOnly && !post.text.endsWith(rule.footer)) add('text does not end with the required footer');
+    if (rule.textOnly && !post.text.endsWith(rule.footer)) add('text does not end with the required text-only footer');
+    if (usesTextOnly && post?.status === 'approved' && hasUrl(post.text)) add('text contains a URL; a text-only post names the site in words (Facebook penalizes external links, #6182)');
   }
   if (typeof post?.alt_text !== 'string' || !post.alt_text.trim()) add('alt_text is required');
   const cleared = new Set(queue.rights_cleared_photo_ids ?? []);
@@ -242,7 +245,9 @@ export function validateMessaging(queue, calendar) {
       continue;
     }
     for (const needle of phase.must_match ?? []) {
-      if (!post.text.toLowerCase().includes(needle.toLowerCase())) problems.push(`${post.id}: phase ${phase.id} needs "${needle}" in the text`);
+      // A needle may list alternatives with "|" (the text-only footer names the site, not "website", #6182).
+      const text = post.text.toLowerCase();
+      if (!needle.split('|').some((alt) => text.includes(alt.toLowerCase()))) problems.push(`${post.id}: phase ${phase.id} needs "${needle}" in the text`);
     }
     for (const needle of phase.must_not_match ?? []) {
       if (post.text.toLowerCase().includes(needle.toLowerCase())) problems.push(`${post.id}: phase ${phase.id} must not mention "${needle}"`);

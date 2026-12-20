@@ -719,8 +719,8 @@
     {
       "id": "2026-12-23-daily",
       "publish_at": "2026-12-23T10:00:00-05:00",
-      "topic": "Website: About page",
-      "text": "Learn about the Lou Gehrig Fan Club, who we are and what we do, on the About page of our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Gehrig passes Everett Scott's games-played record",
+      "text": "On August 17, 1933, Lou Gehrig played his 1,308th straight game, passing Everett Scott's record. He kept going until May 1939 and finished at 2,130 consecutive games.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
       "photo_id": 862,
       "alt_text": "Sepia photo of four men standing in front of a crowd behind chicken-wire fencing. One wears a \"Larrupin' Lous\" jersey and one wears a \"Bustin' Babes\" jersey and a bowler hat. Between them a man in an overcoat and a cap marked \"LL\" holds a baseball, and at the left a man wears a white cardigan and a bow tie.",
       "platforms": [
@@ -729,8 +729,8 @@
         "instagram",
         "pinterest"
       ],
-      "sources": "Club website (lougehrigfanclub.com) /about page",
-      "status": "skipped"
+      "sources": "Baseball Hall of Fame, Iron Horse, Steel Will; SABR, Lou Gehrig and Cal Ripken Jr.: Two Quiet Heroes; Baseball-Reference Bullpen, Everett Scott",
+      "status": "approved"
     },
     {
       "id": "2026-12-24-daily",
