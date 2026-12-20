@@ -38,6 +38,15 @@ function assertTrustedDispatchActor(wf) {
   assert.doesNotMatch(wf, /github\.actor\s*==\s*['"]wdhunter645['"]/);
 }
 
+// Only the repository owner and the workflow bot (held-Issue sweep, #6191) may start a manual wake,
+// and only from main with the confirmation. The runner-health workflow keeps owner-only.
+function assertDispatchWorkflowActors(wf) {
+  const actors = [...wf.matchAll(/github\.actor\s*==\s*['"]([^'"]+)['"]/g)].map((m) => m[1]).sort();
+  assert.deepEqual(actors, ['github-actions[bot]', 'wdhunter465']);
+  assert.match(wf, /github\.ref\s*==\s*'refs\/heads\/main'/);
+  assert.match(wf, /inputs\.confirmation\s*==\s*'CURSOR_DISPATCH'/);
+}
+
 function test(name, fn) {
   try {
     fn();
@@ -264,6 +273,7 @@ test('workflow YAML must not use pull_request triggers', () => {
   assert.match(wf, /runs-on:\s*\[self-hosted,\s*linux,\s*x64,\s*lgfc-cursor\]/);
   assert.match(onBlock, /workflow_dispatch:/);
   assertTrustedDispatchActor(wf);
+  assertDispatchWorkflowActors(wf);
 });
 
 test('health workflow must run on GitHub-hosted ubuntu-latest', () => {

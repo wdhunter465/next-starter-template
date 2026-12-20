@@ -141,7 +141,7 @@ A sweep makes about four to six API calls (one health lookup, one or two Issue l
 
 To see what a sweep would do without waking anything, run **LGFC Cursor Held Sweep** from the Actions tab (`dry_run` defaults to true). To stop the sweep, disable the workflow: `gh workflow disable lgfc-cursor-held-sweep.yml`. Scheduled runs are live; manual runs follow the `dry_run` input.
 
-The dispatch workflow accepts a manual wake only when the actor is `wdhunter465`. A dispatch started by the sweep's workflow token may not carry that actor; check the first live run's summary and the dispatch workflow's run list before relying on the sweep (#6191).
+The dispatch workflow accepts a manual wake only from the actor `wdhunter465` or `github-actions[bot]` (the sweep's workflow token, added under #6191 with Product Authority's Go on 2026-12-20). It still requires the `main` ref and the `CURSOR_DISPATCH` confirmation. A green `lgfc-cursor-dispatch` run is not proof of a wake: check that the "Dispatch Cursor wake" job ran and was not skipped.
 
 ## Security rules
 
