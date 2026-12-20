@@ -96,4 +96,12 @@ describe('model_c_post_merge changed-file evidence', () => {
       code: 'missing_changed_files_evidence',
     }));
   });
+
+  it('honors a keep-open POST-MERGE ISSUE DISPOSITION', () => {
+    const base = { changedFiles: ['docs/how-to/pmo/example.md'], prMerged: true, issueClosed: false, baseRef: 'main', skipDiataxis: true };
+    const kept = assessModelCPostMerge({ ...base, prBody: 'POST-MERGE ISSUE DISPOSITION: keep #5367 open until Product Authority adopts or declines the proposal.' });
+    expect(kept.ok).toBe(true);
+    const plain = assessModelCPostMerge(base);
+    expect(plain.errors.some((e) => e.code === 'source_issue_open')).toBe(true);
+  });
 });

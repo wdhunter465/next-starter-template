@@ -104,6 +104,7 @@ jobs:
           MODEL_C_PR_MERGED: ${{ steps.meta.outputs.merged }}
           MODEL_C_ISSUE_CLOSED: ${{ steps.meta.outputs.issue_closed }}
           MODEL_C_BASE_REF: ${{ steps.meta.outputs.base_ref }}
+          MODEL_C_PR_BODY_FILE: ${{ runner.temp }}/pr_body.md
         run: node scripts/ci/model_c_post_merge.mjs
 
       - name: Skip non-Model C merges
