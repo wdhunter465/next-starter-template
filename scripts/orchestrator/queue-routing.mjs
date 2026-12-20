@@ -147,7 +147,7 @@ export function classifyQueueCandidate(issue, context = {}) {
   const isTask = labels.includes('pmo:task');
   if (
     isTask &&
-    (teams.length > 0 ||
+    (teams.some((team) => team !== 'team:pmo') ||
       pmoPriorities.length ||
       pipelinePriorities.length ||
       engPriorities.length ||

@@ -81,12 +81,12 @@ export function analyzeQueueLabels({ labels: input, lifecycle, role = 'portfolio
   }
 
   if (role === 'task') {
-    if (teams.length) {
+    if (teams.some((team) => team !== 'team:pmo')) {
       addError(
         errors,
         remediation,
-        `project child carries team label(s): ${teams.join(', ')}`,
-        'Remove all team:* labels from project children'
+        `project child carries non-PMO team label(s): ${teams.join(', ')}`,
+        'Keep at most team:pmo on project children (#6095 / #6196)'
       );
     }
     if (
@@ -107,7 +107,7 @@ export function analyzeQueueLabels({ labels: input, lifecycle, role = 'portfolio
         errors,
         remediation,
         `project child carries prohibited queue priority/state label(s): ${prohibited.join(', ')}`,
-        'Remove team:*, ops:*, gov:*, pmo:priority:*, pmo:pipeline-priority:*, and eng:priority:* labels from project children'
+        'Remove ops:*, gov:*, pmo:priority:*, pmo:pipeline-priority:*, and eng:priority:* labels and any team other than team:pmo from project children'
       );
     }
     return {
