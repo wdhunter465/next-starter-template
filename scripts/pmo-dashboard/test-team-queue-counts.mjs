@@ -117,6 +117,7 @@ assert(
 assert(classifyStream(issue(200, { labels: ['stream:immediate'] })) === 'streamImmediate', 'stream immediate');
 assert(classifyStream(issue(201, { labels: ['stream:blocked', 'wait:product'] })) === 'streamBlocked', 'stream blocked');
 assert(classifyStream(issue(202, { labels: ['stream:postponed', 'post-launch'] })) === 'streamPostponed', 'stream postponed');
+assert(classifyStream(issue(206, { labels: ['stream:scheduled'] })) === 'streamScheduled', 'stream scheduled');
 assert(classifyStream(issue(203, { labels: [] })) === null, 'no stream label');
 assert(
   classifyStream(issue(204, { labels: ['stream:immediate', 'stream:blocked'] })) === null,
@@ -179,29 +180,29 @@ assert(
 assert(b.totalOpenIssues === counts.totalOpenIssues, 'breakout total matches top-level');
 
 // Stream counts: every open fixture issue has exactly one stream label
-assert(counts.streamOrder.join(',') === 'streamImmediate,streamBlocked,streamPostponed', 'stream order');
+assert(counts.streamOrder.join(',') === 'streamImmediate,streamScheduled,streamBlocked,streamPostponed', 'stream order');
 assert(
-  counts.streamQueues.map((q) => q.title).join(',') === 'Stream: Immediate,Stream: Blocked,Stream: Postponed',
+  counts.streamQueues.map((q) => q.title).join(',') === 'Stream: Immediate,Stream: Scheduled,Stream: Blocked,Stream: Postponed',
   'stream titles'
 );
 // immediate: 1,3,7,10,14,16 = 6
+// scheduled: none = 0
 // blocked: 2,5,8,15,18 = 5
 // postponed: 4,6,21,22 = 4
 // sum 15
-assert(counts.streamQueues.map((q) => q.count).join(',') === '6,5,4', 'stream open counts');
+assert(counts.streamQueues.map((q) => q.count).join(',') === '6,0,5,4', 'stream open counts');
 assert(
-  counts.streamQueues[0].count + counts.streamQueues[1].count + counts.streamQueues[2].count ===
-    counts.totalOpenIssues,
+  counts.streamQueues.reduce((n, q) => n + q.count, 0) === counts.totalOpenIssues,
   'stream counts sum to totalOpenIssues'
 );
-assert(b.streamImmediate === 6 && b.streamBlocked === 5 && b.streamPostponed === 4, 'breakout stream fields');
-
-// Residual stream tile (#5744): zero or ambiguous stream labels are counted so streams + residual = total.
-assert(counts.streamResidualQueue.id === 'streamUnlabeled', 'residual tile id');
-assert(counts.streamResidualQueue.count === 0, 'residual is 0 when every open issue has one stream label');
+assert(
+  b.streamImmediate === 6 && b.streamScheduled === 0 && b.streamBlocked === 5 && b.streamPostponed === 4,
+  'breakout stream fields'
+);
+assert(counts.streamResidualQueue === undefined, 'there is no residual tile (#6244)');
 assert(counts.streamPartitionTotal === counts.totalOpenIssues, 'partition total equals total (fully labeled)');
-assert(b.streamUnlabeled === 0, 'breakout residual is 0 when fully labeled');
 
+// An Issue with no stream label, or more than one, defaults to immediate (#6244).
 const mixed = buildTeamQueueCounts(
   [
     issue(300, { labels: ['stream:immediate'] }),
@@ -211,32 +212,25 @@ const mixed = buildTeamQueueCounts(
     issue(304, { labels: [] }),
     issue(305, { labels: ['stream:immediate', 'stream:blocked'] }),
     issue(306, { state: 'closed', labels: [] }),
-    issue(307, { labels: ['team:operations'], pull_request: {} })
+    issue(307, { labels: ['team:operations'], pull_request: {} }),
+    issue(308, { labels: ['stream:scheduled'] })
   ],
   { owner: 'wdhunter465', repo: 'next-starter-template' }
 );
-assert(mixed.totalOpenIssues === 6, 'mixed fixture open issues');
-assert(mixed.streamQueues.map((q) => q.count).join(',') === '1,1,1', 'mixed exclusive stream counts unchanged');
-assert(mixed.streamResidualQueue.count === 3, 'residual counts none (#303, #304) and ambiguous (#305)');
+assert(mixed.totalOpenIssues === 7, 'mixed fixture open issues');
+assert(mixed.streamQueues.map((q) => q.count).join(',') === '4,1,1,1', 'unlabeled and ambiguous count as immediate');
 assert(
-  mixed.streamQueues.reduce((n, q) => n + q.count, 0) + mixed.streamResidualQueue.count === mixed.totalOpenIssues,
-  'labeled streams + residual equal totalOpenIssues'
+  mixed.streamQueues.reduce((n, q) => n + q.count, 0) === mixed.totalOpenIssues,
+  'four streams equal totalOpenIssues'
 );
 assert(mixed.streamPartitionTotal === mixed.totalOpenIssues, 'streamPartitionTotal equals totalOpenIssues');
-assert(mixed.breakout.streamUnlabeled === 3, 'breakout carries residual count');
 assert(
-  mixed.streamOrder.join(',') === 'streamImmediate,streamBlocked,streamPostponed',
-  'residual is not added to the exclusive stream order'
+  mixed.streamOrder.join(',') === 'streamImmediate,streamScheduled,streamBlocked,streamPostponed',
+  'stream order keeps scheduled second'
 );
-const residualUrl = decodeURIComponent(mixed.streamResidualQueue.issueSearchUrl);
-assert(
-  residualUrl.includes('is:issue') &&
-    residualUrl.includes('-label:stream:immediate') &&
-    residualUrl.includes('-label:stream:blocked') &&
-    residualUrl.includes('-label:stream:postponed'),
-  'residual search link finds open Issues with no stream:* label'
-);
-assert(buildTeamQueueCounts([], {}).streamResidualQueue.count === 0, 'empty input has zero residual');
+const scheduledUrl = decodeURIComponent(mixed.streamQueues[1].issueSearchUrl);
+assert(scheduledUrl.includes('label:stream:scheduled'), 'scheduled search link filters on the label');
+assert(buildTeamQueueCounts([], {}).streamQueues.every((q) => q.count === 0), 'empty input has zero in every stream');
 
 // No Other category (#6097): every open Issue lands in one of the four teams or the PMO child count.
 const owned = buildTeamQueueCounts(
@@ -318,11 +312,15 @@ assert(
   'stream immediate search'
 );
 assert(
-  counts.streamQueues[1].issueSearchUrl.includes('label%3Astream%3Ablocked'),
+  counts.streamQueues[1].issueSearchUrl.includes('label%3Astream%3Ascheduled'),
+  'stream scheduled search'
+);
+assert(
+  counts.streamQueues[2].issueSearchUrl.includes('label%3Astream%3Ablocked'),
   'stream blocked search'
 );
 assert(
-  counts.streamQueues[2].issueSearchUrl.includes('label%3Astream%3Apostponed'),
+  counts.streamQueues[3].issueSearchUrl.includes('label%3Astream%3Apostponed'),
   'stream postponed search'
 );
 

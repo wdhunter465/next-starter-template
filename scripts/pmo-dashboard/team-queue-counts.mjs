@@ -16,18 +16,13 @@ const PMO_TASK_QUEUE = {
   taskLabel: 'pmo:task'
 };
 
-/** Three work streams: every open Issue carries exactly one (AGENT-EXECUTION.md / #5698). */
+/** Four work streams: every open Issue carries exactly one (AGENT-EXECUTION.md / #5698, #6244). */
 const STREAM_QUEUE_ORDER = [
   { id: 'streamImmediate', title: 'Stream: Immediate', streamLabel: 'stream:immediate' },
+  { id: 'streamScheduled', title: 'Stream: Scheduled', streamLabel: 'stream:scheduled' },
   { id: 'streamBlocked', title: 'Stream: Blocked', streamLabel: 'stream:blocked' },
   { id: 'streamPostponed', title: 'Stream: Postponed', streamLabel: 'stream:postponed' }
 ];
-
-/** Residual tile: open Issues with zero or more than one stream:* label (#5744). Reporting only. */
-const STREAM_RESIDUAL_QUEUE = {
-  id: 'streamUnlabeled',
-  title: 'Stream: Unlabeled / ambiguous'
-};
 
 const APPROVED_TEAMS = new Set([
   'team:operations',
@@ -126,7 +121,7 @@ export function classifyOpenIssuePartition(issue) {
   return 'operations';
 }
 
-/** Return the single stream id for an open issue, or null if none/ambiguous. */
+/** Return the single stream id for an open issue, or null if none/ambiguous (callers default null to immediate, #6244). */
 export function classifyStream(issue) {
   if (!isOpenIssue(issue)) return null;
   const labels = normalizeLabels(issue.labels);
@@ -146,10 +141,6 @@ function issueSearchUrl(owner, repo, queue) {
     query.push(`label:${queue.taskLabel}`);
   } else if (queue.streamLabel) {
     query.push(`label:${queue.streamLabel}`);
-  } else if (queue.id === STREAM_RESIDUAL_QUEUE.id) {
-    // Finds Issues with no stream:* label. GitHub search cannot express "more than one", so
-    // Issues carrying two or more stream labels are counted in the tile but not in this link.
-    for (const stream of STREAM_QUEUE_ORDER) query.push(`-label:${stream.streamLabel}`);
   } else if (queue.teamLabel) {
     query.push(`label:${queue.teamLabel}`);
     if (!queue.omitTask) query.push('-label:pmo:task');
@@ -178,7 +169,6 @@ export function buildTeamQueueCounts(issues, { owner, repo } = {}) {
     [...TEAM_QUEUE_ORDER, ...PMO_QUEUE_ORDER, ...STREAM_QUEUE_ORDER].map((queue) => [queue.id, 0])
   );
   counts.pmoTasks = 0;
-  counts.streamUnlabeled = 0;
 
   let totalOpenIssues = 0;
   const breakout = {
@@ -202,8 +192,8 @@ export function buildTeamQueueCounts(issues, { owner, repo } = {}) {
     }
 
     const streamId = classifyStream(issue);
-    if (streamId) counts[streamId] += 1;
-    else counts.streamUnlabeled += 1;
+    // No stream label, or more than one, defaults to stream:immediate (Product Authority, 2026-12-20, #6244).
+    counts[streamId || 'streamImmediate'] += 1;
   }
 
   // PMO tracked is every PMO-owned parent Issue; Pipeline and Active are lifecycle sub-views.
@@ -217,13 +207,8 @@ export function buildTeamQueueCounts(issues, { owner, repo } = {}) {
     issueSearchUrl: issueSearchUrl(owner, repo, PMO_TASK_QUEUE)
   };
 
-  const streamResidualPayload = {
-    id: STREAM_RESIDUAL_QUEUE.id,
-    title: STREAM_RESIDUAL_QUEUE.title,
-    count: counts.streamUnlabeled,
-    issueSearchUrl: issueSearchUrl(owner, repo, STREAM_RESIDUAL_QUEUE)
-  };
-  const streamLabeledTotal = counts.streamImmediate + counts.streamBlocked + counts.streamPostponed;
+  const streamLabeledTotal =
+    counts.streamImmediate + counts.streamScheduled + counts.streamBlocked + counts.streamPostponed;
 
   return {
     totalOpenIssues,
@@ -234,9 +219,8 @@ export function buildTeamQueueCounts(issues, { owner, repo } = {}) {
     pmoQueues: queuePayload(PMO_QUEUE_ORDER, counts, owner, repo),
     streamOrder: STREAM_QUEUE_ORDER.map((queue) => queue.id),
     streamQueues: queuePayload(STREAM_QUEUE_ORDER, counts, owner, repo),
-    streamResidualQueue: streamResidualPayload,
-    // Labeled streams + residual always equal totalOpenIssues (every open Issue is counted once).
-    streamPartitionTotal: streamLabeledTotal + counts.streamUnlabeled,
+    // The four streams always equal totalOpenIssues (every open Issue is counted once; unlabeled counts as immediate).
+    streamPartitionTotal: streamLabeledTotal,
     pmoTaskQueue: pmoTaskPayload,
     breakout: {
       ...breakout,
@@ -244,11 +228,11 @@ export function buildTeamQueueCounts(issues, { owner, repo } = {}) {
       // Convenience: parents from exclusive PMO parent classification.
       pmoParentsFromTiles: counts.pmoTracked,
       streamImmediate: counts.streamImmediate,
+      streamScheduled: counts.streamScheduled,
       streamBlocked: counts.streamBlocked,
-      streamPostponed: counts.streamPostponed,
-      streamUnlabeled: counts.streamUnlabeled
+      streamPostponed: counts.streamPostponed
     }
   };
 }
 
-export { TEAM_QUEUE_ORDER, PMO_QUEUE_ORDER, PMO_TASK_QUEUE, STREAM_QUEUE_ORDER, STREAM_RESIDUAL_QUEUE };
+export { TEAM_QUEUE_ORDER, PMO_QUEUE_ORDER, PMO_TASK_QUEUE, STREAM_QUEUE_ORDER };
