@@ -240,3 +240,66 @@ export function resolveContentUseDecision(
     removalFlagged,
   };
 }
+
+function asFlag(value: unknown): boolean {
+  return value === 1 || value === true;
+}
+
+function asText(value: unknown): string | null {
+  if (value == null || value === '') return null;
+  return String(value);
+}
+
+function asTimeMs(value: string | Date | null | undefined): number | null {
+  return asTime(value);
+}
+
+/**
+ * Map a D1 `content_use_decision` row onto the master record.
+ * Column names stay in this file so callers do not become extra decision sites.
+ */
+export function contentUseDecisionRecordFromRow(
+  row: Record<string, unknown>,
+): ContentUseDecisionRecord {
+  return {
+    writtenPermission: row.written_permission as PermissionStatus,
+    interimStatus: row.interim_status as PermissionStatus,
+    approvedUse: row.approved_use as ApprovedUse,
+    permittedWebsite: asFlag(row.permitted_website),
+    permittedSocial: asFlag(row.permitted_social),
+    effectiveFrom: asText(row.effective_from),
+    effectiveUntil: asText(row.effective_until),
+    identifiesMinor: asFlag(row.identifies_minor),
+    noPermissionNeeded: asFlag(row.no_permission_needed),
+    removalFlaggedAt: asText(row.removal_flagged_at),
+    removalReason: asText(row.removal_reason),
+    overrideKind: (row.override_kind as OverrideKind | null) ?? null,
+    overrideStart: asText(row.override_start),
+    overrideEnd: asText(row.override_end),
+    overrideAdmin: asText(row.override_admin),
+    overrideReason: asText(row.override_reason),
+    overrideBatchId: asText(row.override_batch_id),
+  };
+}
+
+/**
+ * Owner ceiling for one channel from a current agreement row.
+ * Only a current, in-window, granted agreement covering the channel permits.
+ */
+export function ownerAgreementCeilingFromRow(
+  agreement: Record<string, unknown> | null | undefined,
+  channel: UseChannel,
+  nowMs: number,
+): 'permit' | 'deny' {
+  if (!agreement || agreement.status !== 'granted') return 'deny';
+  const from = asTimeMs(asText(agreement.effective_from));
+  const until = asTimeMs(asText(agreement.effective_until));
+  if (from != null && nowMs < from) return 'deny';
+  if (until != null && nowMs > until) return 'deny';
+  const approvedUse = agreement.approved_use as ApprovedUse;
+  const normalized = String(channel).toLowerCase();
+  if (normalized === 'website') {
+    return approvedUse !== 'Social Only' && asFlag(agreement.permitted_website) ? 'permit' : 'deny';
+  }
+  return approvedUse !== 'Website Only' && asFlag(agreement.permitted_social) ? 'permit' : 'deny';
+}
