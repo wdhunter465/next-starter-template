@@ -13,14 +13,9 @@
 
 import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
+import { contentUseDecisionBackfillInsertSql } from '../../functions/_lib/content-use-decision.ts';
 
 export const BACKFILL_NOTE_PREFIX = 'backfill #6199 (D2):';
-
-function sqlLiteral(value) {
-  if (value === null || value === undefined) return 'NULL';
-  if (typeof value === 'number') return String(value);
-  return `'${String(value).replace(/'/g, "''")}'`;
-}
 
 function inWindow(from, until, nowIso) {
   if (from && nowIso < from) return false;
@@ -103,8 +98,6 @@ export function classifyContentItem(item, { grants = [], evidence = [], nowIso =
       written_permission: 'pending',
       interim_status: 'granted',
       approved_use: 'Website Only',
-      permitted_website: 1,
-      permitted_social: 0,
       identifies_minor: 0,
       no_permission_needed: 0,
       removal_flagged_at: null,
@@ -118,8 +111,6 @@ export function classifyContentItem(item, { grants = [], evidence = [], nowIso =
       written_permission: 'granted',
       interim_status: 'granted',
       approved_use: 'ALL',
-      permitted_website: 1,
-      permitted_social: 1,
       identifies_minor: 0,
       no_permission_needed: 1,
       removal_flagged_at: null,
@@ -132,8 +123,6 @@ export function classifyContentItem(item, { grants = [], evidence = [], nowIso =
     written_permission: 'pending',
     interim_status: 'granted',
     approved_use: 'ALL',
-    permitted_website: 1,
-    permitted_social: 1,
     identifies_minor: 0,
     no_permission_needed: 0,
     removal_flagged_at: null,
@@ -157,8 +146,6 @@ export function classifyPhoto(photo, nowIso = new Date().toISOString()) {
       written_permission: 'granted',
       interim_status: 'granted',
       approved_use: 'ALL',
-      permitted_website: 1,
-      permitted_social: 1,
       identifies_minor: 0,
       no_permission_needed: 1,
       removal_flagged_at: null,
@@ -171,8 +158,6 @@ export function classifyPhoto(photo, nowIso = new Date().toISOString()) {
     written_permission: 'pending',
     interim_status: 'granted',
     approved_use: 'ALL',
-    permitted_website: 1,
-    permitted_social: 1,
     identifies_minor: 0,
     no_permission_needed: 0,
     removal_flagged_at: null,
@@ -187,8 +172,6 @@ function denied(reason, extra = {}) {
     written_permission: 'denied',
     interim_status: 'denied',
     approved_use: 'ALL',
-    permitted_website: 1,
-    permitted_social: 1,
     identifies_minor: extra.identifiesMinor ? 1 : 0,
     no_permission_needed: 0,
     removal_flagged_at: extra.removalFlaggedAt ?? null,
@@ -202,19 +185,18 @@ function existingDecision(db, kind, id) {
 }
 
 function insertSql(kind, id, decision) {
-  const itemCol = kind === 'photo' ? 'photo_id' : 'content_item_id';
-  const otherCol = kind === 'photo' ? 'content_item_id' : 'photo_id';
-  const notes = `${BACKFILL_NOTE_PREFIX} ${decision.reason}`;
-  return `INSERT INTO content_use_decision (
-    ${itemCol}, ${otherCol}, written_permission, interim_status, approved_use,
-    permitted_website, permitted_social, identifies_minor, no_permission_needed,
-    removal_flagged_at, removal_reason, notes
-  )
-  SELECT ${sqlLiteral(id)}, NULL, ${sqlLiteral(decision.written_permission)}, ${sqlLiteral(decision.interim_status)},
-         ${sqlLiteral(decision.approved_use)}, ${decision.permitted_website}, ${decision.permitted_social},
-         ${decision.identifies_minor}, ${decision.no_permission_needed},
-         ${sqlLiteral(decision.removal_flagged_at)}, ${sqlLiteral(decision.removal_reason)}, ${sqlLiteral(notes)}
-  WHERE NOT EXISTS (SELECT 1 FROM content_use_decision WHERE ${itemCol} = ${sqlLiteral(id)});`;
+  return contentUseDecisionBackfillInsertSql({
+    kind,
+    id,
+    writtenPermission: decision.written_permission,
+    interimStatus: decision.interim_status,
+    approvedUse: decision.approved_use,
+    identifiesMinor: decision.identifies_minor,
+    noPermissionNeeded: decision.no_permission_needed,
+    removalFlaggedAt: decision.removal_flagged_at,
+    removalReason: decision.removal_reason,
+    notes: `${BACKFILL_NOTE_PREFIX} ${decision.reason}`,
+  });
 }
 
 export function planBackfill(db, nowIso = new Date().toISOString()) {

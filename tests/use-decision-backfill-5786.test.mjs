@@ -76,7 +76,6 @@ describe('use-decision backfill (#6199 / #5786)', () => {
     const d = classifyContentItem({ source_owner: 'Jonathan Eig', rights_status: 'unknown', privacy_flag: 'none' });
     expect(d.group).toBe('website-only');
     expect(d.approved_use).toBe('Website Only');
-    expect(d.permitted_social).toBe(0);
   });
 
   it('rule: LGFC-owned content is granted/granted with no_permission_needed', () => {
@@ -108,6 +107,7 @@ describe('use-decision backfill (#6199 / #5786)', () => {
     });
     expect(decisionForItem(db, denyId).written_permission).toBe('denied');
     expect(decisionForItem(db, eigId).approved_use).toBe('Website Only');
+    expect(decisionForItem(db, eigId).permitted_social).toBe(0);
     expect(decisionForItem(db, ownedId)).toMatchObject({
       written_permission: 'granted',
       no_permission_needed: 1,
