@@ -24,3 +24,4 @@ while read -r mode repo_rel dest_rel; do
 done <"${MANIFEST}"
 
 echo "installed dest=${DEST}"
+echo "startup takeover is lgfc-wake-ctl.sh startup (#6223); install does not stop or start a loop"

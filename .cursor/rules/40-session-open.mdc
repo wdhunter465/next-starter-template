@@ -15,9 +15,9 @@ name an Issue is a **failure** (#5383).
 ## Required same-turn sequence
 
 1. Run `~/.cursor/lgfc-wake-ctl.sh startup --session <this chat uuid>`.
-   Do not rebind. Do not stop another session's loop. Do not start a
-   second loop unless this chat is the recorded owner and the loop is
-   stopped/aborted (not halted) with nothing else movable (#5012).
+   Startup takes over prior Cursor wake loops and the watchdog, refuses
+   a model that is not Auto, and starts exactly one loop (#6223). Do not
+   start a second loop. A halt stays until Product Authority says resume.
 2. **Review prior sessions for context.** Read recent agent transcripts
    (and compaction INDEX / segments when present) for open Issue/PR
    state, blockers, and in-flight work. Do not ask Product Authority to
