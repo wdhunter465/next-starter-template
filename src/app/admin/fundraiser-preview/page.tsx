@@ -19,8 +19,7 @@ import {
   validateCampaignSpotlightConfig,
 } from '@/lib/campaignSpotlight';
 import { buildFundraiserLeaderboardSnapshot, formatFundraiserDollars } from '@/lib/fundraiser-leaderboard';
-import LeaderboardPreview from './LeaderboardPreview';
-import { overlayLiveSnapshotForPreview, type LeaderboardSnapshot } from '@/lib/givebutterSnapshot';
+import LeaderboardPreview, { overlayLiveSnapshotForPreview, type LeaderboardSnapshot } from './LeaderboardPreview';
 
 type Block = {
   key: string;

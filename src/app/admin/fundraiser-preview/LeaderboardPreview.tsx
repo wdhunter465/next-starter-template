@@ -4,6 +4,7 @@ import React, { useCallback, useState } from 'react';
 import { adminJson } from '@/lib/adminClient';
 import {
   LEADERBOARD_ADMIN_DISPLAY_COUNT,
+  overlayLiveSnapshotForPreview,
   SAMPLE_LEADERBOARD_SNAPSHOT,
   formatDollars,
   progressPercent,
@@ -20,6 +21,9 @@ import {
 type SnapshotResponse =
   | { ok: true; configured: false }
   | { ok: true; configured: true; snapshot: LeaderboardSnapshot };
+
+export { overlayLiveSnapshotForPreview };
+export type { LeaderboardSnapshot };
 
 type Source = 'sample' | 'live';
 
