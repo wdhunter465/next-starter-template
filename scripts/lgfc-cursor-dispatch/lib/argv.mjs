@@ -109,7 +109,7 @@ export function parseDispatchArgv(argv = process.argv.slice(2)) {
 export function buildIdentifiersOnlyPrompt({ repo, issueNumber, event, deliveryId, runId }) {
   return [
     'MODE: DISPATCH WAKE (identifiers only)',
-    'Runtime: local',
+    'Runtime: local for this wake; Cloud only if the live Issue authorizes Runtime: cloud or Runtime: either',
     `Repository: ${repo}`,
     `Source Issue: #${issueNumber}`,
     `Wake event: ${event}`,

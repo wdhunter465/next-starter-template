@@ -27,6 +27,11 @@ import {
   probeCursorCliAuth,
   postCliAuthRequiredComment,
 } from './lib/preflight.mjs';
+import {
+  cloudLaunchDecision,
+  nextEventAction,
+  parseIssueRuntime,
+} from './lib/event-routing.mjs';
 
 function log(level, message, extra = {}) {
   const line = JSON.stringify({
@@ -45,6 +50,56 @@ function defaultLockPath() {
     process.env.LGFC_CURSOR_DISPATCH_LOCK ||
     path.join(os.homedir(), '.lgfc-cursor-dispatch', 'dispatch.lock')
   );
+}
+
+function readIssueRuntime(repo, issueNumber) {
+  if (process.env.LGFC_CURSOR_DISPATCH_RUNTIME) {
+    return parseIssueRuntime(`Runtime: ${process.env.LGFC_CURSOR_DISPATCH_RUNTIME}`);
+  }
+  const result = spawnSync(
+    'gh',
+    ['issue', 'view', String(issueNumber), '--repo', repo, '--json', 'body', '--jq', '.body'],
+    { encoding: 'utf8' },
+  );
+  if (result.status !== 0) return 'local';
+  return parseIssueRuntime(result.stdout);
+}
+
+function invokeLocalAgent({ binary, prompt, workspace }) {
+  const commonArgs = [
+    '-p',
+    prompt,
+    '--output-format',
+    'text',
+    '--workspace',
+    workspace,
+    '--trust',
+  ];
+  const args = binary.kind === 'cursor-agent' ? ['agent', ...commonArgs] : commonArgs;
+  log('info', 'cursor_invoke', {
+    bin: binary.bin,
+    kind: binary.kind,
+    args: args.filter((a) => a !== prompt),
+    promptLength: prompt.length,
+  });
+  const result = spawnSync(binary.bin, args, {
+    cwd: workspace,
+    env: process.env,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  const stdout = String(result.stdout || '').slice(0, 4000);
+  const stderr = String(result.stderr || '').slice(0, 2000);
+  if (result.error) {
+    log('error', 'cursor_exec_error', { detail: String(result.error) });
+    return { ok: false, exitCode: 7 };
+  }
+  log('info', 'cursor_exit', {
+    status: result.status,
+    stdoutPreview: stdout.slice(0, 500),
+    stderrPreview: stderr.slice(0, 500),
+  });
+  return { ok: result.status === 0, exitCode: result.status === 0 ? 0 : 8 };
 }
 
 function main(argv = process.argv.slice(2)) {
@@ -101,6 +156,19 @@ function main(argv = process.argv.slice(2)) {
       return;
     }
 
+    const runtime = readIssueRuntime(values.repo, values.issueNumber);
+    log('info', 'event_runtime', { runtime, deliveryId: values.deliveryId });
+
+    if (runtime === 'cloud') {
+      const cloud = cloudLaunchDecision({
+        runtime,
+        apiKeyPresent: Boolean(process.env.CURSOR_API_KEY),
+      });
+      log('error', 'cloud_fallback', { ...cloud, deliveryId: values.deliveryId });
+      process.exitCode = 10;
+      return;
+    }
+
     const binary = resolveAgentBinary();
     if (!binary) {
       log('error', 'cli_binary_missing');
@@ -121,47 +189,39 @@ function main(argv = process.argv.slice(2)) {
       return;
     }
 
-    const commonArgs = [
-      '-p',
-      prompt,
-      '--output-format',
-      'text',
-      '--workspace',
-      workspaceResult.workspace,
-      '--trust',
-    ];
     // never add --yolo / --force
-    const args = binary.kind === 'cursor-agent' ? ['agent', ...commonArgs] : commonArgs;
 
-    log('info', 'cursor_invoke', {
-      bin: binary.bin,
-      kind: binary.kind,
-      args: args.filter((a) => a !== prompt),
-      promptLength: prompt.length,
-    });
-
-    const result = spawnSync(binary.bin, args, {
-      cwd: workspaceResult.workspace,
-      env: process.env,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-
-    const stdout = String(result.stdout || '').slice(0, 4000);
-    const stderr = String(result.stderr || '').slice(0, 2000);
-    if (result.error) {
-      log('error', 'cursor_exec_error', { detail: String(result.error) });
-      process.exitCode = 7;
+    let localFailures = 0;
+    let lastExit = 8;
+    while (true) {
+      const step = nextEventAction({ localFailures, runtime });
+      log('info', 'event_route', { ...step, localFailures, deliveryId: values.deliveryId });
+      if (step.action === 'local') {
+        const invoked = invokeLocalAgent({
+          binary,
+          prompt,
+          workspace: workspaceResult.workspace,
+        });
+        if (invoked.ok) {
+          process.exitCode = 0;
+          return;
+        }
+        lastExit = invoked.exitCode;
+        localFailures += 1;
+        continue;
+      }
+      if (step.action === 'cloud') {
+        const cloud = cloudLaunchDecision({
+          runtime,
+          apiKeyPresent: Boolean(process.env.CURSOR_API_KEY),
+        });
+        log('error', 'cloud_fallback', { ...cloud, deliveryId: values.deliveryId });
+        process.exitCode = 10;
+        return;
+      }
+      process.exitCode = lastExit;
       return;
     }
-
-    log('info', 'cursor_exit', {
-      status: result.status,
-      stdoutPreview: stdout.slice(0, 500),
-      stderrPreview: stderr.slice(0, 500),
-    });
-
-    process.exitCode = result.status === 0 ? 0 : 8;
   } finally {
     lock.release();
   }

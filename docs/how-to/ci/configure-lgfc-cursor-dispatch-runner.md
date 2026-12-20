@@ -143,6 +143,12 @@ To see what a sweep would do without waking anything, run **LGFC Cursor Held Swe
 
 The dispatch workflow accepts a manual wake only from the actor `wdhunter465` or `github-actions[bot]` (the sweep's workflow token, added under #6191 with Product Authority's Go on 2026-12-20). It still requires the `main` ref and the `CURSOR_DISPATCH` confirmation. A green `lgfc-cursor-dispatch` run is not proof of a wake: check that the "Dispatch Cursor wake" job ran and was not skipped.
 
+## Per-event routing (#6226)
+
+Each wake is one event, including a label wake and a held-Issue sweep dispatch. The wrapper tries Local, retries Local once, then considers Cloud. The next event starts at Local again.
+
+Cloud is considered only when the source Issue declares `Runtime: cloud` or `Runtime: either`. A `Runtime: local` Issue (or an Issue with no Runtime line) stays Local after two failed attempts. This repository has no Cursor Cloud API secret, so an authorized Cloud fallback stops with `cloud_invoke_not_configured` and does not invent a token. Cloud does not become sticky for later events.
+
 ## Security rules
 
 - Never target product PR CI at `lgfc-cursor`
