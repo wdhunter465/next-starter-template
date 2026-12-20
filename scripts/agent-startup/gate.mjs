@@ -6,7 +6,7 @@
 
 import { readFileSync } from 'node:fs';
 
-import { decide, findRoot, gateMode, loadManifest, readLedger } from './lib.mjs';
+import { classifyTool, decide, findRoot, gateMode, loadManifest, readLedger, shouldWarnTakeover, takeoverReminder } from './lib.mjs';
 
 function main() {
   const mode = gateMode();
@@ -18,7 +18,14 @@ function main() {
   const ledger = readLedger(input.session_id, root);
   const result = decide({ root, manifest, ledger, toolName: input.tool_name, input: input.tool_input, cwd: input.cwd, mode });
   if (result.warn) process.stderr.write(`${result.warn}\n`);
-  if (result.allow) return;
+  if (result.allow) {
+    // Takeover receipt (#6236): warning only, at most 3 times a session, never blocks.
+    const classified = classifyTool(input.tool_name, input.tool_input, root, input.cwd);
+    if (shouldWarnTakeover({ root, manifest, ledger, sessionId: input.session_id, product: process.env.LGFC_STARTUP_PRODUCT, classified })) {
+      process.stderr.write(`${takeoverReminder()}\n`);
+    }
+    return;
+  }
   process.stdout.write(JSON.stringify({
     hookSpecificOutput: {
       hookEventName: 'PreToolUse',
