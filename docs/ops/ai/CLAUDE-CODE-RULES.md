@@ -46,7 +46,7 @@ Startup makes no claim, branch, edit or GitHub change. If the permission check f
 The shared steps are in `docs/governance/AGENT-EXECUTION.md` (Session takeover). Claude Code's mechanics, in this order after Report 2:
 
 1. **End the earlier sessions' services.** List scheduled tasks (`list_triggers`) and the earlier sessions' PR subscriptions that were recorded on an Issue. Delete or unsubscribe each, and say so on the Issue it served. Never touch Cursor's services.
-2. **Start the services in `.agents/startup/services-manifest.json`**, once each: `cursor-pr-check-hourly` (session-bound scheduled task), `cursor-pr-check-15min` (in-session job) and `worklist-check-in` (self check-in while only waiting PRs remain). Record each on its anchor Issue. Dated launch runs (#4440, #4421) are not session services and are not listed.
+2. **Start the services in `.agents/startup/services-manifest.json`**, once each: `cursor-pr-check-hourly` (session-bound scheduled task), `cursor-pr-check-15min` (in-session job) and `worklist-check-in` (self check-in while only waiting PRs remain). Record each on its anchor Issue. Dated launch runs (#4440 on 2026-12-29, #4421 on 2026-12-30) are session-bound one-shot tasks (Product Authority, 2026-12-20): restart each from the new session at takeover; they are not standing services and are not listed.
 3. **Record the receipt:** `node scripts/agent-startup/takeover.mjs --closed "<sessions>" --stopped "<ids or none>" --started "<service ids>"`. It prints `TAKEOVER RECEIPT (claude-code): closed=...; stopped=...; started=3/3 [hash]`. Copy that line into the first message after Report 2. `--status` prints it again, `--list` prints the manifest.
 
 **Warning only (Product Authority, 2026-12-20, #6236).** Until a takeover is recorded the startup hooks print a `TAKEOVER WARNING` after the startup read completes and, at most three times a session, before a tool call that changes the repository or GitHub. Nothing is blocked. `LGFC_TAKEOVER_GATE=off` silences it. Turning it into a hard gate is a separate Product Authority decision after a few clean days.
@@ -242,8 +242,18 @@ Product Authority has stated this account split many times. It is settled. Never
 | Gmail, `billhunter71` (Product Authority's own mailbox) | The Claude connector | `mcp__Gmail__*` | The permission inbox check (`LGFC Permissions` label only); drafts only |
 | Google Calendar, `lougehrigfanclub@gmail.com` (the club calendar) | The Claude connector | `mcp__Google_Calendar__*` | Club calendar reads and events when a task needs them |
 | Gmail, LouGehrigFanClub (the club mailbox) | The Zapier connector | `mcp__Zapier__*`, Gmail app (Route 2 below) | Club-mailbox items such as Backblaze cap alerts; reads only unless Product Authority asks for a write |
+| Cloudflare (the club's account) | The Claude connector | `mcp__Cloudflare_MCP__*` | Claude-side admin path to Cloudflare (Cloudflare connector below) |
 
 Zapier's own Google Calendar app is not used. A scheduled task or a session that cannot reach one of these says so with the exact error (see "Before reporting no tool access"); it does not guess another account.
+
+### Cloudflare connector (Product Authority, 2026-12-20, #6239)
+
+**Purpose.** The Claude connector to Cloudflare (`mcp__Cloudflare_MCP__*`) exists to give Claude Code admin access to the club's Cloudflare account. It is separate from the GitHub-to-Cloudflare path, where workflows use a repository secret; Claude Code cannot read secret values (GitHub never returns them), only secret names.
+
+- **Reads:** use `d1_studio` for D1 (read-only; it needs a `database_id`; list databases first). Use `execute` for other Cloudflare API calls. The Production data read policy (`docs/reference/operations/production-data-read-policy.md`) still applies: Tier 2 tables allow rows, Tier 3 allows schema and counts only, and every read is logged on a working Issue (date, table, purpose, result).
+- **Writes:** a Cloudflare or D1 write needs an explicit Go from Product Authority on its Issue, even when the connector holds admin scope.
+- **Design rule:** in the final design no traffic routes through an agent: D1 moves to GitHub or to Backblaze through workflows. Agent routing is acceptable only in a short-lived proof of concept.
+- **Refused call:** report the exact error. Product Authority grants scopes in the claude.ai connector settings; do not work around a refusal.
 
 ### Gmail: two routes (Product Authority, 2026-12-11, #6021)
 
