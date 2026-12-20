@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
@@ -135,6 +135,18 @@ describe('cursor wake install', () => {
     expect(out).toMatch(/^unexpected rules\/$/m);
     expect(out).toMatch(/^unexpected skills\/lgfc-session-open\/$/m);
     expect(out).toMatch(/^unexpected lgfc-extra-bloat\.sh$/m);
+  });
+
+  it('does not install the Local wake stack when runtime is Cloud (#6225)', () => {
+    const dest = mkdtempSync(path.join(tmpdir(), 'lgfc-cursor-wake-cloud-'));
+    const env = { ...process.env, LGFC_CURSOR_HOME: dest, LGFC_CURSOR_RUNTIME: 'cloud' };
+    const out = execFileSync('bash', ['scripts/cursor-wake/install.sh'], {
+      cwd: root,
+      env,
+      encoding: 'utf8',
+    });
+    expect(out).toMatch(/skip wake install/);
+    expect(existsSync(path.join(dest, 'lgfc-always-on-loop.sh'))).toBe(false);
   });
 
   it('wake-ctl resolves only AGENTS.md and CURSOR-RULES forbids host skills (#5427)', () => {

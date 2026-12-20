@@ -19,7 +19,10 @@ function emit(text) {
 }
 
 function main() {
-  process.env.LGFC_STARTUP_PRODUCT = 'cursor';
+  if (!process.env.LGFC_STARTUP_PRODUCT) process.env.LGFC_STARTUP_PRODUCT = 'cursor';
+  else if (String(process.env.LGFC_STARTUP_PRODUCT).toLowerCase() === 'cursor-cloud') {
+    process.env.LGFC_STARTUP_PRODUCT = 'cursor';
+  }
   const args = process.argv.slice(2);
   if (args[0] === '--receipt') {
     const root = findRoot(process.cwd());

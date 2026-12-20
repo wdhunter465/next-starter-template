@@ -45,10 +45,13 @@ MCP servers are **not** part of session bootstrap. MCP connects external tools; 
 2. Ask the agent to report which bootstrap rules or `AGENTS.md` instructions it loaded **before doing anything else**.
 3. Confirm the first bootstrap report marks each canonical file as **read** (not "required but not yet read"):
    - AGENTS.md: read
+   - STARTUP-DIGEST.md: read
    - REPOSITORY-AUTHORITY.md: read
    - AGENT-TEAM.md: read
-   - CORE-RULES.md: read
+   - AGENT-EXECUTION.md: read
    - CURSOR-RULES.md: read (Cursor Cloud route only; ChatGPT is retired (#4173). Codex is retired (#4165).)
+   - Copy `STARTUP READ RECEIPT (cursor)` from `node scripts/agent-startup/cursor-record-read.mjs --receipt`. Do not copy a Claude Code `startup` receipt.
+   - Confirm the Cloud VM did not run `scripts/cursor-wake/install.sh` and has no Local wake loop.
 4. For PR work, confirm the first bootstrap report also marks:
    - lgfc-pr-governance/SKILL.md: read
    - .github/pull_request_template.md: read

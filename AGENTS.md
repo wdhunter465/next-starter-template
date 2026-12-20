@@ -80,6 +80,8 @@ For PR work, also report:
 Cursor Cloud first bootstrap report additionally includes:
 
 - CURSOR-RULES.md: read
+- STARTUP READ RECEIPT (cursor): the same `cursor` group Local uses (#6225)
+- Cloud does not install the Local wake stack
 
 A bootstrap report that says these files are "required but not yet read" is noncompliant.
 

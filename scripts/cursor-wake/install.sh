@@ -9,6 +9,12 @@ SRC="${ROOT}/scripts/cursor-wake"
 DEST="${LGFC_CURSOR_HOME:-${HOME}/.cursor}"
 MANIFEST="${SRC}/host-manifest.txt"
 
+# Cloud VMs must not install the Local wake stack (#6225).
+if [[ "${LGFC_CURSOR_RUNTIME:-}" == "cloud" ]]; then
+  echo "skip wake install: Cloud runtime does not install the Local wake stack"
+  exit 0
+fi
+
 while read -r mode repo_rel dest_rel; do
   [[ -z "${mode:-}" || "${mode}" == \#* ]] && continue
   src_path="${SRC}/${repo_rel}"

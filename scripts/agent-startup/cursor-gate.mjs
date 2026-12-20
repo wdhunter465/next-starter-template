@@ -26,7 +26,11 @@ function toolInput(input) {
 }
 
 function main() {
-  process.env.LGFC_STARTUP_PRODUCT = 'cursor';
+  // Local and Cloud Cursor share the `cursor` read group (#6225).
+  if (!process.env.LGFC_STARTUP_PRODUCT) process.env.LGFC_STARTUP_PRODUCT = 'cursor';
+  else if (String(process.env.LGFC_STARTUP_PRODUCT).toLowerCase() === 'cursor-cloud') {
+    process.env.LGFC_STARTUP_PRODUCT = 'cursor';
+  }
   const mode = gateMode();
   if (mode === 'off') {
     process.stdout.write(JSON.stringify({ permission: 'allow' }));

@@ -274,12 +274,22 @@ export function classifyBash(command, root, cwd) {
   return best;
 }
 
+export function isCursorProduct(product = process.env.LGFC_STARTUP_PRODUCT) {
+  const value = String(product || '').toLowerCase();
+  return value === 'cursor' || value === 'cursor-cloud' || value === 'cloud';
+}
+
 export function primaryGroup(product = process.env.LGFC_STARTUP_PRODUCT) {
-  return String(product || '').toLowerCase() === 'cursor' ? 'cursor' : 'startup';
+  return isCursorProduct(product) ? 'cursor' : 'startup';
 }
 
 export function issueRefFor(product = process.env.LGFC_STARTUP_PRODUCT) {
-  return String(product || '').toLowerCase() === 'cursor' ? '#5587' : '#5583';
+  return isCursorProduct(product) ? '#5587' : '#5583';
+}
+
+/** Cloud Cursor uses the same `cursor` read group as Local (#6225). */
+export function cursorReadGroup() {
+  return 'cursor';
 }
 
 export function toolPath(input) {
