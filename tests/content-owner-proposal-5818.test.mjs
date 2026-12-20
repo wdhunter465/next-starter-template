@@ -12,7 +12,7 @@ import {
 	toCsv,
 } from '../scripts/migrations/content-owner-proposal-5818.mjs';
 
-const SCRIPT = new URL('../scripts/migrations/content-owner-proposal-5818.mjs', import.meta.url);
+const SCRIPT = 'scripts/migrations/content-owner-proposal-5818.mjs';
 
 function fixture() {
 	return {
