@@ -3,7 +3,7 @@
  * Reconcile live pmo:task Issue labels to the child-task contract.
  *
  * Safe automatic mutations:
- * - remove team:*, pmo:priority:*, pmo:pipeline-priority:*, eng:priority:*, ops:*, and pmo:stage:* from children
+ * - remove team:* other than team:pmo (#6095 / #6196), pmo:priority:*, pmo:pipeline-priority:*, eng:priority:*, ops:*, and pmo:stage:* from children
  * - closed Issues → exactly pmo:closed (drop other lifecycle labels)
  * - open Issues missing lifecycle → add pmo:active
  * - open Issues carrying pmo:closed → drop pmo:closed and ensure one open lifecycle
@@ -32,7 +32,7 @@ function normalizeLabels(input) {
 
 function isProhibitedChildLabel(label) {
   return (
-    label.startsWith('team:')
+    (label.startsWith('team:') && label !== 'team:pmo')
     || label.startsWith('pmo:priority:')
     || label.startsWith('pmo:pipeline-priority:')
     || label.startsWith('eng:priority:')

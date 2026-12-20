@@ -73,7 +73,12 @@ for (const invalid of [
     lifecycle: 'active'
   }),
   analyze({
-    labels: ['pmo', 'pmo:task', 'pmo:active', 'team:pmo'],
+    labels: ['pmo', 'pmo:task', 'pmo:active', 'team:operations'],
+    lifecycle: 'active',
+    role: 'task'
+  }),
+  analyze({
+    labels: ['pmo', 'pmo:task', 'pmo:active', 'team:pmo', 'ops:priority:4'],
     lifecycle: 'active',
     role: 'task'
   }),
@@ -93,6 +98,14 @@ const task = analyze({
 });
 assert(task.errors.length === 0, 'task without team priority should be valid');
 assert(task.teamLabel === null, 'task team must be null');
+
+const pmoTeamTask = analyze({
+  labels: ['pmo', 'pmo:task', 'pmo:active', 'team:pmo'],
+  lifecycle: 'active',
+  role: 'task'
+});
+assert(pmoTeamTask.errors.length === 0, 'task owned by team:pmo should be valid (#6095 / #6196)');
+assert(pmoTeamTask.teamLabel === null, 'task team stays null so the child is never team-prioritized');
 assert(task.priorityLabel === null, 'task priority must be null');
 
 assert(
