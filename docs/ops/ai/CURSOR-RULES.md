@@ -102,6 +102,10 @@ These three points add no Go, approval, or merge authority. The shared law remai
 
 The local wake tick and the GitHub Actions runner are the two keepalives for this same session. What a tick means, the queue order, the skip, cycle and repeat rules and when to go quiet are in `docs/governance/AGENT-EXECUTION.md` (Assigned-queue continuation) — including skip-any-block (#4994) and continuous pass / owner restarts one wake loop (#5012). Cursor's mechanics: on every tick run the inbound communication checkpoint (#3188 / #5379) before unrelated queue work, then run the queries in `~/.cursor/lgfc-ready-queue.txt`, then check open pull requests (`docs/reference/ci/cursor-ready-queue-contract.md`). The poller writes a `cursor-inbound-communication` block into `readyQueue` for Cursor-targeted unanswered events even when another agent holds the claim label. The poll inbox is a keepalive record. The queue is GitHub. Do not restate the skip rule here; follow the shared law.
 
+## Cloud startup contract (#6225)
+
+A Cursor Cloud session follows the same read chain as Local: open every file in the `cursor` group of `.agents/startup/read-manifest.json` and copy `STARTUP READ RECEIPT (cursor)`. Do not use the Claude Code `startup` receipt. Cloud does not run `scripts/cursor-wake/install.sh`, does not start the Local wake loop, and does not install Local host hooks. Set `LGFC_CURSOR_RUNTIME=cloud` if `install.sh` is invoked on a Cloud VM; the script then exits without writing `~/.cursor` wake files.
+
 ## Startup contract
 
 `docs/governance/AGENT-EXECUTION.md` (Product startup framework) requires this file to carry the Cursor `run startup` contract. The shared steps in that framework are the contract. This section adds the connection check that framework names. It does not replace the framework or the session lifecycle.

@@ -191,6 +191,22 @@ describe('decide', () => {
     expect(decide({ ...edit, ledger: emptyLedger, mode: 'off' })).toEqual({ allow: true });
   });
 
+  it('uses the cursor group for Cursor Cloud as well as Local (#6225)', () => {
+    const write = {
+      toolName: 'Write',
+      input: { path: join(ROOT, 'AGENTS.md') },
+      cwd: ROOT,
+      root: ROOT,
+      manifest,
+      product: 'cursor-cloud',
+    };
+    const denied = decide({ ...write, ledger: emptyLedger });
+    expect(denied.allow).toBe(false);
+    expect(denied.message).toContain('CURSOR-RULES.md');
+    expect(decide({ ...write, ledger: fullLedger(cursor) }).allow).toBe(true);
+    expect(decide({ ...write, ledger: fullLedger(startup) }).allow).toBe(false);
+  });
+
   it('uses the cursor group for Cursor Local (#5587)', () => {
     const write = {
       toolName: 'Write',
