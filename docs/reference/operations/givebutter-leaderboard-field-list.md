@@ -20,7 +20,7 @@ This document is a list and a checklist. It changes no code, no Givebutter setti
 ## Decisions this list assumes
 
 - The leaderboard shows the participant's **Givebutter display name** (Product Authority, 2026-11-24), or a team name where teams are used. It never shows a real name, email address or phone number (#4139).
-- Three boards: Funding the Fight (most dollars), Raising Awareness (most donors), Champion (dollars plus donors). Only donations dated **2027-03-25 12:00 AM through 2027-06-07 11:59 PM America/New_York** count (#4432, 2026-11-12 and 2026-11-22). In UTC that is 2027-03-25T04:00:00Z through 2027-06-08T03:59:59Z (daylight time).
+- Three boards: Funding the Fight (most dollars), Raising Awareness (most donors), Champion (dollars raised times donors: $100 from 1 donor = 100 points, $100 from 10 donors = 1,000 points; Product Authority, 2026-12-20). Only donations dated **2027-03-25 12:00 AM through 2027-06-07 11:59 PM America/New_York** count (#4432, 2026-11-12 and 2026-11-22). In UTC that is 2027-03-25T04:00:00Z through 2027-06-08T03:59:59Z (daylight time).
 - The API is the source for the live leaderboard. The Claude connector is for checking and design work only: it runs inside a Claude session under one login, so no scheduled job can call it.
 - The website shows no auction content beyond one link to the auction. The auction is promoted in the daily social posts (Product Authority, 2026-11-24).
 - The headline total is the **grand total**: donations plus auction proceeds, shown against the $10,000 goal. Product Authority expects Givebutter to report it as one figure. After the fundraiser the website shows the final grand total with a thank-you message to all participants and donors.

@@ -216,7 +216,7 @@ export function aggregateFundraiserParticipants(records: unknown): FundraiserPar
       displayName: participant.displayName,
       raised: totals.raised,
       donors: totals.donors,
-      championPoints: totals.raised + totals.donors,
+      championPoints: totals.raised * totals.donors,
     };
   });
 }

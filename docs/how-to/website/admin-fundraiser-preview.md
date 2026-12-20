@@ -34,7 +34,7 @@ write D1, or display donor personal information.
 4. Validate the three boards:
    - **Funding the Fight**: most funds raised.
    - **Raising Awareness**: most donors.
-   - **Champion**: dollars raised plus donors.
+   - **Champion**: dollars raised times donors ($100 from 1 donor = 100 points; $100 from 10 donors = 1,000 points).
 5. Validate campaign fields (title, link, dates, spotlight eligibility).
 6. Confirm homepage spotlight alignment if campaign is active.
 

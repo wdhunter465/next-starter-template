@@ -111,7 +111,7 @@ export function overlayLiveSnapshotForPreview<
         type: 'team' as const,
         funds: team.raised,
         supporters: team.supporters,
-        points: Math.round(team.raised + team.supporters),
+        points: Math.round(team.raised * team.supporters),
       })),
   };
 }
