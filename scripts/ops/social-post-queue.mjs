@@ -56,6 +56,26 @@ export function findExcludedTermInPost(post, queue) {
   return null;
 }
 
+/**
+ * The footer a post must end with, and whether it is the text-only kind (Product Authority, 2026-12-20, #6182).
+ * Posts already drafted keep the URL footer (footer_required). From footer_text_only_from, a post must end with
+ * footer_text_only and may contain no URL, because Facebook penalizes posts with external links.
+ */
+export function footerRuleFor(queue, publishAt) {
+  const from = Date.parse(queue?.footer_text_only_from ?? '');
+  const at = Date.parse(publishAt ?? '');
+  if (typeof queue?.footer_text_only === 'string' && queue.footer_text_only.trim() && !Number.isNaN(from) && !Number.isNaN(at) && at >= from) {
+    return { footer: queue.footer_text_only, textOnly: true };
+  }
+  return { footer: queue?.footer_required, textOnly: false };
+}
+
+/** A web address with a scheme or www; the bare site name in the text-only footer is allowed. */
+const URL_PATTERN = /\bhttps?:\/\/|\bwww\./i;
+export function hasUrl(text) {
+  return URL_PATTERN.test(String(text ?? ''));
+}
+
 /** Problems with the queue itself (photo lists, footer, lateness). */
 export function validateQueueShape(queue) {
   const problems = [];
@@ -70,6 +90,11 @@ export function validateQueueShape(queue) {
   }
   if (typeof queue.footer_required !== 'string' || !queue.footer_required.trim()) {
     problems.push('footer_required must be set');
+  }
+  if (queue.footer_text_only !== undefined || queue.footer_text_only_from !== undefined) {
+    if (typeof queue.footer_text_only !== 'string' || !queue.footer_text_only.trim()) problems.push('footer_text_only must be a non-empty string when set');
+    else if (hasUrl(queue.footer_text_only)) problems.push('footer_text_only must not contain a URL');
+    if (Number.isNaN(Date.parse(queue.footer_text_only_from ?? ''))) problems.push('footer_text_only_from must be an ISO time with an offset when footer_text_only is set');
   }
   if (queue.social_excluded_source_terms !== undefined && !Array.isArray(queue.social_excluded_source_terms)) {
     problems.push('social_excluded_source_terms must be an array of strings when set');
@@ -107,7 +132,9 @@ export function validatePost(post, queue) {
   if (typeof post?.text !== 'string' || !post.text.trim()) add('text is required');
   else {
     if (post.text.length > X_LIMIT) add(`text is ${post.text.length} characters, over ${X_LIMIT}`);
-    if (queue.footer_required && !post.text.endsWith(queue.footer_required)) add('text does not end with the required footer');
+    const rule = footerRuleFor(queue, post?.publish_at);
+    if (rule.footer && !post.text.endsWith(rule.footer)) add(rule.textOnly ? 'text does not end with the required text-only footer' : 'text does not end with the required footer');
+    if (rule.textOnly && post?.status === 'approved' && hasUrl(post.text)) add('text contains a URL; from the text-only date a post names the site in words (Facebook penalizes external links, #6182)');
   }
   if (typeof post?.alt_text !== 'string' || !post.alt_text.trim()) add('alt_text is required');
   const cleared = new Set(queue.rights_cleared_photo_ids ?? []);
