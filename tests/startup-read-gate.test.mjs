@@ -293,6 +293,21 @@ describe('cursor hooks end to end (#5587)', () => {
     expect(JSON.parse(run('cursor-gate.mjs', writePayload).stdout).permission).toBe('allow');
   });
 
+  it('records a read whose text contains "true" and "error", and skips a structured error (#6253)', () => {
+    const read = (session, toolOutput) => JSON.parse(run('cursor-record-read.mjs', {
+      conversation_id: session,
+      cwd: ROOT,
+      hook_event_name: 'postToolUse',
+      tool_name: 'Read',
+      tool_input: { path: join(ROOT, 'docs/ops/ai/CURSOR-RULES.md') },
+      tool_output: toolOutput,
+    }).stdout || '{}').additional_context || '';
+    const text = 'Keeping it true. An internal "error" fails open.';
+    expect(read('heuristic-ok', JSON.stringify({ is_error: false, content: text }))).toContain('CURSOR-RULES.md read in full');
+    expect(read('heuristic-plain', text)).toContain('CURSOR-RULES.md read in full');
+    expect(read('heuristic-err', JSON.stringify({ is_error: true, content: 'File not found' }))).toBe('');
+  });
+
   it('host wrappers resolve the checkout and deny before the ledger is full', () => {
     const gateSh = join(ROOT, 'scripts/cursor-wake/hooks/lgfc-startup-gate.sh');
     chmodSync(gateSh, 0o755);
