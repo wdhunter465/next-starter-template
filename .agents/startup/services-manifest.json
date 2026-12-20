@@ -29,6 +29,6 @@
     }
   ],
   "notListed": [
-    "Dated launch runs (#4440 on 2026-12-29, #4421 on 2026-12-30): no scheduler exists for them and Product Authority has not decided where they run. They are not session services."
+    "Dated launch runs (#4440 on 2026-12-29, #4421 on 2026-12-30): Product Authority approved session-bound one-shot tasks on 2026-12-20 (recorded on each Issue). They are restarted from the new session at takeover like the services above, but are dated one-shots, not standing services."
   ]
 }
