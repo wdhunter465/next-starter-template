@@ -5,8 +5,8 @@ Authority Level: Agent-Specific
 Owns: Claude Code product identity, startup steps, continuous-run mechanics, claim handling, Operations monitoring, permission-email monitoring, Claude connector access (Cloudflare, Gmail, Calendar), Claude-specific Zapier/Buffer load notes, and Claude-specific operating notes
 Does Not Own: Agent-team policy, role mapping, PMO lifecycle, Governance authority, shared execution law, merge approval, or the permission-request policy
 Canonical Reference: /docs/governance/AGENT-TEAM.md
-Related Issues: #3825, #4053, #4718, #4749, #4994, #5029, #5108, #5192, #5194, #5221, #5324, #5421, #5513, #5583, #5584, #5589, #6021, #6059, #6113, #6182
-Last Reviewed: 2026-12-19
+Related Issues: #3825, #4053, #4718, #4749, #4994, #5029, #5108, #5192, #5194, #5221, #5324, #5421, #5513, #5583, #5584, #5589, #6021, #6059, #6113, #6182, #6224
+Last Reviewed: 2026-12-20
 ---
 
 # CLAUDE-CODE-RULES.md
@@ -27,7 +27,7 @@ The shared law is `docs/governance/AGENT-EXECUTION.md`: the PRODUCT STARTUP FRAM
 
 ## Startup
 
-`run startup` applies to Claude Code sessions only, not to chat sessions. When Product Authority says `run startup`, and at the start of every new Claude Code session, Claude Code does three things in order, then waits (Product Authority, 2026-11-24, #5513): the startup steps and Report 1, the catch-up and Report 2, and a stop.
+`run startup` applies to Claude Code sessions only, not to chat sessions. When Product Authority says `run startup`, and at the start of every new Claude Code session, Claude Code does three things in order (Product Authority, 2026-11-24, #5513; amended 2026-12-20, #6224): the startup steps and Report 1, the catch-up and Report 2, and then the session takeover and the queue work below. It no longer stops to wait for a topic.
 
 ### Startup steps (orientation only)
 
@@ -91,7 +91,7 @@ Prior-session context
 
 ### Stop
 
-After Report 2, Claude Code stops and waits for Product Authority to set the session topic. The topic may continue a prior session or be new, depending on the LGFC team role needed. Claude Code reads no queue, claims nothing and starts no work until the topic is set. The Operations interrupt stays on: an Operations issue flagged NEEDS ATTENTION is raised in Report 2, not started. This replaces the earlier rule to continue to the ready queue in the same turn (Session lifecycle phase 2; #5012) for Claude Code only. Other products are unchanged.
+After Report 2, Claude Code takes over from its earlier sessions by the shared steps in `docs/governance/AGENT-EXECUTION.md` (Session takeover, #6222) and then works the queue (Product Authority decision, 2026-12-20, on #6217, amending #5513). Its mechanics: the earlier sessions' summaries are the five `HANDOFF:` messages the catch-up already read; the earlier sessions' scheduled check-ins and PR subscriptions that were recorded on an Issue are ended and the end is noted on that Issue; Claude Code then starts its own check-ins (see Continuous run and Cursor pull requests below) and records each on an Issue. It reads the queue and starts work in the same turn, Operations interrupt first. A topic set later in conversation reprioritizes the work and is not a precondition. Startup itself still makes no claim, branch, edit or GitHub change; the takeover and queue work begin after Report 2. Other products are unchanged.
 
 ### Hand-off summary (end of every session)
 

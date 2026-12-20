@@ -5,7 +5,7 @@ Authority Level: Pointer
 Owns: One-page startup orientation: full-read chain, startup step pointers, report owners, stop/protected-boundary owners, and on-demand domain table
 Does Not Own: Constitution, role map, shared execution law, product mechanics, or domain policy
 Canonical Reference: /docs/governance/AGENT-EXECUTION.md
-Related Issues: #5584, #5583, #5587, #5513, #6182
+Related Issues: #5584, #5583, #5587, #5513, #6182, #6224
 Last Reviewed: 2026-12-18
 ---
 
@@ -28,7 +28,7 @@ Before any repository work, read these in order:
 
 ## Startup steps and reports
 
-Shared steps, what startup never authorizes, and Session lifecycle: `docs/governance/AGENT-EXECUTION.md` (PRODUCT STARTUP FRAMEWORK; Session lifecycle). Product report formats and product-only connection checks: the active product rules file. Ending startup is not idle except Claude Code waiting for the session topic (#5513).
+Shared steps, what startup never authorizes, and Session lifecycle: `docs/governance/AGENT-EXECUTION.md` (PRODUCT STARTUP FRAMEWORK; Session lifecycle). Product report formats and product-only connection checks: the active product rules file. Ending startup is not idle; Claude Code too takes over and works the queue after its two reports, with no wait for a topic (#5513 as amended 2026-12-20, #6224).
 
 ## Stops and protected boundaries
 
