@@ -14,6 +14,23 @@ function sessionId(input) {
   return input.session_id || input.conversation_id || input.generation_id || 'cursor';
 }
 
+/**
+ * A read failed only when the payload says so in a structured field. The output
+ * also carries the file text, so pattern-matching it dropped every read of a file
+ * containing "true" or "error" (#6253).
+ */
+function readFailed(output) {
+  let value = output;
+  if (typeof value === 'string') {
+    try {
+      value = JSON.parse(value);
+    } catch {
+      return /^\s*error\b/i.test(value);
+    }
+  }
+  return Boolean(value && typeof value === 'object' && (value.is_error === true || value.error));
+}
+
 function emit(text) {
   process.stdout.write(JSON.stringify({ additional_context: text }));
 }
@@ -47,8 +64,7 @@ function main() {
   const rel = relInRoot(root, toolPath(input.tool_input) || toolPath(input));
   const all = [...(manifest.groups.cursor || []), ...(manifest.groups.pr || [])];
   if (!rel || !all.includes(rel)) return;
-  const output = input.tool_output;
-  if (typeof output === 'string' && /is_error|permission_denied|"error"/i.test(output) && /true/.test(output)) return;
+  if (readFailed(input.tool_output)) return;
 
   const ledger = readLedger(sessionId(input), root);
   addRange(ledger, rel, rangeOfRead(input.tool_input || input));
