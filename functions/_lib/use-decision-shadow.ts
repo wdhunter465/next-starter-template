@@ -10,11 +10,10 @@
  */
 
 import {
+  contentUseDecisionRecordFromRow,
+  ownerAgreementCeilingFromRow,
   resolveContentUseDecision,
-  type ApprovedUse,
-  type ContentUseDecisionRecord,
   type OwnerAgreementInput,
-  type PermissionStatus,
 } from './content-use-decision';
 
 export const ASSET_KIND_VALUES = ['content_item', 'photo', 'story'] as const;
@@ -62,60 +61,6 @@ export function isDisagreement(legacy: LegacyAnswer, master: MasterAnswer): bool
   return (legacy === 'permit') !== (master === 'permit');
 }
 
-interface DecisionRow {
-  id: number;
-  written_permission: PermissionStatus;
-  interim_status: PermissionStatus;
-  approved_use: ApprovedUse;
-  permitted_website: number;
-  permitted_social: number;
-  effective_from: string | null;
-  effective_until: string | null;
-  override_kind: 'permit' | 'deny' | null;
-  override_start: string | null;
-  override_end: string | null;
-  override_admin: string | null;
-  override_reason: string | null;
-  override_batch_id: string | null;
-  removal_flagged_at: string | null;
-  removal_reason: string | null;
-  identifies_minor: number;
-  no_permission_needed: number;
-  owner_id: number | null;
-}
-
-interface AgreementRow {
-  owner_id: number;
-  status: 'granted' | 'pending' | 'denied' | 'none';
-  approved_use: ApprovedUse;
-  permitted_website: number;
-  permitted_social: number;
-  effective_from: string | null;
-  effective_until: string | null;
-}
-
-function toRecord(row: DecisionRow): ContentUseDecisionRecord {
-  return {
-    writtenPermission: row.written_permission,
-    interimStatus: row.interim_status,
-    approvedUse: row.approved_use,
-    permittedWebsite: row.permitted_website === 1,
-    permittedSocial: row.permitted_social === 1,
-    effectiveFrom: row.effective_from,
-    effectiveUntil: row.effective_until,
-    identifiesMinor: row.identifies_minor === 1,
-    noPermissionNeeded: row.no_permission_needed === 1,
-    removalFlaggedAt: row.removal_flagged_at,
-    removalReason: row.removal_reason,
-    overrideKind: row.override_kind,
-    overrideStart: row.override_start,
-    overrideEnd: row.override_end,
-    overrideAdmin: row.override_admin,
-    overrideReason: row.override_reason,
-    overrideBatchId: row.override_batch_id,
-  };
-}
-
 function asTime(value: string | Date | null | undefined): number | null {
   if (value == null || value === '') return null;
   const t = typeof value === 'string' ? Date.parse(value) : value.getTime();
@@ -124,39 +69,31 @@ function asTime(value: string | Date | null | undefined): number | null {
 
 /** Owner ceiling on one channel: only a current, in-window, granted agreement covering the channel permits. */
 export function agreementCeiling(
-  agreement: AgreementRow | undefined,
+  agreement: Record<string, unknown> | undefined,
   channel: ShadowChannel,
   nowMs: number,
 ): 'permit' | 'deny' {
-  if (!agreement || agreement.status !== 'granted') return 'deny';
-  const from = asTime(agreement.effective_from);
-  const until = asTime(agreement.effective_until);
-  if (from != null && nowMs < from) return 'deny';
-  if (until != null && nowMs > until) return 'deny';
-  if (channel === 'website') {
-    return agreement.approved_use !== 'Social Only' && agreement.permitted_website === 1 ? 'permit' : 'deny';
-  }
-  return agreement.approved_use !== 'Website Only' && agreement.permitted_social === 1 ? 'permit' : 'deny';
+  return ownerAgreementCeilingFromRow(agreement, channel, nowMs);
 }
 
 async function loadDecisionRow(
   db: ShadowD1,
   assetKind: ShadowAssetKind,
   assetId: number,
-): Promise<DecisionRow | null> {
+): Promise<Record<string, unknown> | null> {
   // Stories are content_items rows; photos key on photo_id.
   const column = assetKind === 'photo' ? 'photo_id' : 'content_item_id';
   return db
     .prepare(`SELECT * FROM content_use_decision WHERE ${column} = ? LIMIT 1`)
     .bind(assetId)
-    .first<DecisionRow>();
+    .first<Record<string, unknown>>();
 }
 
 async function loadOwnerIds(
   db: ShadowD1,
   assetKind: ShadowAssetKind,
   assetId: number,
-  decision: DecisionRow,
+  decision: Record<string, unknown>,
 ): Promise<number[]> {
   const ids = new Set<number>();
   if (decision.owner_id != null) ids.add(Number(decision.owner_id));
@@ -185,14 +122,14 @@ async function loadOwnerAgreements(
   for (const ownerId of ownerIds) {
     const current = await db
       .prepare(
-        `SELECT owner_id, status, approved_use, permitted_website, permitted_social, effective_from, effective_until
+        `SELECT *
            FROM content_owner_agreements
           WHERE owner_id = ? AND superseded_at IS NULL
           ORDER BY recorded_at DESC, id DESC
           LIMIT 1`,
       )
       .bind(ownerId)
-      .first<AgreementRow>();
+      .first<Record<string, unknown>>();
     out.push({ ownerId, decision: agreementCeiling(current ?? undefined, channel, nowMs) });
   }
   return out;
@@ -214,7 +151,7 @@ export async function resolveMasterAnswer(
   const ownerAgreements = await loadOwnerAgreements(db, ownerIds, channel, nowMs);
   const result = resolveContentUseDecision({
     channel,
-    record: toRecord(row),
+    record: contentUseDecisionRecordFromRow(row),
     ownerAgreements,
     now: now ?? new Date(nowMs),
   });
