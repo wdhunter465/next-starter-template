@@ -19,7 +19,7 @@ import {
   validateCampaignSpotlightConfig,
 } from '@/lib/campaignSpotlight';
 import { buildFundraiserLeaderboardSnapshot, formatFundraiserDollars } from '@/lib/fundraiser-leaderboard';
-import LeaderboardPreview from './LeaderboardPreview';
+import LeaderboardPreview, { overlayLiveSnapshotForPreview, type LeaderboardSnapshot } from './LeaderboardPreview';
 
 type Block = {
   key: string;
@@ -133,7 +133,13 @@ export default function FundraiserPreviewPage() {
   }, [load]);
 
   const validationErrors = useMemo(() => validateCampaignSpotlightConfig(form), [form]);
+  const [liveSnapshot, setLiveSnapshot] = useState<LeaderboardSnapshot | null>(null);
   const previewForm = useMemo(() => withSampleLeaderboardConfig(form), [form]);
+  // Display only. Save Draft and Publish keep using previewForm, so live totals are never written to the CMS.
+  const displayForm = useMemo(
+    () => (liveSnapshot ? overlayLiveSnapshotForPreview(previewForm, liveSnapshot) : previewForm),
+    [previewForm, liveSnapshot],
+  );
   const publishedConfig = useMemo(
     () => parseCampaignSpotlightConfig(block?.published_body_md || null),
     [block?.published_body_md],
@@ -293,8 +299,9 @@ export default function FundraiserPreviewPage() {
         <section style={{ border: '1px solid rgba(0,0,0,0.12)', borderRadius: 16, padding: 18, background: 'var(--lgfc-bg-card)' }}>
           <h2 style={{ marginTop: 0 }}>2027 Leaderboard Sample Source</h2>
           <p style={{ opacity: 0.85 }}>
-            This admin-only draft uses synthetic aggregate participant rows for the approved 2027 window. It makes no
-            Givebutter request and does not read or display donor personal data.
+            This admin-only draft uses synthetic aggregate participant rows for the approved 2027 window. This section
+            makes no Givebutter request; the Leaderboard Preview below reads live aggregate totals only after you press
+            Check Givebutter connection. No donor personal data is read or displayed.
           </p>
 
           <div style={{ marginTop: 12, padding: 14, borderRadius: 12, border: '1px solid var(--lgfc-success-border)', background: 'var(--lgfc-success-bg)' }}>
@@ -424,12 +431,15 @@ export default function FundraiserPreviewPage() {
           )}
         </section>
 
-        <LeaderboardPreview />
+        <LeaderboardPreview onLiveSnapshot={setLiveSnapshot} />
 
         <section style={{ display: 'grid', gap: 16 }}>
           <div>
             <h2 style={{ marginTop: 0, marginBottom: 10 }}>Admin Preview</h2>
-            <CampaignSpotlightCard config={previewForm} previewLabel="Local Draft Preview" />
+            <CampaignSpotlightCard
+              config={displayForm}
+              previewLabel={liveSnapshot ? 'Local Draft Preview (live Givebutter totals)' : 'Local Draft Preview'}
+            />
           </div>
 
           {publishedConfig && publishedErrors.length === 0 ? (

@@ -4,6 +4,7 @@ import React, { useCallback, useState } from 'react';
 import { adminJson } from '@/lib/adminClient';
 import {
   LEADERBOARD_ADMIN_DISPLAY_COUNT,
+  overlayLiveSnapshotForPreview,
   SAMPLE_LEADERBOARD_SNAPSHOT,
   formatDollars,
   progressPercent,
@@ -20,6 +21,9 @@ import {
 type SnapshotResponse =
   | { ok: true; configured: false }
   | { ok: true; configured: true; snapshot: LeaderboardSnapshot };
+
+export { overlayLiveSnapshotForPreview };
+export type { LeaderboardSnapshot };
 
 type Source = 'sample' | 'live';
 
@@ -114,7 +118,11 @@ function SampleBoards() {
   );
 }
 
-export default function LeaderboardPreview() {
+export default function LeaderboardPreview({
+  onLiveSnapshot,
+}: {
+  onLiveSnapshot?: (snapshot: LeaderboardSnapshot | null) => void;
+} = {}) {
   const [snapshot, setSnapshot] = useState<LeaderboardSnapshot>(SAMPLE_LEADERBOARD_SNAPSHOT);
   const [source, setSource] = useState<Source>('sample');
   const [message, setMessage] = useState(
@@ -144,6 +152,7 @@ export default function LeaderboardPreview() {
     if (!result.data.configured) {
       setSnapshot(SAMPLE_LEADERBOARD_SNAPSHOT);
       setSource('sample');
+      onLiveSnapshot?.(null);
       setMessage(
         'Not configured: GIVEBUTTER_API_KEY and GIVEBUTTER_CAMPAIGN_ID are not set on Cloudflare Pages. Run the "OPS — Check Givebutter key and sync to Cloudflare Pages" workflow (#4430) with apply on, then check again. Showing synthetic sample data.',
       );
@@ -152,8 +161,9 @@ export default function LeaderboardPreview() {
 
     setSnapshot(result.data.snapshot);
     setSource('live');
+    onLiveSnapshot?.(result.data.snapshot);
     setMessage('Connected to Givebutter. Showing live aggregate totals.');
-  }, [source]);
+  }, [source, onLiveSnapshot]);
 
   const participants = rankParticipants(snapshot.participants).slice(0, LEADERBOARD_ADMIN_DISPLAY_COUNT);
   const teams = rankTeams(snapshot.teams);
