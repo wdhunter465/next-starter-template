@@ -28,4 +28,4 @@ All text in a social post is Lou Gehrig related. A social post never gives websi
 
 ## Session start and continuous workflow
 
-`run startup` means the Startup section of `docs/ops/ai/CLAUDE-CODE-RULES.md`. After startup and catch-up, Claude Code waits for Product Authority to set the session topic (#5513). Session lifecycle and continuous run: `docs/governance/AGENT-EXECUTION.md`. Working checklist: `.claude/skills/continuous-workflow/SKILL.md`.
+`run startup` means the Startup section of `docs/ops/ai/CLAUDE-CODE-RULES.md`. After startup and catch-up, Claude Code takes over from its earlier sessions and works the queue without waiting for a topic (Product Authority, 2026-12-20, #6224, amending #5513); a topic set later in conversation reprioritizes the work. Session lifecycle and continuous run: `docs/governance/AGENT-EXECUTION.md`. Working checklist: `.claude/skills/continuous-workflow/SKILL.md`.
