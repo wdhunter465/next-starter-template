@@ -50,6 +50,8 @@ export const JOBS = [
   { file: 'ops-secret-expiry-watch.yml', maxAgeHours: 30 },
   { file: 'ops-duplicate-photo-sweep.yml', maxAgeHours: 30 },
   { file: 'lgfc-cursor-runner-health.yml', maxAgeHours: 54 },
+  // Hourly held-Issue sweep that wakes Cursor (#6191); 3h window matches other hourly monitors.
+  { file: 'lgfc-cursor-held-sweep.yml', maxAgeHours: 3 },
   { file: 'ops-asset-register-reconcile.yml', maxAgeHours: 8 * 24 + 6 },
   { file: 'ops-weekly-operations-scorecard.yml', maxAgeHours: 8 * 24 + 6 },
   { file: 'ops-inventory-progress.yml', maxAgeHours: 8 * 24 + 6 },
