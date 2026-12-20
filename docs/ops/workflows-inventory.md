@@ -251,7 +251,6 @@ Every current `.github/workflows/*` file as of 2026-09-14 (`HEAD` at inventory r
 | `library-content-production-preflight-2913.yml` | OPS — Library Content Production D1 Preflight (#2913) |
 | `library-content-production-write-2860.yml` | OPS — Library Content Production Write (#2860) |
 | `matchup-pair-monitor.yml` | OPS — Matchup Pair Monitor |
-| `opencode.yml` | OpenCode Maintenance |
 | `ops-agent-doctrine-issue-closeout.yml` | OPS — Agent Doctrine Issue Closeout |
 | `ops-ai-review-enable.yml` | OPS — Enable AI Review Access (#2215) |
 | `ops-pages-b2-secrets-sync-5131.yml` | OPS — Sync B2 secrets to Cloudflare Pages (#5131) |
