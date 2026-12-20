@@ -1,0 +1,116 @@
+{
+	"description": "Rogue-decision detector allow-list (#6206 / #5786 phase 3.5). Per file under functions/ and scripts/, the count of each permit/deny decision term that exists today (terms: tests/rogue-decision-detector-5786.test.mjs DECISION_TERMS). Counts may only go down. New decision code calls resolveContentUseDecision instead.",
+	"master": [
+		"functions/_lib/content-use-decision.ts"
+	],
+	"sites": {
+		"functions/_lib/content-inventory-club-home.ts": {
+			"rightsClearedClause": 2,
+			"passesPermissionGate": 3,
+			"final_status": 7
+		},
+		"functions/_lib/content-inventory-media.ts": {
+			"rightsClearedClause": 5
+		},
+		"functions/_lib/content-inventory-permission-gate.ts": {
+			"permissionGateWhere": 2,
+			"passesPermissionGate": 2,
+			"final_status": 9
+		},
+		"functions/_lib/content-inventory-public.ts": {
+			"rightsClearedClause": 2,
+			"permissionGateWhere": 3,
+			"passesPermissionGate": 2
+		},
+		"functions/_lib/content-inventory-rotation.ts": {
+			"passesPermissionGate": 3,
+			"final_status": 1
+		},
+		"functions/_lib/content-pipeline-candidate-import.ts": {
+			"final_status": 3
+		},
+		"functions/_lib/content-pipeline-usage-basis.ts": {
+			"final_status": 2
+		},
+		"functions/_lib/rights-audit-report.ts": {
+			"final_status": 3
+		},
+		"functions/_lib/rights-hold.ts": {
+			"rightsClearedClause": 1
+		},
+		"functions/api/admin/matchup/create.ts": {
+			"rightsClearedClause": 3
+		},
+		"functions/api/admin/photos/get.ts": {
+			"rightsClearedClause": 1
+		},
+		"functions/api/admin/photos/list.ts": {
+			"rightsClearedClause": 1
+		},
+		"functions/api/fanclub/memorabilia.ts": {
+			"rightsClearedClause": 2
+		},
+		"functions/api/fanclub/memorabilia/tags.ts": {
+			"rightsClearedClause": 2
+		},
+		"functions/api/fanclub/photos.ts": {
+			"rightsClearedClause": 3
+		},
+		"functions/api/fanclub/photos/tags.ts": {
+			"rightsClearedClause": 2
+		},
+		"functions/api/fanclub/timeline.ts": {
+			"rightsClearedClause": 2
+		},
+		"functions/api/matchup/current.ts": {
+			"rightsClearedClause": 4
+		},
+		"functions/api/milestones/list.ts": {
+			"rightsClearedClause": 2
+		},
+		"functions/api/photo-media/[id].ts": {
+			"rightsClearedClause": 3
+		},
+		"functions/api/photos.ts": {
+			"rightsClearedClause": 2
+		},
+		"functions/api/photos/get.ts": {
+			"rightsClearedClause": 2
+		},
+		"functions/api/photos/list.ts": {
+			"rightsClearedClause": 2
+		},
+		"functions/api/search.ts": {
+			"rightsClearedClause": 3
+		},
+		"functions/api/social/image/[id].ts": {
+			"rightsClearedClause": 2
+		},
+		"functions/api/social/reel-sources/[id].ts": {
+			"rightsClearedClause": 2
+		},
+		"scripts/b2_d1_deletion_reconcile.sh": {
+			"rightsClearedClause": 1
+		},
+		"scripts/ci/content-permission-monitor-4569.mjs": {
+			"final_status": 4
+		},
+		"scripts/content-pipeline/backfill-usage-basis-4572.mjs": {
+			"final_status": 1
+		},
+		"scripts/content-pipeline/report-normalized-url-duplicates.mjs": {
+			"final_status": 3
+		},
+		"scripts/ops/archive-report-lib.mjs": {
+			"final_status": 2
+		},
+		"scripts/ops/rollback/0065_archive_acquisition_core_rollback.sql": {
+			"final_status": 18,
+			"permitted_website": 4,
+			"permitted_social": 4
+		},
+		"scripts/ops/social-post-queue.mjs": {
+			"social_excluded_source_terms": 6
+		}
+	}
+}
