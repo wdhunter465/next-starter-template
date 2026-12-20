@@ -1,0 +1,96 @@
+{
+  "schema": "social_audit_day/1",
+  "date": "2026-12-20",
+  "records": [
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-20-daily",
+      "platform": "x",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-20T10:00:00-05:00",
+      "text": "Lou Gehrig played in 34 World Series games and hit .361 with 10 home runs. Explore more of his career on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "text_sha256": "92b51572303d0c56a915cf092d87b3b4d1d8b39352edf62f38ddbb983deb7f32",
+      "photo": {
+        "photo_id": 859,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-20-daily",
+        "image_sha256": "c45b3d44ca254e3b33d3b59f850ab1ba9b6cdde3b79f9dfd8a9b5d63f4e5846a",
+        "image_bytes": 379403,
+        "width": 1024,
+        "height": 768,
+        "alt_text": "Black-and-white photo of four baseball players standing side by side in a ballpark. The two in the middle wear Yankees jerseys and the two on the ends wear jerseys with a large \"A\". The third player from the left holds a glove.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-20T15:03:06.716+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-20T15:03:06.716Z",
+          "by": "GitHub job \"Social Post to X\"",
+          "outcome": "ok",
+          "detail": "Buffer reports the post sent at 2026-12-20T15:03:09.986Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b27ee2c1ade8fa540a22307",
+        "url": null,
+        "created_at_utc": "2026-12-20T15:03:09.986Z",
+        "created_at_new_york": "2026-12-20T10:03:09-05:00"
+      },
+      "verified": {
+        "on": "2026-12-20",
+        "by": "GitHub job \"Social Post to X\"",
+        "method": "Buffer get_post after create_post"
+      }
+    },
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-20-daily",
+      "platform": "pinterest",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-20T10:00:00-05:00",
+      "text": "Lou Gehrig played in 34 World Series games and hit .361 with 10 home runs. Explore more of his career on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "text_sha256": "92b51572303d0c56a915cf092d87b3b4d1d8b39352edf62f38ddbb983deb7f32",
+      "photo": {
+        "photo_id": 859,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-20-daily",
+        "image_sha256": "c45b3d44ca254e3b33d3b59f850ab1ba9b6cdde3b79f9dfd8a9b5d63f4e5846a",
+        "image_bytes": 379403,
+        "width": 1024,
+        "height": 768,
+        "alt_text": "Black-and-white photo of four baseball players standing side by side in a ballpark. The two in the middle wear Yankees jerseys and the two on the ends wear jerseys with a large \"A\". The third player from the left holds a glove.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-20T15:03:11.098+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-20T15:03:11.098Z",
+          "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+          "outcome": "ok",
+          "detail": "Buffer reports the pin sent at 2026-12-20T15:03:13.202Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b27ee2f0a2e7b2b4276a494",
+        "url": null,
+        "created_at_utc": "2026-12-20T15:03:13.202Z",
+        "created_at_new_york": "2026-12-20T10:03:13-05:00"
+      },
+      "verified": {
+        "on": "2026-12-20",
+        "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+        "method": "Buffer get_post after create_post"
+      }
+    }
+  ]
+}
