@@ -1,11 +1,17 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 import {
   applyPlan,
   classifyContentItem,
   classifyPhoto,
+  isEigSource,
+  loadEigTerms,
   planBackfill,
+  runCli,
+  stripTriggers,
 } from '../scripts/migrations/use-decision-backfill-5786.mjs';
 
 function migrate() {
@@ -122,5 +128,96 @@ describe('use-decision backfill (#6199 / #5786)', () => {
     expect(applyPlan(db, second.planned)).toBe(0);
     expect(decisionForItem(db, permitId).notes).toBe('keep-me');
     db.close();
+  });
+});
+
+describe('Eig contains-terms (#6248 / #5865)', () => {
+  const base = { rights_status: 'unknown', privacy_flag: 'none' };
+
+  it('reads the terms from social_excluded_source_terms', () => {
+    expect(loadEigTerms()).toEqual(expect.arrayContaining(['Luckiest Man', 'Jonathan Eig']));
+  });
+
+  it.each([
+    ['source_owner', 'jonathan eig'],
+    ['source_owner', 'Jonathan Eig / publisher'],
+    ['source_name', 'Luckiest Man: The Life and Death of Lou Gehrig'],
+    ['source_url', 'https://example.test/books?title=Luckiest Man'],
+    ['source_metadata', '{"author":"JONATHAN EIG","work":"book"}'],
+  ])('%s = %s backfills website-only', (field, value) => {
+    const d = classifyContentItem({ ...base, [field]: value });
+    expect(d.group).toBe('website-only');
+    expect(d.approved_use).toBe('Website Only');
+  });
+
+  it('the farewell speech phrase is not Eig', () => {
+    expect(classifyContentItem({ ...base, source_name: 'Luckiest man on the face of the earth (1939 speech)' }).group).toBe(
+      'permit',
+    );
+  });
+
+  it('a recorded denial still outranks Eig website-only', () => {
+    expect(classifyContentItem({ ...base, source_owner: 'Jonathan Eig', rights_status: 'blocked' }).group).toBe('denied');
+  });
+
+  it('an empty term list never matches', () => {
+    expect(isEigSource({ source_owner: 'Jonathan Eig' }, [])).toBe(false);
+  });
+});
+
+describe('--load-sql planning for the #6248 workflow', () => {
+  function exportDump() {
+    const schema = readdirSync('migrations')
+      .filter((n) => n.endsWith('.sql'))
+      .sort()
+      .map((f) => readFileSync(`migrations/${f}`, 'utf8'))
+      .join('\n');
+    const db = migrate();
+    insertContentItem(db, 'ls-permit');
+    insertContentItem(db, 'ls-eig', { source_owner: 'Jonathan Eig / publisher' });
+    const rows = db.prepare('SELECT candidate_id, source_owner FROM content_items').all();
+    db.close();
+    const inserts = rows.map(
+      (r) => `INSERT INTO content_items (
+        candidate_id, input_stream, title, source_url, source_name, source_domain, source_type, content_type, summary,
+        rights_status, source_trust_status, relevance_status, review_status, publication_status, privacy_flag,
+        privacy_review_status, review_priority, source_owner
+      ) VALUES ('${r.candidate_id}', 'admin_seed', '${r.candidate_id}', 'https://example.test/x', 'Example', 'example.test',
+        'other', 'story', 'summary', 'unknown', 'trusted', 'relevant', 'approved_internal_reference', 'not_ready', 'none',
+        'not_applicable', 'normal', ${r.source_owner ? `'${r.source_owner}'` : 'NULL'});`,
+    );
+    const existing = `INSERT INTO content_use_decision (
+      content_item_id, written_permission, interim_status, approved_use, permitted_website, permitted_social
+    ) SELECT id, 'granted', 'granted', 'ALL', 1, 1 FROM content_items WHERE candidate_id = 'ls-permit';`;
+    return `${schema}\n${inserts.join('\n')}\n${existing}\n`;
+  }
+
+  it('strips triggers so loading the dump adds no decision rows', () => {
+    const sql = 'CREATE TABLE t (a);\nCREATE TRIGGER x AFTER INSERT ON t\nBEGIN\n  SELECT 1;\nEND;\nINSERT INTO t VALUES (1);';
+    expect(stripTriggers(sql)).not.toMatch(/TRIGGER/);
+    expect(stripTriggers(sql)).toContain('INSERT INTO t VALUES (1);');
+  });
+
+  it('plans from an export dump and writes the SQL file', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'bf-6248-'));
+    const dump = join(dir, 'export.sql');
+    const out = join(dir, 'plan.sql');
+    writeFileSync(dump, exportDump());
+    const logs = [];
+    const code = runCli(['--load-sql', dump, '--sql-out', out], { log: (m) => logs.push(m), error: (m) => logs.push(m) });
+    expect(code).toBe(0);
+    const summary = JSON.parse(logs[0]);
+    expect(summary.mode).toBe('dry-run');
+    expect(summary.counts['website-only']).toBe(1);
+    expect(summary.counts.skipped_existing).toBe(1);
+    const sql = readFileSync(out, 'utf8');
+    expect(sql.match(/INSERT INTO content_use_decision/g)).toHaveLength(summary.planned);
+    expect(sql).toContain('WHERE NOT EXISTS');
+  });
+
+  it('refuses --apply with --load-sql', () => {
+    const errors = [];
+    expect(runCli(['--load-sql', 'x.sql', '--apply'], { log: () => {}, error: (m) => errors.push(m) })).toBe(2);
+    expect(errors[0]).toContain('--sql-out');
   });
 });

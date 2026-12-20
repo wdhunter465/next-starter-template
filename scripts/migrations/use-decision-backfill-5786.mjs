@@ -9,13 +9,30 @@
  *   node scripts/migrations/use-decision-backfill-5786.mjs --dry-run
  *   node scripts/migrations/use-decision-backfill-5786.mjs --apply --db ./local.sqlite
  *   node scripts/migrations/use-decision-backfill-5786.mjs --print-sql
+ *   node scripts/migrations/use-decision-backfill-5786.mjs --load-sql ./d1-export.sql --sql-out ./plan.sql
+ *
+ * Remote Development and Production run through .github/workflows/ops-use-decision-backfill-6248.yml (#6248).
  */
 
+import { readFileSync, writeFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
 import { contentUseDecisionBackfillInsertSql } from '../../functions/_lib/content-use-decision.ts';
+import { DEFAULT_QUEUE, excludedSourceTerms, haystackHitsExcludedTerm } from '../ops/social-post-queue.mjs';
 
 export const BACKFILL_NOTE_PREFIX = 'backfill #6199 (D2):';
+
+export const EIG_SOURCE_FIELDS = ['source_owner', 'source_name', 'source_url', 'source_metadata'];
+
+export function loadEigTerms(queuePath = DEFAULT_QUEUE) {
+  return excludedSourceTerms(JSON.parse(readFileSync(queuePath, 'utf8')));
+}
+
+/** Eig source match with the #5865 contains-terms, case-insensitive (#6248). */
+export function isEigSource(item, terms) {
+  const fields = EIG_SOURCE_FIELDS.map((f) => item?.[f]).filter((v) => typeof v === 'string');
+  return terms.some((term) => fields.some((field) => haystackHitsExcludedTerm(field, term)));
+}
 
 function inWindow(from, until, nowIso) {
   if (from && nowIso < from) return false;
@@ -55,7 +72,10 @@ function loadEvidence(db, contentItemId) {
   }
 }
 
-export function classifyContentItem(item, { grants = [], evidence = [], nowIso = new Date().toISOString() } = {}) {
+export function classifyContentItem(
+  item,
+  { grants = [], evidence = [], nowIso = new Date().toISOString(), eigTerms = loadEigTerms() } = {},
+) {
   if (item.privacy_flag === 'minors') {
     return denied('minors', { identifiesMinor: 1 });
   }
@@ -91,7 +111,7 @@ export function classifyContentItem(item, { grants = [], evidence = [], nowIso =
           : 'curator_decision=delete',
     });
   }
-  if (item.source_owner === 'Jonathan Eig' || matching.some((g) => g.party === 'eig' && g.status === 'approved')) {
+  if (isEigSource(item, eigTerms) || matching.some((g) => g.party === 'eig' && g.status === 'approved')) {
     return {
       group: 'website-only',
       reason: 'eig_website_only',
@@ -199,7 +219,7 @@ function insertSql(kind, id, decision) {
   });
 }
 
-export function planBackfill(db, nowIso = new Date().toISOString()) {
+export function planBackfill(db, nowIso = new Date().toISOString(), { eigTerms = loadEigTerms() } = {}) {
   const grants = loadGrants(db);
   const items = db.prepare('SELECT * FROM content_items').all();
   const photos = db.prepare('SELECT * FROM photos').all();
@@ -221,6 +241,7 @@ export function planBackfill(db, nowIso = new Date().toISOString()) {
       grants,
       evidence: loadEvidence(db, item.id),
       nowIso,
+      eigTerms,
     });
     counts[decision.group] += 1;
     planned.push({ kind: 'content_item', id: item.id, decision, sql: insertSql('content_item', item.id, decision) });
@@ -251,7 +272,9 @@ export function applyPlan(db, planned) {
 }
 
 function parseArgs(argv) {
-  const args = { dryRun: true, apply: false, printSql: false, db: null, target: 'local' };
+  const args = {
+    dryRun: true, apply: false, printSql: false, db: null, loadSql: null, sqlOut: null, queue: DEFAULT_QUEUE, target: 'local',
+  };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     if (a === '--dry-run') args.dryRun = true;
@@ -260,26 +283,51 @@ function parseArgs(argv) {
       args.dryRun = false;
     } else if (a === '--print-sql') args.printSql = true;
     else if (a === '--db') args.db = argv[++i];
+    else if (a === '--load-sql') args.loadSql = argv[++i];
+    else if (a === '--sql-out') args.sqlOut = argv[++i];
+    else if (a === '--queue') args.queue = argv[++i];
     else if (a === '--target') args.target = argv[++i];
   }
   return args;
 }
 
+/**
+ * Drops CREATE TRIGGER statements from an export dump. The 0119 insert triggers
+ * would otherwise add pending/pending rows while the dump loads, and every item
+ * would plan as skipped_existing. Planning only reads, so no trigger is needed.
+ */
+export function stripTriggers(sql) {
+  return sql.replace(/CREATE\s+TRIGGER\b[\s\S]*?\bEND\s*;/gi, '');
+}
+
+/**
+ * --load-sql builds an in-memory database from a `wrangler d1 export` dump, so the
+ * #6248 workflow can plan against Development or Production without this script
+ * opening remote D1. --apply is refused there: the workflow applies --sql-out itself.
+ */
 export function runCli(argv = process.argv.slice(2), io = console) {
   const args = parseArgs(argv);
   if (args.target === 'production' || args.target === 'prod') {
     io.error('Production apply is refused. Use the #5752 route after Product Authority Go.');
     return 2;
   }
-  if (!args.db) {
-    io.error('Pass --db <sqlite path> for a local dry run or apply. Remote D1 is not opened by this script.');
+  if (!args.db && !args.loadSql) {
+    io.error('Pass --db <sqlite path> or --load-sql <d1 export>. Remote D1 is not opened by this script.');
     return 2;
   }
-  const db = new DatabaseSync(args.db);
-  const { planned, counts } = planBackfill(db);
+  if (args.loadSql && args.apply) {
+    io.error('--apply writes only to a local --db. With --load-sql, write --sql-out and apply that file.');
+    return 2;
+  }
+  const db = new DatabaseSync(args.db ?? ':memory:');
+  if (args.loadSql) db.exec(stripTriggers(readFileSync(args.loadSql, 'utf8')));
+  const { planned, counts } = planBackfill(db, new Date().toISOString(), { eigTerms: loadEigTerms(args.queue) });
   io.log(JSON.stringify({ mode: args.apply ? 'apply' : 'dry-run', counts, planned: planned.length }, null, 2));
   if (args.printSql) {
     for (const row of planned) io.log(row.sql);
+  }
+  if (args.sqlOut) {
+    writeFileSync(args.sqlOut, planned.map((row) => row.sql).join('\n') + (planned.length ? '\n' : ''));
   }
   if (args.apply) {
     const inserted = applyPlan(db, planned);
