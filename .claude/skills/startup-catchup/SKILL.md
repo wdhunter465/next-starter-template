@@ -19,7 +19,7 @@ This skill is a working checklist, not policy. The rules are in `docs/ops/ai/CLA
    - Top 5 priorities: issues of any type needing attention before team meetings (outages, deadlines within 14 days at risk). Fewer than 5 if fewer qualify.
    - Prior-session context: confirm the 5 summaries were read; list only topics that are still open and relevant. No closed topics, no sidebar discussions.
 3. Post Report 2 (CATCH-UP) in the exact format in the rules file.
-4. Take over, then work the queue in the same turn (`CLAUDE-CODE-RULES.md`, Startup; `AGENT-EXECUTION.md`, Session takeover): end the earlier sessions' recorded check-ins and subscriptions, start your own and record them on an Issue, then run the continuous-workflow searches, Operations interrupt first. Startup itself made no claim, branch or edit. A topic Product Authority sets later reprioritizes the work.
+4. Take over, then work the queue in the same turn (`CLAUDE-CODE-RULES.md`, Startup; `AGENT-EXECUTION.md`, Session takeover): end the earlier sessions' recorded check-ins and subscriptions, start your own and record them on an Issue, then run the continuous-workflow searches, Operations interrupt first. Startup itself made no claim, branch or edit. Record the takeover with `node scripts/agent-startup/takeover.mjs --closed ... --stopped ... --started ...` (services in `.agents/startup/services-manifest.json`) and copy its `TAKEOVER RECEIPT` line (warning only, #6236). A topic Product Authority sets later reprioritizes the work.
 
 ## End of session
 

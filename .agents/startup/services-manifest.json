@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "product": "claude-code",
+  "description": "Background services a Claude Code session starts at takeover (#6236, parent #6217). Same list every day. Source of truth for the rules: docs/ops/ai/CLAUDE-CODE-RULES.md (Session takeover mechanics). A test fails if a service id here is missing from the rules file. Every service is recorded on an Issue so a closed session loses nothing.",
+  "services": [
+    {
+      "id": "cursor-pr-check-hourly",
+      "kind": "scheduled-task",
+      "binding": "session",
+      "cadenceMinutes": 60,
+      "anchorIssue": "#6113",
+      "purpose": "CMO alternate check of every open cursor/ pull request (rules: Cursor pull requests)."
+    },
+    {
+      "id": "cursor-pr-check-15min",
+      "kind": "in-session-job",
+      "binding": "session",
+      "cadenceMinutes": 15,
+      "anchorIssue": "#6113",
+      "purpose": "The same check every 15 minutes, because the scheduled-task service allows one hour at minimum."
+    },
+    {
+      "id": "worklist-check-in",
+      "kind": "self-check-in",
+      "binding": "session",
+      "cadenceMinutes": 20,
+      "anchorIssue": "the Issue of the waiting pull request",
+      "purpose": "Safety-net check-in while only waiting PRs remain (rules: Safe-boundary pass). Re-armed each time; events wake the session."
+    }
+  ],
+  "notListed": [
+    "Dated launch runs (#4440 on 2026-12-29, #4421 on 2026-12-30): no scheduler exists for them and Product Authority has not decided where they run. They are not session services."
+  ]
+}

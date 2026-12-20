@@ -5,7 +5,7 @@ Authority Level: Agent-Specific
 Owns: Claude Code product identity, startup steps, continuous-run mechanics, claim handling, Operations monitoring, permission-email monitoring, Claude connector access (Cloudflare, Gmail, Calendar), Claude-specific Zapier/Buffer load notes, and Claude-specific operating notes
 Does Not Own: Agent-team policy, role mapping, PMO lifecycle, Governance authority, shared execution law, merge approval, or the permission-request policy
 Canonical Reference: /docs/governance/AGENT-TEAM.md
-Related Issues: #3825, #4053, #4718, #4749, #4994, #5029, #5108, #5192, #5194, #5221, #5324, #5421, #5513, #5583, #5584, #5589, #6021, #6059, #6113, #6182, #6224
+Related Issues: #3825, #4053, #4718, #4749, #4994, #5029, #5108, #5192, #5194, #5221, #5324, #5421, #5513, #5583, #5584, #5589, #6021, #6059, #6113, #6182, #6224, #6236
 Last Reviewed: 2026-12-20
 ---
 
@@ -40,6 +40,18 @@ The shared law is `docs/governance/AGENT-EXECUTION.md`: the PRODUCT STARTUP FRAM
 7. report that startup authorizes no work and end startup.
 
 Startup makes no claim, branch, edit or GitHub change. If the permission check finds a response that needs an Issue, the Issue is opened in the continuous run, not during startup.
+
+### Session takeover mechanics (#6236, parent #6217)
+
+The shared steps are in `docs/governance/AGENT-EXECUTION.md` (Session takeover). Claude Code's mechanics, in this order after Report 2:
+
+1. **End the earlier sessions' services.** List scheduled tasks (`list_triggers`) and the earlier sessions' PR subscriptions that were recorded on an Issue. Delete or unsubscribe each, and say so on the Issue it served. Never touch Cursor's services.
+2. **Start the services in `.agents/startup/services-manifest.json`**, once each: `cursor-pr-check-hourly` (session-bound scheduled task), `cursor-pr-check-15min` (in-session job) and `worklist-check-in` (self check-in while only waiting PRs remain). Record each on its anchor Issue. Dated launch runs (#4440, #4421) are not session services and are not listed.
+3. **Record the receipt:** `node scripts/agent-startup/takeover.mjs --closed "<sessions>" --stopped "<ids or none>" --started "<service ids>"`. It prints `TAKEOVER RECEIPT (claude-code): closed=...; stopped=...; started=3/3 [hash]`. Copy that line into the first message after Report 2. `--status` prints it again, `--list` prints the manifest.
+
+**Warning only (Product Authority, 2026-12-20, #6236).** Until a takeover is recorded the startup hooks print a `TAKEOVER WARNING` after the startup read completes and, at most three times a session, before a tool call that changes the repository or GitHub. Nothing is blocked. `LGFC_TAKEOVER_GATE=off` silences it. Turning it into a hard gate is a separate Product Authority decision after a few clean days.
+
+**Scheduled tasks and sessions (#6105).** A scheduled task that starts a fresh session has no repository or GitHub access and fails, so Claude Code's checks are session-bound (Cursor pull requests, Method below). What keeps a closing session from leaving services behind is step 1: the next session ends them at takeover, and each one is recorded on an Issue. A drift test fails if a service id in the manifest is missing from this file.
 
 ### Startup read gate (#5583)
 
@@ -158,7 +170,7 @@ Claude Code manages all repository Issues and keeps Cursor busy, as a continuous
 
 - Every open Issue has one `team:*`, one `stream:*` and, when claimed, one `agent:*`. Claude Code reconciles missing labels and moves Issues between streams.
 - Claude Code keeps the `stream:immediate` worklist in priority order and keeps Cursor's queue (`agent:cursor` with `handoff:ready`) supplied, so Cursor is never waiting for work while an eligible Issue exists. When Cursor's queue runs short, the next package-complete Issue is prepared and handed off.
-- Work lives in an Issue. A background task, reminder or subscription that has no Issue is not durable: it is recorded on an Issue, or ended. Scheduled tasks start a fresh session on each run and are never bound to a session that will close (#6105).
+- Work lives in an Issue. A background task, reminder or subscription that has no Issue is not durable: it is recorded on an Issue, or ended. A scheduled task that needs repository or GitHub access is session-bound, because a fresh session has none (Session takeover mechanics, #6236, and Cursor pull requests, Method); the next session ends it at takeover.
 
 ## Operations interrupt
 

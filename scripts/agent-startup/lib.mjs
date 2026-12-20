@@ -344,3 +344,89 @@ export function decide({
     `Reading, searching and writing outside the checkout are not blocked. (${issueRefFor(product)})`;
   return mode === 'warn' ? { allow: true, warn: message } : { allow: false, message };
 }
+
+// ---------- takeover receipt (#6236, warning only) ----------
+//
+// Claude Code records one takeover per session (takeover.mjs). Until it exists the
+// hooks only WARN; nothing here ever blocks a tool call (Product Authority, 2026-12-20,
+// #6236: warning first). Records use the `.takeover` extension so latestLedger() never
+// mistakes them for read ledgers.
+
+export const SERVICES_MANIFEST_PATH = '.agents/startup/services-manifest.json';
+export const TAKEOVER_WARN_LIMIT = 3;
+
+export function takeoverMode() {
+  return String(process.env.LGFC_TAKEOVER_GATE || 'warn').toLowerCase() === 'off' ? 'off' : 'warn';
+}
+
+export function loadServicesManifest(root) {
+  return JSON.parse(readFileSync(join(root, SERVICES_MANIFEST_PATH), 'utf8'));
+}
+
+export function takeoverPath(sessionId, kind = 'takeover') {
+  return join(ledgerDir(), `${safeId(sessionId)}.${kind}`);
+}
+
+export function readTakeover(sessionId) {
+  try {
+    return JSON.parse(readFileSync(takeoverPath(sessionId), 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+export function writeTakeover(sessionId, record) {
+  mkdirSync(ledgerDir(), { recursive: true });
+  writeFileSync(takeoverPath(sessionId), JSON.stringify({ ...record, recordedAt: new Date().toISOString() }));
+}
+
+const splitList = (v) => String(v ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+
+// Compare the services a session says it started with the manifest. Returns warnings only.
+export function validateTakeover(servicesManifest, startedRaw) {
+  const ids = servicesManifest.services.map((s) => s.id);
+  const started = Array.isArray(startedRaw) ? startedRaw : splitList(startedRaw);
+  const warnings = [];
+  const seen = new Set();
+  for (const id of started) {
+    if (!ids.includes(id)) warnings.push(`unknown service "${id}" (not in the services manifest)`);
+    if (seen.has(id)) warnings.push(`service "${id}" listed twice (duplicate services)`);
+    seen.add(id);
+  }
+  const missing = ids.filter((id) => !seen.has(id));
+  if (missing.length) warnings.push(`manifest services not started: ${missing.join(', ')}`);
+  return { started: [...seen], missing, warnings, complete: missing.length === 0 && warnings.length === 0 };
+}
+
+export function takeoverReceipt(servicesManifest, record) {
+  const total = servicesManifest.services.length;
+  const check = validateTakeover(servicesManifest, record.started);
+  const hash = check.complete
+    ? ` [${createHash('sha256').update(servicesManifest.services.map((s) => s.id).sort().join('|')).digest('hex').slice(0, 8)}]`
+    : '';
+  const closed = record.closed || 'none';
+  const stopped = record.stopped || 'none';
+  return `TAKEOVER RECEIPT (${servicesManifest.product}): closed=${closed}; stopped=${stopped}; started=${check.started.length}/${total}${hash}`;
+}
+
+// The one-line reminder the hooks print while no takeover record exists.
+export function takeoverReminder() {
+  return 'TAKEOVER WARNING (warning only, #6236): no takeover receipt this session. After Report 2, end the earlier sessions\' recorded check-ins, ' +
+    'start the services in .agents/startup/services-manifest.json, then run: node scripts/agent-startup/takeover.mjs --closed "<sessions>" --stopped "<ids or none>" --started "<service ids>"';
+}
+
+// True when the warning should be shown for this tool call. Counts shown warnings per session.
+export function shouldWarnTakeover({ root, manifest, ledger, sessionId, product, classified }) {
+  if (takeoverMode() === 'off') return false;
+  if (primaryGroup(product) !== 'startup') return false; // Claude Code only
+  if (!classified) return false; // reads and searches are never warned
+  if (missingFiles(root, manifest, ledger, 'startup').length) return false; // the read gate speaks first
+  if (readTakeover(sessionId)) return false;
+  const counter = takeoverPath(sessionId, 'warned');
+  let n = 0;
+  try { n = Number(readFileSync(counter, 'utf8')) || 0; } catch { n = 0; }
+  if (n >= TAKEOVER_WARN_LIMIT) return false;
+  mkdirSync(ledgerDir(), { recursive: true });
+  writeFileSync(counter, String(n + 1));
+  return true;
+}

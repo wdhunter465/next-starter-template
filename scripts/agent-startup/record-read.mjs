@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 
 import {
   addRange, findRoot, gateMode, isReadInFull, latestLedger, loadManifest, missingFiles, rangeOfRead, readLedger,
-  receipt, relInRoot, writeLedger,
+  readTakeover, receipt, relInRoot, takeoverMode, takeoverReminder, writeLedger,
 } from './lib.mjs';
 
 function emit(text) {
@@ -48,7 +48,9 @@ function main() {
   const group = (manifest.groups.startup || []).includes(rel) ? 'startup' : 'pr';
   const state = isReadInFull(root, ledger, rel) ? 'read in full' : 'only partly read: read the remaining lines';
   const miss = missingFiles(root, manifest, ledger, group);
-  const tail = miss.length ? `Still to read (${group}): ${miss.join(', ')}.` : receipt(root, manifest, ledger, group);
+  let tail = miss.length ? `Still to read (${group}): ${miss.join(', ')}.` : receipt(root, manifest, ledger, group);
+  // Takeover receipt (#6236): a reminder only, once the Claude Code startup group is complete.
+  if (group === 'startup' && !miss.length && takeoverMode() !== 'off' && !readTakeover(input.session_id)) tail += ` ${takeoverReminder()}`;
   emit(`Startup read ledger: ${rel} ${state}. ${tail}`);
 }
 
