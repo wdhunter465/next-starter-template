@@ -22,9 +22,9 @@ Detail and limits: `docs/ops/ai/CLAUDE-CODE-RULES.md` (Connected accounts).
 
 Claude Code is the CMO alternate for Cursor's pull requests, through session-bound scheduled tasks (hourly, plus a 15-minute in-session job): a fresh session has no repository or GitHub access, so these fire into the live session. It manages all repository Issues and keeps Cursor busy. Every background task, reminder or subscription is recorded on an Issue. Session-bound tasks are stopped and restarted from the new session at takeover, so nothing is duplicated or lost when older sessions are archived; tasks not bound to a session are left alone unless there is a reason (Product Authority, 2026-12-20, #6105). Detail: `docs/ops/ai/CLAUDE-CODE-RULES.md` (Cursor pull requests; Issue management and keeping Cursor busy).
 
-## Social posts: Lou Gehrig only
+## Social posts: Lou Gehrig related
 
-All text in a social post is Lou Gehrig related. A social post never gives website technical information. Ever (Product Authority, 2026-12-18, #6182). Detail: `docs/ops/ai/CLAUDE-CODE-RULES.md` (Social post content rule).
+Social post text is Lou Gehrig related; LGFC announcements on planned dates are the exception. A social post never gives technical information about how the website is built, hosted, secured or administered. Ever (Product Authority, 2026-12-18, #6182; amended 2026-12-21, #6259). Detail: `docs/ops/ai/CLAUDE-CODE-RULES.md` (Social post content rule).
 
 ## Session start and continuous workflow
 

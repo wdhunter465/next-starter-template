@@ -15,6 +15,7 @@
   "footer_required": "Explore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
   "footer_text_only": "Explore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
   "footer_text_only_from": "2027-04-01T00:00:00-04:00",
+  "announcement_dates": ["2027-01-01", "2027-02-01", "2027-05-01", "2027-05-28", "2027-06-01"],
   "posts": [
     {
       "id": "2026-11-09-daily",

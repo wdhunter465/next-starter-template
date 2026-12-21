@@ -57,4 +57,4 @@ Hard stops and mandatory stop conditions: `docs/governance/AGENT-EXECUTION.md`. 
 | Cursor Local read gate | `docs/ops/ai/CURSOR-RULES.md` (Startup read gate); `.agents/startup/read-manifest.json` (`cursor` group); `scripts/cursor-wake/hooks/*` |
 | Claude Code read gate / catch-up | `docs/ops/ai/CLAUDE-CODE-RULES.md`; `.agents/startup/read-manifest.json` (`startup` group) |
 | Social connectors (Zapier, Buffer) | `docs/how-to/ops/social-connectors.md` |
-| Social post content rule (Gehrig only, no website information) | `docs/reference/operations/social-posting-strategy-revised-2026-11.md` (Content rule) |
+| Social post content rule (Gehrig related, announcements on planned dates, no technical information) | `docs/reference/operations/social-posting-strategy-revised-2026-11.md` (Content rule) |
