@@ -90,10 +90,11 @@ describe('messaging calendar', () => {
     expect(phaseForDate(calendar, '2027-06-01').slots).toEqual(['10:00', '18:00']);
     expect(phaseForDate(calendar, '2027-06-09').id).toBe('after-campaign');
   });
-  it('requires hype in each phase and forbids it after June 8', () => {
-    expect(validateMessaging({ posts: [post('2026-12-01', 'Visit the new website')] }, calendar)).toEqual([]);
-    expect(validateMessaging({ posts: [post('2026-12-01', 'A 1927 story')] }, calendar)).toHaveLength(1);
-    expect(validateMessaging({ posts: [post('2027-05-02', 'fundraiser only')] }, calendar)).toHaveLength(1);
+  it('sets no daily must_match and still forbids hype after June 8 (#6259)', () => {
+    for (const phase of calendar.phases) expect(phase.must_match ?? []).toEqual([]);
+    expect(validateMessaging({ posts: [post('2026-12-01', 'A 1927 story')] }, calendar)).toEqual([]);
+    expect(validateMessaging({ posts: [post('2027-02-02', 'A 1927 story')] }, calendar)).toEqual([]);
+    expect(validateMessaging({ posts: [post('2027-05-02', 'A 1927 story')] }, calendar)).toEqual([]);
     expect(validateMessaging({ posts: [post('2027-06-10', 'Join the fundraiser')] }, calendar)).toHaveLength(1);
     expect(validateMessaging({ posts: [post('2027-06-10', 'A 1927 story')] }, calendar)).toEqual([]);
   });

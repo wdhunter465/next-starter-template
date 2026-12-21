@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { validatePost, websiteInfoHit } from '../scripts/ops/social-post-queue.mjs';
+import { isAnnouncementDate, technicalInfoHit, validatePost, validateQueueShape, websiteInfoHit } from '../scripts/ops/social-post-queue.mjs';
 
 const real = JSON.parse(readFileSync('data/social-post-queue.json', 'utf8'));
 const footer = real.footer_required;
@@ -10,7 +10,7 @@ const base = {
   platforms: ['x'], sources: 'Baseball-Reference', status: 'approved',
 };
 
-describe('Gehrig-only social text (#6182)', () => {
+describe('Gehrig-related social text (#6182, amended #6259)', () => {
   it('accepts a Gehrig fact', () => {
     expect(validatePost(base, real).filter((m) => /website information/.test(m))).toEqual([]);
   });
@@ -69,5 +69,36 @@ describe('text-only footer before the cutoff (#6182)', () => {
     expect(validatePost(textOnly, queue)).toEqual([]);
     const withUrl = { ...base, text: `See https://example.com\n\n${queue.footer_text_only}` };
     expect(validatePost(withUrl, queue).join(' ')).toMatch(/URL/);
+  });
+});
+
+describe('LGFC announcements on planned dates (#6259)', () => {
+  const announce = real.announcement_dates[0];
+  const feature = { ...base, topic: 'Members area opens', text: `Members sign in on our site. Joining is free.\n\n${footer}` };
+
+  it('records planned announcement dates in the queue', () => {
+    expect(real.announcement_dates).toEqual(expect.arrayContaining(['2027-02-01']));
+    expect(validateQueueShape({ ...real, announcement_dates: ['soon'] }).join()).toMatch(/announcement_dates/);
+  });
+  it('rejects feature wording on an ordinary day and accepts it on an announcement date', () => {
+    expect(validatePost(feature, real).join()).toMatch(/website information/);
+    const on = { ...feature, publish_at: `${announce}T10:00:00-05:00` };
+    expect(isAnnouncementDate(real, on)).toBe(true);
+    expect(validatePost(on, real).join()).not.toMatch(/website information/);
+  });
+  it('rejects technical information on every date, announcement dates included', () => {
+    for (const text of [
+      'We host the site on Cloudflare and store records in a database.',
+      'Our API endpoint takes a token for sign-in.',
+      'The admin panel runs on Next.js.',
+    ]) {
+      expect(technicalInfoHit({ topic: 'x', text })).not.toBeNull();
+      const on = { ...base, publish_at: `${announce}T10:00:00-05:00`, text: `${text}\n\n${footer}` };
+      expect(validatePost(on, real).join()).toMatch(/technical information/);
+    }
+  });
+  it('leaves no approved post in the real queue with technical information', () => {
+    const bad = real.posts.filter((p) => p.status === 'approved' && technicalInfoHit(p));
+    expect(bad.map((p) => p.id)).toEqual([]);
   });
 });

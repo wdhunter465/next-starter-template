@@ -96,14 +96,26 @@ export function validateQueueShape(queue) {
     else if (hasUrl(queue.footer_text_only)) problems.push('footer_text_only must not contain a URL');
     if (Number.isNaN(Date.parse(queue.footer_text_only_from ?? ''))) problems.push('footer_text_only_from must be an ISO time with an offset when footer_text_only is set');
   }
+  if (queue.announcement_dates !== undefined && (!Array.isArray(queue.announcement_dates) || queue.announcement_dates.some((d) => !/^\d{4}-\d{2}-\d{2}$/.test(String(d))))) {
+    problems.push('announcement_dates must be an array of YYYY-MM-DD dates when set');
+  }
   if (queue.social_excluded_source_terms !== undefined && !Array.isArray(queue.social_excluded_source_terms)) {
     problems.push('social_excluded_source_terms must be an array of strings when set');
   }
   return problems;
 }
 
-// Product Authority, 2026-12-18 (#6182): all social text is Lou Gehrig related; never website technical information.
+// Product Authority, 2026-12-18 (#6182), amended 2026-12-21 (#6259): social text is Lou Gehrig related, with LGFC
+// announcements on planned dates as the exception. Technical information about how the site is built, hosted,
+// secured or administered is never allowed, because it would invite attacks on the site.
 export const WEBSITE_INFO_GUARD_FROM = '2026-12-19T00:00:00-05:00';
+/** Never allowed on any date: how the site is built, hosted, secured or administered. */
+const TECHNICAL_INFO_PATTERNS = [
+  /\b(?:cloudflare|next\.?js|react\.?js|typescript|javascript|github|backblaze|zapier|sqlite|d1 database|database|source code|codebase)\b/i,
+  /\b(?:api|apis|endpoints?|servers?|serverless|hosting|firewall|encrypt\w*|password|passkeys?|tokens?|credentials?|2fa|two-factor)\b/i,
+  /\b(?:vulnerabilit\w*|exploit\w*|rate limit\w*|admin (?:panel|screen|page)|deploy\w*|outage|downtime)\b/i,
+];
+/** Club-feature wording: allowed only on an announcement date (queue.announcement_dates). */
 const WEBSITE_INFO_PATTERNS = [
   /^\s*website\b/i,
   /\bWCAG\b/i,
@@ -114,7 +126,18 @@ const WEBSITE_INFO_PATTERNS = [
   /\bon the (?:about|contact|faq) page\b/i,
   /\bmember (?:library|area|submissions?)\b/i,
 ];
-/** First website-information pattern found in a post's topic or text, or null. */
+/** First technical-information pattern found in a post's topic or text, or null. Never allowed. */
+export function technicalInfoHit(post) {
+  const hay = [String(post?.topic ?? ''), String(post?.text ?? '')];
+  for (const re of TECHNICAL_INFO_PATTERNS) if (hay.some((h) => re.test(h))) return String(re);
+  return null;
+}
+/** True when the post's New York date is one of the queue's planned announcement dates. */
+export function isAnnouncementDate(queue, post) {
+  const date = String(post?.publish_at ?? '').slice(0, 10);
+  return Array.isArray(queue?.announcement_dates) && queue.announcement_dates.includes(date);
+}
+/** First club-feature pattern found in a post's topic or text, or null. Allowed on an announcement date. */
 export function websiteInfoHit(post) {
   const hay = [String(post?.topic ?? ''), String(post?.text ?? '')];
   for (const re of WEBSITE_INFO_PATTERNS) if (hay.some((h) => re.test(h))) return String(re);
@@ -148,10 +171,13 @@ export function validatePost(post, queue) {
   else for (const p of post.platforms) if (!PLATFORMS.includes(p)) add(`unknown platform ${p}`);
   if (typeof post?.sources !== 'string' || !post.sources.trim()) add('sources is required');
   if (!['approved', 'draft', 'skipped'].includes(post?.status)) add('status must be approved, draft or skipped');
-  // Gehrig-only guard (#6182): from 2026-12-19, an approved post may not give website information.
+  // Content guard (#6182, amended #6259): from 2026-12-19 an approved post is Gehrig related, never gives technical
+  // information about the site, and gives club-feature information only on a planned announcement date.
   if (post?.status === 'approved' && Date.parse(post.publish_at) >= Date.parse(WEBSITE_INFO_GUARD_FROM)) {
-    const hit = websiteInfoHit(post);
-    if (hit) add(`gives website information (${hit}); social text must be Lou Gehrig related only (#6182)`);
+    const technical = technicalInfoHit(post);
+    if (technical) add(`gives technical information about the site (${technical}); never allowed (#6259)`);
+    const hit = isAnnouncementDate(queue, post) ? null : websiteInfoHit(post);
+    if (hit) add(`gives website information (${hit}); social text must be Lou Gehrig related unless it is an LGFC announcement on a planned date (#6259)`);
   }
   // Interim Eig website-only guard (#5865). Replaced later by master decideUse (#5786).
   const excluded = findExcludedTermInPost(post, queue);
