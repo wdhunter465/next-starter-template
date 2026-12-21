@@ -215,6 +215,39 @@ describe('--load-sql planning for the #6248 workflow', () => {
     expect(sql).toContain('WHERE NOT EXISTS');
   });
 
+  it('loads a partial dump whose content_items row references content_inventory', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'bf-6248-fk-'));
+    const dump = join(dir, 'export.sql');
+    const out = join(dir, 'plan.sql');
+    writeFileSync(
+      dump,
+      [
+        'PRAGMA foreign_keys=ON;',
+        'CREATE TABLE content_items (',
+        '  id INTEGER PRIMARY KEY,',
+        '  candidate_id TEXT,',
+        '  source_owner TEXT,',
+        '  source_name TEXT,',
+        '  source_url TEXT,',
+        '  rights_status TEXT,',
+        '  privacy_flag TEXT,',
+        '  content_inventory_id INTEGER REFERENCES content_inventory(id)',
+        ');',
+        'CREATE TABLE photos (id INTEGER PRIMARY KEY, source TEXT, source_url TEXT, rights_status TEXT, reviewed_by TEXT, removal_flagged_at TEXT, identifies_minor INTEGER);',
+        'CREATE TABLE permission_grants (id INTEGER PRIMARY KEY);',
+        'CREATE TABLE rights_evidence (id INTEGER PRIMARY KEY, content_item_id INTEGER, rights_holder TEXT);',
+        'CREATE TABLE content_use_decision (id INTEGER PRIMARY KEY, content_item_id INTEGER, photo_id INTEGER);',
+        "INSERT INTO content_items (id, candidate_id, source_owner, source_name, source_url, rights_status, privacy_flag, content_inventory_id) VALUES (1, 'fk-1', NULL, 'Example', 'https://example.test/x', 'unknown', 'none', 9);",
+        '',
+      ].join('\n'),
+    );
+    const logs = [];
+    const code = runCli(['--load-sql', dump, '--sql-out', out], { log: (m) => logs.push(m), error: (m) => logs.push(m) });
+    expect(code).toBe(0);
+    const summary = JSON.parse(logs[0]);
+    expect(summary.planned).toBe(1);
+  });
+
   it('refuses --apply with --load-sql', () => {
     const errors = [];
     expect(runCli(['--load-sql', 'x.sql', '--apply'], { log: () => {}, error: (m) => errors.push(m) })).toBe(2);
