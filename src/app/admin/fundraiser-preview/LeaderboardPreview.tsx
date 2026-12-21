@@ -109,7 +109,7 @@ function SampleBoards() {
         />
         <SampleBoard
           title="Champion"
-          description="Points = dollars raised + donors."
+          description="Points = dollars raised × donors."
           entries={snapshot.boards.champion}
           metric={(entry) => `${entry.championPoints} points`}
         />
