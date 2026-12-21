@@ -26,6 +26,7 @@ on:
           - shadow-log-summary
           - decision-counts
           - missing-decisions
+          - shadow-daily-report
       issue:
         description: 'Issue number to post the result on (digits only)'
         required: true
@@ -106,6 +107,17 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
+          if [ "$REPORT" = "shadow-daily-report" ]; then
+            # Export only the shadow log, then run the read-only #6284 report on the runner.
+            # shellcheck disable=SC2086
+            npx wrangler d1 export "$DB_NAME" --remote $ENV_FLAG \
+              --table use_decision_shadow_log \
+              --output "$RUNNER_TEMP/shadow-log.sql"
+            node scripts/ops/use-decision-shadow-report-5786.mjs \
+              --load-sql "$RUNNER_TEMP/shadow-log.sql" \
+              --soak-start 2026-12-24 | tee "$RUNNER_TEMP/readback.md"
+            exit 0
+          fi
           Q1=""
           Q2=""
           case "$REPORT" in
@@ -150,7 +162,9 @@ jobs:
             echo
             echo "Source: #6278. Run: ${RUN_URL}. Read only."
             echo
-            if [ -s "$RUNNER_TEMP/readback.txt" ]; then
+            if [ -s "$RUNNER_TEMP/readback.md" ]; then
+              cat "$RUNNER_TEMP/readback.md"
+            elif [ -s "$RUNNER_TEMP/readback.txt" ]; then
               echo '```json'
               cat "$RUNNER_TEMP/readback.txt"
               echo '```'

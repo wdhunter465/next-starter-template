@@ -37,4 +37,14 @@ describe('D1 use-decision read-back workflow (#6278)', () => {
     expect(wf).toContain("github.actor == 'wdhunter465'");
     expect(wf).toMatch(/permissions:\n  contents: read\n  issues: write/);
   });
+
+  it('shadow-daily-report only exports one table and runs the read-only report script (#6285)', () => {
+    expect(wf).toContain('shadow-daily-report');
+    expect(wf).toContain('--table use_decision_shadow_log');
+    expect(wf).toContain('node scripts/ops/use-decision-shadow-report-5786.mjs');
+    expect(wf).toContain('--load-sql "$RUNNER_TEMP/shadow-log.sql"');
+    expect(wf).not.toMatch(/use-decision-shadow-report-5786\.mjs[^\n]*--(apply|clear|update|delete|remote)/);
+    const exportAt = wf.indexOf('wrangler d1 export');
+    expect(exportAt).toBeGreaterThan(wf.indexOf('d1_prod_dev_identity_check.mjs'));
+  });
 });
