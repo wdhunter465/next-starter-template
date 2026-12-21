@@ -308,6 +308,24 @@ describe('cursor hooks end to end (#5587)', () => {
     expect(read('heuristic-err', JSON.stringify({ is_error: true, content: 'File not found' }))).toBe('');
   });
 
+  it('logs the decision for each manifest read, shapes only (#6253)', () => {
+    const send = (toolOutput) => run('cursor-record-read.mjs', {
+      conversation_id: 'decision-log',
+      cwd: ROOT,
+      hook_event_name: 'postToolUse',
+      tool_name: 'Read',
+      tool_input: { path: join(ROOT, 'docs/ops/ai/CURSOR-RULES.md') },
+      tool_output: toolOutput,
+    });
+    send('Keeping it true.');
+    send(JSON.stringify({ is_error: true, content: 'x' }));
+    const lines = readFileSync(join(dir, 'read-decisions.log'), 'utf8').trim().split('\n')
+      .map((l) => JSON.parse(l)).filter((l) => l.session === 'decision-log');
+    expect(lines.map((l) => l.decision)).toEqual(['recorded', 'skipped: output reports an error']);
+    expect(lines[0].output).toBe('string(16)');
+    expect(JSON.stringify(lines)).not.toContain('Keeping');
+  });
+
   it('host wrappers resolve the checkout and deny before the ledger is full', () => {
     const gateSh = join(ROOT, 'scripts/cursor-wake/hooks/lgfc-startup-gate.sh');
     chmodSync(gateSh, 0o755);
