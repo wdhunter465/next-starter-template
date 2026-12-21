@@ -79,6 +79,7 @@ export const onRequestPost = async (context: any): Promise<Response> => {
       createdBy,
       request,
       publicB2BaseUrl: env?.PUBLIC_B2_BASE_URL,
+      env,
     });
 
     if (!result.ok) {

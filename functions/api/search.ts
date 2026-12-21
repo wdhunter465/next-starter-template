@@ -164,6 +164,7 @@ export const onRequestGet = async (context: any): Promise<Response> => {
         sectionKey: SEARCH_SECTION,
         q,
         limit: 30,
+        env: context.env,
       });
       for (const hit of archiveHits) {
         results.push({
@@ -199,7 +200,7 @@ export const onRequestGet = async (context: any): Promise<Response> => {
         });
       }
 
-      const libraryResolution = await resolveMemberLibrarySearchResults(d1.db, { q, limit: 20 });
+      const libraryResolution = await resolveMemberLibrarySearchResults(d1.db, { q, limit: 20, env: context.env });
       for (const hit of libraryResolution.items) {
         results.push({
           type: 'Library',

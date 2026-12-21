@@ -2,6 +2,15 @@
 
 import { passesPermissionGate, permissionStatusSelect } from "./content-inventory-permission-gate";
 import { publishedInventoryWhere } from "./content-inventory-public";
+import {
+  isDisagreement,
+  isUseDecisionShadowEnabled,
+  resolveMasterAnswer,
+  type LegacyAnswer,
+  type MasterAnswer,
+  type MasterOutcome,
+  type ShadowD1,
+} from "./use-decision-shadow";
 
 export const HOMEPAGE_SPOTLIGHT_SECTION = "homepage_spotlight";
 export const HOMEPAGE_DISCUSSIONS_SECTION = "homepage_discussions";
@@ -51,7 +60,110 @@ export type FetchRotationRankedOptions = {
   includeAlternates?: boolean;
   asOfDate?: Date;
   recentFeaturedGroupCounts?: Record<string, number>;
+  /** Runtime settings. Shadow runs only when USE_DECISION_SHADOW is "on". */
+  env?: Record<string, unknown> | null;
 };
+
+export type StoryShadowCandidate = {
+  id: number;
+};
+
+function storyShadowEnv(
+  db: { env?: Record<string, unknown> | null } | null | undefined,
+  env?: Record<string, unknown> | null,
+): Record<string, unknown> | null | undefined {
+  return env ?? db?.env;
+}
+
+function storyLegacyAnswer(): LegacyAnswer {
+  // Shadow runs on stories the legacy gate already showed or considered eligible.
+  // Gate off: every published story is a legacy permit (#6208). Gate on: those
+  // rows already passed the existing selection filter.
+  return "permit";
+}
+
+function stricterMaster(left: MasterOutcome, right: MasterOutcome): MasterOutcome {
+  const rank = (answer: MasterAnswer) => (answer === "deny" ? 2 : answer === "pending" ? 1 : 0);
+  return rank(right.answer) > rank(left.answer) ? right : left;
+}
+
+async function linkedContentItemIds(db: ShadowD1, storyId: number): Promise<number[]> {
+  const rows = await db
+    .prepare(
+      `SELECT id FROM active_content_items
+        WHERE content_inventory_id = ?
+          AND deleted_at IS NULL
+        ORDER BY id`,
+    )
+    .bind(storyId)
+    .all<{ id: number }>();
+  return (rows.results ?? [])
+    .map((row) => Number(row.id))
+    .filter((id) => Number.isInteger(id) && id > 0);
+}
+
+async function recordStoryDisagreement(
+  db: ShadowD1,
+  surface: string,
+  storyId: number,
+  legacyAnswer: LegacyAnswer,
+  master: MasterOutcome,
+): Promise<void> {
+  await db
+    .prepare(
+      `INSERT INTO use_decision_shadow_log
+         (surface, asset_kind, asset_id, channel, legacy_answer, master_answer, master_reason)
+       VALUES (?, 'story', ?, 'website', ?, ?, ?)
+       ON CONFLICT (surface, asset_kind, asset_id, channel, legacy_answer, master_answer)
+       DO UPDATE SET
+         hit_count = hit_count + 1,
+         master_reason = excluded.master_reason,
+         last_seen = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`,
+    )
+    .bind(surface, storyId, legacyAnswer, master.answer, master.reason)
+    .run();
+}
+
+async function resolveStoryMasterAnswer(db: ShadowD1, storyId: number): Promise<MasterOutcome> {
+  const linked = await linkedContentItemIds(db, storyId);
+  if (!linked.length) return { answer: "pending", reason: "no_linked_item" };
+
+  let master: MasterOutcome = { answer: "permit", reason: "permit" };
+  for (const itemId of linked) {
+    master = stricterMaster(master, await resolveMasterAnswer(db, "content_item", itemId, "website"));
+  }
+  return master;
+}
+
+/**
+ * Shadow each shown or considered story after selection. Returns before any D1
+ * prepare when USE_DECISION_SHADOW is not "on". Never throws and never changes
+ * the selection result. A story with no linked content item logs pending/deny.
+ */
+export async function shadowStoriesAfterSelection(
+  db: any,
+  env: Record<string, unknown> | null | undefined,
+  surface: string,
+  stories: Array<StoryShadowCandidate | null | undefined>,
+): Promise<void> {
+  const runtime = storyShadowEnv(db, env);
+  if (!isUseDecisionShadowEnabled(runtime)) return;
+  try {
+    if (!db) return;
+    const seen = new Set<number>();
+    for (const story of stories) {
+      const storyId = Number(story?.id);
+      if (!Number.isInteger(storyId) || storyId <= 0 || seen.has(storyId)) continue;
+      seen.add(storyId);
+      const legacyAnswer = storyLegacyAnswer();
+      const master = await resolveStoryMasterAnswer(db, storyId);
+      if (!isDisagreement(legacyAnswer, master.answer)) continue;
+      await recordStoryDisagreement(db, surface, storyId, legacyAnswer, master);
+    }
+  } catch {
+    // Shadow failures never reach the caller.
+  }
+}
 
 function normalizeCanonical(value: RotationRow["canonical"]): boolean {
   return Number(value) === 1 || value === true;
@@ -223,7 +335,10 @@ export function isRotationEligibleRow(row: RotationRow, sectionKey: string): boo
   return passesPermissionGate(row);
 }
 
-export async function fetchRotationEligibleRows(db: any, options: { sectionKey: string; q?: string }): Promise<RotationRow[]> {
+export async function fetchRotationEligibleRows(
+  db: any,
+  options: { sectionKey: string; q?: string; env?: Record<string, unknown> | null },
+): Promise<RotationRow[]> {
   const whereParts = [publishedInventoryWhere(options.sectionKey)];
   const args: unknown[] = [];
   const q = String(options.q || "")
@@ -250,7 +365,9 @@ export async function fetchRotationEligibleRows(db: any, options: { sectionKey: 
     .bind(...args)
     .all();
 
-  return ((rows.results ?? []) as RotationRow[]).filter((row) => passesPermissionGate(row));
+  const eligible = ((rows.results ?? []) as RotationRow[]).filter((row) => passesPermissionGate(row));
+  await shadowStoriesAfterSelection(db, options.env, "rotation", eligible);
+  return eligible;
 }
 
 export async function fetchRotationRankedInventory<T extends RotationRow>(
@@ -268,6 +385,7 @@ export async function fetchRotationRankedInventory<T extends RotationRow>(
   const eligible = (await fetchRotationEligibleRows(db, {
     sectionKey: options.sectionKey,
     q: options.q,
+    env: options.env,
   })) as T[];
   // Hard-cooldown fairness (P1-03 / #3393) is Club Home-specific and applied directly by
   // content-inventory-club-home.ts's pickLeadStory/pickRailStories/pickArchiveSpotlight.
