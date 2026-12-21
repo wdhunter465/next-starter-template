@@ -26,7 +26,7 @@ Recorded on #4415 and #4432 and used below:
 - Three boards are calculated from aggregate participant totals:
   - **Funding the Fight**: most funds raised.
   - **Raising Awareness**: most donors.
-  - **Champion**: dollars raised plus donors.
+  - **Champion**: dollars raised times donors ($100 from 1 donor = 100 points; $100 from 10 donors = 1,000 points).
 - The counting window is donations dated 2027-03-25 through 2027-06-07, 11:59 PM Eastern
   (`America/New_York`).
 - Tie-breaks are pending final Product confirmation on #4415. Until then, the dry run uses a deterministic placeholder:
@@ -85,7 +85,7 @@ Until the Givebutter access hold is released, use only `src/lib/fundraiser-leade
 4. Calculate the three boards:
    - Funding the Fight: sort by dollars raised, descending.
    - Raising Awareness: sort by donor count, descending.
-   - Champion: sort by `dollars raised + donors`, descending.
+   - Champion: sort by `dollars raised × donors`, descending.
 5. For tied values, use participant display name order only as a deterministic placeholder until #4415 records the final
    tie-breaks.
 6. Confirm the output contains aggregate fields only: participant display name, dollars raised, donor count, Champion

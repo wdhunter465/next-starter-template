@@ -13,7 +13,7 @@ function standing(participantId: string, displayName: string, raised: number, do
 		displayName,
 		raised,
 		donors,
-		championPoints: raised + donors,
+		championPoints: raised * donors,
 	};
 }
 
@@ -31,7 +31,7 @@ describe('fundraiser closeout computation (#4436)', () => {
 
 		expect(closeout.awards.fundingTheFight.participant.displayName).toBe('Jordan Lee');
 		expect(closeout.awards.raisingAwareness.participant.displayName).toBe('Morgan Patel');
-		expect(closeout.awards.champion.participant.displayName).toBe('Jordan Lee');
+		expect(closeout.awards.champion.participant.displayName).toBe('Morgan Patel');
 	});
 
 	it('uses donor count to break a Funding the Fight funds tie', () => {
@@ -90,7 +90,7 @@ describe('fundraiser closeout computation (#4436)', () => {
 		expect(participant).toMatchObject({
 			raised: 84,
 			donors: 3,
-			championPoints: 87,
+			championPoints: 252,
 		});
 	});
 
@@ -99,9 +99,9 @@ describe('fundraiser closeout computation (#4436)', () => {
 
 		expect(closeout.multipleAwardWinners).toEqual([
 			{
-				participantId: 'jordan-lee',
-				displayName: 'Jordan Lee',
-				awards: ['fundingTheFight', 'champion'],
+				participantId: 'morgan-patel',
+				displayName: 'Morgan Patel',
+				awards: ['raisingAwareness', 'champion'],
 			},
 		]);
 	});

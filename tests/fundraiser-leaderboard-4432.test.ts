@@ -34,8 +34,8 @@ describe('fundraiser leaderboard sample dry run (#4432)', () => {
       (participant) => participant.participantId === 'morgan-patel',
     );
 
-    expect(casey).toMatchObject({ raised: 850, donors: 12, championPoints: 862 });
-    expect(morgan).toMatchObject({ raised: 820, donors: 40, championPoints: 860 });
+    expect(casey).toMatchObject({ raised: 850, donors: 12, championPoints: 10200 });
+    expect(morgan).toMatchObject({ raised: 820, donors: 40, championPoints: 32800 });
   });
 
   it('builds overall progress from aggregate participant totals only', () => {
@@ -71,14 +71,14 @@ describe('fundraiser leaderboard sample dry run (#4432)', () => {
     ]);
   });
 
-  it('ranks Champion by dollars raised plus donors', () => {
+  it('ranks Champion by dollars raised times donors', () => {
     const board = rankChampion(aggregateFundraiserParticipants(SAMPLE_FUNDRAISER_PARTICIPANTS));
 
     expect(board.map((entry) => [entry.rank, entry.displayName, entry.championPoints])).toEqual([
-      [1, 'Jordan Lee', 1106],
-      [2, 'Avery Rivera', 880],
-      [3, 'Casey Nguyen', 862],
-      [4, 'Morgan Patel', 860],
+      [1, 'Morgan Patel', 32800],
+      [2, 'Avery Rivera', 25500],
+      [3, 'Casey Nguyen', 10200],
+      [4, 'Jordan Lee', 6600],
     ]);
   });
 
