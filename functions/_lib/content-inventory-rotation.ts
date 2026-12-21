@@ -1,6 +1,6 @@
 // Deterministic editorial rotation scoring and selection for content_inventory.
 
-import { CONTENT_PERMISSION_GATE_ENABLED, passesPermissionGate, permissionStatusSelect } from "./content-inventory-permission-gate";
+import { passesPermissionGate, permissionStatusSelect } from "./content-inventory-permission-gate";
 import { publishedInventoryWhere } from "./content-inventory-public";
 import {
   isDisagreement,
@@ -66,7 +66,6 @@ export type FetchRotationRankedOptions = {
 
 export type StoryShadowCandidate = {
   id: number;
-  permission_final_status?: unknown;
 };
 
 function storyShadowEnv(
@@ -76,10 +75,11 @@ function storyShadowEnv(
   return env ?? db?.env;
 }
 
-function storyLegacyAnswer(row: StoryShadowCandidate | undefined): LegacyAnswer {
-  // Gate off: every published story is a legacy permit (#6208).
-  if (!CONTENT_PERMISSION_GATE_ENABLED) return "permit";
-  return passesPermissionGate(row ?? {}) ? "permit" : "deny";
+function storyLegacyAnswer(): LegacyAnswer {
+  // Shadow runs on stories the legacy gate already showed or considered eligible.
+  // Gate off: every published story is a legacy permit (#6208). Gate on: those
+  // rows already passed the existing selection filter.
+  return "permit";
 }
 
 function stricterMaster(left: MasterOutcome, right: MasterOutcome): MasterOutcome {
@@ -155,7 +155,7 @@ export async function shadowStoriesAfterSelection(
       const storyId = Number(story?.id);
       if (!Number.isInteger(storyId) || storyId <= 0 || seen.has(storyId)) continue;
       seen.add(storyId);
-      const legacyAnswer = storyLegacyAnswer(story ?? undefined);
+      const legacyAnswer = storyLegacyAnswer();
       const master = await resolveStoryMasterAnswer(db, storyId);
       if (!isDisagreement(legacyAnswer, master.answer)) continue;
       await recordStoryDisagreement(db, surface, storyId, legacyAnswer, master);

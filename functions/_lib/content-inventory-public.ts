@@ -145,7 +145,7 @@ export async function fetchLibraryDeepLinkStory(
 
   if (!row) return null;
   const mapped = mapLibraryInventoryItem(row as InventoryRow);
-  await shadowStoriesAfterSelection(db, env, 'library', [{ id: mapped.id, permission_final_status: (row as InventoryRow).permission_final_status }]);
+  await shadowStoriesAfterSelection(db, env, 'library', [{ id: mapped.id }]);
   return mapped;
 }
 
@@ -331,7 +331,7 @@ export async function fetchLibraryInventoryPage(
     db,
     options.env,
     'library',
-    rankedRows.map((row) => ({ id: Number(row.id), permission_final_status: row.permission_final_status })),
+    rankedRows.map((row) => ({ id: Number(row.id) })),
   );
   return { items, total };
 }
@@ -405,7 +405,6 @@ export async function fetchRelatedInventoryStories(
     'related',
     ((rows.results ?? []) as InventoryRow[]).map((row) => ({
       id: Number(row.id),
-      permission_final_status: row.permission_final_status,
     })),
   );
   return stories;
@@ -650,7 +649,6 @@ export async function fetchSearchInventoryResults(
     'search',
     ((rows.results ?? []) as InventoryRow[]).map((row) => ({
       id: Number(row.id),
-      permission_final_status: row.permission_final_status,
     })),
   );
   return hits;
