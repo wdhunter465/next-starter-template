@@ -30,3 +30,44 @@ describe('Gehrig-only social text (#6182)', () => {
     expect(bad.map((p) => p.id)).toEqual([]);
   });
 });
+
+import { footerRuleFor, hasUrl, validateQueueShape } from '../scripts/ops/social-post-queue.mjs';
+
+describe('text-only footer from 2027-04-01 (#6182)', () => {
+  const textFooter = real.footer_text_only;
+  const later = { ...base, publish_at: '2027-04-08T10:00:00-04:00' };
+
+  it('keeps the URL footer for posts already drafted', () => {
+    expect(footerRuleFor(real, '2027-03-30T10:00:00-05:00')).toEqual({ footer: real.footer_required, textOnly: false });
+    expect(validatePost(base, real).join()).not.toMatch(/footer/);
+  });
+  it('requires the text-only footer from the cutoff', () => {
+    expect(footerRuleFor(real, later.publish_at)).toEqual({ footer: textFooter, textOnly: true });
+    expect(validatePost({ ...later, text: `Gehrig scored 1,888 runs.\n\n${textFooter}` }, real).join()).not.toMatch(/footer|URL/);
+    expect(validatePost({ ...later, text: `Gehrig scored 1,888 runs.\n\n${footer}` }, real).join()).toMatch(/text-only footer/);
+  });
+  it('rejects a URL in a text-only post', () => {
+    expect(validatePost({ ...later, text: `See https://example.com. ${textFooter}` }, real).join()).toMatch(/contains a URL/);
+    expect(hasUrl('Find us at lougehrigfanclub.com.')).toBe(false);
+    expect(hasUrl('Go to www.example.com')).toBe(true);
+  });
+  it('accepts the real queue and keeps the 3-31 post skipped', () => {
+    expect(validateQueueShape(real)).toEqual([]);
+    expect(real.posts.find((p) => p.id === '2027-03-31-daily').status).toBe('skipped');
+  });
+  it('rejects a text-only footer that holds a URL', () => {
+    expect(validateQueueShape({ ...real, footer_text_only: 'Visit https://x.com' }).join()).toMatch(/must not contain a URL/);
+  });
+});
+
+describe('text-only footer before the cutoff (#6182)', () => {
+  it('accepts either footer on a post before footer_text_only_from, and rejects a URL on the text-only one', async () => {
+    const { validatePost } = await import('../scripts/ops/social-post-queue.mjs');
+    const queue = JSON.parse((await import('node:fs')).readFileSync('data/social-post-queue.json', 'utf8'));
+    const base = queue.posts.find((p) => p.id === '2026-12-22-daily');
+    const textOnly = { ...base, text: `Gehrig played 2,130 straight games.\n\n${queue.footer_text_only}` };
+    expect(validatePost(textOnly, queue)).toEqual([]);
+    const withUrl = { ...base, text: `See https://example.com\n\n${queue.footer_text_only}` };
+    expect(validatePost(withUrl, queue).join(' ')).toMatch(/URL/);
+  });
+});

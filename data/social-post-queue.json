@@ -13,6 +13,8 @@
     856
   ],
   "footer_required": "Explore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+  "footer_text_only": "Explore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
+  "footer_text_only_from": "2027-04-01T00:00:00-04:00",
   "posts": [
     {
       "id": "2026-11-09-daily",
@@ -717,8 +719,8 @@
     {
       "id": "2026-12-23-daily",
       "publish_at": "2026-12-23T10:00:00-05:00",
-      "topic": "Website: About page",
-      "text": "Learn about the Lou Gehrig Fan Club, who we are and what we do, on the About page of our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Gehrig passes Everett Scott's games-played record",
+      "text": "On August 17, 1933, Lou Gehrig played his 1,308th straight game, passing Everett Scott's record. He kept going until May 1939 and finished at 2,130 consecutive games.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
       "photo_id": 862,
       "alt_text": "Sepia photo of four men standing in front of a crowd behind chicken-wire fencing. One wears a \"Larrupin' Lous\" jersey and one wears a \"Bustin' Babes\" jersey and a bowler hat. Between them a man in an overcoat and a cap marked \"LL\" holds a baseball, and at the left a man wears a white cardigan and a bow tie.",
       "platforms": [
@@ -727,8 +729,8 @@
         "instagram",
         "pinterest"
       ],
-      "sources": "Club website (lougehrigfanclub.com) /about page",
-      "status": "skipped"
+      "sources": "Baseball Hall of Fame, Iron Horse, Steel Will; SABR, Lou Gehrig and Cal Ripken Jr.: Two Quiet Heroes; Baseball-Reference Bullpen, Everett Scott",
+      "status": "approved"
     },
     {
       "id": "2026-12-24-daily",
@@ -973,8 +975,8 @@
     {
       "id": "2027-01-08-daily",
       "publish_at": "2027-01-08T10:00:00-05:00",
-      "topic": "Website: member library",
-      "text": "Members can explore the Fan Club library, photos and memorabilia on our website. Joining is free.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Scott to Wanninger to Gehrig",
+      "text": "On June 1, 1925, Lou Gehrig pinch-hit for shortstop Pee Wee Wanninger, who had replaced Everett Scott and ended Scott's streak weeks earlier. Gehrig's own streak began that day and ran 2,130 games.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
       "photo_id": 858,
       "alt_text": "Souvenir program with a decorative border. It reads \"Busting Babes vs. Larruping Lous\" above a halftone photo of Babe Ruth and Lou Gehrig in Yankees uniforms, each resting a hand on a bat, with \"Oakland Baseball Park, Sunday, October 23, 1927\" below.",
       "platforms": [
@@ -983,8 +985,8 @@
         "instagram",
         "pinterest"
       ],
-      "sources": "Club website member area (/fanclub); FAQ answer on joining",
-      "status": "skipped"
+      "sources": "SABR, June 2, 1925: Gehrig replaces Pipp; Baseball Hall of Fame, Iron Horse, Steel Will; Baseball-Reference Bullpen, Pee-Wee Wanninger",
+      "status": "approved"
     },
     {
       "id": "2027-01-09-daily",
@@ -2285,7 +2287,7 @@
     {
       "id": "2027-03-31-daily",
       "publish_at": "2027-03-31T10:00:00-05:00",
-      "status": "approved",
+      "status": "skipped",
       "platforms": [
         "x",
         "facebook",

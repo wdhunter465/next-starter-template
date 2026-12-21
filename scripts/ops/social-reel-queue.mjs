@@ -13,7 +13,7 @@
 
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { X_LIMIT } from './social-post-queue.mjs';
+import { X_LIMIT, footerRuleFor, hasUrl } from './social-post-queue.mjs';
 
 export const REEL_PLATFORMS = ['facebook', 'instagram', 'x'];
 export const REEL_PHOTO_COUNT = 10;
@@ -57,7 +57,9 @@ export function validateReel(reel, postQueue) {
   if (typeof reel.theme !== 'string' || !reel.theme.trim()) add('theme is required');
   if (typeof reel.caption !== 'string' || !reel.caption.trim()) add('caption is required');
   else {
-    if (postQueue?.footer_required && !reel.caption.endsWith(postQueue.footer_required)) add('caption does not end with the required footer');
+    const rule = footerRuleFor(postQueue, reel.publish_at);
+    if (rule.footer && !reel.caption.endsWith(rule.footer)) add(rule.textOnly ? 'caption does not end with the required text-only footer' : 'caption does not end with the required footer');
+    if (rule.textOnly && hasUrl(reel.caption)) add('caption contains a URL; from the text-only date a reel names the site in words (#6182)');
     if (Array.isArray(reel.platforms) && reel.platforms.includes('x') && reel.caption.length > X_LIMIT) {
       add(`caption is ${reel.caption.length} characters, over ${X_LIMIT} (X is a listed platform)`);
     }
