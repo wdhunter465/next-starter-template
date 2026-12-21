@@ -1,0 +1,1562 @@
+{
+  "schema_version": "1",
+  "registry_class": "operator_export",
+  "description": "Web-search discovery leads for Lou Gehrig content, 2026-12-21. Metadata only; every record is pending_review with rights unknown. Not approved for publication.",
+  "registry_purpose": "operator_export",
+  "content_evidence_level": "mixed",
+  "updated_at": "2026-12-21T16:30:00.000Z",
+  "candidates": [
+    {
+      "candidate_id": "lgfc-gehrig-2026-601",
+      "input_stream": "public_research",
+      "title": "Lou Gehrig subject listing, Detroit Public Library Digital Collections",
+      "source_url": "https://digitalcollections.detroitpubliclibrary.org/taxonomy/term/2540",
+      "source_name": "Detroit Public Library",
+      "source_owner": "Detroit Public Library",
+      "source_domain": "digitalcollections.detroitpubliclibrary.org",
+      "source_type": "library",
+      "content_type": "source_lead",
+      "summary": "Subject listing page for Lou Gehrig photographs in the Detroit Public Library Digital Collections (Ernie Harwell Sports Collection). Use it to enumerate item records.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Detroit Public Library Digital Collections, Ernie Harwell Sports Collection. The library holds the physical rights and states that copyright is retained under U.S. law. Lead only; item title and date not verified here.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "Detroit Public Library — https://digitalcollections.detroitpubliclibrary.org/taxonomy/term/2540"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-602",
+      "input_stream": "public_research",
+      "title": "Lou Gehrig photograph, Detroit Public Library item hr002958",
+      "source_url": "https://digitalcollections.detroitpubliclibrary.org/hr002958",
+      "source_name": "Detroit Public Library",
+      "source_owner": "Detroit Public Library",
+      "source_domain": "digitalcollections.detroitpubliclibrary.org",
+      "source_type": "library",
+      "content_type": "photo",
+      "summary": "Photograph item record returned by a web search for Lou Gehrig photograph collections. Per the search summary, items in this set include portraits, batting images, a Gehrig and Babe Ruth handshake at the 1932 World Series, and photos with Eleanor Gehrig; which of those this item is was not verified.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Detroit Public Library Digital Collections, Ernie Harwell Sports Collection. The library holds the physical rights and states that copyright is retained under U.S. law. Lead only; item title and date not verified here.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "Detroit Public Library — https://digitalcollections.detroitpubliclibrary.org/hr002958"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-603",
+      "input_stream": "public_research",
+      "title": "Lou Gehrig photograph, Detroit Public Library item hr002960",
+      "source_url": "https://digitalcollections.detroitpubliclibrary.org/hr002960",
+      "source_name": "Detroit Public Library",
+      "source_owner": "Detroit Public Library",
+      "source_domain": "digitalcollections.detroitpubliclibrary.org",
+      "source_type": "library",
+      "content_type": "photo",
+      "summary": "Photograph item record returned by a web search for Lou Gehrig photograph collections. Per the search summary, items in this set include portraits, batting images, a Gehrig and Babe Ruth handshake at the 1932 World Series, and photos with Eleanor Gehrig; which of those this item is was not verified.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Detroit Public Library Digital Collections, Ernie Harwell Sports Collection. The library holds the physical rights and states that copyright is retained under U.S. law. Lead only; item title and date not verified here.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "Detroit Public Library — https://digitalcollections.detroitpubliclibrary.org/hr002960"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-604",
+      "input_stream": "public_research",
+      "title": "Lou Gehrig photograph, Detroit Public Library item hr004823",
+      "source_url": "https://digitalcollections.detroitpubliclibrary.org/hr004823",
+      "source_name": "Detroit Public Library",
+      "source_owner": "Detroit Public Library",
+      "source_domain": "digitalcollections.detroitpubliclibrary.org",
+      "source_type": "library",
+      "content_type": "photo",
+      "summary": "Photograph item record returned by a web search for Lou Gehrig photograph collections. Per the search summary, items in this set include portraits, batting images, a Gehrig and Babe Ruth handshake at the 1932 World Series, and photos with Eleanor Gehrig; which of those this item is was not verified.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Detroit Public Library Digital Collections, Ernie Harwell Sports Collection. The library holds the physical rights and states that copyright is retained under U.S. law. Lead only; item title and date not verified here.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "Detroit Public Library — https://digitalcollections.detroitpubliclibrary.org/hr004823"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-605",
+      "input_stream": "public_research",
+      "title": "Lou Gehrig photograph, Detroit Public Library item hr004825",
+      "source_url": "https://digitalcollections.detroitpubliclibrary.org/hr004825",
+      "source_name": "Detroit Public Library",
+      "source_owner": "Detroit Public Library",
+      "source_domain": "digitalcollections.detroitpubliclibrary.org",
+      "source_type": "library",
+      "content_type": "photo",
+      "summary": "Photograph item record returned by a web search for Lou Gehrig photograph collections. Per the search summary, items in this set include portraits, batting images, a Gehrig and Babe Ruth handshake at the 1932 World Series, and photos with Eleanor Gehrig; which of those this item is was not verified.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Detroit Public Library Digital Collections, Ernie Harwell Sports Collection. The library holds the physical rights and states that copyright is retained under U.S. law. Lead only; item title and date not verified here.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "Detroit Public Library — https://digitalcollections.detroitpubliclibrary.org/hr004825"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-606",
+      "input_stream": "public_research",
+      "title": "Lou Gehrig photograph, Detroit Public Library item hr004828",
+      "source_url": "https://digitalcollections.detroitpubliclibrary.org/hr004828",
+      "source_name": "Detroit Public Library",
+      "source_owner": "Detroit Public Library",
+      "source_domain": "digitalcollections.detroitpubliclibrary.org",
+      "source_type": "library",
+      "content_type": "photo",
+      "summary": "Photograph item record returned by a web search for Lou Gehrig photograph collections. Per the search summary, items in this set include portraits, batting images, a Gehrig and Babe Ruth handshake at the 1932 World Series, and photos with Eleanor Gehrig; which of those this item is was not verified.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Detroit Public Library Digital Collections, Ernie Harwell Sports Collection. The library holds the physical rights and states that copyright is retained under U.S. law. Lead only; item title and date not verified here.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "Detroit Public Library — https://digitalcollections.detroitpubliclibrary.org/hr004828"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-607",
+      "input_stream": "public_research",
+      "title": "Lou Gehrig photograph, Detroit Public Library item hr004831",
+      "source_url": "https://digitalcollections.detroitpubliclibrary.org/hr004831",
+      "source_name": "Detroit Public Library",
+      "source_owner": "Detroit Public Library",
+      "source_domain": "digitalcollections.detroitpubliclibrary.org",
+      "source_type": "library",
+      "content_type": "photo",
+      "summary": "Photograph item record returned by a web search for Lou Gehrig photograph collections. Per the search summary, items in this set include portraits, batting images, a Gehrig and Babe Ruth handshake at the 1932 World Series, and photos with Eleanor Gehrig; which of those this item is was not verified.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Detroit Public Library Digital Collections, Ernie Harwell Sports Collection. The library holds the physical rights and states that copyright is retained under U.S. law. Lead only; item title and date not verified here.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "Detroit Public Library — https://digitalcollections.detroitpubliclibrary.org/hr004831"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-608",
+      "input_stream": "public_research",
+      "title": "Lou Gehrig photograph, Detroit Public Library item hr004835",
+      "source_url": "https://digitalcollections.detroitpubliclibrary.org/hr004835",
+      "source_name": "Detroit Public Library",
+      "source_owner": "Detroit Public Library",
+      "source_domain": "digitalcollections.detroitpubliclibrary.org",
+      "source_type": "library",
+      "content_type": "photo",
+      "summary": "Photograph item record returned by a web search for Lou Gehrig photograph collections. Per the search summary, items in this set include portraits, batting images, a Gehrig and Babe Ruth handshake at the 1932 World Series, and photos with Eleanor Gehrig; which of those this item is was not verified.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Detroit Public Library Digital Collections, Ernie Harwell Sports Collection. The library holds the physical rights and states that copyright is retained under U.S. law. Lead only; item title and date not verified here.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "Detroit Public Library — https://digitalcollections.detroitpubliclibrary.org/hr004835"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-609",
+      "input_stream": "public_research",
+      "title": "Lou Gehrig photograph, Detroit Public Library item hr004836",
+      "source_url": "https://digitalcollections.detroitpubliclibrary.org/hr004836",
+      "source_name": "Detroit Public Library",
+      "source_owner": "Detroit Public Library",
+      "source_domain": "digitalcollections.detroitpubliclibrary.org",
+      "source_type": "library",
+      "content_type": "photo",
+      "summary": "Photograph item record returned by a web search for Lou Gehrig photograph collections. Per the search summary, items in this set include portraits, batting images, a Gehrig and Babe Ruth handshake at the 1932 World Series, and photos with Eleanor Gehrig; which of those this item is was not verified.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Detroit Public Library Digital Collections, Ernie Harwell Sports Collection. The library holds the physical rights and states that copyright is retained under U.S. law. Lead only; item title and date not verified here.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "Detroit Public Library — https://digitalcollections.detroitpubliclibrary.org/hr004836"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-610",
+      "input_stream": "public_research",
+      "title": "Lou Gehrig photograph, Detroit Public Library item hr004838",
+      "source_url": "https://digitalcollections.detroitpubliclibrary.org/hr004838",
+      "source_name": "Detroit Public Library",
+      "source_owner": "Detroit Public Library",
+      "source_domain": "digitalcollections.detroitpubliclibrary.org",
+      "source_type": "library",
+      "content_type": "photo",
+      "summary": "Photograph item record returned by a web search for Lou Gehrig photograph collections. Per the search summary, items in this set include portraits, batting images, a Gehrig and Babe Ruth handshake at the 1932 World Series, and photos with Eleanor Gehrig; which of those this item is was not verified.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Detroit Public Library Digital Collections, Ernie Harwell Sports Collection. The library holds the physical rights and states that copyright is retained under U.S. law. Lead only; item title and date not verified here.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "Detroit Public Library — https://digitalcollections.detroitpubliclibrary.org/hr004838"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-611",
+      "input_stream": "public_research",
+      "title": "Lou Gehrig swinging at a pitch, ca. 1937",
+      "source_url": "https://digitalcommonwealth.org/search/commonwealth-oai:w37638366",
+      "source_name": "Springfield College Archives and Special Collections (C. Ward Crampton Papers)",
+      "source_owner": "Springfield College Archives and Special Collections (C. Ward Crampton Papers)",
+      "source_domain": "digitalcommonwealth.org",
+      "source_type": "archive",
+      "content_type": "photo",
+      "summary": "Digitized photograph of Gehrig mid-swing, ca. 1937, in Digital Commonwealth.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Credit line required by the holder. Commercial use needs written permission from Springfield College. Rights conclusion pending review.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "Springfield College Archives and Special Collections (C. Ward Crampton Papers) — https://digitalcommonwealth.org/search/commonwealth-oai:w37638366"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z",
+      "date_or_period": "ca. 1937"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-612",
+      "input_stream": "public_research",
+      "title": "Babe Ruth and Lou Gehrig photograph",
+      "source_url": "https://collection.baseballhall.org/objects/24666/babe-ruth-and-lou-gehrig-photograph",
+      "source_name": "National Baseball Hall of Fame and Museum",
+      "source_owner": "National Baseball Hall of Fame and Museum",
+      "source_domain": "collection.baseballhall.org",
+      "source_type": "museum",
+      "content_type": "photo",
+      "summary": "Photograph record in the National Baseball Hall of Fame collection.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Hall of Fame collection record. Only part of the collection is online. High-resolution reproductions are by request through the Giamatti Research Center and may carry a fee. Rights not determined; the Hall's page links a Copyright Not Evaluated statement for at least one item.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "National Baseball Hall of Fame and Museum — https://collection.baseballhall.org/objects/24666/babe-ruth-and-lou-gehrig-photograph"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-613",
+      "input_stream": "public_research",
+      "title": "Lou Gehrig, Louis P. Stathakis, and Babe Ruth photograph",
+      "source_url": "https://collection.baseballhall.org/objects/22820/lou-gehrig-louis-p-stathakis-and-babe-ruth-photograph",
+      "source_name": "National Baseball Hall of Fame and Museum",
+      "source_owner": "National Baseball Hall of Fame and Museum",
+      "source_domain": "collection.baseballhall.org",
+      "source_type": "museum",
+      "content_type": "photo",
+      "summary": "Photograph record in the National Baseball Hall of Fame collection.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Hall of Fame collection record. Only part of the collection is online. High-resolution reproductions are by request through the Giamatti Research Center and may carry a fee. Rights not determined; the Hall's page links a Copyright Not Evaluated statement for at least one item.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "National Baseball Hall of Fame and Museum — https://collection.baseballhall.org/objects/22820/lou-gehrig-louis-p-stathakis-and-babe-ruth-photograph"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z",
+      "date_or_period": "1927"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-614",
+      "input_stream": "public_research",
+      "title": "Lou Gehrig with children photograph",
+      "source_url": "https://collection.baseballhall.org/objects/18527/lou-gehrig-with-children-photograph",
+      "source_name": "National Baseball Hall of Fame and Museum",
+      "source_owner": "National Baseball Hall of Fame and Museum",
+      "source_domain": "collection.baseballhall.org",
+      "source_type": "museum",
+      "content_type": "photo",
+      "summary": "Photograph record in the National Baseball Hall of Fame collection.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Hall of Fame collection record. Only part of the collection is online. High-resolution reproductions are by request through the Giamatti Research Center and may carry a fee. Rights not determined; the Hall's page links a Copyright Not Evaluated statement for at least one item.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "National Baseball Hall of Fame and Museum — https://collection.baseballhall.org/objects/18527/lou-gehrig-with-children-photograph"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z",
+      "date_or_period": "ca. 1927"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-615",
+      "input_stream": "public_research",
+      "title": "Babe Ruth, Lou Gehrig, Lloyd Waner, and Paul Waner photograph",
+      "source_url": "https://collection.baseballhall.org/objects/5570/babe-ruth-lou-gehrig-lloyd-waner-and-paul-waner-photograp",
+      "source_name": "National Baseball Hall of Fame and Museum",
+      "source_owner": "National Baseball Hall of Fame and Museum",
+      "source_domain": "collection.baseballhall.org",
+      "source_type": "museum",
+      "content_type": "photo",
+      "summary": "Photograph record in the National Baseball Hall of Fame collection.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Hall of Fame collection record. Only part of the collection is online. High-resolution reproductions are by request through the Giamatti Research Center and may carry a fee. Rights not determined; the Hall's page links a Copyright Not Evaluated statement for at least one item.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "National Baseball Hall of Fame and Museum — https://collection.baseballhall.org/objects/5570/babe-ruth-lou-gehrig-lloyd-waner-and-paul-waner-photograp"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-616",
+      "input_stream": "public_research",
+      "title": "Babe Ruth and Lou Gehrig photograph",
+      "source_url": "https://collection.baseballhall.org/objects/5533/babe-ruth-and-lou-gehrig-photograph",
+      "source_name": "National Baseball Hall of Fame and Museum",
+      "source_owner": "National Baseball Hall of Fame and Museum",
+      "source_domain": "collection.baseballhall.org",
+      "source_type": "museum",
+      "content_type": "photo",
+      "summary": "Photograph record in the National Baseball Hall of Fame collection.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Hall of Fame collection record. Only part of the collection is online. High-resolution reproductions are by request through the Giamatti Research Center and may carry a fee. Rights not determined; the Hall's page links a Copyright Not Evaluated statement for at least one item.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "National Baseball Hall of Fame and Museum — https://collection.baseballhall.org/objects/5533/babe-ruth-and-lou-gehrig-photograph"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-617",
+      "input_stream": "public_research",
+      "title": "Lou Gehrig Batting photograph",
+      "source_url": "https://collection.baseballhall.org/objects/4839/lou-gehrig-batting-photograph",
+      "source_name": "National Baseball Hall of Fame and Museum",
+      "source_owner": "National Baseball Hall of Fame and Museum",
+      "source_domain": "collection.baseballhall.org",
+      "source_type": "museum",
+      "content_type": "photo",
+      "summary": "Photograph record in the National Baseball Hall of Fame collection.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Hall of Fame collection record. Only part of the collection is online. High-resolution reproductions are by request through the Giamatti Research Center and may carry a fee. Rights not determined; the Hall's page links a Copyright Not Evaluated statement for at least one item.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "National Baseball Hall of Fame and Museum — https://collection.baseballhall.org/objects/4839/lou-gehrig-batting-photograph"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-618",
+      "input_stream": "public_research",
+      "title": "Babe Ruth, Lou Gehrig, Lloyd Waner, and Paul Waner photograph",
+      "source_url": "https://collection.baseballhall.org/objects/25745/babe-ruth-lou-gehrig-lloyd-waner-and-paul-waner-photograp",
+      "source_name": "National Baseball Hall of Fame and Museum",
+      "source_owner": "National Baseball Hall of Fame and Museum",
+      "source_domain": "collection.baseballhall.org",
+      "source_type": "museum",
+      "content_type": "photo",
+      "summary": "Photograph record in the National Baseball Hall of Fame collection.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Hall of Fame collection record. Only part of the collection is online. High-resolution reproductions are by request through the Giamatti Research Center and may carry a fee. Rights not determined; the Hall's page links a Copyright Not Evaluated statement for at least one item.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "National Baseball Hall of Fame and Museum — https://collection.baseballhall.org/objects/25745/babe-ruth-lou-gehrig-lloyd-waner-and-paul-waner-photograp"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-619",
+      "input_stream": "public_research",
+      "title": "Babe Ruth and Lou Gehrig photograph",
+      "source_url": "https://collection.baseballhall.org/objects/5548/babe-ruth-and-lou-gehrig-photograph",
+      "source_name": "National Baseball Hall of Fame and Museum",
+      "source_owner": "National Baseball Hall of Fame and Museum",
+      "source_domain": "collection.baseballhall.org",
+      "source_type": "museum",
+      "content_type": "photo",
+      "summary": "Photograph record in the National Baseball Hall of Fame collection.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Hall of Fame collection record. Only part of the collection is online. High-resolution reproductions are by request through the Giamatti Research Center and may carry a fee. Rights not determined; the Hall's page links a Copyright Not Evaluated statement for at least one item.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "National Baseball Hall of Fame and Museum — https://collection.baseballhall.org/objects/5548/babe-ruth-and-lou-gehrig-photograph"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-620",
+      "input_stream": "public_research",
+      "title": "Babe Ruth and Lou Gehrig photograph",
+      "source_url": "https://collection.baseballhall.org/objects/6435/babe-ruth-and-lou-gehrig-photograph",
+      "source_name": "National Baseball Hall of Fame and Museum",
+      "source_owner": "National Baseball Hall of Fame and Museum",
+      "source_domain": "collection.baseballhall.org",
+      "source_type": "museum",
+      "content_type": "photo",
+      "summary": "Photograph record in the National Baseball Hall of Fame collection.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Hall of Fame collection record. Only part of the collection is online. High-resolution reproductions are by request through the Giamatti Research Center and may carry a fee. Rights not determined; the Hall's page links a Copyright Not Evaluated statement for at least one item.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "National Baseball Hall of Fame and Museum — https://collection.baseballhall.org/objects/6435/babe-ruth-and-lou-gehrig-photograph"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-621",
+      "input_stream": "public_research",
+      "title": "Lou Gehrig Sitting in Dugout with New York Yankee Teammates photograph",
+      "source_url": "https://collection.baseballhall.org/objects/22857/lou-gehrig-sitting-in-dugout-with-new-york-yankee-teammates",
+      "source_name": "National Baseball Hall of Fame and Museum",
+      "source_owner": "National Baseball Hall of Fame and Museum",
+      "source_domain": "collection.baseballhall.org",
+      "source_type": "museum",
+      "content_type": "photo",
+      "summary": "Photograph record in the National Baseball Hall of Fame collection.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Hall of Fame collection record. Only part of the collection is online. High-resolution reproductions are by request through the Giamatti Research Center and may carry a fee. Rights not determined; the Hall's page links a Copyright Not Evaluated statement for at least one item.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "National Baseball Hall of Fame and Museum — https://collection.baseballhall.org/objects/22857/lou-gehrig-sitting-in-dugout-with-new-york-yankee-teammates"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-622",
+      "input_stream": "public_research",
+      "title": "Lou Gehrig in Columbia University Uniform photograph",
+      "source_url": "https://collection.baseballhall.org/objects/18517/lou-gehrig-in-columbia-university-uniform-photograph",
+      "source_name": "National Baseball Hall of Fame and Museum",
+      "source_owner": "National Baseball Hall of Fame and Museum",
+      "source_domain": "collection.baseballhall.org",
+      "source_type": "museum",
+      "content_type": "photo",
+      "summary": "Photograph record in the National Baseball Hall of Fame collection.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Hall of Fame collection record. Only part of the collection is online. High-resolution reproductions are by request through the Giamatti Research Center and may carry a fee. Rights not determined; the Hall's page links a Copyright Not Evaluated statement for at least one item.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "National Baseball Hall of Fame and Museum — https://collection.baseballhall.org/objects/18517/lou-gehrig-in-columbia-university-uniform-photograph"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z",
+      "date_or_period": "ca. 1922"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-623",
+      "input_stream": "public_research",
+      "title": "Letter from Lou Little to Eleanor Gehrig (Lou Gehrig Memorial Fund)",
+      "source_url": "https://collection.baseballhall.org/objects/32164/letter-from-lou-little-to-eleanor-gehrig",
+      "source_name": "National Baseball Hall of Fame and Museum",
+      "source_owner": "National Baseball Hall of Fame and Museum",
+      "source_domain": "collection.baseballhall.org",
+      "source_type": "museum",
+      "content_type": "record",
+      "summary": "Typed letter on Columbia University letterhead from football coach Lou Little to Eleanor Gehrig; the search summary dates one letter April 4, 1949 (Lou Gehrig Memorial Fund) and the other September 16, 1955 (muscular dystrophy telethon). Which date belongs to this record was not verified.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Hall of Fame collection record. Only part of the collection is online. High-resolution reproductions are by request through the Giamatti Research Center and may carry a fee. Rights not determined; the Hall's page links a Copyright Not Evaluated statement for at least one item.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "National Baseball Hall of Fame and Museum — https://collection.baseballhall.org/objects/32164/letter-from-lou-little-to-eleanor-gehrig"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-624",
+      "input_stream": "public_research",
+      "title": "Letter from Lou Little to Eleanor Gehrig",
+      "source_url": "https://collection.baseballhall.org/objects/32163/letter-from-lou-little-to-eleanor-gehrig",
+      "source_name": "National Baseball Hall of Fame and Museum",
+      "source_owner": "National Baseball Hall of Fame and Museum",
+      "source_domain": "collection.baseballhall.org",
+      "source_type": "museum",
+      "content_type": "record",
+      "summary": "Second typed Lou Little letter to Eleanor Gehrig in the Hall of Fame collection (see companion record 32164).",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Hall of Fame collection record. Only part of the collection is online. High-resolution reproductions are by request through the Giamatti Research Center and may carry a fee. Rights not determined; the Hall's page links a Copyright Not Evaluated statement for at least one item.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "National Baseball Hall of Fame and Museum — https://collection.baseballhall.org/objects/32163/letter-from-lou-little-to-eleanor-gehrig"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-625",
+      "input_stream": "public_research",
+      "title": "Lou Gehrig papers (BA MSS 075), Hall of Fame archives finding aid",
+      "source_url": "https://archives.baseballhall.org/repositories/2/resources/395",
+      "source_name": "National Baseball Hall of Fame and Museum",
+      "source_owner": "National Baseball Hall of Fame and Museum",
+      "source_domain": "archives.baseballhall.org",
+      "source_type": "archive",
+      "content_type": "source_lead",
+      "summary": "Finding aid for the Lou Gehrig papers at the Hall of Fame archives. Search summaries say it includes handwritten Gehrig letters and clippings; the Pride of the Yankees scrapbooks hold over 900 articles. Contents not verified here.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Hall of Fame collection record. Only part of the collection is online. High-resolution reproductions are by request through the Giamatti Research Center and may carry a fee. Rights not determined; the Hall's page links a Copyright Not Evaluated statement for at least one item.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "National Baseball Hall of Fame and Museum — https://archives.baseballhall.org/repositories/2/resources/395"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-626",
+      "input_stream": "public_research",
+      "title": "Lou Gehrig object listing, Hall of Fame collection",
+      "source_url": "https://collection.baseballhall.org/people/163/gehrig-lou-19031941/objects",
+      "source_name": "National Baseball Hall of Fame and Museum",
+      "source_owner": "National Baseball Hall of Fame and Museum",
+      "source_domain": "collection.baseballhall.org",
+      "source_type": "museum",
+      "content_type": "source_lead",
+      "summary": "People page listing 77 Gehrig-related objects in the online Hall of Fame collection per the search summary. Use it to enumerate further records.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Hall of Fame collection record. Only part of the collection is online. High-resolution reproductions are by request through the Giamatti Research Center and may carry a fee. Rights not determined; the Hall's page links a Copyright Not Evaluated statement for at least one item.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "National Baseball Hall of Fame and Museum — https://collection.baseballhall.org/people/163/gehrig-lou-19031941/objects"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-627",
+      "input_stream": "public_research",
+      "title": "Lou Gehrig Works Out at First Base 1926",
+      "source_url": "https://sabr.org/?p=112680",
+      "source_name": "SABR",
+      "source_owner": "SABR",
+      "source_domain": "sabr.org",
+      "source_type": "institution",
+      "content_type": "photo",
+      "summary": "SABR photo page for a 1926 image of Gehrig at first base.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Society for American Baseball Research page. Image credit and rights not verified.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "SABR — https://sabr.org/?p=112680"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z",
+      "date_or_period": "1926"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-628",
+      "input_stream": "public_research",
+      "title": "Babe Ruth and Lou Gehrig (SABR Rucker Archive)",
+      "source_url": "https://sabr.org/sabr-rucker-archive/ruthba01_188/",
+      "source_name": "SABR",
+      "source_owner": "SABR",
+      "source_domain": "sabr.org",
+      "source_type": "institution",
+      "content_type": "photo",
+      "summary": "Photograph page in the SABR Rucker Archive.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Rucker Archive terms and the image's original rights not verified.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "SABR — https://sabr.org/sabr-rucker-archive/ruthba01_188/"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-629",
+      "input_stream": "public_research",
+      "title": "Lou Gehrig's Farewell Speech: July 4, 1939 (SABR)",
+      "source_url": "https://sabr.org/journal/article/lou-gehrigs-farewell-speech-july-4-1939/",
+      "source_name": "SABR",
+      "source_owner": "SABR",
+      "source_domain": "sabr.org",
+      "source_type": "institution",
+      "content_type": "article",
+      "summary": "SABR journal article on the July 4, 1939 farewell speech.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Article text is copyrighted by its author or SABR unless stated otherwise. Use as a source lead and for facts to check, not for reuse of text.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "SABR — https://sabr.org/journal/article/lou-gehrigs-farewell-speech-july-4-1939/"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z",
+      "date_or_period": "1939-07-04"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-630",
+      "input_stream": "public_research",
+      "title": "Lou Gehrig's Three 'Lost' Columbia Home Runs (SABR)",
+      "source_url": "https://sabr.org/journal/article/lou-gehrigs-three-lost-columbia-home-runs/",
+      "source_name": "SABR",
+      "source_owner": "SABR",
+      "source_domain": "sabr.org",
+      "source_type": "institution",
+      "content_type": "article",
+      "summary": "SABR journal article on Gehrig's Columbia home runs.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Article text copyrighted unless stated otherwise. Source lead.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "SABR — https://sabr.org/journal/article/lou-gehrigs-three-lost-columbia-home-runs/"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-631",
+      "input_stream": "public_research",
+      "title": "An Awful Lot to Live For: Lou Gehrig's Final Season in the News (National Archives)",
+      "source_url": "https://unwritten-record.blogs.archives.gov/2014/07/01/an-awful-lot-to-live-for-lou-gehrigs-final-season-in-the-news/",
+      "source_name": "National Archives (The Unwritten Record blog)",
+      "source_owner": "National Archives (The Unwritten Record blog)",
+      "source_domain": "unwritten-record.blogs.archives.gov",
+      "source_type": "archive",
+      "content_type": "article",
+      "summary": "National Archives blog post on the 1939 season, noting newsreel cameras captured the farewell and pointing to the original newsreel records. The best lead found for the surviving newsreel.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. U.S. Government work is generally public domain, but embedded third-party material may not be. Verify per item.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "National Archives (The Unwritten Record blog) — https://unwritten-record.blogs.archives.gov/2014/07/01/an-awful-lot-to-live-for-lou-gehrigs-final-season-in-the-news/"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z",
+      "date_or_period": "1939"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-632",
+      "input_stream": "public_research",
+      "title": "Lou Gehrig, famous Yankee first baseman (Keystone View Company stereo card, c.1930)",
+      "source_url": "https://www.loc.gov/resource/cph.3b44569",
+      "source_name": "Library of Congress",
+      "source_owner": "Library of Congress",
+      "source_domain": "loc.gov",
+      "source_type": "library",
+      "content_type": "photo",
+      "summary": "Keystone View Company photoprint on a stereo card, c. 1930, in the Library of Congress. The LOC states it does not license or charge permission fees but users must assess rights.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. LOC rights advisory applies; pre-1931 publication date to be verified for public domain.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "Library of Congress — https://www.loc.gov/resource/cph.3b44569"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z",
+      "date_or_period": "c. 1930"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-633",
+      "input_stream": "public_research",
+      "title": "Lou Gehrig and Babe Ruth, c. 1931 (National Portrait Gallery NPG.93.80)",
+      "source_url": "https://dashboard.si.edu/object/lou-gehrig-and-babe-ruth:npg_NPG.93.80",
+      "source_name": "Smithsonian National Portrait Gallery",
+      "source_owner": "Smithsonian National Portrait Gallery",
+      "source_domain": "dashboard.si.edu",
+      "source_type": "museum",
+      "content_type": "photo",
+      "summary": "Gelatin silver print c. 1931, unidentified artist, NPG.93.80, not on view. Record says usage conditions apply.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Usage conditions apply. Not cleared.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "Smithsonian National Portrait Gallery — https://dashboard.si.edu/object/lou-gehrig-and-babe-ruth:npg_NPG.93.80"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z",
+      "date_or_period": "c. 1931"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-634",
+      "input_stream": "public_research",
+      "title": "Catalog of American Portraits record NY650001",
+      "source_url": "https://npg.si.edu/object/npg_NY650001",
+      "source_name": "Smithsonian National Portrait Gallery",
+      "source_owner": "Smithsonian National Portrait Gallery",
+      "source_domain": "npg.si.edu",
+      "source_type": "museum",
+      "content_type": "source_lead",
+      "summary": "Catalog of American Portraits research-archive record listing a Gehrig portrait. Permission to reproduce must come from the portrait owner.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Permission from the portrait owner required.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "Smithsonian National Portrait Gallery — https://npg.si.edu/object/npg_NY650001"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-635",
+      "input_stream": "public_research",
+      "title": "Lou Gehrig Day (Columbia University Archives research guide)",
+      "source_url": "https://blogs.library.columbia.edu/rbml/2021/06/02/lou-gehrig-day/",
+      "source_name": "Columbia University Libraries",
+      "source_owner": "Columbia University Libraries",
+      "source_domain": "blogs.library.columbia.edu",
+      "source_type": "library",
+      "content_type": "source_lead",
+      "summary": "Research guide released for the first Lou Gehrig Day, 2021: yearbook entries, photographs, news and magazine articles, alumni updates and game information sheets from his Columbia years.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Columbia holds copyright or access terms per item. Source lead.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "Columbia University Libraries — https://blogs.library.columbia.edu/rbml/2021/06/02/lou-gehrig-day/"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-636",
+      "input_stream": "public_research",
+      "title": "Roar, Lion, Roar: Lou Gehrig (Columbia exhibition)",
+      "source_url": "https://exhibitions.library.columbia.edu/exhibits/show/roar-lion-roar/people/1920/gehrig",
+      "source_name": "Columbia University Libraries",
+      "source_owner": "Columbia University Libraries",
+      "source_domain": "exhibitions.library.columbia.edu",
+      "source_type": "library",
+      "content_type": "story",
+      "summary": "Columbia exhibition page on Gehrig's years in Columbia football and baseball.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Rights per item; exhibition text copyrighted.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "Columbia University Libraries — https://exhibitions.library.columbia.edu/exhibits/show/roar-lion-roar/people/1920/gehrig"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-637",
+      "input_stream": "public_research",
+      "title": "One-Hit Wonder: Busting a Major Myth About Lou Gehrig (Columbia Magazine)",
+      "source_url": "https://magazine.columbia.edu/article/one-hit-wonder-busting-major-myth-about-lou-gehrig?view=card",
+      "source_name": "Columbia Magazine",
+      "source_owner": "Columbia Magazine",
+      "source_domain": "magazine.columbia.edu",
+      "source_type": "institution",
+      "content_type": "article",
+      "summary": "Columbia Magazine article crediting Columbia University Archives for a Gehrig photo collage.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Article copyrighted. Source lead.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "Columbia Magazine — https://magazine.columbia.edu/article/one-hit-wonder-busting-major-myth-about-lou-gehrig?view=card"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-638",
+      "input_stream": "public_research",
+      "title": "Lou Gehrig's farewell speech (MLB.com video clip)",
+      "source_url": "https://www.mlb.com/video/c-3380590",
+      "source_name": "MLB",
+      "source_owner": "MLB",
+      "source_domain": "mlb.com",
+      "source_type": "institution",
+      "content_type": "source_lead",
+      "summary": "MLB.com clip, about one minute, of the July 4, 1939 farewell speech, per the search summary. Only a few sentences of newsreel film are reported to survive.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Hosted by MLB; reuse rights not cleared. Link and cite only unless cleared.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "MLB — https://www.mlb.com/video/c-3380590"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z",
+      "date_or_period": "1939-07-04"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-639",
+      "input_stream": "public_research",
+      "title": "Rediscovering Lou Gehrig's Lost Memoir (Lit Hub)",
+      "source_url": "https://lithub.com/rediscovering-lou-gehrigs-lost-memoir/",
+      "source_name": "Literary Hub",
+      "source_owner": "Literary Hub",
+      "source_domain": "lithub.com",
+      "source_type": "institution",
+      "content_type": "article",
+      "summary": "Essay on Gehrig's ghostwritten memoir Following the Babe, serialized in the Ottawa Daily Citizen.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Essay copyrighted. Source lead to the serialized memoir and Ottawa Daily Citizen archive.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "Literary Hub — https://lithub.com/rediscovering-lou-gehrigs-lost-memoir/"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-640",
+      "input_stream": "public_research",
+      "title": "Lou Gehrig, All-City high school Athlete (1920 Dec 5)",
+      "source_url": "https://www.ny1920.com/dec-5",
+      "source_name": "ny1920.com",
+      "source_owner": "ny1920.com",
+      "source_domain": "ny1920.com",
+      "source_type": "other",
+      "content_type": "article",
+      "summary": "Blog post citing a Brooklyn Daily Eagle piece of December 5, 1920 naming Gehrig to the all-city high school football team, linking to the Chronicling America copy.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Pre-1931 newspaper: the underlying 1920 Eagle page is a public-domain candidate; verify on Chronicling America.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "ny1920.com — https://www.ny1920.com/dec-5"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z",
+      "date_or_period": "1920-12-05"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-641",
+      "input_stream": "public_research",
+      "title": "The man who uncovered Gehrig's letters (MLB.com)",
+      "source_url": "https://www.mlb.com/news/lou-gehrig-letters-during-battle-with-als",
+      "source_name": "MLB",
+      "source_owner": "MLB",
+      "source_domain": "mlb.com",
+      "source_type": "institution",
+      "content_type": "article",
+      "summary": "MLB.com news story on the discovery of Gehrig's letters written during his battle with ALS.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Article copyrighted. Source lead to the letters' owner.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "MLB — https://www.mlb.com/news/lou-gehrig-letters-during-battle-with-als"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-642",
+      "input_stream": "public_research",
+      "title": "Rare Photos of Lou Gehrig (Sports Illustrated)",
+      "source_url": "https://www.si.com/mlb/2014/04/30/rare-photos-lou-gehrig",
+      "source_name": "Sports Illustrated",
+      "source_owner": "Sports Illustrated",
+      "source_domain": "si.com",
+      "source_type": "institution",
+      "content_type": "source_lead",
+      "summary": "Photo gallery credited to agencies such as Bettmann/CORBIS. Lead only.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Agency-licensed images; not public domain. Do not reuse.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "Sports Illustrated — https://www.si.com/mlb/2014/04/30/rare-photos-lou-gehrig"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-643",
+      "input_stream": "public_research",
+      "title": "Lou Gehrig and Babe Ruth (Getty Images 517358942)",
+      "source_url": "https://www.gettyimages.co.uk/detail/news-photo/new-york-ny-photo-shows-babe-ruth-and-lou-gehrig-the-home-news-photo/517358942",
+      "source_name": "Getty Images",
+      "source_owner": "Getty Images",
+      "source_domain": "gettyimages.co.uk",
+      "source_type": "other",
+      "content_type": "source_lead",
+      "summary": "1927 press photograph of Ruth and Gehrig offered for sale. Lead for the original publication date and caption only.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Commercially licensed. Do not reuse. A 1927 published press photo may be public domain in the U.S. since 2023; the Getty file itself is not cleared.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "Getty Images — https://www.gettyimages.co.uk/detail/news-photo/new-york-ny-photo-shows-babe-ruth-and-lou-gehrig-the-home-news-photo/517358942"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z",
+      "date_or_period": "1927"
+    },
+    {
+      "candidate_id": "lgfc-gehrig-2026-644",
+      "input_stream": "public_research",
+      "title": "The Lou Gehrig Society / Rip Van Winkle Foundation (rights holder lead)",
+      "source_url": "https://lougehrig.com/?p=58",
+      "source_name": "Rip Van Winkle Foundation / The Lou Gehrig Society",
+      "source_owner": "Rip Van Winkle Foundation / The Lou Gehrig Society",
+      "source_domain": "lougehrig.com",
+      "source_type": "institution",
+      "content_type": "source_lead",
+      "summary": "Foundation page. Per search summaries the Society owns property rights to Gehrig's image, name and voice; a plausible source for licensed use. No photo collection found.",
+      "people_tags": [
+        "Lou Gehrig"
+      ],
+      "topic_tags": [
+        "Lou Gehrig"
+      ],
+      "location_tags": [],
+      "provenance_notes": "Found by web search for Lou Gehrig on 2026-12-21 (Claude Code, Product Authority request to collect more aggressively). Metadata only: nothing was downloaded or copied. Ask the Society about licensing. Tracked on #4839.",
+      "rights_status": "unknown",
+      "source_trust_status": "pending",
+      "relevance_status": "pending",
+      "review_status": "pending_review",
+      "publication_status": "not_ready",
+      "privacy_flag": "none",
+      "privacy_review_status": "not_applicable",
+      "review_priority": "normal",
+      "admin_notes": "Web-search discovery lead. Rights, relevance and publication decisions need human review. Do not publish.",
+      "source_metadata": {
+        "date_accessed": "2026-12-21",
+        "source_citation": "Rip Van Winkle Foundation / The Lou Gehrig Society — https://lougehrig.com/?p=58"
+      },
+      "created_at": "2026-12-21T16:30:00.000Z",
+      "updated_at": "2026-12-21T16:30:00.000Z"
+    }
+  ]
+}
