@@ -219,6 +219,12 @@ function insertSql(kind, id, decision) {
   });
 }
 
+const DENIED_REASONS = ['minors', 'recorded_denial', 'grant_denial', 'removal', 'rights_hold'];
+
+function emptyDeniedByReason() {
+  return Object.fromEntries(DENIED_REASONS.map((reason) => [reason, 0]));
+}
+
 export function planBackfill(db, nowIso = new Date().toISOString(), { eigTerms = loadEigTerms() } = {}) {
   const grants = loadGrants(db);
   const items = db.prepare('SELECT * FROM content_items').all();
@@ -231,8 +237,12 @@ export function planBackfill(db, nowIso = new Date().toISOString(), { eigTerms =
     'granted/granted': 0,
     skipped_existing: 0,
   };
+  const denied_by_reason = emptyDeniedByReason();
+  let eig_matches = 0;
+  let lgfc_owned_confirmed = 0;
 
   for (const item of items) {
+    if (item.rights_status === 'lgfc_owned_confirmed') lgfc_owned_confirmed += 1;
     if (existingDecision(db, 'content_item', item.id)) {
       counts.skipped_existing += 1;
       continue;
@@ -244,20 +254,28 @@ export function planBackfill(db, nowIso = new Date().toISOString(), { eigTerms =
       eigTerms,
     });
     counts[decision.group] += 1;
+    if (decision.group === 'denied') {
+      denied_by_reason[decision.reason] = (denied_by_reason[decision.reason] ?? 0) + 1;
+    }
+    if (isEigSource(item, eigTerms)) eig_matches += 1;
     planned.push({ kind: 'content_item', id: item.id, decision, sql: insertSql('content_item', item.id, decision) });
   }
 
   for (const photo of photos) {
+    if (photo.rights_status === 'lgfc_owned_confirmed') lgfc_owned_confirmed += 1;
     if (existingDecision(db, 'photo', photo.id)) {
       counts.skipped_existing += 1;
       continue;
     }
     const decision = classifyPhoto(photo, nowIso);
     counts[decision.group] += 1;
+    if (decision.group === 'denied') {
+      denied_by_reason[decision.reason] = (denied_by_reason[decision.reason] ?? 0) + 1;
+    }
     planned.push({ kind: 'photo', id: photo.id, decision, sql: insertSql('photo', photo.id, decision) });
   }
 
-  return { planned, counts };
+  return { planned, counts, denied_by_reason, eig_matches, lgfc_owned_confirmed };
 }
 
 export function applyPlan(db, planned) {
@@ -331,8 +349,25 @@ export function runCli(argv = process.argv.slice(2), io = console) {
     );
     db.exec(dump);
   }
-  const { planned, counts } = planBackfill(db, new Date().toISOString(), { eigTerms: loadEigTerms(args.queue) });
-  io.log(JSON.stringify({ mode: args.apply ? 'apply' : 'dry-run', counts, planned: planned.length }, null, 2));
+  const { planned, counts, denied_by_reason, eig_matches, lgfc_owned_confirmed } = planBackfill(
+    db,
+    new Date().toISOString(),
+    { eigTerms: loadEigTerms(args.queue) },
+  );
+  io.log(
+    JSON.stringify(
+      {
+        mode: args.apply ? 'apply' : 'dry-run',
+        counts,
+        planned: planned.length,
+        denied_by_reason,
+        eig_matches,
+        lgfc_owned_confirmed,
+      },
+      null,
+      2,
+    ),
+  );
   if (args.printSql) {
     for (const row of planned) io.log(row.sql);
   }

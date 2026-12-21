@@ -213,6 +213,66 @@ describe('--load-sql planning for the #6248 workflow', () => {
     const sql = readFileSync(out, 'utf8');
     expect(sql.match(/INSERT INTO content_use_decision/g)).toHaveLength(summary.planned);
     expect(sql).toContain('WHERE NOT EXISTS');
+    expect(summary.denied_by_reason).toEqual({
+      minors: 0,
+      recorded_denial: 0,
+      grant_denial: 0,
+      removal: 0,
+      rights_hold: 0,
+    });
+    expect(summary.eig_matches).toBe(1);
+    expect(summary.lgfc_owned_confirmed).toBe(0);
+  });
+
+  it('reports denied reasons, Eig matches, and lgfc_owned_confirmed counts', () => {
+    const db = new DatabaseSync(':memory:');
+    db.exec(`
+      CREATE TABLE content_items (
+        id INTEGER PRIMARY KEY, source_owner TEXT, source_name TEXT, source_url TEXT, source_metadata TEXT,
+        rights_status TEXT, privacy_flag TEXT, curator_decision TEXT, lifecycle_state TEXT, deleted_at TEXT,
+        outcome_basis TEXT, cmg_permission TEXT, mlb_permission TEXT, yankees_permission TEXT, privacy_status TEXT,
+        source_domain TEXT, content_type TEXT
+      );
+      CREATE TABLE photos (
+        id INTEGER PRIMARY KEY, rights_hold INTEGER, rights_hold_reason TEXT, rights_status TEXT, reviewed_by TEXT
+      );
+      CREATE TABLE permission_grants (
+        party TEXT, status TEXT, scope_type TEXT, scope_value TEXT, revoked_at TEXT,
+        effective_from TEXT, effective_until TEXT
+      );
+      CREATE TABLE rights_evidence (content_item_id INTEGER, usage_decision TEXT, has_conditions INTEGER);
+      CREATE TABLE content_use_decision (id INTEGER PRIMARY KEY, content_item_id INTEGER, photo_id INTEGER);
+      INSERT INTO content_items (id, rights_status, privacy_flag, lifecycle_state) VALUES
+        (1, 'unknown', 'minors', 'active'),
+        (2, 'blocked', 'none', 'active'),
+        (3, 'unknown', 'none', 'active'),
+        (4, 'unknown', 'none', 'active'),
+        (5, 'blocked', 'none', 'active'),
+        (6, 'lgfc_owned_confirmed', 'none', 'active'),
+        (7, 'unknown', 'none', 'active');
+      UPDATE content_items SET curator_decision = 'delete' WHERE id = 3;
+      UPDATE content_items SET source_owner = 'Jonathan Eig' WHERE id IN (4, 5);
+      INSERT INTO photos (id, rights_hold, rights_status) VALUES
+        (1, 0, 'lgfc_owned_confirmed'),
+        (2, 1, 'unreviewed');
+      INSERT INTO permission_grants (party, status, scope_type, scope_value)
+        VALUES ('mlb', 'denied', 'content_item', '7');
+    `);
+
+    const plan = planBackfill(db, '2026-12-21T00:00:00.000Z', { eigTerms: ['Jonathan Eig'] });
+    expect(plan.counts.denied).toBe(6);
+    expect(plan.denied_by_reason).toEqual({
+      minors: 1,
+      recorded_denial: 2,
+      grant_denial: 1,
+      removal: 1,
+      rights_hold: 1,
+    });
+    expect(plan.eig_matches).toBe(2);
+    expect(plan.lgfc_owned_confirmed).toBe(2);
+    expect(plan.counts['website-only']).toBe(1);
+    expect(plan.counts['granted/granted']).toBe(2);
+    db.close();
   });
 
   it('loads a partial dump whose content_items row references content_inventory', () => {
