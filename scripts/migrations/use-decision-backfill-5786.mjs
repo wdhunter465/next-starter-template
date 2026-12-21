@@ -320,7 +320,17 @@ export function runCli(argv = process.argv.slice(2), io = console) {
     return 2;
   }
   const db = new DatabaseSync(args.db ?? ':memory:');
-  if (args.loadSql) db.exec(stripTriggers(readFileSync(args.loadSql, 'utf8')));
+  if (args.loadSql) {
+    // The #6248 export includes content_items, whose content_inventory_id
+    // references content_inventory. That parent table is not exported, so a
+    // dump loaded with foreign keys on fails with "no such table".
+    db.exec('PRAGMA foreign_keys = OFF');
+    const dump = stripTriggers(readFileSync(args.loadSql, 'utf8')).replace(
+      /PRAGMA\s+foreign_keys\s*=\s*ON\s*;?/gi,
+      'PRAGMA foreign_keys=OFF;',
+    );
+    db.exec(dump);
+  }
   const { planned, counts } = planBackfill(db, new Date().toISOString(), { eigTerms: loadEigTerms(args.queue) });
   io.log(JSON.stringify({ mode: args.apply ? 'apply' : 'dry-run', counts, planned: planned.length }, null, 2));
   if (args.printSql) {
