@@ -4,6 +4,7 @@ import { permissionGateWhere } from './content-inventory-permission-gate';
 import { permissionStatusSelect, passesPermissionGate } from './content-inventory-permission-gate';
 import {
   fetchRotationRankedInventory,
+  shadowStoriesAfterSelection,
   sortRotationRows,
   type RotationRow,
 } from './content-inventory-rotation';
@@ -123,6 +124,7 @@ export function libraryStoryDestination(storyId?: number | null): string {
 export async function fetchLibraryDeepLinkStory(
   db: any,
   storyId: number,
+  env?: Record<string, unknown> | null,
 ): Promise<ReturnType<typeof mapLibraryInventoryItem> | null> {
   const id = Math.trunc(Number(storyId));
   if (!Number.isFinite(id) || id <= 0) return null;
@@ -142,7 +144,9 @@ export async function fetchLibraryDeepLinkStory(
     .first();
 
   if (!row) return null;
-  return mapLibraryInventoryItem(row as InventoryRow);
+  const mapped = mapLibraryInventoryItem(row as InventoryRow);
+  await shadowStoriesAfterSelection(db, env, 'library', [{ id: mapped.id, permission_final_status: (row as InventoryRow).permission_final_status }]);
+  return mapped;
 }
 
 export function mapLibraryInventoryItem(row: InventoryRow) {
@@ -244,13 +248,13 @@ export async function fetchLibraryRankedNeighborIds(db: any): Promise<number[]> 
 export async function fetchLibraryArticleBundle(
   db: any,
   storyId: number,
-  options: { request: Request; publicB2BaseUrl?: unknown },
+  options: { request: Request; publicB2BaseUrl?: unknown; env?: Record<string, unknown> | null },
 ): Promise<{
   story: LibraryArticleItem | null;
   previous: LibraryNeighborRef | null;
   next: LibraryNeighborRef | null;
 }> {
-  const mapped = await fetchLibraryDeepLinkStory(db, storyId);
+  const mapped = await fetchLibraryDeepLinkStory(db, storyId, options.env);
   if (!mapped) {
     return { story: null, previous: null, next: null };
   }
@@ -267,11 +271,11 @@ export async function fetchLibraryArticleBundle(
     const prevId = index > 0 ? rankedIds[index - 1] : null;
     const nextId = index < rankedIds.length - 1 ? rankedIds[index + 1] : null;
     if (prevId) {
-      const prevStory = await fetchLibraryDeepLinkStory(db, prevId);
+      const prevStory = await fetchLibraryDeepLinkStory(db, prevId, options.env);
       previous = prevStory ? { id: prevStory.id, title: prevStory.title } : { id: prevId, title: null };
     }
     if (nextId) {
-      const nextStory = await fetchLibraryDeepLinkStory(db, nextId);
+      const nextStory = await fetchLibraryDeepLinkStory(db, nextId, options.env);
       next = nextStory ? { id: nextStory.id, title: nextStory.title } : { id: nextId, title: null };
     }
   }
@@ -305,6 +309,7 @@ type FetchLibraryInventoryOptions = {
   q?: string;
   limit: number;
   offset: number;
+  env?: Record<string, unknown> | null;
 };
 
 export async function fetchLibraryInventoryPage(
@@ -318,9 +323,16 @@ export async function fetchLibraryInventoryPage(
     limit: options.limit,
     offset: options.offset,
     includeAlternates: true,
+    env: options.env,
   });
 
   const items = rankedRows.map((row) => mapLibraryInventoryItem(row));
+  await shadowStoriesAfterSelection(
+    db,
+    options.env,
+    'library',
+    rankedRows.map((row) => ({ id: Number(row.id), permission_final_status: row.permission_final_status })),
+  );
   return { items, total };
 }
 
@@ -331,6 +343,7 @@ export type FetchRelatedInventoryOptions = {
   rotationGroup?: string;
   excludeId?: number;
   limit?: number;
+  env?: Record<string, unknown> | null;
 };
 
 export async function fetchRelatedInventoryStories(
@@ -385,7 +398,17 @@ export async function fetchRelatedInventoryStories(
     .bind(...args, limit)
     .all();
 
-  return ((rows.results ?? []) as InventoryRow[]).map((row) => mapPublicInventoryStory(row));
+  const stories = ((rows.results ?? []) as InventoryRow[]).map((row) => mapPublicInventoryStory(row));
+  await shadowStoriesAfterSelection(
+    db,
+    options.env,
+    'related',
+    ((rows.results ?? []) as InventoryRow[]).map((row) => ({
+      id: Number(row.id),
+      permission_final_status: row.permission_final_status,
+    })),
+  );
+  return stories;
 }
 
 export async function fetchLegacyLibraryRelated(
@@ -551,6 +574,7 @@ type FetchSearchInventoryOptions = {
   sectionKey: string;
   q: string;
   limit?: number;
+  env?: Record<string, unknown> | null;
 };
 
 export async function fetchSearchInventoryResults(
@@ -613,13 +637,23 @@ export async function fetchSearchInventoryResults(
     .bind(...args, limit)
     .all();
 
-  return ((rows.results ?? []) as InventoryRow[]).map((row) =>
+  const hits = ((rows.results ?? []) as InventoryRow[]).map((row) =>
     mapSearchInventoryHit(
       row,
       typeof row.media_search_text === 'string' ? row.media_search_text : '',
       q,
     ),
   );
+  await shadowStoriesAfterSelection(
+    db,
+    options.env,
+    'search',
+    ((rows.results ?? []) as InventoryRow[]).map((row) => ({
+      id: Number(row.id),
+      permission_final_status: row.permission_final_status,
+    })),
+  );
+  return hits;
 }
 
 export type SearchLibraryResolution = {
@@ -629,7 +663,7 @@ export type SearchLibraryResolution = {
 
 export async function resolveMemberLibrarySearchResults(
   db: any,
-  options: { q: string; limit?: number },
+  options: { q: string; limit?: number; env?: Record<string, unknown> | null },
 ): Promise<SearchLibraryResolution> {
   const q = String(options.q || '').trim().toLowerCase();
   const limit = Math.max(1, Math.min(20, Number(options.limit ?? 20) || 20));
@@ -641,6 +675,7 @@ export async function resolveMemberLibrarySearchResults(
         sectionKey: LIBRARY_SECTION,
         q,
         limit,
+        env: options.env,
       });
       return { items, source: 'content_inventory' };
     }

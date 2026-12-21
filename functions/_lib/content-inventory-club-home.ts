@@ -14,6 +14,7 @@ import {
   recordRotationFeature,
   type PlacementHistoryRecord,
   type RotationRow,
+  shadowStoriesAfterSelection,
   sortRotationRows,
 } from "./content-inventory-rotation";
 import { normalizePhotoUrl } from "./photo-url";
@@ -218,7 +219,7 @@ function normalizeStoryType(value: unknown): string {
     .toLowerCase();
 }
 
-async function fetchClubHomeRows(db: any): Promise<ClubHomeInventoryRow[]> {
+async function fetchClubHomeRows(db: any, env?: Record<string, unknown> | null): Promise<ClubHomeInventoryRow[]> {
   const rows = await db
     .prepare(
       `SELECT id, title, text, summary, credit_line, source_name, story_type, tag,
@@ -229,7 +230,9 @@ async function fetchClubHomeRows(db: any): Promise<ClubHomeInventoryRow[]> {
     )
     .all();
 
-  return ((rows.results ?? []) as ClubHomeInventoryRow[]).filter((row) => passesPermissionGate(row));
+  const eligible = ((rows.results ?? []) as ClubHomeInventoryRow[]).filter((row) => passesPermissionGate(row));
+  await shadowStoriesAfterSelection(db, env, "club_home", eligible);
+  return eligible;
 }
 
 function pickLeadStory(rows: ClubHomeInventoryRow[], asOfDate = new Date()): ClubHomeInventoryRow | null {
@@ -480,11 +483,15 @@ async function resolveMediaFeature(
  * Compose zone placements using live publication gates, fairness, and pins.
  * Does not persist edition or placement-history rows.
  */
-export async function composeClubHomeSelection(db: any, asOfDate = new Date()): Promise<ComposedClubHomeSelection | null> {
+export async function composeClubHomeSelection(
+  db: any,
+  asOfDate = new Date(),
+  env?: Record<string, unknown> | null,
+): Promise<ComposedClubHomeSelection | null> {
   const eligibleTotal = await countPublishedInventoryForSection(db, CLUB_HOME_SECTION);
   if (eligibleTotal <= 0) return null;
 
-  const rows = await fetchClubHomeRows(db);
+  const rows = await fetchClubHomeRows(db, env);
   const activePins = await loadActiveClubHomePins(db, asOfDate);
   const pinByZone = new Map(activePins.map((pin) => [String(pin.zone_id), pin]));
 
@@ -668,7 +675,7 @@ async function loadEligibleStoryById(db: any, storyId: number): Promise<ClubHome
 async function payloadFromEdition(
   db: any,
   editionId: number,
-  options?: { request?: Request; publicB2BaseUrl?: unknown },
+  options?: { request?: Request; publicB2BaseUrl?: unknown; env?: Record<string, unknown> | null },
 ): Promise<ClubHomeContentPayload> {
   const placements = await listClubHomeEditionPlacements(db, editionId);
   const leadPlacement = placements.find((row) => row.zone_id === CLUB_HOME_PLACEMENT_ZONES.leadStory);
@@ -735,7 +742,7 @@ async function payloadFromEdition(
     }
   }
 
-  return {
+  const payload: ClubHomeContentPayload = {
     ok: true,
     source: "content_inventory",
     lead_story: leadStory,
@@ -744,13 +751,20 @@ async function payloadFromEdition(
     media_feature: mediaFeature,
     edition_id: editionId,
   };
+  await shadowStoriesAfterSelection(db, options?.env, "club_home", [
+    ...(leadStory ? [{ id: leadStory.id }] : []),
+    ...railStories.map((story) => ({ id: story.id })),
+    ...(archiveSpotlight ? [{ id: archiveSpotlight.id }] : []),
+    ...(mediaLeadStory ? [{ id: mediaLeadStory.id }] : []),
+  ]);
+  return payload;
 }
 
 async function fetchClubHomeContentLive(
   db: any,
-  options?: { request?: Request; publicB2BaseUrl?: unknown; recordHistory?: boolean },
+  options?: { request?: Request; publicB2BaseUrl?: unknown; recordHistory?: boolean; env?: Record<string, unknown> | null },
 ): Promise<ClubHomeContentPayload> {
-  const composed = await composeClubHomeSelection(db);
+  const composed = await composeClubHomeSelection(db, new Date(), options?.env);
   if (!composed) {
     return {
       ok: true,
@@ -832,7 +846,7 @@ async function fetchClubHomeContentLive(
 
 export async function fetchClubHomeContent(
   db: any,
-  options?: { request?: Request; publicB2BaseUrl?: unknown },
+  options?: { request?: Request; publicB2BaseUrl?: unknown; env?: Record<string, unknown> | null },
 ): Promise<ClubHomeContentPayload> {
   const tablesReady = await editionTablesAvailable(db);
   if (tablesReady) {
@@ -1075,7 +1089,7 @@ export type ClubHomeEditionMutationResult =
  */
 export async function regenerateClubHomeEdition(
   db: any,
-  options?: { createdBy?: string; request?: Request; publicB2BaseUrl?: unknown },
+  options?: { createdBy?: string; request?: Request; publicB2BaseUrl?: unknown; env?: Record<string, unknown> | null },
 ): Promise<ClubHomeEditionMutationResult> {
   const createdBy = String(options?.createdBy || "admin-ui").trim() || "admin-ui";
 
@@ -1154,7 +1168,7 @@ export async function regenerateClubHomeEdition(
   }
 
   try {
-    const composed = await composeClubHomeSelection(db);
+    const composed = await composeClubHomeSelection(db, new Date(), options?.env);
     if (!composed) {
       await markEditionFailed(db, editionId, "No published club_home inventory eligible for an edition.");
       return {
