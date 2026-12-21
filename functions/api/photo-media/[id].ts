@@ -14,7 +14,7 @@ import { normalizePhotoUrl } from "../../_lib/photo-url";
 import { signB2Url } from "../../_lib/b2-presign";
 import { rightsClearedClause } from "../../_lib/rights-hold";
 import { lgfcDisplayFilename } from "../../_lib/content-pipeline-media-key";
-import { shadowCompare } from "../../_lib/use-decision-shadow";
+import { isUseDecisionShadowEnabled, shadowCompare } from "../../_lib/use-decision-shadow";
 
 function photoHeldBack(status: unknown): boolean {
   const value = status == null || status === "" ? "unreviewed" : String(status);
@@ -22,6 +22,7 @@ function photoHeldBack(status: unknown): boolean {
 }
 
 function schedulePhotoShadow(context: any, photoId: number, legacyAnswer: "permit" | "deny") {
+  if (!isUseDecisionShadowEnabled(context?.env)) return;
   const run = async () => {
     try {
       await shadowCompare({
@@ -45,6 +46,7 @@ function schedulePhotoShadow(context: any, photoId: number, legacyAnswer: "permi
 }
 
 function scheduleHeldBackShadow(context: any, photoId: number) {
+  if (!isUseDecisionShadowEnabled(context?.env)) return;
   const run = async () => {
     try {
       const row = await context?.env?.DB?.prepare("SELECT id, rights_status FROM photos WHERE id = ? LIMIT 1")

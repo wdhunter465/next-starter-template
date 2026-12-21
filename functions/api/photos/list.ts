@@ -1,12 +1,13 @@
 import { normalizePhotoUrl } from "../../_lib/photo-url";
 import { photoMediaUrl } from "../../_lib/photo-media-url";
 import { rightsClearedClause } from "../../_lib/rights-hold";
-import { shadowCompare } from "../../_lib/use-decision-shadow";
+import { isUseDecisionShadowEnabled, shadowCompare } from "../../_lib/use-decision-shadow";
 
 const PHOTO_HELD_BACK_SQL =
   "SELECT id FROM photos WHERE COALESCE(rights_status, 'unreviewed') IN ('blocked', 'copyright_restricted') ORDER BY id DESC LIMIT 20";
 
 function schedulePhotoShadow(context: any, permittedIds: number[]) {
+  if (!isUseDecisionShadowEnabled(context?.env)) return;
   const run = async () => {
     try {
       const env = context?.env;

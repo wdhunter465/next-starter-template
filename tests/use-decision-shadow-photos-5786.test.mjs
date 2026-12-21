@@ -225,4 +225,89 @@ describe('photo surface shadow (#6207 / #5786)', () => {
     expect(logRows(db)).toEqual([]);
     db.close();
   });
+
+  it('makes zero extra prepare calls from the four handlers when the flag is off', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('JPEGBYTES', { status: 200, headers: { 'Content-Type': 'image/jpeg' } })),
+    );
+    const db = migrate();
+    const permitted = insertPhoto(db, { rights_status: 'unreviewed' });
+    const held = insertPhoto(db, { rights_status: 'blocked' });
+    setPhotoDecision(db, permitted, 'granted', 'granted');
+    setPhotoDecision(db, held, 'granted', 'granted');
+
+    function countingDb() {
+      const inner = d1(db);
+      const prepares = [];
+      return {
+        prepares,
+        db: {
+          prepare(sql) {
+            prepares.push(String(sql));
+            return inner.prepare(sql);
+          },
+        },
+      };
+    }
+
+    async function runOff(handler, context) {
+      const counted = countingDb();
+      const pending = collectWaitUntil();
+      const response = await handler({
+        ...context,
+        env: { DB: counted.db, PUBLIC_B2_BASE_URL: '', ...B2_ENV, ...OFF },
+        waitUntil: pending.waitUntil,
+      });
+      const preparesAfterResponse = counted.prepares.length;
+      await pending.flush();
+      return { response, prepares: counted.prepares, preparesAfterResponse };
+    }
+
+    const list = await runOff(photosListGet, {
+      request: new Request('https://example.test/api/photos/list?limit=20'),
+    });
+    const photos = await runOff(photosGet, {
+      request: new Request('https://example.test/api/photos?limit=20'),
+    });
+    const getOk = await runOff(photoGet, {
+      request: new Request(`https://example.test/api/photos/get?id=${permitted}`),
+      params: {},
+    });
+    const getMissing = await runOff(photoGet, {
+      request: new Request(`https://example.test/api/photos/get?id=${held}`),
+      params: {},
+    });
+    const mediaOk = await runOff(photoMediaGet, {
+      request: new Request(`https://example.test/api/photo-media/${permitted}`),
+      params: { id: String(permitted) },
+    });
+    const mediaMissing = await runOff(photoMediaGet, {
+      request: new Request(`https://example.test/api/photo-media/${held}`),
+      params: { id: String(held) },
+    });
+
+    expect(list.response.status).toBe(200);
+    expect(photos.response.status).toBe(200);
+    expect(getOk.response.status).toBe(200);
+    expect(getMissing.response.status).toBe(404);
+    expect(mediaOk.response.status).toBe(200);
+    expect(mediaMissing.response.status).toBe(404);
+
+    for (const result of [list, photos, getOk, getMissing, mediaOk, mediaMissing]) {
+      expect(result.prepares.length).toBe(result.preparesAfterResponse);
+      expect(
+        result.prepares.some((sql) =>
+          sql.includes("COALESCE(rights_status, 'unreviewed') IN ('blocked', 'copyright_restricted')"),
+        ),
+      ).toBe(false);
+      expect(result.prepares.some((sql) => sql.includes('SELECT id, rights_status FROM photos WHERE id = ?'))).toBe(
+        false,
+      );
+      expect(result.prepares.some((sql) => sql.includes('content_use_decision'))).toBe(false);
+      expect(result.prepares.some((sql) => sql.includes('use_decision_shadow_log'))).toBe(false);
+    }
+
+    db.close();
+  });
 });
