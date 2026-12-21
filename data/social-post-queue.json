@@ -975,8 +975,8 @@
     {
       "id": "2027-01-08-daily",
       "publish_at": "2027-01-08T10:00:00-05:00",
-      "topic": "Website: member library",
-      "text": "Members can explore the Fan Club library, photos and memorabilia on our website. Joining is free.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Scott to Wanninger to Gehrig",
+      "text": "On June 1, 1925, Lou Gehrig pinch-hit for shortstop Pee Wee Wanninger, who had replaced Everett Scott and ended Scott's streak weeks earlier. Gehrig's own streak began that day and ran 2,130 games.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
       "photo_id": 858,
       "alt_text": "Souvenir program with a decorative border. It reads \"Busting Babes vs. Larruping Lous\" above a halftone photo of Babe Ruth and Lou Gehrig in Yankees uniforms, each resting a hand on a bat, with \"Oakland Baseball Park, Sunday, October 23, 1927\" below.",
       "platforms": [
@@ -985,8 +985,8 @@
         "instagram",
         "pinterest"
       ],
-      "sources": "Club website member area (/fanclub); FAQ answer on joining",
-      "status": "skipped"
+      "sources": "SABR, June 2, 1925: Gehrig replaces Pipp; Baseball Hall of Fame, Iron Horse, Steel Will; Baseball-Reference Bullpen, Pee-Wee Wanninger",
+      "status": "approved"
     },
     {
       "id": "2027-01-09-daily",
