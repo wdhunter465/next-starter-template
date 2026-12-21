@@ -83,7 +83,7 @@ When this register and a detailed inventory disagree, the detailed inventory's c
 | email:icloud:domain-mailbox | email | Inbound club mail (Cloudflare Email Routing forwards admin@, support@ and the test@ testing address to the club mailbox; Apple provides address masking only, no hosted mailbox or routing, #4757) | Apple | production | Product Authority | team:operations | `vendor-inventory.md` | — | member | — | none | active | — |
 | email:mailchannels:transactional | email | Transactional email (off unless `MAILCHANNELS_ENABLED=1`) | MailChannels | production | Product Authority | team:operations | `component-environment-isolation.md` | cf:pages:next-starter-template | member | MAILCHANNELS_API_KEY | none | active | — |
 | saas:ga4:G-BRV48J1VEJ | saas | Google Analytics 4 property | Google | production | Product Authority | team:operations | `component-environment-isolation.md` (#4350) | app:build:nextjs | public | NEXT_PUBLIC_GA_ID | none | active | — |
-| saas:givebutter:fundraising | saas | Fundraising | Givebutter | production | Product Authority | team:operations | `vendor-inventory.md` (#4139, #4430) | — | none | — | none | active | — |
+| saas:givebutter:fundraising | saas | Fundraising | Givebutter | production | Product Authority | team:operations | `vendor-inventory.md` (#4139, #4430) | — | none | API_GIVEBUTTER | none | active | — |
 | saas:bonfire:store | saas | Merchandise store | Bonfire | production | Product Authority | team:operations | `vendor-inventory.md` | — | none | — | none | active | — |
 | saas:elfsight:widgets | saas | Site widgets | Elfsight | production | Product Authority | team:operations | `vendor-inventory.md` | app:build:nextjs | public | — | none | active | — |
 | saas:social:accounts | saas | Facebook, Instagram, Pinterest, X accounts | Meta; Pinterest; X | production | Product Authority | team:operations | `vendor-inventory.md` | — | public | — | none | active | — |
@@ -99,7 +99,7 @@ When this register and a detailed inventory disagree, the detailed inventory's c
 
 ## Secret and variable name catalog
 
-Names referenced by `.github/workflows/**` or `.env.example` on 2026-10-10; `ALERT_MAILCHANNELS_API_KEY` and `SOCIAL_HANDOFF_TOKEN` added 2026-11-23 (#5465). Values are never recorded. A name used in a workflow but missing here is drift (#4539).
+Names referenced by `.github/workflows/**` or `.env.example` on 2026-10-10; `ALERT_MAILCHANNELS_API_KEY` and `SOCIAL_HANDOFF_TOKEN` added 2026-11-23 (#5465); `API_GIVEBUTTER` added 2026-12-21 (#6263). Values are never recorded. A name used in a workflow but missing here is drift (#4539).
 
 <!-- asset-register:secrets:start -->
 | name | used_by | asset_id |
@@ -145,6 +145,7 @@ Names referenced by `.github/workflows/**` or `.env.example` on 2026-10-10; `ALE
 | BUFFER_API_KEY | workflows | saas:buffer:social-scheduling |
 | ALERT_MAILCHANNELS_API_KEY | workflows; `scripts/ops/alert-email.mjs` | email:mailchannels:transactional |
 | SOCIAL_HANDOFF_TOKEN | workflows; `scripts/ops/social-post-dispatch.mjs` | saas:social:accounts |
+| API_GIVEBUTTER | workflows | saas:givebutter:fundraising |
 <!-- asset-register:secrets:end -->
 
 ## Vendor lifecycle and renewal (#4541)
