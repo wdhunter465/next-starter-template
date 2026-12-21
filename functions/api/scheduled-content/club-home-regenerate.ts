@@ -76,6 +76,7 @@ export const onRequestPost = async (context: Context & { now?: Date }): Promise<
       createdBy: "scheduled-regenerate",
       request,
       publicB2BaseUrl: env.PUBLIC_B2_BASE_URL,
+      env,
     });
     if (!result.ok) return json({ ok: false, error: result.error, building_edition_id: result.building_edition_id ?? null }, result.status);
     return json({

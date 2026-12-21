@@ -1,6 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
+import { onRequestGet as rotationPreviewGet } from '../functions/api/admin/editorial/rotation-preview.ts';
+import { requireD1 } from '../functions/_lib/d1.ts';
 import { composeClubHomeSelection } from '../functions/_lib/content-inventory-club-home.ts';
 import {
   fetchLibraryInventoryPage,
@@ -12,6 +14,7 @@ import {
   fetchRotationRankedInventory,
   shadowStoriesAfterSelection,
 } from '../functions/_lib/content-inventory-rotation.ts';
+import { ADMIN_SESSION_COOKIE, withAdminSession } from './helpers/adminSession.ts';
 
 const ON = { USE_DECISION_SHADOW: 'on' };
 const OFF = { USE_DECISION_SHADOW: 'off' };
@@ -275,6 +278,62 @@ describe('story surface shadow (#6208 / #5786)', () => {
     await expect(
       fetchRotationRankedInventory(db, { sectionKey: 'library', limit: 20, includeAlternates: true, env: ON }),
     ).resolves.toMatchObject({ total: 1 });
+    expect(logRows(sqlite)).toEqual([]);
+    sqlite.close();
+  });
+
+  it('writes a disagreement when a live handler passes runtime env through the D1 wrapper', async () => {
+    const sqlite = migrate();
+    const storyId = insertStory(sqlite, 'handler-deny');
+    setDecision(sqlite, linkItem(sqlite, storyId), 'denied', 'denied');
+    const env = {
+      DB: withAdminSession(d1(sqlite)),
+      USE_DECISION_SHADOW: 'on',
+    };
+    const d1Binding = requireD1(env);
+    expect(d1Binding.ok).toBe(true);
+    expect(d1Binding.db.env).toBeUndefined();
+
+    const response = await rotationPreviewGet({
+      request: new Request('https://www.lougehrigfanclub.com/api/admin/editorial/rotation-preview?section=library', {
+        headers: { Cookie: ADMIN_SESSION_COOKIE },
+      }),
+      env,
+    });
+    expect(response.status).toBe(200);
+    expect(logRows(sqlite)).toEqual([
+      expect.objectContaining({
+        surface: 'rotation',
+        asset_kind: 'story',
+        asset_id: storyId,
+        legacy_answer: 'permit',
+        master_answer: 'deny',
+        hit_count: 1,
+      }),
+    ]);
+    sqlite.close();
+  });
+
+  it('makes zero extra shadow queries through the live handler when the flag is off', async () => {
+    const sqlite = migrate();
+    const storyId = insertStory(sqlite, 'handler-off');
+    setDecision(sqlite, linkItem(sqlite, storyId), 'denied', 'denied');
+    const counted = countingDb(sqlite);
+    const env = {
+      DB: withAdminSession(counted.db),
+      USE_DECISION_SHADOW: 'off',
+    };
+
+    const response = await rotationPreviewGet({
+      request: new Request('https://www.lougehrigfanclub.com/api/admin/editorial/rotation-preview?section=library', {
+        headers: { Cookie: ADMIN_SESSION_COOKIE },
+      }),
+      env,
+    });
+    expect(response.status).toBe(200);
+    expect(counted.prepares.some((sql) => sql.includes('content_use_decision'))).toBe(false);
+    expect(counted.prepares.some((sql) => sql.includes('use_decision_shadow_log'))).toBe(false);
+    expect(counted.prepares.some((sql) => sql.includes('active_content_items'))).toBe(false);
     expect(logRows(sqlite)).toEqual([]);
     sqlite.close();
   });

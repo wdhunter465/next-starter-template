@@ -102,6 +102,7 @@ export const onRequestGet = async (context: any): Promise<Response> => {
       sectionKey: section,
       limit,
       asOfDate: asOfResult.date,
+      env,
     });
 
     return jsonResponse(

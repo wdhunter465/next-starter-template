@@ -47,6 +47,7 @@ export const onRequestGet = async (context: any): Promise<Response> => {
       const bundle = await fetchLibraryArticleBundle(auth.db, articleId, {
         request: context.request,
         publicB2BaseUrl: context.env?.PUBLIC_B2_BASE_URL,
+        env: context.env,
       });
       return new Response(
         JSON.stringify(
@@ -66,13 +67,14 @@ export const onRequestGet = async (context: any): Promise<Response> => {
 
     const inventoryEligibleTotal = await countPublishedInventoryForSection(auth.db, LIBRARY_SECTION);
     const deepLinkStory =
-      storyId && !q ? await fetchLibraryDeepLinkStory(auth.db, storyId) : null;
+      storyId && !q ? await fetchLibraryDeepLinkStory(auth.db, storyId, context.env) : null;
 
     if (inventoryEligibleTotal > 0) {
       const { items, total } = await fetchLibraryInventoryPage(auth.db, {
         q,
         limit: PAGE_SIZE,
         offset,
+        env: context.env,
       });
 
       const mergedItems =

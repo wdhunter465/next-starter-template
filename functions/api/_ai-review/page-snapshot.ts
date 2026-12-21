@@ -59,6 +59,7 @@ async function buildSnapshot(context: {
       const clubHome = await fetchClubHomeContent(d1.db, {
         request: context.request,
         publicB2BaseUrl: context.env.PUBLIC_B2_BASE_URL,
+        env: context.env,
       });
       payload.contentSources = contentSourcesForClubHome(clubHome.source);
       payload.clubHome = clubHome;

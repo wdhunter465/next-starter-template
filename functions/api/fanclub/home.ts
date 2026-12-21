@@ -19,6 +19,7 @@ export const onRequestGet = async (context: any): Promise<Response> => {
     const payload = await fetchClubHomeContent(auth.db, {
       request: context.request,
       publicB2BaseUrl: context.env?.PUBLIC_B2_BASE_URL,
+      env: context.env,
     });
     return new Response(JSON.stringify(await signB2UrlsDeep(context.env, payload), null, 2), {
       status: 200,

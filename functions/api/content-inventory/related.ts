@@ -43,6 +43,7 @@ export const onRequestGet = async (context: any): Promise<Response> => {
       eventYear,
       excludeId,
       limit,
+      env: context.env,
     });
 
     return new Response(
