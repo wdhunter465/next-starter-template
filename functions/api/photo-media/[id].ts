@@ -14,6 +14,63 @@ import { normalizePhotoUrl } from "../../_lib/photo-url";
 import { signB2Url } from "../../_lib/b2-presign";
 import { rightsClearedClause } from "../../_lib/rights-hold";
 import { lgfcDisplayFilename } from "../../_lib/content-pipeline-media-key";
+import { shadowCompare } from "../../_lib/use-decision-shadow";
+
+function photoHeldBack(status: unknown): boolean {
+  const value = status == null || status === "" ? "unreviewed" : String(status);
+  return value === "blocked" || value === "copyright_restricted";
+}
+
+function schedulePhotoShadow(context: any, photoId: number, legacyAnswer: "permit" | "deny") {
+  const run = async () => {
+    try {
+      await shadowCompare({
+        db: context?.env?.DB,
+        env: context?.env,
+        surface: "photo-media",
+        assetKind: "photo",
+        assetId: photoId,
+        channel: "website",
+        legacyAnswer,
+      });
+    } catch {
+      /* shadow failures never reach the caller */
+    }
+  };
+  try {
+    if (typeof context?.waitUntil === "function") context.waitUntil(run());
+  } catch {
+    /* the media response is already built */
+  }
+}
+
+function scheduleHeldBackShadow(context: any, photoId: number) {
+  const run = async () => {
+    try {
+      const row = await context?.env?.DB?.prepare("SELECT id, rights_status FROM photos WHERE id = ? LIMIT 1")
+        ?.bind(photoId)
+        ?.first();
+      if (row && photoHeldBack(row.rights_status)) {
+        await shadowCompare({
+          db: context?.env?.DB,
+          env: context?.env,
+          surface: "photo-media",
+          assetKind: "photo",
+          assetId: photoId,
+          channel: "website",
+          legacyAnswer: "deny",
+        });
+      }
+    } catch {
+      /* shadow failures never reach the caller */
+    }
+  };
+  try {
+    if (typeof context?.waitUntil === "function") context.waitUntil(run());
+  } catch {
+    /* the media response is already built */
+  }
+}
 
 export const PHOTO_MEDIA_CACHE_SECONDS = 3600;
 
@@ -40,7 +97,10 @@ export const onRequestGet = async (context: any): Promise<Response> => {
   if (edge) {
     try {
       const hit = await edge.match(cacheKey);
-      if (hit) return hit;
+      if (hit) {
+        schedulePhotoShadow(context, Number(idText), "permit");
+        return hit;
+      }
     } catch {
       /* a cache failure falls through to a normal read */
     }
@@ -54,7 +114,11 @@ export const onRequestGet = async (context: any): Promise<Response> => {
     )
       .bind(photoId)
       .first();
-    if (!row?.url) return plain(404, "Not found");
+    if (!row?.url) {
+      const missing = plain(404, "Not found");
+      scheduleHeldBackShadow(context, photoId);
+      return missing;
+    }
     const downloadName = lgfcDisplayFilename(
       photoId,
       typeof (row as { source_filename?: string }).source_filename === "string"
@@ -123,6 +187,7 @@ export const onRequestGet = async (context: any): Promise<Response> => {
         /* the photo is still served */
       }
     }
+    schedulePhotoShadow(context, photoId, "permit");
     return response;
   } catch {
     return plain(502, "Image unavailable");

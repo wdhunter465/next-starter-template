@@ -1,6 +1,48 @@
 import { normalizePhotoUrl } from "../../_lib/photo-url";
 import { photoMediaUrl } from "../../_lib/photo-media-url";
 import { rightsClearedClause } from "../../_lib/rights-hold";
+import { shadowCompare } from "../../_lib/use-decision-shadow";
+
+const PHOTO_HELD_BACK_SQL =
+  "SELECT id FROM photos WHERE COALESCE(rights_status, 'unreviewed') IN ('blocked', 'copyright_restricted') ORDER BY id DESC LIMIT 20";
+
+function schedulePhotoShadow(context: any, permittedIds: number[]) {
+  const run = async () => {
+    try {
+      const env = context?.env;
+      for (const id of permittedIds) {
+        await shadowCompare({
+          db: env?.DB,
+          env,
+          surface: "photos/list",
+          assetKind: "photo",
+          assetId: Number(id),
+          channel: "website",
+          legacyAnswer: "permit",
+        });
+      }
+      const held = await env?.DB?.prepare(PHOTO_HELD_BACK_SQL)?.all();
+      for (const row of held?.results || []) {
+        await shadowCompare({
+          db: env?.DB,
+          env,
+          surface: "photos/list",
+          assetKind: "photo",
+          assetId: Number(row.id),
+          channel: "website",
+          legacyAnswer: "deny",
+        });
+      }
+    } catch {
+      /* shadow failures never reach the caller */
+    }
+  };
+  try {
+    if (typeof context?.waitUntil === "function") context.waitUntil(run());
+  } catch {
+    /* the list response is already built */
+  }
+}
 
 export const onRequestGet = async (context: any): Promise<Response> => {
   const { env, request } = context;
@@ -28,10 +70,15 @@ export const onRequestGet = async (context: any): Promise<Response> => {
       url: photoMediaUrl(row?.id) ?? normalizePhotoUrl({ rawUrl: row?.url, request, publicB2BaseUrl: env.PUBLIC_B2_BASE_URL }),
     }));
 
-    return new Response(
+    const response = new Response(
       JSON.stringify({ ok: true, items: normalizedItems, limit, offset }, null, 2),
       { status: 200, headers: { "Content-Type": "application/json" } }
     );
+    schedulePhotoShadow(
+      context,
+      normalizedItems.map((item: any) => Number(item.id)).filter((id: number) => Number.isInteger(id) && id > 0),
+    );
+    return response;
   } catch (err: any) {
     return new Response(
       JSON.stringify({ ok: false, error: String(err?.message ?? err) }, null, 2),
