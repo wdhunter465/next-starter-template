@@ -93,6 +93,10 @@ if ! grep -q "WHERE NOT EXISTS" "$SYNC_SCRIPT"; then
   echo "  ✗ FAILED: Script should guard inserts with WHERE NOT EXISTS for idempotency"
   exit 1
 fi
+if ! grep -q "Querying D1 for existing URLs" "$SYNC_SCRIPT"; then
+  echo "  ✗ FAILED: Script should treat an existing photo URL as already synced (#5542)"
+  exit 1
+fi
 echo "  ✓ PASSED"
 
 # Test 9: Script uses photo_id column (external_id mapping)
