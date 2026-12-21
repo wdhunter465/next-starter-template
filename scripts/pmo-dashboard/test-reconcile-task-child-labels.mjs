@@ -36,10 +36,23 @@ function same(a, b) {
     number: 3,
     state: 'open',
     title: 'TASK: prioritized open child',
-    labels: ['pmo', 'pmo:task', 'pmo:active', 'pmo:priority:1', 'team:pmo']
+    labels: ['pmo', 'pmo:task', 'pmo:active', 'pmo:priority:1', 'team:operations', 'ops:priority:4']
   });
   assert(same(plan.add, []), 'prioritized open child needs no adds');
-  assert(same(plan.remove, ['pmo:priority:1', 'team:pmo']), 'prioritized open child strips queue labels');
+  assert(
+    same(plan.remove, ['ops:priority:4', 'pmo:priority:1', 'team:operations']),
+    'prioritized open child strips queue labels and non-PMO team'
+  );
+}
+
+{
+  const plan = planTaskChildLabelReconciliation({
+    number: 4,
+    state: 'open',
+    title: 'TASK: child owned by team:pmo',
+    labels: ['pmo', 'pmo:task', 'pmo:active', 'team:pmo']
+  });
+  assert(!plan.changed, 'team:pmo on a child is kept (#6095 / #6196)');
 }
 
 {

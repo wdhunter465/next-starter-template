@@ -1,0 +1,186 @@
+name: OPS — content_use_decision backfill (#6248)
+
+# Production route for the #6199 backfill (#5752 route, decided on #6248).
+# Exports only the tables the classifier reads from the target D1, plans the
+# backfill on the runner with scripts/migrations/use-decision-backfill-5786.mjs,
+# and posts the counts on #6199. Dry run is the default and writes nothing.
+# apply executes the planned INSERT ... WHERE NOT EXISTS statements, so a second
+# run inserts nothing. Production apply needs Product Authority's Go on
+# #6042/#6199 and his check of the Production dry run; this workflow cannot
+# verify a Go, so it also needs the typed confirmation below.
+# Model A PRs that add this file use Approval profile: cmo-production.
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'development (lgfc-litedev) or production (lgfc_lite)'
+        required: true
+        type: choice
+        default: development
+        options:
+          - development
+          - production
+      mode:
+        description: 'dry-run (default, no D1 write) or apply'
+        required: true
+        type: choice
+        default: dry-run
+        options:
+          - dry-run
+          - apply
+      confirm:
+        description: 'Type "confirm". Production apply needs "production-apply-6199".'
+        required: true
+        type: string
+
+concurrency:
+  group: ops-use-decision-backfill-6248
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  backfill:
+    if: >-
+      github.repository == 'wdhunter465/next-starter-template' &&
+      github.actor == 'wdhunter465'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      TARGET: ${{ github.event.inputs.target }}
+      MODE: ${{ github.event.inputs.mode }}
+    steps:
+      - name: Require explicit confirmation
+        env:
+          CONFIRM: ${{ github.event.inputs.confirm }}
+        run: |
+          set -euo pipefail
+          if [ "$TARGET" = "production" ] && [ "$MODE" = "apply" ]; then
+            if [ "$CONFIRM" != "production-apply-6199" ]; then
+              echo "Production apply needs confirm=production-apply-6199 — refusing to run."
+              exit 1
+            fi
+          elif [ "$CONFIRM" != "confirm" ]; then
+            echo "confirm must be exactly 'confirm' — refusing to run."
+            exit 1
+          fi
+          echo "Target: $TARGET  Mode: $MODE"
+
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Resolve target database
+        run: |
+          set -euo pipefail
+          if [ "$TARGET" = "production" ]; then
+            echo "DB_NAME=lgfc_lite" >> "$GITHUB_ENV"
+            echo "ENV_FLAG=" >> "$GITHUB_ENV"
+          else
+            echo "DB_NAME=lgfc-litedev" >> "$GITHUB_ENV"
+            echo "ENV_FLAG=--env preview" >> "$GITHUB_ENV"
+          fi
+
+      - name: Fail-closed Prod vs Dev D1 identity
+        env:
+          D1_DATABASE_NAME: ${{ secrets.D1_DATABASE_NAME }}
+          D1_DATABASE_ID: ${{ secrets.D1_DATABASE_ID }}
+          D1_DEV_DATABASE_NAME: ${{ secrets.D1_DEV_DATABASE_NAME }}
+          D1_DEV_DATABASE_ID: ${{ secrets.D1_DEV_DATABASE_ID }}
+        run: node scripts/ci/d1_prod_dev_identity_check.mjs
+
+      - name: Export the tables the classifier reads
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC2086
+          npx wrangler d1 export "$DB_NAME" --remote $ENV_FLAG \
+            --table content_items --table photos --table permission_grants \
+            --table rights_evidence --table content_use_decision \
+            --output "$RUNNER_TEMP/d1-export.sql"
+          ls -l "$RUNNER_TEMP/d1-export.sql"
+
+      - name: Plan the backfill
+        run: |
+          set -euo pipefail
+          node scripts/migrations/use-decision-backfill-5786.mjs \
+            --load-sql "$RUNNER_TEMP/d1-export.sql" \
+            --sql-out "$RUNNER_TEMP/backfill-plan.sql" | tee "$RUNNER_TEMP/backfill-plan.json"
+          echo "Planned statements: $(grep -c 'INSERT INTO content_use_decision' "$RUNNER_TEMP/backfill-plan.sql" || true)"
+
+      - name: Apply the planned inserts
+        if: github.event.inputs.mode == 'apply'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if [ ! -s "$RUNNER_TEMP/backfill-plan.sql" ]; then
+            echo "Nothing to insert."
+            exit 0
+          fi
+          # shellcheck disable=SC2086
+          npx wrangler d1 execute "$DB_NAME" --remote $ENV_FLAG --yes --file "$RUNNER_TEMP/backfill-plan.sql"
+
+      - name: Count records still without a decision
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC2086
+          npx wrangler d1 execute "$DB_NAME" --remote $ENV_FLAG --yes --json --command \
+            "SELECT (SELECT COUNT(*) FROM content_items c WHERE NOT EXISTS (SELECT 1 FROM content_use_decision d WHERE d.content_item_id = c.id)) AS items_missing, (SELECT COUNT(*) FROM photos p WHERE NOT EXISTS (SELECT 1 FROM content_use_decision d WHERE d.photo_id = p.id)) AS photos_missing;" \
+            > "$RUNNER_TEMP/missing.json"
+          python3 - "$RUNNER_TEMP/missing.json" <<'PY' | tee "$RUNNER_TEMP/missing.txt"
+          import json, sys
+          text = open(sys.argv[1]).read()
+          payload = json.loads(text[text.find("["):])
+          row = payload[0]["results"][0]
+          print(f"items_missing={row['items_missing']} photos_missing={row['photos_missing']}")
+          PY
+          if [ "$MODE" = "apply" ] && ! grep -q "items_missing=0 photos_missing=0" "$RUNNER_TEMP/missing.txt"; then
+            echo "Records are still without a decision after apply." >&2
+            exit 1
+          fi
+
+      - name: Record result on #6199
+        if: always() && steps.checkout.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_STATUS: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          {
+            echo "<!-- use-decision-backfill-6248 -->"
+            echo "## content_use_decision backfill: ${TARGET} ${MODE} (${JOB_STATUS})"
+            echo
+            echo "Source: #6248 route. Run: ${RUN_URL}"
+            echo
+            if [ -f "$RUNNER_TEMP/backfill-plan.json" ]; then
+              echo '```json'
+              cat "$RUNNER_TEMP/backfill-plan.json"
+              echo '```'
+            else
+              echo "No plan was produced. See the run logs."
+            fi
+            if [ -f "$RUNNER_TEMP/missing.txt" ]; then
+              echo
+              echo "After this run: $(cat "$RUNNER_TEMP/missing.txt")"
+            fi
+          } > "$RUNNER_TEMP/result.md"
+          gh issue comment 6199 --body-file "$RUNNER_TEMP/result.md"

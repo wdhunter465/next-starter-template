@@ -357,6 +357,7 @@
         "pmo:parent",
         "pmo:assignment"
       ],
+      "allowsTeam": "team:pmo",
       "forbidsPrefixes": [
         "team:",
         "ops:",
@@ -467,7 +468,7 @@
       }
     ],
     "removeFromProjectChildren": [
-      "team:*",
+      "team:* other than team:pmo",
       "ops:*",
       "gov:*",
       "pmo:priority:*",
