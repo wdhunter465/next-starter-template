@@ -51,9 +51,11 @@ describe('text-only footer from 2027-04-01 (#6182)', () => {
     expect(hasUrl('Find us at lougehrigfanclub.com.')).toBe(false);
     expect(hasUrl('Go to www.example.com')).toBe(true);
   });
-  it('accepts the real queue and keeps the 3-31 post skipped', () => {
+  it('accepts the real queue, and the 3-31 gap holds an approved Gehrig post (#6261)', () => {
     expect(validateQueueShape(real)).toEqual([]);
-    expect(real.posts.find((p) => p.id === '2027-03-31-daily').status).toBe('skipped');
+    const post = real.posts.find((p) => p.id === '2027-03-31-daily');
+    expect(post.status).toBe('approved');
+    expect(validatePost(post, real)).toEqual([]);
   });
   it('rejects a text-only footer that holds a URL', () => {
     expect(validateQueueShape({ ...real, footer_text_only: 'Visit https://x.com' }).join()).toMatch(/must not contain a URL/);
