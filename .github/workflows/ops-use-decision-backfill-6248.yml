@@ -107,10 +107,15 @@ jobs:
         run: |
           set -euo pipefail
           # shellcheck disable=SC2086
-          npx wrangler d1 export "$DB_NAME" --remote $ENV_FLAG \
-            --table content_items --table photos --table permission_grants \
-            --table rights_evidence --table content_use_decision \
-            --output "$RUNNER_TEMP/d1-export.sql"
+          # wrangler d1 export accepts one --table value, so export each table
+          # separately and concatenate the dumps.
+          : > "$RUNNER_TEMP/d1-export.sql"
+          for table in content_items photos permission_grants rights_evidence content_use_decision; do
+            npx wrangler d1 export "$DB_NAME" --remote $ENV_FLAG \
+              --table "$table" \
+              --output "$RUNNER_TEMP/d1-${table}.sql"
+            cat "$RUNNER_TEMP/d1-${table}.sql" >> "$RUNNER_TEMP/d1-export.sql"
+          done
           ls -l "$RUNNER_TEMP/d1-export.sql"
 
       - name: Plan the backfill
