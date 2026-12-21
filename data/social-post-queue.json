@@ -1088,8 +1088,8 @@
     {
       "id": "2027-01-15-daily",
       "publish_at": "2027-01-15T10:00:00-05:00",
-      "topic": "Website: member submissions",
-      "text": "Have Gehrig photos or memorabilia to share? Members can submit them through the Fan Club area of our website when submissions are open.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "Career batting average",
+      "text": "Lou Gehrig finished his career with a .340 batting average over 2,164 games, with 2,721 hits and 493 home runs.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
       "photo_id": 860,
       "alt_text": "Black-and-white newspaper photo of baseball players at home plate, one raising a leg in a small kick toward another. The printed caption reads: \"Lou Gehrig congratulates Ruth with a little kick after the Babe had made his second homer.\"",
       "platforms": [
@@ -1098,8 +1098,8 @@
         "instagram",
         "pinterest"
       ],
-      "sources": "Club website (lougehrigfanclub.com) FAQ, Can I contribute memorabilia or photos?",
-      "status": "skipped"
+      "sources": "Baseball-Reference.com, Lou Gehrig career page",
+      "status": "approved"
     },
     {
       "id": "2027-01-16-daily",
@@ -1200,8 +1200,8 @@
     {
       "id": "2027-01-22-daily",
       "publish_at": "2027-01-22T10:00:00-05:00",
-      "topic": "Website: member sign-in",
-      "text": "Members sign in on our website to reach the Fan Club area. New here? Joining is free.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "topic": "1927 RBI title",
+      "text": "In 1927 Lou Gehrig drove in 175 runs and hit 47 home runs, leading the American League in RBI.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
       "photo_id": 862,
       "alt_text": "Sepia photo of four men standing in front of a crowd behind chicken-wire fencing. One wears a \"Larrupin' Lous\" jersey and one wears a \"Bustin' Babes\" jersey and a bowler hat. Between them a man in an overcoat and a cap marked \"LL\" holds a baseball, and at the left a man wears a white cardigan and a bow tie.",
       "platforms": [
@@ -1210,8 +1210,8 @@
         "instagram",
         "pinterest"
       ],
-      "sources": "Club website (lougehrigfanclub.com) /login and /join pages",
-      "status": "skipped"
+      "sources": "Baseball-Reference.com, Lou Gehrig 1927 season page",
+      "status": "approved"
     },
     {
       "id": "2027-01-23-daily",
@@ -2288,7 +2288,7 @@
     {
       "id": "2027-03-31-daily",
       "publish_at": "2027-03-31T10:00:00-05:00",
-      "status": "skipped",
+      "status": "approved",
       "platforms": [
         "x",
         "facebook",
@@ -2297,8 +2297,8 @@
       ],
       "photo_id": 860,
       "alt_text": "Black-and-white newspaper photo of baseball players at home plate, one raising a leg in a small kick toward another. The printed caption reads: \"Lou Gehrig congratulates Ruth with a little kick after the Babe had made his second homer.\"",
-      "text": "Thanks for reading along with the Lou Gehrig Fan Club this February. Explore more stories on our website \u2014 and support the Lou Gehrig Fan Club fundraiser.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
-      "topic": "February reading thanks",
+      "text": "Lou Gehrig played in seven World Series with the Yankees: 1926, 1927, 1928, 1932, 1936, 1937 and 1938. The Yankees won the last six.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
+      "topic": "Seven World Series",
       "sources": "Baseball-Reference.com, Lou Gehrig career and season pages"
     }
   ],
