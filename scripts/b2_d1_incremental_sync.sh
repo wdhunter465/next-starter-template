@@ -137,6 +137,7 @@ trap 'rm -rf "$WORKDIR"' EXIT
 
 OBJECTS_FILE="$WORKDIR/b2_objects.json"
 EXISTING_KEYS_FILE="$WORKDIR/existing_keys.txt"
+EXISTING_URLS_FILE="$WORKDIR/existing_urls.txt"
 B2_KEYS_FILE="$WORKDIR/b2_keys.txt"
 NEW_KEYS_FILE="$WORKDIR/new_keys.txt"
 SQL_FILE="$WORKDIR/inserts.sql"
@@ -308,6 +309,44 @@ fi
 touch "$EXISTING_KEYS_FILE"
 LC_ALL=C sort -u "$EXISTING_KEYS_FILE" -o "$EXISTING_KEYS_FILE" || true
 comm -13 "$EXISTING_KEYS_FILE" "$B2_KEYS_FILE" > "$NEW_KEYS_FILE" || true
+
+# #5542: bulk upload stores a photo_id that is not the B2 object key. The INSERT
+# already skips a row whose URL exists (#5518), so those objects must not be
+# counted as new. Otherwise every run reports the same inserts and lands none.
+if [[ "$KEY_MODE" == "photo_id" && -s "$NEW_KEYS_FILE" ]]; then
+  log "Querying D1 for existing URLs ($URL_COL)..."
+  D1_URLS="$(wrangler_exec command "SELECT \"$URL_COL\" AS k FROM photos WHERE \"$URL_COL\" IS NOT NULL;")" || {
+    log "ERROR: Failed SELECT existing URLs"
+    log "$D1_URLS"
+    exit 3
+  }
+  : > "$EXISTING_URLS_FILE"
+  if echo "$D1_URLS" | jq -e '.' >/dev/null 2>&1; then
+    echo "$D1_URLS" | jq -r '
+      [.. | arrays?] as $arrs
+      | ($arrs | map(select((.[0]?|type)=="object" and (.[0]?|has("k"))))) as $cands
+      | ($cands[0] // [])
+      | .[]?
+      | .k? // empty
+    ' 2>/dev/null >> "$EXISTING_URLS_FILE" || true
+  fi
+  if [[ ! -s "$EXISTING_URLS_FILE" ]]; then
+    echo "$D1_URLS" | grep -oE '"k"\s*:\s*"[^"]*"' | sed -E 's/.*"k"\s*:\s*"([^"]*)".*/\1/' >> "$EXISTING_URLS_FILE" || true
+  fi
+  LC_ALL=C sort -u "$EXISTING_URLS_FILE" | grep -v '^$' > "$EXISTING_URLS_FILE.sorted" || true
+  mv "$EXISTING_URLS_FILE.sorted" "$EXISTING_URLS_FILE" 2>/dev/null || true
+
+  : > "$NEW_KEYS_FILE.filtered"
+  while IFS= read -r new_key; do
+    [[ -z "$new_key" ]] && continue
+    url="$(jq -r --arg id "$new_key" '.objects[] | select(.external_id == $id) | .public_url' "$OBJECTS_FILE" | head -n 1)"
+    if [[ -n "$url" ]] && grep -Fxq "$url" "$EXISTING_URLS_FILE"; then
+      continue
+    fi
+    printf '%s\n' "$new_key" >> "$NEW_KEYS_FILE.filtered"
+  done < "$NEW_KEYS_FILE"
+  mv "$NEW_KEYS_FILE.filtered" "$NEW_KEYS_FILE"
+fi
 
 NEW_COUNT="$(wc -l < "$NEW_KEYS_FILE" | tr -d ' ')"
 log "New objects to insert: $NEW_COUNT"
