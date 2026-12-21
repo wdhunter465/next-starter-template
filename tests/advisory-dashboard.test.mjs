@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
+import {
+	BACKOFF_MS,
+	MAX_ATTEMPTS,
+	MAX_WAIT_MS,
+	githubJson,
+	retryWaitMs,
+} from '../scripts/ops/advisory-dashboard/collect.mjs';
 import { renderDashboard } from '../scripts/ops/advisory-dashboard/render.mjs';
 import { buildRows } from '../scripts/ops/advisory-dashboard/rows.mjs';
 
@@ -133,5 +140,82 @@ describe('advisory dashboard rows', () => {
 		expect(html).toContain('&lt;script&gt;');
 		expect(html).not.toContain('<script>');
 		expect(html).toContain('For Engineering, Operations, PMO Admin, and Governance.');
+	});
+});
+
+function reply(status, { headers = {}, body = '' } = {}) {
+	return new Response(status === 200 ? JSON.stringify({ ok: true }) : body, {
+		status,
+		headers,
+	});
+}
+
+function scripted(responses) {
+	const calls = [];
+	const fetchImpl = async (url) => {
+		calls.push(url);
+		return responses[Math.min(calls.length - 1, responses.length - 1)]();
+	};
+	return { calls, fetchImpl };
+}
+
+describe('advisory dashboard GitHub API retry (#6148)', () => {
+	it('retries a 429 and honours Retry-After', async () => {
+		const waits = [];
+		const { calls, fetchImpl } = scripted([
+			() => reply(429, { headers: { 'retry-after': '7' } }),
+			() => reply(200),
+		]);
+		const result = await githubJson('https://api.test/x', 't', {
+			fetchImpl,
+			sleep: async (ms) => waits.push(ms),
+		});
+		expect(result).toEqual({ ok: true });
+		expect(calls).toHaveLength(2);
+		expect(waits).toEqual([7000]);
+	});
+
+	it('retries a rate-limit 403 using backoff when no wait header is given', async () => {
+		const waits = [];
+		const { calls, fetchImpl } = scripted([
+			() => reply(403, { body: 'API rate limit exceeded for installation' }),
+			() => reply(403, { body: 'You have exceeded a secondary rate limit' }),
+			() => reply(200),
+		]);
+		await githubJson('https://api.test/x', 't', {
+			fetchImpl,
+			sleep: async (ms) => waits.push(ms),
+		});
+		expect(calls).toHaveLength(3);
+		expect(waits).toEqual([BACKOFF_MS[0], BACKOFF_MS[1]]);
+	});
+
+	it('does not retry a permission 403', async () => {
+		const { calls, fetchImpl } = scripted([
+			() => reply(403, { body: 'Resource not accessible by integration' }),
+		]);
+		await expect(
+			githubJson('https://api.test/x', 't', { fetchImpl, sleep: async () => {} }),
+		).rejects.toThrow('GitHub 403');
+		expect(calls).toHaveLength(1);
+	});
+
+	it(`stops after ${MAX_ATTEMPTS} attempts`, async () => {
+		const { calls, fetchImpl } = scripted([() => reply(429)]);
+		await expect(
+			githubJson('https://api.test/x', 't', { fetchImpl, sleep: async () => {} }),
+		).rejects.toThrow('GitHub 429');
+		expect(calls).toHaveLength(MAX_ATTEMPTS);
+	});
+
+	it('waits until the rate-limit reset and caps every wait', () => {
+		const nowMs = 1_000_000_000_000;
+		const soon = new Headers({ 'x-ratelimit-reset': String(nowMs / 1000 + 20) });
+		const late = new Headers({ 'x-ratelimit-reset': String(nowMs / 1000 + 3600) });
+		const longRetry = new Headers({ 'retry-after': '600' });
+		expect(retryWaitMs(soon, 1, nowMs)).toBe(20000);
+		expect(retryWaitMs(late, 1, nowMs)).toBe(MAX_WAIT_MS);
+		expect(retryWaitMs(longRetry, 1, nowMs)).toBe(MAX_WAIT_MS);
+		expect(retryWaitMs(new Headers(), 3, nowMs)).toBe(BACKOFF_MS[2]);
 	});
 });
