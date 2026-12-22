@@ -71,3 +71,20 @@ describe('social-photo-pool report (#6294)', () => {
     expect(q).not.toMatch(/\b(INSERT|UPDATE|DELETE|DROP|ALTER|REPLACE|CREATE|PRAGMA|ATTACH)\b/i);
   });
 });
+
+describe('story-library-count report (#6134)', () => {
+  it('is a fixed read-only count: grouped numbers only, no text and no ids', () => {
+    const start = wf.indexOf('story-library-count)');
+    expect(start).toBeGreaterThan(-1);
+    const block = wf.slice(start, wf.indexOf('*) echo "unknown report"'));
+    const queries = [...block.matchAll(/Q[12]="([^"]+)"/g)].map((m) => m[1]);
+    expect(queries.length).toBe(2);
+    for (const q of queries) {
+      expect(q).toMatch(/^SELECT /);
+      expect(q).toContain('COUNT(*)');
+      expect(q).toContain('GROUP BY');
+      expect(q).not.toMatch(/\b(INSERT|UPDATE|DELETE|DROP|ALTER|REPLACE|CREATE|PRAGMA|ATTACH)\b/i);
+      expect(q).not.toMatch(/\b(summary|title|source_url|provenance_notes)\b/);
+    }
+  });
+});
