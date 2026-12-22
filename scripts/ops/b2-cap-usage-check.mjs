@@ -193,6 +193,97 @@ export function readUsageReportForDate(date, { env, accountId, spawnImpl = spawn
   return { ok: true, bucket, key, ...parsed };
 }
 
+export const ACCESS_LOG_BUCKET = 'lougehrigfanclub-access-logs';
+export const ACCESS_LOG_PREFIX = 'access-logs/';
+const MAX_LOG_FILES = 400;
+
+/** Split one S3-style access log line into fields: "quoted" and [bracketed] parts stay whole. */
+export function splitAccessLogLine(line) {
+  const out = [];
+  const re = /"([^"]*)"|\[([^\]]*)\]|(\S+)/g;
+  let m;
+  while ((m = re.exec(line)) !== null) out.push(m[1] ?? m[2] ?? m[3]);
+  return out;
+}
+
+/** Bytes sent on object downloads in one access log file's text. Field 8 = operation, field 12 = bytes sent (#6031 layout, 2026-12-22). */
+export function sumDownloadBytes(text) {
+  let bytes = 0;
+  let gets = 0;
+  let lines = 0;
+  for (const line of String(text || '').split('\n')) {
+    if (!line.trim()) continue;
+    lines += 1;
+    const f = splitAccessLogLine(line);
+    if (f[6] !== 'REST.GET.OBJECT') continue;
+    gets += 1;
+    const n = Number(f[11]);
+    if (Number.isFinite(n) && n > 0) bytes += n;
+  }
+  return { bytes, gets, lines };
+}
+
+function awsLogsEnv(env) {
+  return {
+    ...process.env,
+    AWS_ACCESS_KEY_ID: env.B2_LOGS_KEY_ID,
+    AWS_SECRET_ACCESS_KEY: env.B2_LOGS_APP_KEY,
+    AWS_EC2_METADATA_DISABLED: 'true',
+    AWS_DEFAULT_REGION: deriveRegion(env.B2_ENDPOINT) || 'us-east-1',
+    AWS_ENDPOINT_URL: env.B2_ENDPOINT,
+  };
+}
+
+/**
+ * Download bytes for one UTC day from the bucket access logs (#6031), read with the read-only log key.
+ * Delivery can lag by hours, so a same-day figure is a lower bound (partial: true).
+ */
+export function readAccessLogsForDate(date, { env, spawnImpl = spawnSync } = {}) {
+  if (!String(env.B2_LOGS_KEY_ID || '').trim() || !String(env.B2_LOGS_APP_KEY || '').trim()) {
+    return { ok: false, reason: 'logs_key_missing' };
+  }
+  const bucket = env.B2_LOGS_BUCKET || ACCESS_LOG_BUCKET;
+  const run = (args) => {
+    const r = spawnImpl('aws', args, { encoding: 'utf8', env: awsLogsEnv(env), maxBuffer: 64 * 1024 * 1024 });
+    return { ok: r.status === 0, stdout: r.stdout || '', stderr: r.stderr || '' };
+  };
+  const list = run(['s3api', 'list-objects-v2', '--bucket', bucket, '--prefix', ACCESS_LOG_PREFIX, '--output', 'json']);
+  if (!list.ok) return { ok: false, reason: 'logs_list_failed', detail: list.stderr.trim().slice(0, 240) };
+  let payload;
+  try {
+    payload = JSON.parse(list.stdout || '{}');
+  } catch {
+    return { ok: false, reason: 'logs_list_unreadable' };
+  }
+  const [y, mo, d] = date.split('-');
+  const marker = `/${y}/${mo}/${d}/`;
+  const keys = (payload.Contents || [])
+    .map((item) => item.Key)
+    .filter((key) => typeof key === 'string' && key.includes(marker))
+    .slice(0, MAX_LOG_FILES);
+  let bytes = 0;
+  let gets = 0;
+  let lines = 0;
+  for (const key of keys) {
+    const cp = run(['s3', 'cp', `s3://${bucket}/${key}`, '-']);
+    if (!cp.ok) return { ok: false, reason: 'logs_read_failed', detail: cp.stderr.trim().slice(0, 240) };
+    const sum = sumDownloadBytes(cp.stdout);
+    bytes += sum.bytes;
+    gets += sum.gets;
+    lines += sum.lines;
+  }
+  return {
+    ok: true,
+    source: 'access_logs',
+    key: `${ACCESS_LOG_PREFIX} ${date} (${keys.length} files, ${gets} downloads)`,
+    downloaded_bytes: bytes,
+    files: keys.length,
+    gets,
+    lines,
+    partial: true,
+  };
+}
+
 export async function probeDownloadCap({ env, fetchImpl = fetch, spawnImpl = spawnSync } = {}) {
   const list = runAws(
     ['s3api', 'list-objects-v2', '--bucket', env.B2_BUCKET, '--max-keys', '1', '--output', 'json'],
@@ -256,7 +347,7 @@ export function buildReport({
     `- Paid-plan note: credit card added 2026-12-05 (still capped)`,
     `- Download price used for byte budget: $${caps.pricePerGbUsd}/GB`,
     `- Daily byte budget: ${budgetBytes}`,
-    `- Usage source: ${usage?.ok ? `report ${usage.key}` : `unavailable (${usage?.reason || 'n/a'})`}`,
+    `- Usage source: ${usage?.ok ? `${usage.source === 'access_logs' ? 'access logs' : 'report'} ${usage.key}${usage.partial ? ' (delivery can lag by hours, so today is a lower bound)' : ''}` : `unavailable (${usage?.reason || 'n/a'}${usage?.logs_reason ? `; logs: ${usage.logs_reason}` : ''})`}`,
     `- Downloaded bytes (report): ${usage?.ok ? usage.downloaded_bytes : 'n/a'}`,
     `- Usage percent: ${percent == null ? 'n/a' : `${(percent * 100).toFixed(1)}%`}`,
     `- Live probe at_cap: ${probe?.at_cap ? 'yes' : 'no'} (${probe?.reason || probe?.status || 'n/a'})`,
@@ -302,6 +393,12 @@ export async function runCheck({
   if (!usage.ok) {
     const prior = readUsageReportForDate(yesterday, { env, accountId, spawnImpl });
     if (prior.ok) usage = { ...prior, stale: true, requested_date: today };
+  }
+  if (!usage.ok || usage.stale) {
+    // Usage reports are not available to this account (#5734); read the bucket access logs instead (#6031).
+    const logs = readAccessLogsForDate(today, { env, spawnImpl });
+    if (logs.ok) usage = logs;
+    else if (!usage.ok) usage = { ...usage, logs_reason: logs.reason };
   }
 
   const probe = await probeDownloadCap({ env, fetchImpl, spawnImpl });
