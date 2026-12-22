@@ -87,6 +87,28 @@ describe('social post queue', () => {
     expect(validateQueue(q)).toEqual([]);
   });
 
+  it('from photo_reuse_gap_from_date a photo may not repeat within 90 days; earlier posts keep the short gap (#6294)', () => {
+    const q = { ...queue(), photo_reuse_min_gap_days: 4, photo_reuse_gap_from_date: '2026-12-23', photo_reuse_gap_days_after: 90 };
+    q.posts = [
+      post({ id: 'old1', publish_at: '2026-12-10T10:00:00-05:00' }),
+      post({ id: 'old2', publish_at: '2026-12-15T10:00:00-05:00' }),
+      post({ id: 'new1', photo_id: 2, publish_at: '2026-12-23T10:00:00-05:00' }),
+    ];
+    expect(validateQueue(q)).toEqual([]);
+    q.posts.push(post({ id: 'new2', photo_id: 2, publish_at: '2027-03-01T10:00:00-05:00' }));
+    expect(validateQueue(q).join()).toMatch(/new2: photo 2 is used again within 90 days/);
+    q.posts[3] = post({ id: 'new2', photo_id: 2, publish_at: '2027-03-24T10:00:00-04:00' });
+    expect(validateQueue(q)).toEqual([]);
+  });
+
+  it('the real queue repeats no photo within 90 days from 2026-12-23 and no photo at all after that date (#6294)', () => {
+    expect(real.photo_reuse_gap_days_after).toBe(90);
+    const after = real.posts.filter((p) => p.publish_at.slice(0, 10) >= real.photo_reuse_gap_from_date);
+    expect(after.length).toBeGreaterThan(90);
+    expect(new Set(after.map((p) => p.photo_id)).size).toBe(after.length);
+    expect(after.every((p) => p.alt_text.trim().length > 0)).toBe(true);
+  });
+
   it('checks the gap in time order, not file order', () => {
     const q = { ...queue(), photo_reuse_min_gap_days: 4 };
     q.posts = [
