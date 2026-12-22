@@ -93,6 +93,14 @@ describe('admin fundraiser preview page', () => {
     await waitFor(() => {
       expect(screen.getByText(/Fundraiser source is valid/i)).toBeInTheDocument();
     });
+
+    expect(screen.getByRole('heading', { name: 'Category ranking preview' })).toBeInTheDocument();
+    expect(screen.getByText(/Most Points Earned: funds raised times unique donors/)).toBeInTheDocument();
+    expect(screen.getByText(/Most Funds Raised: total dollars/)).toBeInTheDocument();
+    expect(screen.getByText(/Most Unique Donors: count of different donors/)).toBeInTheDocument();
+    expect(screen.getByText(/Membership start dates are missing for every Givebutter participant/)).toBeInTheDocument();
+    expect(screen.getByText(/Recorded draw seed:/)).toBeInTheDocument();
+    expect(screen.queryByText(/trophy|gift card|prize is a/i)).not.toBeInTheDocument();
   });
 
   it('announces CMS list errors via AdminStatusText alert', async () => {

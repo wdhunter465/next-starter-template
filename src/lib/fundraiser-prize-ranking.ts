@@ -4,7 +4,7 @@
  *
  * Points = funds raised × unique donors.
  * Winners are named in order: Most Points Earned, Most Funds Raised, Most Unique Donors.
- * One prize per participant. Higher is better. Longer membership tenure wins that tiebreak.
+ * One winner per participant. Higher is better. Longer membership tenure wins that tiebreak.
  * A remaining tie uses a recorded seeded draw so the same inputs and seed always repeat.
  */
 
@@ -37,6 +37,13 @@ export type PrizeTieBreak =
   | 'membership-tenure'
   | 'seeded-draw';
 
+export type PrizeDraw = {
+  seed: string;
+  /** Candidate ids in the recorded draw order used for the seeded pick. */
+  drawOrder: string[];
+  selectedId: string;
+};
+
 export type PrizeWinner = {
   category: PrizeCategoryId;
   categoryLabel: string;
@@ -47,11 +54,7 @@ export type PrizeWinner = {
   points: number;
   membershipStart: string | null;
   decidedBy: PrizeTieBreak;
-  draw: {
-    seed: string;
-    candidateIds: string[];
-    selectedId: string;
-  } | null;
+  draw: PrizeDraw | null;
 };
 
 export type PrizeRankingResult = {
@@ -76,7 +79,7 @@ function compareNumberDesc(a: number, b: number): number {
   return b - a;
 }
 
-/** Earlier start date means longer tenure. Unknown dates sort after known dates. */
+/** Earlier start date means longer tenure. Unknown dates lose to a known date. */
 function compareTenure(a: string | null, b: string | null): number {
   if (a && b) return a.localeCompare(b);
   if (a && !b) return -1;
@@ -84,14 +87,45 @@ function compareTenure(a: string | null, b: string | null): number {
   return 0;
 }
 
-/** djb2-style hash so the draw is recorded and repeatable, not Math.random. */
-export function seededDrawIndex(seed: string, candidateIds: string[]): number {
-  const material = `${seed}|${candidateIds.join(',')}`;
-  let hash = 5381;
-  for (let i = 0; i < material.length; i += 1) {
-    hash = ((hash << 5) + hash + material.charCodeAt(i)) >>> 0;
+function hashSeed(seed: string): number {
+  let hash = 2166136261;
+  for (let i = 0; i < seed.length; i += 1) {
+    hash ^= seed.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
   }
-  return candidateIds.length === 0 ? 0 : hash % candidateIds.length;
+  return hash >>> 0;
+}
+
+/** Mulberry32. Deterministic from the recorded seed; never Math.random. */
+function mulberry32(state: number): () => number {
+  let t = state >>> 0;
+  return () => {
+    t += 0x6d2b79f5;
+    let r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Recorded seeded shuffle. Same seed and same candidate ids always produce the
+ * same draw order. The first id in that order is the selected winner.
+ */
+export function seededDrawOrder(seed: string, candidateIds: string[]): string[] {
+  const order = [...candidateIds].sort((a, b) => a.localeCompare(b));
+  const random = mulberry32(hashSeed(`${seed}|${order.join(',')}`));
+  for (let i = order.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1));
+    const swap = order[i];
+    order[i] = order[j];
+    order[j] = swap;
+  }
+  return order;
+}
+
+export function seededDrawIndex(seed: string, candidateIds: string[]): number {
+  const order = seededDrawOrder(seed, candidateIds);
+  return order.length === 0 ? 0 : candidateIds.indexOf(order[0]);
 }
 
 function metricFor(category: PrizeCategoryId, row: PrizeStanding): number {
@@ -191,13 +225,16 @@ export function rankPrizeWinners(participants: PrizeParticipant[], seed: string)
 
     if (tied.length === 1) {
       const runnerUp = ranked[1];
-      decidedBy = runnerUp ? compareForCategory(category, leader, runnerUp).decidedBy ?? 'category-metric' : 'category-metric';
+      decidedBy = runnerUp
+        ? (compareForCategory(category, leader, runnerUp).decidedBy ?? 'category-metric')
+        : 'category-metric';
     } else {
-      const candidateIds = tied.map((row) => row.participantId).sort((a, b) => a.localeCompare(b));
-      const selectedId = candidateIds[seededDrawIndex(seed, candidateIds)];
+      const candidateIds = tied.map((row) => row.participantId);
+      const drawOrder = seededDrawOrder(seed, candidateIds);
+      const selectedId = drawOrder[0];
       selected = tied.find((row) => row.participantId === selectedId) ?? tied[0];
       decidedBy = 'seeded-draw';
-      draw = { seed, candidateIds, selectedId: selected.participantId };
+      draw = { seed, drawOrder, selectedId: selected.participantId };
     }
 
     won.add(selected.participantId);
@@ -222,9 +259,9 @@ export const PRIZE_RULES_PLAIN = [
   'Most Points Earned: funds raised times unique donors. Higher is better.',
   'Most Funds Raised: total dollars. Higher is better.',
   'Most Unique Donors: count of different donors. Higher is better.',
-  'Winners are named in that order. One prize per participant: a winner is skipped in later categories.',
+  'Winners are named in that order. One winner per participant: anyone who already won is skipped in later categories.',
   'Tiebreakers for Most Points Earned: funds raised, then unique donors, then longer LGFC membership, then a recorded seeded draw.',
   'Tiebreakers for Most Funds Raised: points, then unique donors, then longer LGFC membership, then a recorded seeded draw.',
   'Tiebreakers for Most Unique Donors: points, then funds raised, then longer LGFC membership, then a recorded seeded draw.',
-  'No prize name or prize description is shown. Product Authority has not defined the prizes yet.',
+  'Longer membership means an earlier start date. A missing start date loses that tiebreak to a known start date. Two missing dates stay tied and go to the seeded draw.',
 ] as const;
