@@ -5,7 +5,7 @@ import { isAnnouncementDate, technicalInfoHit, validatePost, validateQueueShape,
 const real = JSON.parse(readFileSync('data/social-post-queue.json', 'utf8'));
 const footer = real.footer_required;
 const base = {
-  id: 'p', publish_at: '2026-12-30T10:00:00-05:00', topic: 'Career runs scored',
+  id: 'p', publish_at: '2026-12-22T10:00:00-05:00', topic: 'Career runs scored',
   text: `Gehrig scored 1,888 runs.\n\n${footer}`, alt_text: 'A photo', photo_id: real.rights_cleared_photo_ids[0],
   platforms: ['x'], sources: 'Baseball-Reference', status: 'approved',
 };
@@ -33,13 +33,16 @@ describe('Gehrig-related social text (#6182, amended #6259)', () => {
 
 import { footerRuleFor, hasUrl, validateQueueShape } from '../scripts/ops/social-post-queue.mjs';
 
-describe('text-only footer from 2027-04-01 (#6182)', () => {
+describe('text-only footer from 2026-12-23 (#6182, moved up from 2027-04-01 by Product Authority, 2026-12-22, #6294)', () => {
   const textFooter = real.footer_text_only;
   const later = { ...base, publish_at: '2027-04-08T10:00:00-04:00' };
 
-  it('keeps the URL footer for posts already drafted', () => {
-    expect(footerRuleFor(real, '2027-03-30T10:00:00-05:00')).toEqual({ footer: real.footer_required, textOnly: false });
+  it('keeps the URL footer for posts published before the cutoff', () => {
+    expect(footerRuleFor(real, '2026-12-22T10:00:00-05:00')).toEqual({ footer: real.footer_required, textOnly: false });
     expect(validatePost(base, real).join()).not.toMatch(/footer/);
+    expect(real.footer_text_only_from.slice(0, 10)).toBe('2026-12-23');
+    const staged = real.posts.filter((p) => p.publish_at.slice(0, 10) >= '2026-12-23');
+    expect(staged.some((p) => /https?:\/\//.test(p.text))).toBe(false);
   });
   it('requires the text-only footer from the cutoff', () => {
     expect(footerRuleFor(real, later.publish_at)).toEqual({ footer: textFooter, textOnly: true });
