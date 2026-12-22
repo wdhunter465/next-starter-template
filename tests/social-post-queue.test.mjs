@@ -92,12 +92,12 @@ describe('social post queue', () => {
     q.posts = [
       post({ id: 'old1', publish_at: '2026-12-10T10:00:00-05:00' }),
       post({ id: 'old2', publish_at: '2026-12-15T10:00:00-05:00' }),
-      post({ id: 'new1', publish_at: '2026-12-23T10:00:00-05:00' }),
+      post({ id: 'new1', photo_id: 2, publish_at: '2026-12-23T10:00:00-05:00' }),
     ];
     expect(validateQueue(q)).toEqual([]);
-    q.posts.push(post({ id: 'new2', publish_at: '2027-03-01T10:00:00-05:00' }));
-    expect(validateQueue(q).join()).toMatch(/new2: photo 1 is used again within 90 days/);
-    q.posts[3] = post({ id: 'new2', publish_at: '2027-03-23T10:00:00-04:00' });
+    q.posts.push(post({ id: 'new2', photo_id: 2, publish_at: '2027-03-01T10:00:00-05:00' }));
+    expect(validateQueue(q).join()).toMatch(/new2: photo 2 is used again within 90 days/);
+    q.posts[3] = post({ id: 'new2', photo_id: 2, publish_at: '2027-03-24T10:00:00-04:00' });
     expect(validateQueue(q)).toEqual([]);
   });
 
