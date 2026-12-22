@@ -74,56 +74,55 @@ describe('reel hand-off to the video Zaps', () => {
     expect(reelLabel('instagram')).toBe('social:instagram-reel');
   });
 
-  it('a ready reel opens the Facebook and Instagram reel Issues and records <reel id> rows; replace skips the photo Issues', async () => {
+  it('a ready reel opens the Instagram reel Issue (Facebook moved to Buffer, #6292) and records <reel id> rows; replace skips the photo Issues', async () => {
     const w = world();
     const r = await dispatch(dispatchEnv, { fetch: w.fetchImpl, queue, calendar, reelQueue: { reels: [reel()] } });
     expect(r.failed).toEqual([]);
-    expect(w.issues.map((i) => i.labels[1])).toEqual(['social:facebook-reel', 'social:instagram-reel']);
+    expect(w.issues.map((i) => i.labels[1])).toEqual(['social:instagram-reel']);
     expect(w.ledger.map((l) => [l.post_id, l.platform, l.status])).toEqual([
-      ['2026-12-10-reel', 'facebook', 'handed_off'],
       ['2026-12-10-reel', 'instagram', 'handed_off'],
     ]);
-    expect(r.skipped.filter((s) => s.id === THURSDAY_PHOTO).map((s) => s.reason)).toEqual(['replaced by the reel', 'replaced by the reel']);
+    expect(r.skipped.filter((s) => s.id === THURSDAY_PHOTO).map((s) => s.reason)).toEqual(['replaced by the reel']);
   });
 
   it('also keeps the photo Issues alongside the reel Issues', async () => {
     const w = world();
     await dispatch(dispatchEnv, { fetch: w.fetchImpl, queue, calendar, reelQueue: { reels: [reel({ photo_post: 'also' })] } });
-    expect(w.issues.map((i) => i.labels[1])).toEqual(['social:facebook-reel', 'social:instagram-reel', 'social:facebook', 'social:instagram']);
+    expect(w.issues.map((i) => i.labels[1])).toEqual(['social:instagram-reel', 'social:instagram']);
   });
 
   it('with no MP4 the photo Issues open as before and no reel Issue opens (the fallback)', async () => {
     const w = world({ mp4: false });
     await dispatch(dispatchEnv, { fetch: w.fetchImpl, queue, calendar, reelQueue: { reels: [reel()] } });
-    expect(w.issues.map((i) => i.labels[1])).toEqual(['social:facebook', 'social:instagram']);
+    expect(w.issues.map((i) => i.labels[1])).toEqual(['social:instagram']);
   });
 
   it('a draft reel or a reel not yet due changes nothing', async () => {
     for (const r of [reel({ status: 'draft' }), reel({ publish_at: '2026-12-17T10:00:00-05:00', id: '2026-12-17-reel' })]) {
       const w = world();
       await dispatch(dispatchEnv, { fetch: w.fetchImpl, queue, calendar, reelQueue: { reels: [r] } });
-      expect(w.issues.map((i) => i.labels[1])).toEqual(['social:facebook', 'social:instagram']);
+      expect(w.issues.map((i) => i.labels[1])).toEqual(['social:instagram']);
     }
   });
 
   it('a platform the reel does not list keeps its photo Issue', async () => {
     const w = world();
     await dispatch(dispatchEnv, { fetch: w.fetchImpl, queue, calendar, reelQueue: { reels: [reel({ platforms: ['instagram', 'x'] })] } });
-    expect(w.issues.map((i) => i.labels[1])).toEqual(['social:instagram-reel', 'social:facebook']);
+    expect(w.issues.map((i) => i.labels[1])).toEqual(['social:instagram-reel']);
   });
 
   it('a rerun opens nothing twice, and the photo stays replaced', async () => {
     const w = world({ rows: { '2026-12-10-reel': [{ platform: 'facebook', status: 'handed_off' }, { platform: 'instagram', status: 'handed_off' }] } });
     const r = await dispatch(dispatchEnv, { fetch: w.fetchImpl, queue, calendar, reelQueue: { reels: [reel()] } });
     expect(w.issues).toEqual([]);
-    expect(r.skipped.filter((s) => s.id === THURSDAY_PHOTO).map((s) => s.reason)).toEqual(['replaced by the reel', 'replaced by the reel']);
+    expect(r.skipped.filter((s) => s.id === THURSDAY_PHOTO).map((s) => s.reason)).toEqual(['replaced by the reel']);
   });
 
   it('a reel is not handed off when the photo already went out (never both under replace)', async () => {
     const w = world({ rows: { [THURSDAY_PHOTO]: [{ platform: 'facebook', status: 'handed_off' }, { platform: 'instagram', status: 'handed_off' }] } });
     const r = await dispatch(dispatchEnv, { fetch: w.fetchImpl, queue, calendar, reelQueue: { reels: [reel()] } });
     expect(w.issues).toEqual([]);
-    expect(r.skipped.filter((s) => s.id === '2026-12-10-reel').map((s) => s.reason)).toEqual(['photo already handed off', 'photo already handed off']);
+    expect(r.skipped.filter((s) => s.id === '2026-12-10-reel').map((s) => s.reason)).toEqual(['photo already handed off']);
   });
 
   it('dry run opens nothing and writes nothing', async () => {
@@ -131,7 +130,7 @@ describe('reel hand-off to the video Zaps', () => {
     const r = await dispatch({ ...dispatchEnv, APPLY: 'false' }, { fetch: w.fetchImpl, queue, calendar, reelQueue: { reels: [reel()] } });
     expect(w.issues).toEqual([]);
     expect(w.ledger).toEqual([]);
-    expect(r.skipped.filter((s) => s.id === '2026-12-10-reel').map((s) => s.reason)).toEqual(['dry run', 'dry run']);
+    expect(r.skipped.filter((s) => s.id === '2026-12-10-reel').map((s) => s.reason)).toEqual(['dry run']);
   });
 
   it('a GitHub failure on the reel is reported, and the photo Issue is still attempted (never neither)', async () => {
