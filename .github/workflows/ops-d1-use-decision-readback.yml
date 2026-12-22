@@ -27,6 +27,7 @@ on:
           - decision-counts
           - missing-decisions
           - shadow-daily-report
+          - owner-proposal-counts
       issue:
         description: 'Issue number to post the result on (digits only)'
         required: true
@@ -116,6 +117,15 @@ jobs:
             node scripts/ops/use-decision-shadow-report-5786.mjs \
               --load-sql "$RUNNER_TEMP/shadow-log.sql" \
               --soak-start 2026-12-24 | tee "$RUNNER_TEMP/readback.md"
+            exit 0
+          fi
+          if [ "$REPORT" = "owner-proposal-counts" ]; then
+            # #6289 (for #6200): Development only; counts only; the three fixed SELECTs come from the proposal script.
+            if [ "$TARGET" != "development" ]; then
+              echo "owner-proposal-counts runs on development only — refusing."
+              exit 1
+            fi
+            node scripts/ops/owner-proposal-counts-6200.mjs --db lgfc-litedev --env preview | tee "$RUNNER_TEMP/readback.md"
             exit 0
           fi
           Q1=""
