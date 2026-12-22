@@ -48,3 +48,13 @@ describe('D1 use-decision read-back workflow (#6278)', () => {
     expect(exportAt).toBeGreaterThan(wf.indexOf('d1_prod_dev_identity_check.mjs'));
   });
 });
+
+describe('owner-proposal-counts mode (#6289)', () => {
+  it('is Development only and runs the counts-only script with no free-text SQL', () => {
+    expect(wf).toContain('owner-proposal-counts');
+    expect(wf).toContain('"$TARGET" != "development"');
+    expect(wf).toContain('node scripts/ops/owner-proposal-counts-6200.mjs --db lgfc-litedev --env preview');
+    const modeAt = wf.indexOf('"$REPORT" = "owner-proposal-counts"');
+    expect(modeAt).toBeGreaterThan(wf.indexOf('d1_prod_dev_identity_check.mjs'));
+  });
+});
