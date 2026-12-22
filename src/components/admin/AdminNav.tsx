@@ -16,6 +16,7 @@ const items: Array<{ href: string; label: string }> = [
   { href: '/admin/events', label: 'Events' },
   { href: '/admin/matchup', label: 'Matchup' },
   { href: '/admin/fundraiser-preview', label: 'Fundraiser Preview' },
+  { href: '/admin/fundraiser-prize-preview', label: 'Prize Preview' },
   { href: '/admin/clubstaging', label: 'Club Staging' },
   { href: '/admin/adam-wilson-staging', label: 'Adam Wilson Staging' },
   { href: '/admin/join-requests', label: 'Join Requests' },
