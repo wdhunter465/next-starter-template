@@ -91,6 +91,51 @@
         "by": "GitHub job \"Social Post to X\" (Pinterest step)",
         "method": "Buffer get_post after create_post"
       }
+    },
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-22-daily",
+      "platform": "facebook",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-22T10:00:00-05:00",
+      "text": "Lou Gehrig hit 40 or more home runs in five seasons: 1927, 1930, 1931, 1934 and 1936. More on our website.\n\nExplore his story with the Lou Gehrig Fan Club:\nhttps://lougehrigfanclub.com",
+      "text_sha256": "a099ab94af77b993efb3bfe7663b39b6ea147ec1dc07cb3072c08aa8a680115f",
+      "photo": {
+        "photo_id": 864,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-22-daily",
+        "image_sha256": "fe22aad5087af18efb0e499f835b4fef44268dbeb9d524e037c2524c9ea431d1",
+        "image_bytes": 3287027,
+        "width": 2424,
+        "height": 3397,
+        "alt_text": "Black-and-white printed portrait of Lou Gehrig in a cap and baseball jersey, smiling slightly. The page prints \"Henry Louis 'Lou' Gehrig. Idol of all American League fans and one of the greatest first basemen of all time. International News Photo.\"",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-22T15:32:53.324+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-22T15:32:53.324Z",
+          "by": "GitHub job \"Social Post to X\" (Facebook step)",
+          "outcome": "ok",
+          "detail": "Buffer reports the post sent at 2026-12-22T15:33:00.888Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b2a98269a04942bf8a61e64",
+        "url": null,
+        "created_at_utc": "2026-12-22T15:33:00.888Z",
+        "created_at_new_york": "2026-12-22T10:33:00-05:00"
+      },
+      "verified": {
+        "on": "2026-12-22",
+        "by": "GitHub job \"Social Post to X\" (Facebook step)",
+        "method": "Buffer get_post after create_post"
+      }
     }
   ]
 }
