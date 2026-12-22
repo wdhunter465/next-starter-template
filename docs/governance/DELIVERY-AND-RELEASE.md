@@ -5,8 +5,8 @@ Authority Level: Domain Policy
 Owns: Delivery models, Sandbox/Development/Promotion Candidate/Production profiles, integration and promotion boundaries, approval profiles, rollback policy, and release-unit promotion rules
 Does Not Own: Current team-member assignments, PMO sizing, CI implementation, environment-isolation proof, or emergency stabilization procedures
 Canonical Reference: /docs/governance/REPOSITORY-AUTHORITY.md
-Related Issues: #2495, #2640, #2641, #3752, #3753, #3465, #4552, #5423
-Last Reviewed: 2026-11-21
+Related Issues: #6306, #5367, #2495, #2640, #2641, #3752, #3753, #3465, #4552, #5423
+Last Reviewed: 2026-12-22
 ---
 
 # Delivery and Release
@@ -130,6 +130,19 @@ Rules:
 - Emergency recovery follows stabilization-first authority and must not bypass required release qualification unless emergency policy explicitly authorizes the bounded exception.
 
 PMO / Engineering selects the delivery model under `docs/governance/PMO-PORTFOLIO.md`.
+
+## 2027 planned releases and the website freeze (Product Authority, 2026-12-16 on #5367; adopted by #6306)
+
+These rules apply from the date this section merges. The reasoning and the seven-step walk-through are in `docs/explanation/projects/planned-release-process-2027.md`; if the two differ, this section wins.
+
+1. **Model B is the default for planned work.** A change that is not an emergency and not documentation-only goes into a release unit. Model A is kept for work that cannot wait and, after 2026-12-31, only with a named freeze exception. Documentation-only work stays on Model C.
+2. **One release unit per planned milestone.** Each has its own `component/<release-unit>` branch and a project/master Issue. The milestones are the website launch (2027-01-01), the fundraiser announcement (2027-02-01), the fundraiser launch (2027-03-25), the auction launch (2027-05-28) and the wrap-up (2027-06-08).
+3. **Website freeze.** From 2026-12-31 the website is frozen. There is no standing change window. A promotion PR, or a Model A PR, merges to `main` only when Product Authority has named that one-off exception on the Issue.
+4. **Emergencies.** Only Product Authority declares an emergency. It follows `docs/how-to/ops/run-emergency-recovery.md`, stabilizes first and does not wait for a freeze exception. The result merges back into the active component branch the same day.
+5. **The promotion PR shows:** every Issue and child PR in the unit; the exact candidate identity and the `main` commit it was last synchronized with; Preview test results for the whole batch with the date; each database change and its order; evidence that each migration ran on `lgfc-litedev` first; the finalized multi-step rollback package and who runs it; the named freeze exception when the merge is after 2026-12-31; the change assessment for each change; known risks and what was left out; the Go/No-Go record.
+6. **Database changes.** `d1-migrations.yml` runs on a push to `main`, so under Model B migrations reach Production when the promotion PR merges. Only one release unit with database changes is in qualification at a time. Every change works with both old and new code (add first, remove in a later release).
+
+Decisions still pending, each needs its own Issue before it becomes a rule: what the change assessment asks; how migrations reach `lgfc-litedev` during the child phase; a required check that blocks a promotion merge without a named exception. Before the first release unit is named, the dashboard Preview `DB` binding must be confirmed to match `lgfc-litedev`.
 
 ## Model A — direct release unit
 
