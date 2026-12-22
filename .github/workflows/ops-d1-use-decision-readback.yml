@@ -149,9 +149,9 @@ jobs:
               Q1="SELECT id, COALESCE(rights_status, 'unreviewed') AS rights_status, type, era, year, substr(COALESCE(title, ''), 1, 120) AS title, substr(COALESCE(description, ''), 1, 240) AS description, substr(COALESCE(source, ''), 1, 80) AS source, CASE WHEN COALESCE(source, '') || ' ' || COALESCE(title, '') || ' ' || COALESCE(description, '') || ' ' || COALESCE(rights_notes, '') LIKE '%Luckiest Man%' OR COALESCE(source, '') || ' ' || COALESCE(title, '') || ' ' || COALESCE(description, '') || ' ' || COALESCE(rights_notes, '') LIKE '%Jonathan Eig%' THEN 1 ELSE 0 END AS social_excluded FROM photos WHERE COALESCE(rights_status, 'unreviewed') NOT IN ('blocked', 'copyright_restricted') ORDER BY id"
               ;;
             story-library-count)
-              # #6134: how many library items could serve a 2027 post. Counts only, grouped; no text, no ids.
-              Q1="SELECT content_type, rights_status, publication_status, CASE WHEN media_asset_id IS NOT NULL AND media_asset_id <> '' THEN 1 ELSE 0 END AS has_picture, COUNT(*) AS n FROM content_items WHERE content_type IN ('story', 'article', 'biography_note', 'timeline_fact', 'quote') GROUP BY 1, 2, 3, 4 ORDER BY content_type, n DESC"
-              Q2="SELECT content_type, COUNT(*) AS total, SUM(CASE WHEN rights_status NOT IN ('blocked', 'copyright_restricted') THEN 1 ELSE 0 END) AS usable_rights, SUM(CASE WHEN rights_status NOT IN ('blocked', 'copyright_restricted') AND publication_status IN ('staged', 'approved_for_publish', 'published') THEN 1 ELSE 0 END) AS usable_and_staged_or_published FROM content_items GROUP BY 1 ORDER BY total DESC"
+              # #6134: the story library is content_inventory (stories load there as draft). Counts only, grouped; no text, no tags.
+              Q1="SELECT status, story_type, canonical, CASE WHEN COALESCE(media, '[]') NOT IN ('[]', '') THEN 1 ELSE 0 END AS has_picture, COUNT(*) AS n FROM content_inventory GROUP BY 1, 2, 3, 4 ORDER BY status, story_type, n DESC"
+              Q2="SELECT status, COUNT(*) AS total, SUM(CASE WHEN COALESCE(media, '[]') NOT IN ('[]', '') THEN 1 ELSE 0 END) AS with_picture, SUM(CASE WHEN length(COALESCE(text, '')) > 0 THEN 1 ELSE 0 END) AS with_text FROM content_inventory WHERE canonical = 1 GROUP BY 1 ORDER BY total DESC"
               ;;
             *) echo "unknown report"; exit 1 ;;
           esac
