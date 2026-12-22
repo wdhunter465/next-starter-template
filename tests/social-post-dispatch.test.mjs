@@ -54,29 +54,32 @@ describe('hand-off to Zapier', () => {
     const r = await run({ ...env, APPLY: 'false' }, { fetch: w.fetchImpl });
     expect(w.created).toEqual([]);
     expect(w.ledger).toEqual([]);
-    expect(r.skipped.map((s) => s.platform)).toEqual(['facebook', 'instagram']);
+    expect(r.skipped.map((s) => s.platform)).toEqual(['instagram']);
   });
 
   it('opens one Issue per Zapier platform and records each in the ledger', async () => {
     const w = fakeWorld();
     const r = await run(env, { fetch: w.fetchImpl });
     expect(r.failed).toEqual([]);
-    expect(w.created.map((i) => i.labels[1])).toEqual(['social:facebook', 'social:instagram']);
-    expect(w.ledger.map((l) => l.platform)).toEqual(['facebook', 'instagram']);
-    expect(w.ledger.map((l) => l.status)).toEqual(['handed_off', 'handed_off']);
+    expect(w.created.map((i) => i.labels[1])).toEqual(['social:instagram']);
+    expect(w.ledger.map((l) => l.platform)).toEqual(['instagram']);
+    expect(w.ledger.map((l) => l.status)).toEqual(['handed_off']);
   });
 
-  it('no longer hands Pinterest to Zapier: it is sent through Buffer (#5600)', () => {
-    expect(ZAP_PLATFORMS).toEqual(['facebook', 'instagram']);
+  it('no longer hands Pinterest or Facebook to Zapier: both are sent through Buffer (#5600, #6292)', () => {
+    expect(ZAP_PLATFORMS).toEqual(['instagram']);
   });
 
   it('does not hand off a platform the ledger already has, whether recorded posted or handed_off', async () => {
-    const w = fakeWorld([{ platform: 'facebook', status: 'posted' }]);
+    const w = fakeWorld([{ platform: 'instagram', status: 'posted' }]);
     await run(env, { fetch: w.fetchImpl });
-    expect(w.created.map((i) => i.labels[1])).toEqual(['social:instagram']);
-    const w2 = fakeWorld([{ platform: 'facebook', status: 'handed_off' }]);
+    expect(w.created).toEqual([]);
+    const w2 = fakeWorld([{ platform: 'instagram', status: 'handed_off' }]);
     await run(env, { fetch: w2.fetchImpl });
-    expect(w2.created.map((i) => i.labels[1])).toEqual(['social:instagram']);
+    expect(w2.created).toEqual([]);
+    const w3 = fakeWorld();
+    await run(env, { fetch: w3.fetchImpl });
+    expect(w3.created.map((i) => i.labels[1])).not.toContain('social:facebook');
   });
 });
 
@@ -109,20 +112,20 @@ describe('messaging calendar', () => {
 
 describe('dedicated hand-off repositories (#5321)', () => {
   it('uses the dedicated repository and token for a platform that has one, and the main repository otherwise', () => {
-    const e = { GITHUB_TOKEN: 'g', GITHUB_REPOSITORY: 'o/main', SOCIAL_HANDOFF_TOKEN: 'h', SOCIAL_HANDOFF_REPO_FACEBOOK: 'o/lgfc-social-facebook' };
-    expect(handoffTarget(e, 'facebook')).toEqual({ repo: 'o/lgfc-social-facebook', token: 'h', dedicated: true });
-    expect(handoffTarget(e, 'instagram')).toEqual({ repo: 'o/main', token: 'g', dedicated: false });
+    const e = { GITHUB_TOKEN: 'g', GITHUB_REPOSITORY: 'o/main', SOCIAL_HANDOFF_TOKEN: 'h', SOCIAL_HANDOFF_REPO_INSTAGRAM: 'o/lgfc-social-instagram' };
+    expect(handoffTarget(e, 'instagram')).toEqual({ repo: 'o/lgfc-social-instagram', token: 'h', dedicated: true });
+    expect(handoffTarget(e, 'pinterest')).toEqual({ repo: 'o/main', token: 'g', dedicated: false });
   });
 
   it('requires SOCIAL_HANDOFF_TOKEN when a dedicated repository is set and applying', async () => {
-    const e = { ...env, SOCIAL_HANDOFF_REPO_FACEBOOK: 'o/lgfc-social-facebook' };
+    const e = { ...env, SOCIAL_HANDOFF_REPO_INSTAGRAM: 'o/lgfc-social-instagram' };
     await expect(run(e, { queue, calendar, fetch: async () => ({ status: 200, json: async () => ({ rows: [] }) }) })).rejects.toThrow(/SOCIAL_HANDOFF_TOKEN/);
   });
 
   it('dry run names the repository each hand-off would open in', async () => {
-    const e = { SCHEDULED_CONTENT_BRIDGE_TOKEN: 't', GITHUB_REPOSITORY: 'o/main', SOCIAL_HANDOFF_REPO_FACEBOOK: 'o/lgfc-social-facebook', APPLY: 'false', NOW: '2026-11-10T15:10:00Z' };
+    const e = { SCHEDULED_CONTENT_BRIDGE_TOKEN: 't', GITHUB_REPOSITORY: 'o/main', SOCIAL_HANDOFF_REPO_INSTAGRAM: 'o/lgfc-social-instagram', APPLY: 'false', NOW: '2026-11-10T15:10:00Z' };
     const report = await run(e, { queue, calendar, fetch: async () => ({ status: 200, json: async () => ({ rows: [] }) }) });
-    const fb = report.skipped.find((r) => r.platform === 'facebook');
-    expect(fb?.in_repo).toBe('o/lgfc-social-facebook');
+    const ig = report.skipped.find((r) => r.platform === 'instagram');
+    expect(ig?.in_repo).toBe('o/lgfc-social-instagram');
   });
 });

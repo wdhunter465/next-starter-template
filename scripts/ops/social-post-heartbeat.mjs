@@ -5,7 +5,8 @@
  * Runs after the posting window. For each approved queue post dated today (New York time) that
  * automation owns, it checks what this repository can see:
  *   - X: the ledger holds a 'posted' row
- *   - Facebook / Instagram: the ledger holds a 'handed_off' or 'posted' row (hand-off Issue opened)
+ *   - Facebook: the ledger holds a 'posted' row (sent through Buffer, #6292)
+ *   - Instagram: the ledger holds a 'handed_off' or 'posted' row (hand-off Issue opened)
  *   - its image address returns an image
  * The Zapier Zaps for Facebook, Instagram and Pinterest cannot be read from here, so Meta delivery
  * within 30 minutes stays "handed off, not verified" (#5197). A missing hand-off ledger row is the
@@ -61,7 +62,9 @@ export function loadReelQueue(deps = {}) {
 
 const deliveredStatuses = new Set(['posted', 'handed_off']);
 /** Zapier hand-off platforms: ledger `handed_off` means the social-post Issue was opened (#5173). */
-export const HAND_OFF_PLATFORMS = ['facebook', 'instagram'];
+export const HAND_OFF_PLATFORMS = ['instagram'];
+/** Buffer-sent like X: the ledger must hold a 'posted' row (Facebook moved from Zapier to Buffer, #6292). */
+export const BUFFER_PLATFORMS = ['facebook'];
 const platformName = (platform) => (platform === 'x' ? 'X' : platform);
 const postDate = (post) => newYorkParts(Date.parse(post.publish_at)).date;
 
@@ -107,6 +110,12 @@ export function evaluateHeartbeat(posts, facts, reels = []) {
     if (expectedPlatforms.includes('x') && !rows.some((r) => r.platform === 'x' && r.status === 'posted')) {
       const failed = rows.find((r) => r.platform === 'x' && r.status === 'failed');
       problems.push(`${post.id}: X has no posted ledger row${failed ? ` (last attempt failed: ${failed.error ?? 'no detail'})` : ''}`);
+    }
+    for (const platform of BUFFER_PLATFORMS) {
+      if (expectedPlatforms.includes(platform) && !rows.some((r) => r.platform === platform && r.status === 'posted')) {
+        const failed = rows.find((r) => r.platform === platform && r.status === 'failed');
+        problems.push(`${post.id}: ${platformName(platform)} has no posted ledger row${failed ? ` (last attempt failed: ${failed.error ?? 'no detail'})` : ''}`);
+      }
     }
     for (const platform of HAND_OFF_PLATFORMS) {
       if (expectedPlatforms.includes(platform) && !ledgerHasDelivered(rows, platform)) {
