@@ -228,6 +228,10 @@ export function validateQueue(queue) {
   if (problems.length > 0 || !Array.isArray(queue.posts)) return problems;
   const ids = new Set();
   const gapDays = Number(queue.photo_reuse_min_gap_days ?? 0);
+  // From photo_reuse_gap_from_date (Product Authority, 2026-12-22, #6294) a photo may not repeat within
+  // photo_reuse_gap_days_after (90 days; one year is the aim); earlier posts keep the older, shorter gap.
+  const gapFrom = queue.photo_reuse_gap_from_date ? Date.parse(`${queue.photo_reuse_gap_from_date}T00:00:00-05:00`) : null;
+  const gapAfterDays = Number(queue.photo_reuse_gap_days_after ?? gapDays);
   const instagramOk = new Set(queue.instagram_ok_photo_ids ?? []);
   const lastUse = new Map();
   const ordered = [...queue.posts].sort((a, b) => Date.parse(a.publish_at) - Date.parse(b.publish_at));
@@ -239,8 +243,9 @@ export function validateQueue(queue) {
   for (const post of ordered) {
     const at = Date.parse(post.publish_at);
     const previous = lastUse.get(post.photo_id);
-    if (previous !== undefined && (at - previous) / 86_400_000 < gapDays) {
-      problems.push(`${post.id}: photo ${post.photo_id} is used again within ${gapDays} days`);
+    const needed = gapFrom !== null && at >= gapFrom ? gapAfterDays : gapDays;
+    if (previous !== undefined && (at - previous) / 86_400_000 < needed) {
+      problems.push(`${post.id}: photo ${post.photo_id} is used again within ${needed} days`);
     }
     lastUse.set(post.photo_id, at);
     // With instagram_padding, every cleared photo gets a padded Instagram variant (#5196), so no photo is left off.
