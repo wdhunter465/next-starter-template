@@ -2,7 +2,7 @@
 /**
  * social-post-dispatch.mjs (#5173, supersedes the RSS feed path of #5158)
  *
- * At each post's publish time, hands the post to Zapier for Facebook Page and Instagram by opening one
+ * At each post's publish time, hands the post to Zapier for Instagram by opening one
  * GitHub Issue per platform. Pinterest is no longer handed to Zapier (a paid plan is needed); it is sent
  * through Buffer by social-post-pinterest.mjs (#5600), like X. A Zap per platform watches for its
  * labelled Issue (GitHub "New Labeled Issue") and posts it through the existing connection.
@@ -27,7 +27,8 @@ import { pathToFileURL } from 'node:url';
 import { DEFAULT_CALENDAR, DEFAULT_QUEUE, classifyPosts, validateMessaging, validateQueue } from './social-post-queue.mjs';
 import { LIVE_BASE_URL, loadReelQueue, photoAlreadySent, photoPostsFor, recordLedger, reelVideoUrl, selectReadyReels } from './social-post-x.mjs';
 
-export const ZAP_PLATFORMS = ['facebook', 'instagram'];
+// Facebook moved from Zapier to Buffer on 2026-12-22 (#6292): it is sent by social-post-facebook.mjs, not handed off.
+export const ZAP_PLATFORMS = ['instagram'];
 export const POST_LABEL = 'social-post';
 
 export const platformLabel = (platform) => `social:${platform}`;

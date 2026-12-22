@@ -40,12 +40,12 @@ describe('social post heartbeat', () => {
     expect(postsDueToday(q, Date.parse('2026-11-10T17:00:00Z')).map((p) => p.id)).toEqual(['p1']);
   });
 
-  it('is clean when X is posted, Facebook/Instagram are handed off, and the image works', () => {
+  it('is clean when X is posted, Facebook is posted, Instagram is handed off, and the image works', () => {
     const facts = {
       p1: {
         ledgerRows: [
           { platform: 'x', status: 'posted' },
-          { platform: 'facebook', status: 'handed_off' },
+          { platform: 'facebook', status: 'posted' },
           { platform: 'instagram', status: 'handed_off' },
         ],
         imageOk: true,
@@ -56,7 +56,7 @@ describe('social post heartbeat', () => {
 
   it('reports a missing X row, a failed attempt and a bad image', () => {
     const rows = [
-      { platform: 'facebook', status: 'handed_off' },
+      { platform: 'facebook', status: 'posted' },
       { platform: 'instagram', status: 'handed_off' },
     ];
     expect(evaluateHeartbeat([post()], { p1: { ledgerRows: rows, imageOk: true } }).join()).toMatch(/X has no posted ledger row/);
@@ -70,7 +70,7 @@ describe('social post heartbeat', () => {
         p1: {
           ledgerRows: [
             { platform: 'x', status: 'posted' },
-            { platform: 'facebook', status: 'handed_off' },
+            { platform: 'facebook', status: 'posted' },
             { platform: 'instagram', status: 'handed_off' },
           ],
           imageOk: false,
@@ -79,7 +79,7 @@ describe('social post heartbeat', () => {
     ).toHaveLength(1);
   });
 
-  it('reports missing Facebook/Instagram hand-off ledger rows (#5704)', () => {
+  it('reports a missing Facebook posted row and a missing Instagram hand-off row (#5704, #6292)', () => {
     const facts = {
       p1: {
         ledgerRows: [{ platform: 'x', status: 'posted' }],
@@ -87,8 +87,10 @@ describe('social post heartbeat', () => {
       },
     };
     const problems = evaluateHeartbeat([post()], facts).join();
-    expect(problems).toMatch(/facebook has no hand-off ledger row/);
+    expect(problems).toMatch(/facebook has no posted ledger row/);
     expect(problems).toMatch(/instagram has no hand-off ledger row/);
+    const handedOffOnly = evaluateHeartbeat([post()], { p1: { ledgerRows: [{ platform: 'x', status: 'posted' }, { platform: 'facebook', status: 'handed_off' }, { platform: 'instagram', status: 'handed_off' }], imageOk: true } }).join();
+    expect(handedOffOnly).toMatch(/facebook has no posted ledger row/);
   });
 
   it('expects the reel rows and suppresses replaced photo platforms when the reel is ready', () => {
@@ -98,7 +100,7 @@ describe('social post heartbeat', () => {
         videoOk: true,
         ledgerRows: [
           { platform: 'x', status: 'posted' },
-          { platform: 'facebook', status: 'handed_off' },
+          { platform: 'facebook', status: 'posted' },
           { platform: 'instagram', status: 'handed_off' },
         ],
       },
@@ -138,7 +140,7 @@ describe('social post heartbeat', () => {
     const report = await run({ NOW: '2026-11-10T17:00:00Z', SCHEDULED_CONTENT_BRIDGE_TOKEN: 't' }, { queue: queue([post()]), fetch: fetchImpl });
     expect(report.checked).toEqual(['p1']);
     expect(report.problems.join()).toMatch(/X has no posted ledger row/);
-    expect(report.problems.join()).toMatch(/facebook has no hand-off ledger row/);
+    expect(report.problems.join()).toMatch(/facebook has no posted ledger row/);
     expect(report.problems.join()).toMatch(/instagram has no hand-off ledger row/);
   });
 });
