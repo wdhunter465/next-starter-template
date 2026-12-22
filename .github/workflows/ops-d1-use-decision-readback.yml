@@ -28,6 +28,7 @@ on:
           - missing-decisions
           - shadow-daily-report
           - owner-proposal-counts
+          - social-photo-pool
       issue:
         description: 'Issue number to post the result on (digits only)'
         required: true
@@ -140,6 +141,11 @@ jobs:
               ;;
             missing-decisions)
               Q1="SELECT (SELECT COUNT(*) FROM content_items c WHERE NOT EXISTS (SELECT 1 FROM content_use_decision d WHERE d.content_item_id = c.id)) AS items_missing, (SELECT COUNT(*) FROM photos p WHERE NOT EXISTS (SELECT 1 FROM content_use_decision d WHERE d.photo_id = p.id)) AS photos_missing"
+              ;;
+            social-photo-pool)
+              # #6294: the photos social posts may use (rights-hold rule, #5467: not blocked, not copyright_restricted).
+              # Ids and metadata only. social_excluded=1 marks the Eig / Luckiest Man terms the queue excludes from social.
+              Q1="SELECT id, COALESCE(rights_status, 'unreviewed') AS rights_status, type, era, year, CASE WHEN COALESCE(source, '') || ' ' || COALESCE(title, '') || ' ' || COALESCE(description, '') || ' ' || COALESCE(rights_notes, '') LIKE '%Luckiest Man%' OR COALESCE(source, '') || ' ' || COALESCE(title, '') || ' ' || COALESCE(description, '') || ' ' || COALESCE(rights_notes, '') LIKE '%Jonathan Eig%' THEN 1 ELSE 0 END AS social_excluded FROM photos WHERE COALESCE(rights_status, 'unreviewed') NOT IN ('blocked', 'copyright_restricted') ORDER BY id"
               ;;
             *) echo "unknown report"; exit 1 ;;
           esac

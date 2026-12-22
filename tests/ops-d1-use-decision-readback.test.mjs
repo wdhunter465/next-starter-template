@@ -58,3 +58,16 @@ describe('owner-proposal-counts mode (#6289)', () => {
     expect(modeAt).toBeGreaterThan(wf.indexOf('d1_prod_dev_identity_check.mjs'));
   });
 });
+
+describe('social-photo-pool report (#6294)', () => {
+  it('is a fixed read-only SELECT of photo ids and metadata, using the public-display rights rule', () => {
+    expect(wf).toContain('social-photo-pool');
+    const block = wf.slice(wf.indexOf('social-photo-pool)'), wf.indexOf('*) echo "unknown report"'));
+    const q = /Q1="([^"]+)"/.exec(block)?.[1] ?? '';
+    expect(q).toMatch(/^SELECT id, /);
+    expect(q).toContain("NOT IN ('blocked', 'copyright_restricted')");
+    expect(q).toContain('Luckiest Man');
+    expect(q).toContain('Jonathan Eig');
+    expect(q).not.toMatch(/\b(INSERT|UPDATE|DELETE|DROP|ALTER|REPLACE|CREATE|PRAGMA|ATTACH)\b/i);
+  });
+});
