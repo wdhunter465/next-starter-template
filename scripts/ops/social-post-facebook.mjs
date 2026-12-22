@@ -21,7 +21,8 @@ import { BufferMcp, findFirst } from './buffer-mcp.mjs';
 import { DEFAULT_QUEUE, classifyPosts, validateQueue } from './social-post-queue.mjs';
 import { dayFilePath, latestRecords, newYorkDate } from './social-evidence.mjs';
 import {
-  LIVE_BASE_URL, describeBufferError, evidenceStatusFor, ledgerRequest, readAuditDay, readBackBufferPost, recordLedger, recordXEvidence,
+  LIVE_BASE_URL, describeBufferError, evidenceStatusFor, ledgerRequest, ledgerRows, ledgerStatusForReadBack, loadReelQueue, photoAlreadySent,
+  photoPostsFor, readAuditDay, readBackBufferPost, recordLedger, recordXEvidence, reelAsPost, reelVideoUrl, selectReadyReels,
 } from './social-post-x.mjs';
 
 export const FACEBOOK_CHANNEL_ID = '6b2a8c9c01be4a856cb28c6a';
@@ -45,6 +46,18 @@ export function buildFacebookPostArgs(post, channelId, baseUrl) {
   };
 }
 
+/** A Facebook reel (#6295): the reel's MP4 as a Buffer Facebook reel with the reel's caption. */
+export function buildFacebookReelArgs(reel, channelId, baseUrl) {
+  return {
+    channelId,
+    schedulingType: 'automatic',
+    mode: 'shareNow',
+    text: reel.caption,
+    assets: [{ video: { url: reelVideoUrl(baseUrl, reel) } }],
+    metadata: { facebook: { type: 'reel' } },
+  };
+}
+
 export async function run(env = process.env, deps = {}) {
   const fetchImpl = deps.fetch ?? fetch;
   const queue = deps.queue ?? JSON.parse(readFileSync(DEFAULT_QUEUE, 'utf8'));
@@ -59,7 +72,7 @@ export async function run(env = process.env, deps = {}) {
   if (!token) throw new Error('SCHEDULED_CONTENT_BRIDGE_TOKEN is required (ledger)');
 
   const auditDir = String(env.AUDIT_DIR ?? '').trim();
-  const report = { mode: apply ? 'apply' : 'dry-run', considered: [], posted: [], skipped: [], failed: [], evidence: [] };
+  const report = { mode: apply ? 'apply' : 'dry-run', considered: [], posted: [], skipped: [], failed: [], evidence: [], reels: [] };
   const candidates = selectFacebookPosts(queue, now);
   report.considered = candidates.map((p) => p.id);
 
@@ -71,7 +84,7 @@ export async function run(env = process.env, deps = {}) {
   };
   const nowIso = () => new Date(now).toISOString();
 
-  const captureEvidence = async (post, bufferPostId, node, attemptDetail, note, reportFailure = true) => {
+  const captureEvidence = async (post, bufferPostId, node, attemptDetail, note, reportFailure = true, reel = false) => {
     const status = evidenceStatusFor(node);
     const attempt = {
       at_utc: nowIso(),
@@ -79,13 +92,105 @@ export async function run(env = process.env, deps = {}) {
       outcome: status === 'confirmed' ? 'ok' : status === 'failed' ? 'error' : 'handed_off',
       detail: attemptDetail ?? (status === 'confirmed' ? `Buffer reports the post sent at ${node.sentAt}` : status === 'failed' ? `Buffer error: ${describeBufferError(node.error)}` : `Buffer accepted the post; status ${node?.status ?? 'unknown'} after read-back`),
     };
-    const result = await recordXEvidence({ auditDir, post, status, attempt, bufferPostId, node, fetchImpl, baseUrl, nowMs: now, note, queue, platform: 'facebook', job: EVIDENCE_JOB });
+    const result = await recordXEvidence({ auditDir, post, status, attempt, bufferPostId, node, fetchImpl, baseUrl, nowMs: now, note, queue, platform: 'facebook', job: EVIDENCE_JOB, reel });
     report.evidence.push({ id: post.id, ...result });
     if (status === 'failed' && reportFailure) report.failed.push({ id: post.id, step: 'buffer-send', error: describeBufferError(node?.error) });
     return result;
   };
 
+  // Thursday reels (#6295): a ready reel that lists Facebook goes out as a Facebook reel. If Buffer rejects the video, the
+  // day's photo post goes out in this same pass (never neither). When the reel replaces the photo and the reel went out,
+  // the photo is not sent (never both). A rerun sends nothing twice.
+  const reelQueue = loadReelQueue(deps);
+  const readyReels = await selectReadyReels({ reelQueue, queue, now, platform: 'facebook', fetchImpl, baseUrl });
+  report.reels = readyReels.map((r) => r.id);
+  const replaced = new Set();
+  for (const reel of readyReels) {
+    const reelPost = reelAsPost(reel);
+    const photos = photoPostsFor(queue, reel, 'facebook');
+    const suppress = () => {
+      if (reel.photo_post === 'replace') for (const p of photos) replaced.add(p.id);
+    };
+    const rows = await ledgerRows(fetchImpl, baseUrl, token, reel.id);
+    if (rows === null) {
+      report.failed.push({ id: reel.id, step: 'ledger-read' });
+      continue;
+    }
+    if (rows.some((r) => r.platform === 'facebook' && r.status === 'posted')) {
+      report.skipped.push({ id: reel.id, reason: 'already posted' });
+      suppress();
+      continue;
+    }
+    if (reel.photo_post === 'replace') {
+      const sent = await photoAlreadySent(fetchImpl, baseUrl, token, photos, 'facebook');
+      if (sent === null) {
+        report.failed.push({ id: reel.id, step: 'ledger-read' });
+        continue;
+      }
+      if (sent) {
+        report.skipped.push({ id: reel.id, reason: 'photo fallback already sent' });
+        continue;
+      }
+    }
+    if (!apply) {
+      report.skipped.push({ id: reel.id, reason: 'dry run', would_post: buildFacebookReelArgs(reel, channelId, baseUrl) });
+      suppress();
+      continue;
+    }
+    let created = null;
+    const readBack = { node: {}, note: undefined };
+    try {
+      await getClient();
+      const result = await client.callTool('create_post', buildFacebookReelArgs(reel, channelId, baseUrl));
+      const rejected = findFirst(result, 'error');
+      if (rejected) throw new Error(`Buffer rejected the reel: ${describeBufferError(rejected)}`);
+      const platformPostId = String(findFirst(result, 'id') ?? '').slice(0, 200) || null;
+      created = { platformPostId };
+      if (platformPostId) {
+        try {
+          readBack.node = await readBackBufferPost(client, platformPostId, { sleep: deps.sleep });
+        } catch (readError) {
+          readBack.note = `Buffer read-back failed: ${String(readError?.message ?? readError).slice(0, 200)}`;
+        }
+      } else {
+        readBack.note = 'Buffer did not return a post id.';
+      }
+      const ledgerStatus = ledgerStatusForReadBack(readBack.node);
+      const recorded = await recordLedger(fetchImpl, baseUrl, token, {
+        post_id: reel.id,
+        platform: 'facebook',
+        status: ledgerStatus,
+        platform_post_id: platformPostId,
+        ...(ledgerStatus === 'failed' ? { error: describeBufferError(readBack.node?.error) || readBack.note || 'Buffer read-back error' } : {}),
+      });
+      if (![200, 201, 409].includes(recorded.status)) {
+        report.failed.push({ id: reel.id, step: 'ledger-write-after-post', status: recorded.status, platform_post_id: platformPostId });
+      } else if (ledgerStatus === 'posted') {
+        report.posted.push({ id: reel.id, platform_post_id: platformPostId, kind: 'reel' });
+        suppress();
+      } else {
+        report.failed.push({ id: reel.id, step: 'buffer-send', error: describeBufferError(readBack.node?.error) || readBack.note || 'Buffer read-back error' });
+      }
+    } catch (error) {
+      const message = String(error?.message ?? error).slice(0, 400);
+      await recordLedger(fetchImpl, baseUrl, token, { post_id: reel.id, platform: 'facebook', status: 'failed', error: message });
+      // Not a run failure: the photo post below is the fallback and goes out in this pass.
+      report.skipped.push({ id: reel.id, reason: 'reel rejected, photo fallback follows', error: message });
+    }
+    if (auditDir && created) {
+      try {
+        await captureEvidence(reelPost, created.platformPostId, readBack.node, undefined, readBack.note, true, true);
+      } catch (auditError) {
+        report.failed.push({ id: reel.id, step: 'audit-write', error: String(auditError?.message ?? auditError).slice(0, 300) });
+      }
+    }
+  }
+
   for (const post of candidates) {
+    if (replaced.has(post.id)) {
+      report.skipped.push({ id: post.id, reason: 'replaced by the reel' });
+      continue;
+    }
     const ledger = await ledgerRequest(fetchImpl, baseUrl, token, `?post_id=${encodeURIComponent(post.id)}`);
     if (ledger.status !== 200) {
       report.failed.push({ id: post.id, step: 'ledger-read', status: ledger.status });
