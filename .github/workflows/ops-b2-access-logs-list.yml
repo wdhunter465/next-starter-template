@@ -1,0 +1,97 @@
+name: OPS — B2 Access Logs Listing
+
+# #6025 phase 3 first step. Manual only. READ ONLY: lists the object keys under access-logs/ in the log bucket with the
+# read-only log key (B2_LOGS_KEY_ID / B2_LOGS_APP_KEY) and prints, per day, the file count and total bytes, plus the
+# newest key with the account id removed. It downloads nothing, writes nothing and prints no secret. The result goes in
+# the run summary and on the named Issue.
+
+on:
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: 'Issue number to post the result on (digits only)'
+        required: true
+        type: string
+        default: '6025'
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: ops-b2-access-logs-list
+  cancel-in-progress: false
+
+jobs:
+  list:
+    if: github.repository == 'wdhunter465/next-starter-template' && github.actor == 'wdhunter465'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install AWS CLI v2
+        run: bash scripts/ci/install_aws_cli_v2.sh
+
+      - name: List access-logs/ (read only)
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.B2_LOGS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_LOGS_APP_KEY }}
+          AWS_DEFAULT_REGION: us-east-005
+          ENDPOINT: ${{ secrets.B2_ENDPOINT }}
+          ISSUE: ${{ inputs.issue }}
+        run: |
+          set -uo pipefail
+          case "$ISSUE" in ''|*[!0-9]*) echo "issue must be digits only"; exit 1 ;; esac
+          LOG_BUCKET="lougehrigfanclub-access-logs"
+          aws s3api list-objects-v2 --endpoint-url "https://${ENDPOINT#https://}" --bucket "$LOG_BUCKET" --prefix "access-logs/" --output json > "$RUNNER_TEMP/list.json" 2> "$RUNNER_TEMP/list.err"
+          STATUS=$?
+          {
+            echo "<!-- b2-access-logs-list-6025 -->"
+            echo "## B2 access logs listing (read only)"
+            echo
+            if [ "$STATUS" -ne 0 ]; then
+              echo "The listing failed. Error (secrets are never printed):"
+              echo
+              echo '```'
+              sed -E 's/[A-Za-z0-9+\/=]{30,}/[removed]/g' "$RUNNER_TEMP/list.err" | head -5
+              echo '```'
+            else
+              python3 - "$RUNNER_TEMP/list.json" <<'PY'
+          import json, re, sys, collections
+          data = json.load(open(sys.argv[1]))
+          objs = data.get("Contents") or []
+          print(f"Files under `access-logs/`: **{len(objs)}**" + (" (list may be cut at 1000)" if data.get("IsTruncated") else ""))
+          if objs:
+              days = collections.OrderedDict()
+              for o in objs:
+                  m = re.search(r"/(\d{4})/(\d{2})/(\d{2})/", o["Key"])
+                  day = "-".join(m.groups()) if m else "unknown"
+                  c, b = days.get(day, (0, 0))
+                  days[day] = (c + 1, b + o["Size"])
+              print()
+              print("| Day | Files | Bytes |")
+              print("| --- | ---: | ---: |")
+              for day, (c, b) in sorted(days.items())[-14:]:
+                  print(f"| {day} | {c} | {b} |")
+              newest = max(objs, key=lambda o: o["LastModified"])
+              key = re.sub(r"^(access-logs/)[^/]+/", r"\1<account>/", newest["Key"])
+              print()
+              print(f"Newest file: `{key}` ({newest['Size']} bytes, {newest['LastModified']}).")
+          PY
+            fi
+          } | tee "$RUNNER_TEMP/result.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Record result on the Issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ inputs.issue }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          if [ -s "$RUNNER_TEMP/result.md" ]; then
+            { cat "$RUNNER_TEMP/result.md"; echo; echo "Run: ${RUN_URL}. Source: #6025."; } > "$RUNNER_TEMP/comment.md"
+            gh issue comment "$ISSUE" --body-file "$RUNNER_TEMP/comment.md"
+          fi
