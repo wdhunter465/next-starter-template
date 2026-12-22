@@ -256,3 +256,42 @@ describe('markers and report', () => {
     expect(utcDateString(new Date('2026-12-06T13:00:00Z'))).toBe('2026-12-06');
   });
 });
+
+import { readAccessLogsForDate, splitAccessLogLine, sumDownloadBytes } from '../scripts/ops/b2-cap-usage-check.mjs';
+
+describe('access log usage (#6031)', () => {
+  const get = (bytes) => `owner bucket [22/Dec/2026:15:00:00 +0000] 203.0.113.9 req 0123456789abcdef0123 REST.GET.OBJECT photos/1.jpg "GET /bucket/photos/1.jpg HTTP/1.1" 200 - ${bytes} 99 1 1 "-" "agent/1.0" - x y z TLSv1.2 - -`;
+  const head = 'owner bucket [22/Dec/2026:15:00:01 +0000] 203.0.113.9 req 0123456789abcdef0123 REST.HEAD.OBJECT photos/1.jpg "HEAD /bucket/photos/1.jpg HTTP/1.1" 200 - - 99 1 1 "-" "agent/1.0" - x y z TLSv1.2 - -';
+
+  it('keeps quoted and bracketed parts whole', () => {
+    const f = splitAccessLogLine(get(500));
+    expect(f[2]).toBe('22/Dec/2026:15:00:00 +0000');
+    expect(f[6]).toBe('REST.GET.OBJECT');
+    expect(f[8]).toBe('GET /bucket/photos/1.jpg HTTP/1.1');
+    expect(f[11]).toBe('500');
+  });
+
+  it('sums bytes sent on GET downloads only', () => {
+    expect(sumDownloadBytes([get(500), get(1500), head, ''].join('\n'))).toEqual({ bytes: 2000, gets: 2, lines: 3 });
+  });
+
+  it('reads the day folder with the read-only log key and sums it', () => {
+    const calls = [];
+    const spawnImpl = (cmd, args, opts) => {
+      calls.push({ args, key: opts.env.AWS_ACCESS_KEY_ID });
+      if (args[0] === 's3api') {
+        return { status: 0, stdout: JSON.stringify({ Contents: [{ Key: 'access-logs/ACC/us/B/2026/12/22/f1' }, { Key: 'access-logs/ACC/us/B/2026/12/21/f0' }] }) };
+      }
+      return { status: 0, stdout: get(1000) };
+    };
+    const env = { B2_LOGS_KEY_ID: 'logs-id', B2_LOGS_APP_KEY: 'logs-secret', B2_ENDPOINT: 'https://s3.us-east-005.backblazeb2.com' };
+    const out = readAccessLogsForDate('2026-12-22', { env, spawnImpl });
+    expect(out).toMatchObject({ ok: true, source: 'access_logs', downloaded_bytes: 1000, files: 1, partial: true });
+    expect(calls.every((c) => c.key === 'logs-id')).toBe(true);
+    expect(calls.some((c) => c.args.includes('s3://lougehrigfanclub-access-logs/access-logs/ACC/us/B/2026/12/22/f1'))).toBe(true);
+  });
+
+  it('reports a missing log key instead of guessing', () => {
+    expect(readAccessLogsForDate('2026-12-22', { env: {}, spawnImpl: () => { throw new Error('no'); } })).toEqual({ ok: false, reason: 'logs_key_missing' });
+  });
+});

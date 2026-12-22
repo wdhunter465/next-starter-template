@@ -44,6 +44,8 @@ jobs:
           B2_BUCKET: ${{ secrets.B2_BUCKET }}
           B2_KEY_ID: ${{ secrets.B2_KEY_ID }}
           B2_APP_KEY: ${{ secrets.B2_APP_KEY }}
+          B2_LOGS_KEY_ID: ${{ secrets.B2_LOGS_KEY_ID }}
+          B2_LOGS_APP_KEY: ${{ secrets.B2_LOGS_APP_KEY }}
           B2_DAILY_DOWNLOAD_CAP_USD: '1'
           B2_MONTHLY_HARD_MAX_USD: '60'
           B2_DOWNLOAD_PRICE_PER_GB_USD: '0.01'
