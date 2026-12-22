@@ -20,6 +20,7 @@ import {
 } from '@/lib/campaignSpotlight';
 import { buildFundraiserLeaderboardSnapshot, formatFundraiserDollars } from '@/lib/fundraiser-leaderboard';
 import LeaderboardPreview, { overlayLiveSnapshotForPreview, type LeaderboardSnapshot } from './LeaderboardPreview';
+import PrizeRankingPreview from './PrizeRankingPreview';
 
 type Block = {
   key: string;
@@ -432,6 +433,8 @@ export default function FundraiserPreviewPage() {
         </section>
 
         <LeaderboardPreview onLiveSnapshot={setLiveSnapshot} />
+
+        <PrizeRankingPreview snapshot={liveSnapshot} />
 
         <section style={{ display: 'grid', gap: 16 }}>
           <div>
