@@ -84,7 +84,8 @@ describe('story-library-count report (#6134)', () => {
       expect(q).toContain('COUNT(*)');
       expect(q).toContain('GROUP BY');
       expect(q).not.toMatch(/\b(INSERT|UPDATE|DELETE|DROP|ALTER|REPLACE|CREATE|PRAGMA|ATTACH)\b/i);
-      expect(q).not.toMatch(/\b(summary|title|source_url|provenance_notes)\b/);
+      expect(q).not.toMatch(/\b(tag|title|source_url|review_notes)\b/);
+      expect(q).toContain('content_inventory');
     }
   });
 });
