@@ -1,0 +1,141 @@
+{
+  "schema": "social_audit_day/1",
+  "date": "2026-12-23",
+  "records": [
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-23-daily",
+      "platform": "x",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-23T10:00:00-05:00",
+      "text": "On August 17, 1933, Lou Gehrig played his 1,308th straight game, passing Everett Scott's record. He kept going until May 1939 and finished at 2,130 consecutive games.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
+      "text_sha256": "a9202962c9c666d790a8541bace8460a24ed3d10bc8b1ed01a563bef945aa3ba",
+      "photo": {
+        "photo_id": 9401,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-23-daily",
+        "image_sha256": "042ab2c9a451e1996566c79e88fe7ca088f8071ceb2b797ae0466f59e3bdcf20",
+        "image_bytes": 1932005,
+        "width": 4000,
+        "height": 3295,
+        "alt_text": "Lou Gehrig in a New York Yankees uniform.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-23T15:03:22.105+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-23T15:03:22.105Z",
+          "by": "GitHub job \"Social Post to X\"",
+          "outcome": "ok",
+          "detail": "Buffer reports the post sent at 2026-12-23T15:03:29.340Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b2be2be2753ca5a681026f4",
+        "url": null,
+        "created_at_utc": "2026-12-23T15:03:29.340Z",
+        "created_at_new_york": "2026-12-23T10:03:29-05:00"
+      },
+      "verified": {
+        "on": "2026-12-23",
+        "by": "GitHub job \"Social Post to X\"",
+        "method": "Buffer get_post after create_post"
+      }
+    },
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-23-daily",
+      "platform": "pinterest",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-23T10:00:00-05:00",
+      "text": "On August 17, 1933, Lou Gehrig played his 1,308th straight game, passing Everett Scott's record. He kept going until May 1939 and finished at 2,130 consecutive games.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
+      "text_sha256": "a9202962c9c666d790a8541bace8460a24ed3d10bc8b1ed01a563bef945aa3ba",
+      "photo": {
+        "photo_id": 9401,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-23-daily",
+        "image_sha256": "042ab2c9a451e1996566c79e88fe7ca088f8071ceb2b797ae0466f59e3bdcf20",
+        "image_bytes": 1932005,
+        "width": 4000,
+        "height": 3295,
+        "alt_text": "Lou Gehrig in a New York Yankees uniform.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-23T15:03:31.271+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-23T15:03:31.271Z",
+          "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+          "outcome": "ok",
+          "detail": "Buffer reports the pin sent at 2026-12-23T15:03:34.288Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b2be2c42753ca5a68102a50",
+        "url": null,
+        "created_at_utc": "2026-12-23T15:03:34.288Z",
+        "created_at_new_york": "2026-12-23T10:03:34-05:00"
+      },
+      "verified": {
+        "on": "2026-12-23",
+        "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+        "method": "Buffer get_post after create_post"
+      }
+    },
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-23-daily",
+      "platform": "facebook",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-23T10:00:00-05:00",
+      "text": "On August 17, 1933, Lou Gehrig played his 1,308th straight game, passing Everett Scott's record. He kept going until May 1939 and finished at 2,130 consecutive games.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
+      "text_sha256": "a9202962c9c666d790a8541bace8460a24ed3d10bc8b1ed01a563bef945aa3ba",
+      "photo": {
+        "photo_id": 9401,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-23-daily",
+        "image_sha256": "042ab2c9a451e1996566c79e88fe7ca088f8071ceb2b797ae0466f59e3bdcf20",
+        "image_bytes": 1932005,
+        "width": 4000,
+        "height": 3295,
+        "alt_text": "Lou Gehrig in a New York Yankees uniform.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-23T15:03:36.938+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-23T15:03:36.938Z",
+          "by": "GitHub job \"Social Post to X\" (Facebook step)",
+          "outcome": "ok",
+          "detail": "Buffer reports the post sent at 2026-12-23T15:03:46.896Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b2be2ca371954722005fece",
+        "url": null,
+        "created_at_utc": "2026-12-23T15:03:46.896Z",
+        "created_at_new_york": "2026-12-23T10:03:46-05:00"
+      },
+      "verified": {
+        "on": "2026-12-23",
+        "by": "GitHub job \"Social Post to X\" (Facebook step)",
+        "method": "Buffer get_post after create_post"
+      }
+    }
+  ]
+}
