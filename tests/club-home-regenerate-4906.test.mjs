@@ -139,8 +139,9 @@ describe('workflow gate', () => {
     expect(wf).toMatch(/schedule' && vars\.CLUB_HOME_REGEN_APPLY == 'true' && 'true'/);
     expect(wf).toMatch(/workflow_dispatch' && inputs\.apply/);
   });
-  it('is weekly, has least privilege and adds no secret beyond the bridge token', () => {
-    expect(wf).toMatch(/cron: '0 11 \* \* 1'/);
+  it('runs daily and rotates every 3 days (#6316), has least privilege and adds no secret beyond the bridge token', () => {
+    expect(wf).toMatch(/cron: '0 11 \* \* \*'/);
+    expect(wf).toMatch(/86400 % 3/);
     expect(wf).toMatch(/permissions:\n  contents: read\n  issues: write/);
     expect([...wf.matchAll(/secrets\.([A-Z_]+)/g)].map((m) => m[1])).toEqual(['SCHEDULED_CONTENT_BRIDGE_TOKEN']);
   });
