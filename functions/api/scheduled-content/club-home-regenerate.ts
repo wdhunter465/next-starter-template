@@ -8,10 +8,9 @@
 //   - fewer than MIN_ELIGIBLE_STORIES (4) are eligible: the zones need four distinct stories (lead, two in the
 //     rail, spotlight). Fewer than seven repeats a story in the featured photo, which Product Authority accepts
 //     (2026-12-01, #4906, #5608: agents may regenerate Club Home, and the admin button has no minimum), or
-//   - the date is on or after FREEZE_START (website freeze begins 2027-01-01 per Product Authority on #4764 /
-//     docs correction #5437). There is no coded FREEZE_END: after the freeze starts, changes are packages in a
-//     safe change window Product Authority still records (#4764); until then apply stays refused. A Production
-//     Go / PR can reintroduce an end or a window when that decision exists.
+// The website freeze (FREEZE_START, 2027-01-01, #4764 / #5437) does NOT stop this rotation: Product Authority
+// decided on 2026-12-23 (#6316) that Club Home rotation continues every 3 days after the January freeze. The
+// response still reports `freeze` so the status is visible, but it no longer blocks apply.
 // A failed regeneration leaves the prior active edition unchanged (regenerateClubHomeEdition guarantees this).
 
 import { requireScheduledContentBridge } from "../../_lib/scheduled-content-auth";
@@ -69,7 +68,6 @@ export const onRequestPost = async (context: Context & { now?: Date }): Promise<
     };
     if (!apply) return json({ ok: true, applied: false, ...status });
 
-    if (inFreeze(today)) return json({ ok: true, applied: false, skipped: "launch_freeze", ...status });
     if (eligible < MIN_ELIGIBLE_STORIES) return json({ ok: true, applied: false, skipped: `fewer_than_${MIN_ELIGIBLE_STORIES}_eligible`, ...status });
 
     const result = await regenerateClubHomeEdition(db, {

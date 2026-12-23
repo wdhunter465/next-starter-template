@@ -80,14 +80,16 @@ describe('POST /api/scheduled-content/club-home-regenerate', () => {
     expect(out).toMatchObject({ applied: false, skipped: 'fewer_than_4_eligible' });
   });
 
-  it('skips on and after FREEZE_START with no coded end (#4764 / #4906)', async () => {
-    for (const day of [FREEZE_START, '2027-03-25', '2027-06-03', '2028-01-01']) {
+  it('keeps rotating on and after FREEZE_START, reporting freeze but not blocking (#6316)', async () => {
+    for (const day of [FREEZE_START, '2027-03-25', '2028-01-01']) {
+      vi.mocked(lib.regenerateClubHomeEdition).mockClear();
       const out = await (await call({ apply: true }, { now: new Date(`${day}T11:00:00Z`) })).json();
-      expect(out).toMatchObject({ applied: false, skipped: 'launch_freeze', freeze: true });
+      expect(out).toMatchObject({ ok: true, applied: true, edition_id: 6 });
+      expect(out.skipped).toBeUndefined();
+      expect(lib.regenerateClubHomeEdition).toHaveBeenCalledTimes(1);
     }
     expect(inFreeze('2026-12-31')).toBe(false);
     expect(inFreeze('2027-01-01')).toBe(true);
-    expect(lib.regenerateClubHomeEdition).not.toHaveBeenCalled();
   });
 
   it('reports a failed regeneration with its status and does not claim success', async () => {
