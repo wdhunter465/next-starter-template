@@ -1,0 +1,141 @@
+{
+  "schema": "social_audit_day/1",
+  "date": "2026-12-24",
+  "records": [
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-24-daily",
+      "platform": "x",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-24T10:00:00-05:00",
+      "text": "Gehrig reached 2,721 career hits, with 534 doubles and 163 triples. Browse more of his record on our website.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
+      "text_sha256": "06e1b68ccc82fd486fefdc2a5f31b662c4775088b6c4c9bec48eb55b2c026ece",
+      "photo": {
+        "photo_id": 9402,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-24-daily",
+        "image_sha256": "a28d3429c4e020e42aa6fb3d3c0ece2208e6df21d849ddbbd5ab27e7fa036174",
+        "image_bytes": 1169478,
+        "width": 2187,
+        "height": 2788,
+        "alt_text": "Lou Gehrig in his first appearance with the New York Yankees, June 11, 1923.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-24T15:03:07.983+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-24T15:03:07.983Z",
+          "by": "GitHub job \"Social Post to X\"",
+          "outcome": "ok",
+          "detail": "Buffer reports the post sent at 2026-12-24T15:03:13.114Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b2d342e61e424a9f89bfbfa",
+        "url": null,
+        "created_at_utc": "2026-12-24T15:03:13.114Z",
+        "created_at_new_york": "2026-12-24T10:03:13-05:00"
+      },
+      "verified": {
+        "on": "2026-12-24",
+        "by": "GitHub job \"Social Post to X\"",
+        "method": "Buffer get_post after create_post"
+      }
+    },
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-24-daily",
+      "platform": "pinterest",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-24T10:00:00-05:00",
+      "text": "Gehrig reached 2,721 career hits, with 534 doubles and 163 triples. Browse more of his record on our website.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
+      "text_sha256": "06e1b68ccc82fd486fefdc2a5f31b662c4775088b6c4c9bec48eb55b2c026ece",
+      "photo": {
+        "photo_id": 9402,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-24-daily",
+        "image_sha256": "a28d3429c4e020e42aa6fb3d3c0ece2208e6df21d849ddbbd5ab27e7fa036174",
+        "image_bytes": 1169478,
+        "width": 2187,
+        "height": 2788,
+        "alt_text": "Lou Gehrig in his first appearance with the New York Yankees, June 11, 1923.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-24T15:03:14.940+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-24T15:03:14.940Z",
+          "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+          "outcome": "ok",
+          "detail": "Buffer reports the pin sent at 2026-12-24T15:03:17.884Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b2d34337d6a8c0c2274d8b3",
+        "url": null,
+        "created_at_utc": "2026-12-24T15:03:17.884Z",
+        "created_at_new_york": "2026-12-24T10:03:17-05:00"
+      },
+      "verified": {
+        "on": "2026-12-24",
+        "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+        "method": "Buffer get_post after create_post"
+      }
+    },
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-24-daily",
+      "platform": "facebook",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-24T10:00:00-05:00",
+      "text": "Gehrig reached 2,721 career hits, with 534 doubles and 163 triples. Browse more of his record on our website.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
+      "text_sha256": "06e1b68ccc82fd486fefdc2a5f31b662c4775088b6c4c9bec48eb55b2c026ece",
+      "photo": {
+        "photo_id": 9402,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-24-daily",
+        "image_sha256": "a28d3429c4e020e42aa6fb3d3c0ece2208e6df21d849ddbbd5ab27e7fa036174",
+        "image_bytes": 1169478,
+        "width": 2187,
+        "height": 2788,
+        "alt_text": "Lou Gehrig in his first appearance with the New York Yankees, June 11, 1923.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-24T15:03:19.351+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-24T15:03:19.351Z",
+          "by": "GitHub job \"Social Post to X\" (Facebook step)",
+          "outcome": "ok",
+          "detail": "Buffer reports the post sent at 2026-12-24T15:03:28.231Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b2d3438a2e9933895eaa18a",
+        "url": null,
+        "created_at_utc": "2026-12-24T15:03:28.231Z",
+        "created_at_new_york": "2026-12-24T10:03:28-05:00"
+      },
+      "verified": {
+        "on": "2026-12-24",
+        "by": "GitHub job \"Social Post to X\" (Facebook step)",
+        "method": "Buffer get_post after create_post"
+      }
+    }
+  ]
+}
