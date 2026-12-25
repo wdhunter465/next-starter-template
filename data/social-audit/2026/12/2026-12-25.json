@@ -1,0 +1,141 @@
+{
+  "schema": "social_audit_day/1",
+  "date": "2026-12-25",
+  "records": [
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-25-daily",
+      "platform": "x",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-25T10:00:00-05:00",
+      "text": "Merry Christmas from the Lou Gehrig Fan Club. Thank you for following along. Our website is here all year.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
+      "text_sha256": "5dc2bc01d1eca66fab5aea6ce270a2813e28120410745c5fd35caaf133a76c26",
+      "photo": {
+        "photo_id": 9403,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-25-daily",
+        "image_sha256": "41645d9772c6fcc0228c8317ec0fa0613a098dcc62049ad5d7bf6e3cf9f1b345",
+        "image_bytes": 25287,
+        "width": 314,
+        "height": 386,
+        "alt_text": "Lou Gehrig's 1934 Goudey Gum Co. baseball card portrait.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-25T15:02:58.400+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-25T15:02:58.400Z",
+          "by": "GitHub job \"Social Post to X\"",
+          "outcome": "ok",
+          "detail": "Buffer reports the post sent at 2026-12-25T15:03:01.966Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b2e85a420526577bb6210fa",
+        "url": null,
+        "created_at_utc": "2026-12-25T15:03:01.966Z",
+        "created_at_new_york": "2026-12-25T10:03:01-05:00"
+      },
+      "verified": {
+        "on": "2026-12-25",
+        "by": "GitHub job \"Social Post to X\"",
+        "method": "Buffer get_post after create_post"
+      }
+    },
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-25-daily",
+      "platform": "pinterest",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-25T10:00:00-05:00",
+      "text": "Merry Christmas from the Lou Gehrig Fan Club. Thank you for following along. Our website is here all year.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
+      "text_sha256": "5dc2bc01d1eca66fab5aea6ce270a2813e28120410745c5fd35caaf133a76c26",
+      "photo": {
+        "photo_id": 9403,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-25-daily",
+        "image_sha256": "41645d9772c6fcc0228c8317ec0fa0613a098dcc62049ad5d7bf6e3cf9f1b345",
+        "image_bytes": 25287,
+        "width": 314,
+        "height": 386,
+        "alt_text": "Lou Gehrig's 1934 Goudey Gum Co. baseball card portrait.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-25T15:03:03.771+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-25T15:03:03.771Z",
+          "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+          "outcome": "ok",
+          "detail": "Buffer reports the pin sent at 2026-12-25T15:03:06.029Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b2e85a873b72b98a4b68e6b",
+        "url": null,
+        "created_at_utc": "2026-12-25T15:03:06.029Z",
+        "created_at_new_york": "2026-12-25T10:03:06-05:00"
+      },
+      "verified": {
+        "on": "2026-12-25",
+        "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+        "method": "Buffer get_post after create_post"
+      }
+    },
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-25-daily",
+      "platform": "facebook",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-25T10:00:00-05:00",
+      "text": "Merry Christmas from the Lou Gehrig Fan Club. Thank you for following along. Our website is here all year.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
+      "text_sha256": "5dc2bc01d1eca66fab5aea6ce270a2813e28120410745c5fd35caaf133a76c26",
+      "photo": {
+        "photo_id": 9403,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-25-daily",
+        "image_sha256": "41645d9772c6fcc0228c8317ec0fa0613a098dcc62049ad5d7bf6e3cf9f1b345",
+        "image_bytes": 25287,
+        "width": 314,
+        "height": 386,
+        "alt_text": "Lou Gehrig's 1934 Goudey Gum Co. baseball card portrait.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-25T15:03:07.259+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-25T15:03:07.259Z",
+          "by": "GitHub job \"Social Post to X\" (Facebook step)",
+          "outcome": "ok",
+          "detail": "Buffer reports the post sent at 2026-12-25T15:03:19.999Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b2e85ab6a8dfd2bf7d0d1ec",
+        "url": null,
+        "created_at_utc": "2026-12-25T15:03:19.999Z",
+        "created_at_new_york": "2026-12-25T10:03:19-05:00"
+      },
+      "verified": {
+        "on": "2026-12-25",
+        "by": "GitHub job \"Social Post to X\" (Facebook step)",
+        "method": "Buffer get_post after create_post"
+      }
+    }
+  ]
+}
