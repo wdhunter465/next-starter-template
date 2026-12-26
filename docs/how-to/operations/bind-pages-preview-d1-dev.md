@@ -78,6 +78,7 @@ Print and confirm name/id before apply. **Never** run Dev migrate commands again
 | `node scripts/ci/d1_prod_dev_identity_check.mjs` | PASS; distinct IDs |
 | Production Pages `DB` | `lgfc_lite` / `22d0dc3e-…` |
 | Preview Pages `DB` | `lgfc-litedev` / `35232809-…` |
+| Live bindings, read-only (#6333) | Run workflow `ops-pages-preview-bindings-check-6333`; it comments the Preview and Production D1, R2 and KV bindings on #6333 |
 | Privacy-safe Dev probe | Bounded write visible in Dev; absent from Production (record on #3357) |
 
 ## Which branch builds Previews (#6324)
