@@ -1,0 +1,81 @@
+name: OPS — Set Pages Preview branches (#6329)
+
+# Sets which branches build Cloudflare Pages Previews for the Pages project, using the
+# repository's existing Actions secrets (CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID,
+# CLOUDFLARE_PROJECT_NAME). Product Authority Go 2026-12-26 (#5387, #6324, #6329):
+# Previews build from the `development` branch only.
+# Dry run by default (reads and prints the current setting, writes nothing).
+# apply=true changes only preview_deployment_setting, preview_branch_includes and
+# preview_branch_excludes, then reads them back and fails on a mismatch.
+# Never prints a token or secret value.
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Write the setting (default false = dry run, writes nothing)
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+      include_branch:
+        description: The one branch allowed to build Previews
+        required: false
+        default: 'development'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  preview-branches:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_PROJECT_NAME: ${{ secrets.CLOUDFLARE_PROJECT_NAME }}
+      APPLY: ${{ inputs.apply }}
+      INCLUDE_BRANCH: ${{ inputs.include_branch }}
+    steps:
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Read, and when apply=true set, the Preview branch setting
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+            if [ -z "${!name}" ]; then echo "Missing repo secret: ${name}"; exit 1; fi
+          done
+          export PROJECT="${CLOUDFLARE_PROJECT_NAME:-next-starter-template}"
+          node --input-type=module -e '
+          const { CLOUDFLARE_API_TOKEN: tok, CLOUDFLARE_ACCOUNT_ID: acct, PROJECT: project, APPLY, INCLUDE_BRANCH: branch } = process.env;
+          if (!/^[A-Za-z0-9._\/-]+$/.test(branch) || branch.includes("*")) { console.error("include_branch must be one plain branch name"); process.exit(1); }
+          const url = `https://api.cloudflare.com/client/v4/accounts/${acct}/pages/projects/${project}`;
+          const call = async (method, body) => {
+            const r = await fetch(url, { method, headers: { Authorization: `Bearer ${tok}`, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+            const j = await r.json().catch(() => ({}));
+            if (!r.ok || j.success === false) { console.error(`HTTP ${r.status}`, JSON.stringify((j.errors || []).map(e => ({ code: e.code, message: e.message })))); process.exit(1); }
+            return j.result;
+          };
+          const show = (c) => ({ production_branch: c.production_branch, preview_deployment_setting: c.preview_deployment_setting, preview_branch_includes: c.preview_branch_includes, preview_branch_excludes: c.preview_branch_excludes, production_deployments_enabled: c.production_deployments_enabled });
+          const before = await call("GET");
+          const cfg = before.source?.config;
+          if (!cfg) { console.error("Project has no Git source config"); process.exit(1); }
+          console.log("Before:", JSON.stringify(show(cfg)));
+          if (APPLY !== "true") { console.log("Dry run: nothing written."); process.exit(0); }
+          const next = { ...cfg, preview_deployment_setting: "custom", preview_branch_includes: [branch], preview_branch_excludes: [] };
+          await call("PATCH", { source: { type: before.source.type, config: next } });
+          const after = (await call("GET")).source.config;
+          console.log("After: ", JSON.stringify(show(after)));
+          const ok = after.preview_deployment_setting === "custom"
+            && JSON.stringify(after.preview_branch_includes) === JSON.stringify([branch])
+            && (after.preview_branch_excludes || []).length === 0
+            && after.production_branch === cfg.production_branch
+            && after.production_deployments_enabled === cfg.production_deployments_enabled;
+          if (!ok) { console.error("Read-back does not match"); process.exit(1); }
+          console.log("Read-back matches.");
+          '
