@@ -6,7 +6,7 @@ Owns: Operator steps to bind Cloudflare Pages Preview/Development D1 to lgfc-lit
 Does Not Own: D1 schema design, Prod→Dev refresh workflow, sanitization policy, or Production credential rotation
 Canonical Reference: /docs/reference/platform/component-environment-isolation.md
 Related Issues: #3355, #3357, #3356
-Last Reviewed: 2026-08-11
+Last Reviewed: 2026-12-26
 ---
 
 # Bind Pages Preview D1 to Development (`lgfc-litedev`)
@@ -79,6 +79,17 @@ Print and confirm name/id before apply. **Never** run Dev migrate commands again
 | Production Pages `DB` | `lgfc_lite` / `22d0dc3e-…` |
 | Preview Pages `DB` | `lgfc-litedev` / `35232809-…` |
 | Privacy-safe Dev probe | Bounded write visible in Dev; absent from Production (record on #3357) |
+
+## Which branch builds Previews (#6324)
+
+Product Authority decision, 2026-12-26 (#5387): Cloudflare Pages Preview builds come from one branch only, `development`. They had been off for every branch since 2026-11-20 to stay under the free plan's 500 builds a month.
+
+- Pages project `next-starter-template`, Settings, Branch control, Preview branch: **Custom branches**, include `development` and nothing else.
+- Feature branches (`claude/*`, `cursor/*`, `social-audit`) do not build Previews. CI and tests cover them.
+- A change that needs a live or visual check is merged into `development` first, then reaches `main` through the normal pull request.
+- Adding any other branch or a pattern to the include list needs a Product Authority Go.
+- Claude Code watches the dashboard build counter and tells Product Authority if it nears the cap. A cap also blocks Production deploys.
+- Preview secrets are separate from Production secrets. Add only the names Development needs, never values in docs or chat.
 
 ## Resume condition for Cursor
 

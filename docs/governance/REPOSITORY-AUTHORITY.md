@@ -6,7 +6,7 @@ Owns: Repository precedence, the top-down document hierarchy, merge-authority ti
 Does Not Own: Detailed PMO, delivery, agent, CI, Administration, Operations, collaboration, or platform procedures
 Canonical Reference: /docs/governance/REPOSITORY-AUTHORITY.md
 Related Issues: #2678, #3629, #3825, #4174, #4715, #5419, #5423
-Last Reviewed: 2026-11-21
+Last Reviewed: 2026-12-26
 ---
 
 # Repository Authority
@@ -96,6 +96,10 @@ Limits on self-approval and on CMO approval, which do not move:
 A pull request is opened ready for review, not as a draft. Every pull request must be in the ready-for-review state before anyone approves or merges it. Draft is not a working state in this repository; do not open or keep a draft PR. Work that is not ready is not yet a PR: keep it on the branch.
 
 Ready for review means: a source Issue that predates the branch, a diff inside the allowlist, stable facts in the PR body, builder validation recorded, and the required checks running on the current head.
+
+## Development branch and Preview builds
+
+Cloudflare Pages Preview builds come from the `development` branch only (Product Authority, 2026-12-26, #5387; #6324). Feature branches do not build Previews. A change that needs a live check is merged into `development` first, then to `main` by the normal pull request. Adding another branch to the Preview include list needs a Product Authority Go. Procedure: `docs/how-to/operations/bind-pages-preview-d1-dev.md`.
 
 ## Operating lane topology
 
