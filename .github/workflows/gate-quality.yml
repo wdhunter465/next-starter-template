@@ -100,6 +100,12 @@ jobs:
         if: steps.quality_plan.outputs.run_build == 'true'
         run: npm run build
 
+      # #6326: compile the Cloudflare Pages Functions the way the Production deploy does,
+      # so a broken Function fails the PR instead of the Production deploy.
+      - name: Cloudflare Functions build (non-production)
+        if: steps.quality_plan.outputs.run_build == 'true'
+        run: npx wrangler pages functions build functions --outfile "$RUNNER_TEMP/functions-worker.js"
+
       - name: Write quality routing artifact
         if: always() && github.event_name == 'pull_request'
         env:
