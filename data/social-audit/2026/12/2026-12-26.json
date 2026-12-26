@@ -1,0 +1,141 @@
+{
+  "schema": "social_audit_day/1",
+  "date": "2026-12-26",
+  "records": [
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-26-daily",
+      "platform": "x",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-26T10:00:00-05:00",
+      "text": "On September 29, 1933, Lou Gehrig married Eleanor Twitchell. Read more about his life on our website.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
+      "text_sha256": "f82930db000a9646e88990f74e713405c97c7361f52dd14815bf154b6fb1b254",
+      "photo": {
+        "photo_id": 9404,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-26-daily",
+        "image_sha256": "52f668998643bfc6ea1129c4fdb5a0952fa40971faa782268bdb4cbcc837c5ea",
+        "image_bytes": 80063,
+        "width": 536,
+        "height": 688,
+        "alt_text": "Lou Gehrig as a member of the Columbia University baseball team, circa 1921.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-26T15:03:16.066+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-26T15:03:16.066Z",
+          "by": "GitHub job \"Social Post to X\"",
+          "outcome": "ok",
+          "detail": "Buffer reports the post sent at 2026-12-26T15:03:19.403Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b2fd7353b7750b7ea08a6c0",
+        "url": null,
+        "created_at_utc": "2026-12-26T15:03:19.403Z",
+        "created_at_new_york": "2026-12-26T10:03:19-05:00"
+      },
+      "verified": {
+        "on": "2026-12-26",
+        "by": "GitHub job \"Social Post to X\"",
+        "method": "Buffer get_post after create_post"
+      }
+    },
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-26-daily",
+      "platform": "pinterest",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-26T10:00:00-05:00",
+      "text": "On September 29, 1933, Lou Gehrig married Eleanor Twitchell. Read more about his life on our website.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
+      "text_sha256": "f82930db000a9646e88990f74e713405c97c7361f52dd14815bf154b6fb1b254",
+      "photo": {
+        "photo_id": 9404,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-26-daily",
+        "image_sha256": "52f668998643bfc6ea1129c4fdb5a0952fa40971faa782268bdb4cbcc837c5ea",
+        "image_bytes": 80063,
+        "width": 536,
+        "height": 688,
+        "alt_text": "Lou Gehrig as a member of the Columbia University baseball team, circa 1921.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-26T15:03:20.989+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-26T15:03:20.989Z",
+          "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+          "outcome": "ok",
+          "detail": "Buffer reports the pin sent at 2026-12-26T15:03:25.310Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b2fd73a2b0a8710744e2ac8",
+        "url": null,
+        "created_at_utc": "2026-12-26T15:03:25.310Z",
+        "created_at_new_york": "2026-12-26T10:03:25-05:00"
+      },
+      "verified": {
+        "on": "2026-12-26",
+        "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+        "method": "Buffer get_post after create_post"
+      }
+    },
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-26-daily",
+      "platform": "facebook",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-26T10:00:00-05:00",
+      "text": "On September 29, 1933, Lou Gehrig married Eleanor Twitchell. Read more about his life on our website.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
+      "text_sha256": "f82930db000a9646e88990f74e713405c97c7361f52dd14815bf154b6fb1b254",
+      "photo": {
+        "photo_id": 9404,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-26-daily",
+        "image_sha256": "52f668998643bfc6ea1129c4fdb5a0952fa40971faa782268bdb4cbcc837c5ea",
+        "image_bytes": 80063,
+        "width": 536,
+        "height": 688,
+        "alt_text": "Lou Gehrig as a member of the Columbia University baseball team, circa 1921.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-26T15:03:27.331+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-26T15:03:27.331Z",
+          "by": "GitHub job \"Social Post to X\" (Facebook step)",
+          "outcome": "ok",
+          "detail": "Buffer reports the post sent at 2026-12-26T15:03:44.018Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b2fd74020526577bbd51772",
+        "url": null,
+        "created_at_utc": "2026-12-26T15:03:44.018Z",
+        "created_at_new_york": "2026-12-26T10:03:44-05:00"
+      },
+      "verified": {
+        "on": "2026-12-26",
+        "by": "GitHub job \"Social Post to X\" (Facebook step)",
+        "method": "Buffer get_post after create_post"
+      }
+    }
+  ]
+}
