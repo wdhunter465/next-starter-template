@@ -159,15 +159,15 @@ describe('use-decision shadow-difference report (#6210 / #5786)', () => {
 
     const before = fingerprintLog(db);
     const rows = readShadowRows(db);
-    const report = buildShadowReport(rows, { today: TODAY, soakStart: '2026-12-18' });
+    const report = buildShadowReport(rows, { today: TODAY, soakStart: '2026-12-20' });
     const markdown = renderMarkdown(report);
     expect(fingerprintLog(db)).toBe(before);
 
     expect(markdown).toContain('# Shadow-difference report');
-    expect(markdown).toContain('- Soak day: 4 of 5');
+    expect(markdown).toContain('- Soak day: 2 of 2');
     expect(markdown).toContain('- New disagreements since yesterday: 2');
     expect(markdown).toContain('- Day clean: no');
-    expect(markdown).toContain('- Counts toward 5-day soak: no');
+    expect(markdown).toContain('- Counts toward 2-day soak: no');
     expect(markdown).toContain('## photos-list / website');
     expect(markdown).toContain('## social-queue / social');
     expect(markdown).toContain('- Asset: photo 11');
@@ -183,7 +183,7 @@ describe('use-decision shadow-difference report (#6210 / #5786)', () => {
     db.close();
   });
 
-  it('marks a clean day as counting toward the 5-day soak', () => {
+  it('marks a clean day as counting toward the 2-day soak', () => {
     const rows = [
       {
         surface: 'photos-get',
@@ -198,11 +198,22 @@ describe('use-decision shadow-difference report (#6210 / #5786)', () => {
         last_seen: '2026-12-21T12:00:00.000Z',
       },
     ];
-    const report = buildShadowReport(rows, { today: TODAY, soakStart: '2026-12-17' });
-    expect(report.soakDay).toBe(5);
+    const report = buildShadowReport(rows, { today: TODAY, soakStart: '2026-12-20' });
+    expect(report.soakDay).toBe(2);
     expect(report.clean).toBe(true);
     expect(report.countsTowardSoak).toBe(true);
-    expect(renderMarkdown(report)).toContain('- Counts toward 5-day soak: yes');
+    expect(renderMarkdown(report)).toContain('- Counts toward 2-day soak: yes');
+  });
+
+  it('classifies the 12-27 explained set as explained and anything else as before (#6352)', () => {
+    const row = (kind, id, legacy, master, reason) => ({ asset_kind: kind, asset_id: id, legacy_answer: legacy, master_answer: master, master_reason: reason });
+    expect(classifyDisagreement(row('photo', 9500, 'permit', 'deny', 'deny'))).toBe('explained');
+    expect(classifyDisagreement(row('photo', 854, 'permit', 'deny', 'deny'))).toBe('explained');
+    expect(classifyDisagreement(row('photo', 9408, 'permit', 'deny', 'den'))).toBe('explained');
+    expect(classifyDisagreement(row('story', 9402, 'permit', 'pending', 'no_linked_item'))).toBe('explained');
+    expect(classifyDisagreement(row('photo', 9773, 'permit', 'deny', 'deny'))).toBe('bug');
+    expect(classifyDisagreement(row('story', 9405, 'permit', 'pending', 'no_linked_item'))).toBe('bug');
+    expect(classifyDisagreement(row('photo', 9500, 'deny', 'permit', 'permit'))).toBe('bug');
   });
 
   it('stays read-only: SELECT only, and the log fingerprint does not change', () => {
@@ -235,7 +246,7 @@ describe('use-decision shadow-difference report (#6210 / #5786)', () => {
     expect(code).toBe(0);
     expect(fingerprintLog(db)).toBe(before);
     expect(logs.join('\n')).toContain('- Day clean: yes');
-    expect(logs.join('\n')).toContain('- Counts toward 5-day soak: yes');
+    expect(logs.join('\n')).toContain('- Counts toward 2-day soak: yes');
     db.close();
   });
 

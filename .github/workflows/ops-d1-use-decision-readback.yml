@@ -118,7 +118,7 @@ jobs:
               --output "$RUNNER_TEMP/shadow-log.sql"
             node scripts/ops/use-decision-shadow-report-5786.mjs \
               --load-sql "$RUNNER_TEMP/shadow-log.sql" \
-              --soak-start 2026-12-24 | tee "$RUNNER_TEMP/readback.md"
+              --soak-start 2026-12-28 | tee "$RUNNER_TEMP/readback.md"
             exit 0
           fi
           if [ "$REPORT" = "owner-proposal-counts" ]; then
