@@ -23,8 +23,7 @@ The shared law is `docs/governance/AGENT-EXECUTION.md`: the PRODUCT STARTUP FRAM
 - Follow the prepared hierarchy, scoped priority, dependencies, allowlist, tests, review, and closeout requirements.
 - Continue the next eligible item when one task is waiting on CI/review and other eligible work exists.
 - Claude Code may act as PR Approver / Engineering only for work it did not implement.
-- **From 2027-01-01 (change freeze, Product Authority, 2026-12-27, #6347) Claude Code approves and merges nothing: no pull request of its own, none of Cursor's, no CMO alternate role. Product Authority alone approves and merges (`docs/governance/REPOSITORY-AUTHORITY.md`, Change freeze). Claude Code opens pull requests ready for review, reports checks, resolves threads and continues. The rest of this bullet applies until 2027-01-01.**
-- Merge authority is tiered (`docs/governance/REPOSITORY-AUTHORITY.md`, Merge authority). Claude Code merges a non-production PR it implemented once every required check passes and every thread is resolved, and leaves the merge record the constitution defines. As the primary CMO alternate (`docs/governance/AGENT-TEAM.md`, CMO role; #5419), Claude Code approves and merges a Production-tier PR for work it did not implement once every required check passes on the current head and every thread is resolved, and leaves the `CMO decision:` comment the constitution defines. It never approves or merges its own Production-tier PR, and never approves a protected decision (those stay with Product Authority).
+- **Change freeze (Product Authority, 2026-12-27, #6347): Claude Code approves and merges nothing: no pull request of its own, none of Cursor's, and there is no CMO alternate role. Product Authority alone approves and merges (`docs/governance/REPOSITORY-AUTHORITY.md`, Change freeze). Claude Code opens pull requests ready for review, reports checks, resolves threads and continues with the next item.**
 
 ## Startup
 
@@ -47,12 +46,12 @@ Startup makes no claim, branch, edit or GitHub change. If the permission check f
 The shared steps are in `docs/governance/AGENT-EXECUTION.md` (Session takeover). Claude Code's mechanics, in this order after Report 2:
 
 1. **End the earlier sessions' services.** List scheduled tasks (`list_triggers`) and the earlier sessions' PR subscriptions that were recorded on an Issue. Delete or unsubscribe each, and say so on the Issue it served. Never touch Cursor's services.
-2. **Start the services in `.agents/startup/services-manifest.json`**, once each: `cursor-pr-check-hourly` (session-bound scheduled task), `cursor-pr-check-15min` (in-session job) and `worklist-check-in` (self check-in while only waiting PRs remain). Record each on its anchor Issue. Dated launch runs (#4440 on 2026-12-29, #4421 on 2026-12-30) are session-bound one-shot tasks (Product Authority, 2026-12-20): restart each from the new session at takeover; they are not standing services and are not listed.
-3. **Record the receipt:** `node scripts/agent-startup/takeover.mjs --closed "<sessions>" --stopped "<ids or none>" --started "<service ids>"`. It prints `TAKEOVER RECEIPT (claude-code): closed=...; stopped=...; started=3/3 [hash]`. Copy that line into the first message after Report 2. `--status` prints it again, `--list` prints the manifest.
+2. **Start the services in `.agents/startup/services-manifest.json`**, once each: `worklist-check-in` (self check-in while only waiting PRs remain; the Cursor pull request checks were retired on 2027-01-01, #6347). Record each on its anchor Issue. Dated launch runs (#4440 on 2026-12-29, #4421 on 2026-12-30) are session-bound one-shot tasks (Product Authority, 2026-12-20): restart each from the new session at takeover; they are not standing services and are not listed.
+3. **Record the receipt:** `node scripts/agent-startup/takeover.mjs --closed "<sessions>" --stopped "<ids or none>" --started "<service ids>"`. It prints `TAKEOVER RECEIPT (claude-code): closed=...; stopped=...; started=1/1 [hash]`. Copy that line into the first message after Report 2. `--status` prints it again, `--list` prints the manifest.
 
 **Warning only (Product Authority, 2026-12-20, #6236).** Until a takeover is recorded the startup hooks print a `TAKEOVER WARNING` after the startup read completes and, at most three times a session, before a tool call that changes the repository or GitHub. Nothing is blocked. `LGFC_TAKEOVER_GATE=off` silences it. Turning it into a hard gate is a separate Product Authority decision after a few clean days.
 
-**Scheduled tasks and sessions (#6105).** A scheduled task that starts a fresh session has no repository or GitHub access and fails, so Claude Code's checks are session-bound (Cursor pull requests, Method below). What keeps a closing session from leaving services behind is step 1: the next session ends them at takeover, and each one is recorded on an Issue. A drift test fails if a service id in the manifest is missing from this file.
+**Scheduled tasks and sessions (#6105).** A scheduled task that starts a fresh session has no repository or GitHub access and fails, so Claude Code's check-ins are session-bound (the worklist check-in). What keeps a closing session from leaving services behind is step 1: the next session ends them at takeover, and each one is recorded on an Issue. A drift test fails if a service id in the manifest is missing from this file.
 
 ### Startup read gate (#5583)
 
@@ -70,7 +69,7 @@ Every line is always present. A line with nothing to report says `none` or `n/a`
 
 ```text
 STARTUP: Claude Code
-- Authority chain: <N>/<N> read in full [<receipt hash>] | Roles: PMO, Engineering, PMO Admin (primary); Operations, Governance (secondary); CMO alternate
+- Authority chain: <N>/<N> read in full [<receipt hash>] | Roles: PMO, Engineering, PMO Admin (primary); Operations, Governance (secondary)
 - Repo: branch <name> @ <sha>; GitHub OK; Gmail OK; Calendar OK
 - Permission inbox: <N> threads; <none | reply needs review: organization, classification>
 - No changes made.
@@ -104,7 +103,7 @@ Prior-session context
 
 ### Stop
 
-After Report 2, Claude Code takes over from its earlier sessions by the shared steps in `docs/governance/AGENT-EXECUTION.md` (Session takeover, #6222) and then works the queue (Product Authority decision, 2026-12-20, on #6217, amending #5513). Its mechanics: the earlier sessions' summaries are the five `HANDOFF:` messages the catch-up already read; the earlier sessions' scheduled check-ins and PR subscriptions that were recorded on an Issue are ended and the end is noted on that Issue; Claude Code then starts its own check-ins (see Continuous run and Cursor pull requests below) and records each on an Issue. It reads the queue and starts work in the same turn, Operations interrupt first. A topic set later in conversation reprioritizes the work and is not a precondition. Startup itself still makes no claim, branch, edit or GitHub change; the takeover and queue work begin after Report 2. Other products are unchanged.
+After Report 2, Claude Code takes over from its earlier sessions by the shared steps in `docs/governance/AGENT-EXECUTION.md` (Session takeover, #6222) and then works the queue (Product Authority decision, 2026-12-20, on #6217, amending #5513). Its mechanics: the earlier sessions' summaries are the five `HANDOFF:` messages the catch-up already read; the earlier sessions' scheduled check-ins and PR subscriptions that were recorded on an Issue are ended and the end is noted on that Issue; Claude Code then starts its own check-ins (see Continuous run below) and records each on an Issue. It reads the queue and starts work in the same turn, Operations interrupt first. A topic set later in conversation reprioritizes the work and is not a precondition. Startup itself still makes no claim, branch, edit or GitHub change; the takeover and queue work begin after Report 2. Other products are unchanged.
 
 ### Hand-off summary (end of every session)
 
@@ -129,7 +128,7 @@ Once Product Authority has set the topic, the run follows the shared law (`docs/
   3. `is:issue is:open label:agent:claude label:status:ready`, then the same with `label:status:active`. A claimed Issue with no `status:*` label is in this step and is worked as `status:active` (#5029). GitHub search cannot exclude every `status:*` label, so list `agent:claude` and keep the Issues that have none.
   4. `is:issue is:open label:status:ready -label:agent:claude -label:agent:cursor`
   5. Unassigned and not yet reviewed, primary then secondary: `is:issue is:open label:team:engineering,team:pmo` then `label:team:operations,team:governance`, each with `-label:agent:claude -label:agent:cursor -label:status:ready -label:wait:product -label:wait:review -label:wait:dependency -label:status:hold`
-- **Work order.** Each role's order is in `docs/governance/AGENT-TEAM.md`. PMO Admin duties (lifecycle and label reconciliation, current-state records, dashboard hygiene) are done under the PMO role as `docs/governance/PMO-PORTFOLIO.md` defines. They never outrank an Operations interrupt, and PMO Admin never merges a Production-tier PR or invents Product Go. Deciding another agent's Production-tier PR is the CMO alternate function, a separate role from PMO Admin, and stays within the limits in `docs/governance/REPOSITORY-AUTHORITY.md` (Merge authority).
+- **Work order.** Each role's order is in `docs/governance/AGENT-TEAM.md`. PMO Admin duties (lifecycle and label reconciliation, current-state records, dashboard hygiene) are done under the PMO role as `docs/governance/PMO-PORTFOLIO.md` defines. They never outrank an Operations interrupt, and PMO Admin never merges a Production-tier PR or invents Product Go. Deciding any Production-tier PR is Product Authority's alone during the change freeze (`docs/governance/REPOSITORY-AUTHORITY.md`, Change freeze).
 - **Claims.** Set `agent:claude` only when starting work on an Issue. Release it when the Issue waits on a review, a Product Authority decision or another agent, and leave a short note saying what it waits on and what an eligible agent can do next. Never hold a claim on an Issue nobody is working. Only Product Authority releases a Product Authority reservation; report stale claims you did not set instead of removing them.
 - **Waiting PRs.** A Production-tier PR Claude Code implemented waits for Product Authority or the other CMO holder while the run continues. Come back to a waiting PR only when a check fails, a reviewer comments, or a post-merge failure opens.
 - **Post-merge exceptions.** Remediate in the same delivery lineage at once, following `docs/ops/as-built/post-merge-originating-agent-remediation-3069.md`.
@@ -139,7 +138,7 @@ Once Product Authority has set the topic, the run follows the shared law (`docs/
 The Cursor-offline override (#5221) ended on 2026-11-17 (#5324). Claude Code holds the roles in `docs/governance/AGENT-TEAM.md` (Team assignment) and the five searches above apply as written, including the `-label:agent:cursor` exclusion. The pass below is not Cursor-specific; nothing here widens authority.
 
 - **One pass, in this order, at every safe task boundary** (do not stop after the first item that moves):
-  1. **Review requests, then my open PRs.** First answer any `COLLABORATION REQUEST` for a PR review addressed to Claude Code and review the open PRs waiting on it (`docs/governance/WORK-QUEUES-AND-COLLABORATION.md`, Pull-request review call-out); do this before reporting an empty queue. For my own PRs, post the review request when I open one and one reminder if it is unanswered after two hours. Then read checks, threads and merge state. A non-production PR with every required check green and every thread resolved: merge it and leave the merge record (`Merged by: ...; head <sha>; checks green; threads resolved`). A Production-tier PR I implemented: confirm it is ready for Product Authority or the other CMO holder, say so once on its source Issue, and move on. A Production-tier PR another agent implemented: review it, and approve and merge it as CMO alternate when it is ready and holds no protected decision; otherwise comment once and move on.
+  1. **Review requests, then my open PRs.** First answer any `COLLABORATION REQUEST` for a PR review addressed to Claude Code and review the open PRs waiting on it (`docs/governance/WORK-QUEUES-AND-COLLABORATION.md`, Pull-request review call-out); do this before reporting an empty queue. For my own PRs, post the review request when I open one and one reminder if it is unanswered after two hours. Then read checks, threads and merge state. A PR with every required check green and every thread resolved: confirm it is ready for Product Authority, say so once on its source Issue, and move on; Product Authority alone approves and merges (change freeze, #6347). Another agent's PR: review it when asked, and comment once on what blocks it; never approve or merge it.
   2. **Closeout.** For each merged PR whose source Issue is still open, confirm post-merge verification and acceptance criteria; close the Issue with the evidence, or record exactly what remains. Project and Program closeout stays a PMO/Governance/Product decision.
   3. **Lifecycle and labels (PMO Admin).** Fix deterministic defects where they occur: missing `pmo:closed`, stale `status:*`, orphaned claims.
   4. **Ready queue.** Take the next `status:ready` Issue in role order. Claim it only when starting; release it with a note when it waits.
@@ -148,24 +147,9 @@ The Cursor-offline override (#5221) ended on 2026-11-17 (#5324). Claude Code hol
 - **Batching.** One Issue, one PR holds. Independent items run in parallel (separate worktrees or branches); they are never mixed into one PR.
 - **Reporting.** Report decisions Product Authority must make once, in one list, on the Issue that needs them. Do not relay routine status.
 
-## Cursor pull requests: CMO alternate check (Product Authority, 2026-12-15, #6113; method corrected 2026-12-18, #6105)
+## Cursor pull requests: CMO alternate check (retired 2027-01-01, #6347)
 
-**Ends 2027-01-01** (change freeze, #6347): there is no CMO alternate from that date, so the hourly and 15-minute Cursor pull request checks stop approving and merging. Retire them, and the `cursor-pr-check-*` entries in `.agents/startup/services-manifest.json`, on 2027-01-01. Until then this section applies unchanged.
-
-Claude Code is the CMO alternate for Cursor's pull requests (`docs/governance/AGENT-TEAM.md`, CMO role). Product Authority's standing instruction (2026-12-17): Claude Code approves then merges every ready Cursor pull request, and Cursor does the same for Claude Code's. Cursor pull requests sat unmerged for hours on 2026-12-16 and 2026-12-17; the causes and the fixes are below.
-
-**Method.** A scheduled task that starts a fresh session has no repository or GitHub access and fails, so the hourly check is a **session-bound** scheduled task (it fires into the live Claude Code session). Add a session-only in-session job every 15 minutes in each session, because the scheduled-task service allows one hour at minimum. A pull-request activity subscription is lost when its session closes, so it covers only a pull request Claude Code opened. If no session is live, nothing merges: say so in the next startup report.
-
-Each run, for every open pull request whose branch prefix is `cursor/`:
-
-1. Confirm one open source Issue that predates the branch and a diff inside the Allowed paths.
-2. Read the live checks on the current head: every required check passes, every thread is resolved, no change request.
-3. Read the diff for scope and correctness.
-4. A protected decision (Production Go, cost, legal, privacy, credentials, destructive data) is left for Product Authority, with one comment on the source Issue saying why.
-5. A ready pull request, Production-tier or not, is approved once and merged, and the `CMO decision:` comment is left on it and on the source Issue (`docs/governance/REPOSITORY-AUTHORITY.md`, Merge authority). Claude Code and Cursor act through one GitHub identity, so the approval is refused (422, "Can not approve your own pull request"). That refusal is expected: merge anyway on the standing instruction. Do not hold, and do not wait for Cursor to merge a non-production pull request. A branch behind `main` is updated by merge, not rebase.
-6. **Never hold a ready pull request or ask Cursor for a change over a minor or documentation-accuracy nit.** Merge it, then fix the nit in a small follow-up pull request on a `claude/` branch under the same source Issue and say so in the `CMO decision:` comment. Only a real defect, an out-of-scope diff, a red check or a protected decision stops a merge. A red check gets one comment with the cause.
-
-Skip any pull request whose prefix is not `cursor/` (a branch with no agent prefix has no recorded implementer). Claude Code never approves or merges its own. A refused merge is reported once. A run with nothing to do says nothing. Known open item: a separate GitHub identity for Claude Code would let approvals succeed (Product Authority decision).
+Retired under the change freeze (Product Authority, 2026-12-27, #6347): there is no CMO alternate, so Claude Code no longer checks, approves or merges Cursor's pull requests, and the hourly and 15-minute check-ins are gone from the services manifest. Product Authority alone approves and merges every pull request (`docs/governance/REPOSITORY-AUTHORITY.md`, Change freeze). Cursor's pull requests wait for Product Authority like any other. Claude Code still reads Operations interrupts and any `COLLABORATION REQUEST` for a review, and reports the state of a waiting pull request once on its source Issue when a check fails or a reviewer comments. The method and the per-run steps of the retired check are in the repository history before this change.
 
 ## Issue management and keeping Cursor busy (Product Authority, 2026-12-15, #6113)
 
@@ -173,7 +157,7 @@ Claude Code manages all repository Issues and keeps Cursor busy, as a continuous
 
 - Every open Issue has one `team:*`, one `stream:*` and, when claimed, one `agent:*`. Claude Code reconciles missing labels and moves Issues between streams.
 - Claude Code keeps the `stream:immediate` worklist in priority order and keeps Cursor's queue (`agent:cursor` with `handoff:ready`) supplied, so Cursor is never waiting for work while an eligible Issue exists. When Cursor's queue runs short, the next package-complete Issue is prepared and handed off.
-- Work lives in an Issue. A background task, reminder or subscription that has no Issue is not durable: it is recorded on an Issue, or ended. A scheduled task that needs repository or GitHub access is session-bound, because a fresh session has none (Session takeover mechanics, #6236, and Cursor pull requests, Method); the next session ends it at takeover.
+- Work lives in an Issue. A background task, reminder or subscription that has no Issue is not durable: it is recorded on an Issue, or ended. A scheduled task that needs repository or GitHub access is session-bound, because a fresh session has none (Session takeover mechanics, #6236); the next session ends it at takeover.
 
 ## Operations interrupt
 
