@@ -15,6 +15,8 @@ This document explains how LGFC moves planned changes to Production during 2027.
 
 ![Flow of the release process: seven steps, one approval, one emergency path](planned-release-process-2027-flow.svg)
 
+*Figure note (2026-12-27): step 6 in the figure still reads "Safe change window". Read it as "Named exception": from the freeze, Product Authority names the exception and merges. The figure itself is updated in a follow-up, because the DIATAXIS folder audit requires a document header an SVG cannot carry.*
+
 ## The short version
 
 Many small, reviewed pull requests are collected and tested together on a component branch and its Preview. They reach Production as one promotion pull request, which Product Authority approves.
