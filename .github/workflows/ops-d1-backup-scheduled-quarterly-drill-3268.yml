@@ -20,7 +20,7 @@ name: OPS — D1 Backup Scheduled Quarterly Restore Drill (#3268 Phase 4)
 
 on:
   schedule:
-    - cron: '0 10 1 1,4,7,10 *'   # Quarterly: 1st of Jan/Apr/Jul/Oct at 10:00 UTC.
+    - cron: '45 23 28 3,6,9,12 *'   # Quarterly, 28th of Mar/Jun/Sep/Dec at 23:45 UTC, so a D1 write block ends at the 00:00 UTC reset (#6362, #6361). Not in January (launch).
   workflow_dispatch:
     inputs:
       confirm_manual_run:
