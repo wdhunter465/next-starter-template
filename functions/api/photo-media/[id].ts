@@ -14,7 +14,7 @@ import { normalizePhotoUrl } from "../../_lib/photo-url";
 import { signB2Url } from "../../_lib/b2-presign";
 import { rightsClearedClause } from "../../_lib/rights-hold";
 import { lgfcDisplayFilename } from "../../_lib/content-pipeline-media-key";
-import { isUseDecisionShadowEnabled, shadowCompare } from "../../_lib/use-decision-shadow";
+import { isUseDecisionShadowEnabled, masterPermittedIds, shadowCompare } from "../../_lib/use-decision-shadow";
 
 function photoHeldBack(status: unknown): boolean {
   const value = status == null || status === "" ? "unreviewed" : String(status);
@@ -121,6 +121,8 @@ export const onRequestGet = async (context: any): Promise<Response> => {
       scheduleHeldBackShadow(context, photoId);
       return missing;
     }
+    const livePermitted = await masterPermittedIds({ db: env.DB, env, assetKind: "photo", ids: [photoId], channel: "website" });
+    if (!livePermitted.has(photoId)) return plain(404, "Not found");
     const downloadName = lgfcDisplayFilename(
       photoId,
       typeof (row as { source_filename?: string }).source_filename === "string"
