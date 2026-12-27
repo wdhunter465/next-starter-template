@@ -54,6 +54,7 @@ export const JOBS = [
   { file: 'lgfc-cursor-held-sweep.yml', maxAgeHours: 3 },
   { file: 'ops-asset-register-reconcile.yml', maxAgeHours: 8 * 24 + 6 },
   { file: 'ops-weekly-operations-scorecard.yml', maxAgeHours: 8 * 24 + 6 },
+  { file: 'ops-social-metrics-instagram.yml', maxAgeHours: 8 * 24 + 6 },
   { file: 'ops-inventory-progress.yml', maxAgeHours: 8 * 24 + 6 },
   { file: 'ai-execution-bridge-smoke.yml', maxAgeHours: 8 * 24 + 6 },
   { file: 'gehrig-content-discovery.yml', maxAgeHours: 8 * 24 + 6 },

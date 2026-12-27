@@ -176,7 +176,7 @@ ${lineChart(summary)}
 <h2>Detail</h2>
 <table><thead><tr><th>Account</th><th>Status</th><th>Source</th><th>Weeks</th><th>Posts</th><th>Interactions</th><th>Per post</th><th>Impressions per post</th><th>Trend</th></tr></thead><tbody>${tr}</tbody></table>
 ${NOT_TRACKED_NOTES.map((n) => `<p class="note">${esc(n)}</p>`).join('')}
-<p class="sub">A trend needs ${MIN_TREND_WEEKS} weeks of data. Sources differ: Instagram and the Facebook Page come through Zapier and report likes and comments only; X and Pinterest come from Buffer. Compare accounts with that in mind.</p>
+<p class="sub">A trend needs ${MIN_TREND_WEEKS} weeks of data. Sources differ: Instagram (Meta Graph API) and the Facebook Page (Zapier) report likes and comments only; X and Pinterest come from Buffer. Compare accounts with that in mind.</p>
 </body></html>
 `;
 }
