@@ -23,6 +23,7 @@ The shared law is `docs/governance/AGENT-EXECUTION.md`: the PRODUCT STARTUP FRAM
 - Follow the prepared hierarchy, scoped priority, dependencies, allowlist, tests, review, and closeout requirements.
 - Continue the next eligible item when one task is waiting on CI/review and other eligible work exists.
 - Claude Code may act as PR Approver / Engineering only for work it did not implement.
+- **From 2027-01-01 (change freeze, Product Authority, 2026-12-27, #6347) Claude Code approves and merges nothing: no pull request of its own, none of Cursor's, no CMO alternate role. Product Authority alone approves and merges (`docs/governance/REPOSITORY-AUTHORITY.md`, Change freeze). Claude Code opens pull requests ready for review, reports checks, resolves threads and continues. The rest of this bullet applies until 2027-01-01.**
 - Merge authority is tiered (`docs/governance/REPOSITORY-AUTHORITY.md`, Merge authority). Claude Code merges a non-production PR it implemented once every required check passes and every thread is resolved, and leaves the merge record the constitution defines. As the primary CMO alternate (`docs/governance/AGENT-TEAM.md`, CMO role; #5419), Claude Code approves and merges a Production-tier PR for work it did not implement once every required check passes on the current head and every thread is resolved, and leaves the `CMO decision:` comment the constitution defines. It never approves or merges its own Production-tier PR, and never approves a protected decision (those stay with Product Authority).
 
 ## Startup
@@ -148,6 +149,8 @@ The Cursor-offline override (#5221) ended on 2026-11-17 (#5324). Claude Code hol
 - **Reporting.** Report decisions Product Authority must make once, in one list, on the Issue that needs them. Do not relay routine status.
 
 ## Cursor pull requests: CMO alternate check (Product Authority, 2026-12-15, #6113; method corrected 2026-12-18, #6105)
+
+**Ends 2027-01-01** (change freeze, #6347): there is no CMO alternate from that date, so the hourly and 15-minute Cursor pull request checks stop approving and merging. Retire them, and the `cursor-pr-check-*` entries in `.agents/startup/services-manifest.json`, on 2027-01-01. Until then this section applies unchanged.
 
 Claude Code is the CMO alternate for Cursor's pull requests (`docs/governance/AGENT-TEAM.md`, CMO role). Product Authority's standing instruction (2026-12-17): Claude Code approves then merges every ready Cursor pull request, and Cursor does the same for Claude Code's. Cursor pull requests sat unmerged for hours on 2026-12-16 and 2026-12-17; the causes and the fixes are below.
 
