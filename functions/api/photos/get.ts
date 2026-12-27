@@ -1,7 +1,7 @@
 import { normalizePhotoUrl } from "../../_lib/photo-url";
 import { photoMediaUrl } from "../../_lib/photo-media-url";
 import { rightsClearedClause } from "../../_lib/rights-hold";
-import { isUseDecisionShadowEnabled, shadowCompare } from "../../_lib/use-decision-shadow";
+import { isUseDecisionShadowEnabled, masterPermittedIds, shadowCompare } from "../../_lib/use-decision-shadow";
 
 function photoHeldBack(status: unknown): boolean {
   const value = status == null || status === "" ? "unreviewed" : String(status);
@@ -89,6 +89,14 @@ export const onRequestGet = async (context: any): Promise<Response> => {
       });
       scheduleHeldBackShadow(context, id);
       return response;
+    }
+
+    const livePermitted = await masterPermittedIds({ db: env.DB, env, assetKind: "photo", ids: [Number(row.id)], channel: "website" });
+    if (!livePermitted.has(Number(row.id))) {
+      return new Response(JSON.stringify({ ok: false, error: "Not found" }, null, 2), {
+        status: 404,
+        headers: { "Content-Type": "application/json" },
+      });
     }
 
     const item = {

@@ -1,7 +1,7 @@
 import { normalizePhotoUrl } from '../_lib/photo-url';
 import { photoMediaUrl } from "../_lib/photo-media-url";
 import { rightsClearedClause } from '../_lib/rights-hold';
-import { isUseDecisionShadowEnabled, shadowCompare } from '../_lib/use-decision-shadow';
+import { isUseDecisionShadowEnabled, masterPermittedIds, shadowCompare } from '../_lib/use-decision-shadow';
 
 const PHOTO_HELD_BACK_SQL =
   "SELECT id FROM photos WHERE COALESCE(rights_status, 'unreviewed') IN ('blocked', 'copyright_restricted') ORDER BY id DESC LIMIT 20";
@@ -82,7 +82,9 @@ export const onRequestGet = async (context: any): Promise<Response> => {
     args.push(limit, offset);
 
     const rows = await env.DB.prepare(sql).bind(...args).all();
-    const items = (rows.results || []).map((row: any) => ({
+    const legacyRows = rows.results || [];
+    const livePermitted = await masterPermittedIds({ db: env.DB, env, assetKind: 'photo', ids: legacyRows.map((r: any) => Number(r?.id)), channel: 'website' });
+    const items = legacyRows.filter((row: any) => livePermitted.has(Number(row?.id))).map((row: any) => ({
       ...row,
       url: photoMediaUrl(row?.id) ?? normalizePhotoUrl({ rawUrl: row?.url, request, publicB2BaseUrl: env.PUBLIC_B2_BASE_URL }),
     }));

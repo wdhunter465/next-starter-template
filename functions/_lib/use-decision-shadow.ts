@@ -223,3 +223,35 @@ export async function shadowCompare(input: ShadowCompareInput): Promise<void> {
     // Shadow failures never reach the caller.
   }
 }
+
+/**
+ * Cutover (#6356, #5786 phase 5). Off unless USE_DECISION_LIVE is "on" (one reversible runtime switch).
+ * When on, a surface answers deny if the legacy rule OR the master resolver denies (strictest wins).
+ * A master "pending" is deny. A resolver failure is deny too: a rights gate fails closed.
+ */
+export function isUseDecisionLive(env: Record<string, unknown> | null | undefined): boolean {
+  return String(env?.USE_DECISION_LIVE ?? '').trim().toLowerCase() === 'on';
+}
+
+/** The ids the master also permits. With the flag off, every id passes and nothing is read. */
+export async function masterPermittedIds(input: {
+  db: ShadowD1 | null | undefined;
+  env?: Record<string, unknown> | null;
+  assetKind: ShadowAssetKind;
+  ids: number[];
+  channel: ShadowChannel;
+  now?: string | Date;
+}): Promise<Set<number>> {
+  if (!isUseDecisionLive(input.env)) return new Set(input.ids);
+  const permitted = new Set<number>();
+  if (!input.db) return permitted;
+  for (const id of input.ids) {
+    try {
+      const master = await resolveMasterAnswer(input.db, input.assetKind, id, input.channel, input.now);
+      if (master.answer === 'permit') permitted.add(id);
+    } catch {
+      /* fail closed */
+    }
+  }
+  return permitted;
+}
