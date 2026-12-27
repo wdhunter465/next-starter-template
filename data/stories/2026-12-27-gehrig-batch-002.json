@@ -1,0 +1,730 @@
+{
+  "batch_id": "story-batch-002-2026-12-27",
+  "stories": [
+    {
+      "tag": "gehrig-1925-games-and-mvp-vote",
+      "title": "1925: 126 games and a place in the MVP vote",
+      "text": "In 1925, Lou Gehrig played in 126 games for the Yankees and hit .295 with 23 doubles, 10 triples, 20 home runs and 68 runs batted in. He finished 24th in the voting for the American League's Most Valuable Player.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "Baseball-Reference",
+      "source_url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml",
+      "event_date": "1925",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "Baseball-Reference",
+            "url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml"
+          },
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-first-start-first-base-june-2-1925",
+      "title": "June 2, 1925: three hits in his first game at first base",
+      "text": "On June 2, 1925, Lou Gehrig started at first base for the Yankees against Washington, batting sixth. He went 3-for-5 with a double.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "Baseball-Reference box score, June 2, 1925",
+      "source_url": "https://www.baseball-reference.com/boxes/NYA/NYA192506020.shtml",
+      "event_date": "1925-06-02",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "Baseball-Reference box score, June 2, 1925",
+            "url": "https://www.baseball-reference.com/boxes/NYA/NYA192506020.shtml"
+          },
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-1924-yankees-stint",
+      "title": "Five RBIs in 12 at-bats, 1924",
+      "text": "In a short stretch with the Yankees in 1924, Lou Gehrig batted .500 and drove in five runs over 12 at-bats.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "Baseball-Reference",
+      "source_url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml",
+      "event_date": "1924",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "Baseball-Reference",
+            "url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml"
+          },
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-1926-every-game",
+      "title": "1926: every game, 47 doubles and 20 triples",
+      "text": "In 1926, Lou Gehrig played in all 155 of the Yankees' games. He batted .313 with 47 doubles, 20 triples, 16 home runs and 109 runs batted in.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "Baseball-Reference",
+      "source_url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml",
+      "event_date": "1926",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "Baseball-Reference",
+            "url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml"
+          },
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-two-home-runs-off-walter-johnson-1926",
+      "title": "Two home runs off Walter Johnson",
+      "text": "On August 13, 1926, at Griffith Stadium in Washington, Lou Gehrig hit two home runs off Hall of Fame pitcher Walter Johnson.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "Baseball-Reference box score, August 13, 1926",
+      "source_url": "https://www.baseball-reference.com/boxes/WS1/WS1192608130.shtml",
+      "event_date": "1926-08-13",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "Baseball-Reference box score, August 13, 1926",
+            "url": "https://www.baseball-reference.com/boxes/WS1/WS1192608130.shtml"
+          },
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-1927-mvp-season",
+      "title": "1927: 47 home runs, 173 RBIs and the MVP award",
+      "text": "In 1927, Lou Gehrig batted .373 with 47 home runs and 173 runs batted in, and collected 52 doubles and 18 triples. He was named the American League's Most Valuable Player.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "Baseball-Reference",
+      "source_url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml",
+      "event_date": "1927",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "Baseball-Reference",
+            "url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml"
+          },
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-1928-world-series",
+      "title": "A .545 World Series, 1928",
+      "text": "In the 1928 World Series, Lou Gehrig hit .545 with four home runs and nine runs batted in over four games.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "Baseball-Reference",
+      "source_url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml",
+      "event_date": "1928",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "Baseball-Reference",
+            "url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml"
+          },
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-1930-batting-average",
+      "title": "1930: .379 with 41 home runs",
+      "text": "In 1930, Lou Gehrig batted .379 and hit 41 home runs for the Yankees.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "Baseball-Reference",
+      "source_url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml",
+      "event_date": "1930",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "Baseball-Reference",
+            "url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml"
+          },
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-1931-record-rbi-season",
+      "title": "1931: 211 hits, 163 runs and a league record for RBIs",
+      "text": "In 1931, Lou Gehrig batted .341 with 211 hits, 163 runs scored and 410 total bases. He also set a new American League record for runs batted in in a single season.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "Baseball-Reference",
+      "source_url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml",
+      "event_date": "1931",
+      "verification": {
+        "status": "three_source_verified",
+        "sources": [
+          {
+            "name": "Baseball-Reference",
+            "url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml"
+          },
+          {
+            "name": "National Baseball Hall of Fame",
+            "url": "https://baseballhall.org/hall-of-famers/gehrig-lou"
+          },
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-1932-season",
+      "title": "1932: .349, 34 home runs and 151 RBIs",
+      "text": "In 1932, Lou Gehrig batted .349 with 34 home runs and 151 runs batted in. It was his third straight season with more than 150 runs batted in.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "Baseball-Reference",
+      "source_url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml",
+      "event_date": "1932",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "Baseball-Reference",
+            "url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml"
+          },
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-four-home-runs-june-3-1932",
+      "title": "Four home runs in one game, June 3, 1932",
+      "text": "On June 3, 1932, at Shibe Park in Philadelphia, Lou Gehrig hit four home runs in a single game against the Athletics: three off George Earnshaw and one off Roy Mahaffey. He drove in six runs in the game.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "Baseball-Reference box score, June 3, 1932",
+      "source_url": "https://www.baseball-reference.com/boxes/PHA/PHA193206030.shtml",
+      "event_date": "1932-06-03",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "Baseball-Reference box score, June 3, 1932",
+            "url": "https://www.baseball-reference.com/boxes/PHA/PHA193206030.shtml"
+          },
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-1932-world-series",
+      "title": "A .529 World Series, 1932",
+      "text": "In the 1932 World Series, Lou Gehrig hit .529 with three home runs, nine runs scored and eight runs batted in over four games.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "Baseball-Reference",
+      "source_url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml",
+      "event_date": "1932",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "Baseball-Reference",
+            "url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml"
+          },
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-first-seven-all-star-teams",
+      "title": "The All-Star first baseman, 1933 to 1939",
+      "text": "Lou Gehrig was the American League's All-Star first baseman on the first seven All-Star teams, from 1933 through 1939.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "Baseball-Reference",
+      "source_url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml",
+      "event_date": "1933",
+      "verification": {
+        "status": "three_source_verified",
+        "sources": [
+          {
+            "name": "Baseball-Reference",
+            "url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml"
+          },
+          {
+            "name": "National Baseball Hall of Fame",
+            "url": "https://baseballhall.org/hall-of-famers/gehrig-lou"
+          },
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-1933-season",
+      "title": "1933: .334 with 32 home runs",
+      "text": "In 1933, Lou Gehrig batted .334 with 32 home runs for the Yankees.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "Baseball-Reference",
+      "source_url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml",
+      "event_date": "1933",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "Baseball-Reference",
+            "url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml"
+          },
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-1935-132-walks",
+      "title": "1935: a career-high 132 walks",
+      "text": "In 1935, Lou Gehrig drew a career-high 132 walks and reached base 46.6 percent of the time, a .466 on-base percentage. He scored 125 runs.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "Baseball-Reference",
+      "source_url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml",
+      "event_date": "1935",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "Baseball-Reference",
+            "url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml"
+          },
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-1936-second-mvp",
+      "title": "1936: a second Most Valuable Player award",
+      "text": "In 1936, Lou Gehrig batted .354, hit 49 home runs and scored 167 runs, with a .478 on-base percentage and a .696 slugging percentage. It earned him the American League's Most Valuable Player award for the second time in his career.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "Baseball-Reference",
+      "source_url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml",
+      "event_date": "1936",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "Baseball-Reference",
+            "url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml"
+          },
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-1936-world-series",
+      "title": "The 1936 World Series",
+      "text": "In the 1936 World Series, Lou Gehrig hit .292 with two home runs and seven runs batted in over six games.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "Baseball-Reference",
+      "source_url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml",
+      "event_date": "1936",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "Baseball-Reference",
+            "url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml"
+          },
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-1937-season",
+      "title": "1937: .351 and 37 home runs",
+      "text": "In 1937, Lou Gehrig batted .351 with 37 home runs and 200 hits for the Yankees.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "Baseball-Reference",
+      "source_url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml",
+      "event_date": "1937",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "Baseball-Reference",
+            "url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml"
+          },
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-1937-world-series",
+      "title": "The 1937 World Series",
+      "text": "In the 1937 World Series, Lou Gehrig batted .294, hit a home run and drove in three runs over five games.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "Baseball-Reference",
+      "source_url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml",
+      "event_date": "1937",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "Baseball-Reference",
+            "url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml"
+          },
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-1938-season",
+      "title": "1938: .295 with 29 home runs",
+      "text": "In 1938, Lou Gehrig batted .295 with 29 home runs and 114 runs batted in, and the Yankees won their third straight American League pennant.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "Baseball-Reference",
+      "source_url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml",
+      "event_date": "1938",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "Baseball-Reference",
+            "url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml"
+          },
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-1938-world-series",
+      "title": "The 1938 World Series",
+      "text": "In the 1938 World Series, Lou Gehrig hit .286 over four games without an extra-base hit.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "Baseball-Reference",
+      "source_url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml",
+      "event_date": "1938",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "Baseball-Reference",
+            "url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml"
+          },
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-1939-eight-games",
+      "title": "1939: eight games",
+      "text": "In 1939, his final season, Lou Gehrig played in only eight games. He hit .143 with one run batted in.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "Baseball-Reference",
+      "source_url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml",
+      "event_date": "1939",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "Baseball-Reference",
+            "url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml"
+          },
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-streak-ends-may-2-1939",
+      "title": "May 2, 1939: Gehrig takes himself out of the lineup",
+      "text": "On May 2, 1939, Lou Gehrig asked to sit out the Yankees' game, ending his streak of consecutive games played at 2,130.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "National Baseball Hall of Fame",
+      "source_url": "https://baseballhall.org/hall-of-famers/gehrig-lou",
+      "event_date": "1939-05-02",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "National Baseball Hall of Fame",
+            "url": "https://baseballhall.org/hall-of-famers/gehrig-lou"
+          },
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-2164-games-seventeen-seasons",
+      "title": "2,164 games in 17 seasons",
+      "text": "Lou Gehrig played in 2,164 games over 17 seasons, from 1923 through 1939, all of them with the New York Yankees.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "Baseball-Reference",
+      "source_url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml",
+      "event_date": "1939",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "Baseball-Reference",
+            "url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml"
+          },
+          {
+            "name": "National Baseball Hall of Fame",
+            "url": "https://baseballhall.org/hall-of-famers/gehrig-lou"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-thirteen-straight-100-100-seasons",
+      "title": "Thirteen straight seasons of 100 runs and 100 RBIs",
+      "text": "From 1926 through 1938, Lou Gehrig scored at least 100 runs and drove in at least 100 runs in 13 straight seasons.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "National Baseball Hall of Fame",
+      "source_url": "https://baseballhall.org/hall-of-famers/gehrig-lou",
+      "event_date": "1938",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "National Baseball Hall of Fame",
+            "url": "https://baseballhall.org/hall-of-famers/gehrig-lou"
+          },
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-eight-200-hit-seasons",
+      "title": "Eight seasons with 200 hits",
+      "text": "Lou Gehrig collected 200 or more hits in eight different seasons.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "National Baseball Hall of Fame",
+      "source_url": "https://baseballhall.org/hall-of-famers/gehrig-lou",
+      "event_date": "1937",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "National Baseball Hall of Fame",
+            "url": "https://baseballhall.org/hall-of-famers/gehrig-lou"
+          },
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-seven-seasons-150-rbi",
+      "title": "Seven seasons with more than 150 RBIs",
+      "text": "Lou Gehrig drove in more than 150 runs in a season seven times in his career.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "Baseball-Reference",
+      "source_url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml",
+      "event_date": "1937",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "Baseball-Reference",
+            "url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml"
+          },
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-seven-pennants-six-world-series",
+      "title": "Seven pennants and six World Series titles",
+      "text": "In Lou Gehrig's 17 seasons, the Yankees won seven pennants and six World Series. In 34 World Series games he hit .361 with 10 home runs and 35 runs batted in.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "Baseball-Reference",
+      "source_url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml",
+      "event_date": "1938",
+      "verification": {
+        "status": "three_source_verified",
+        "sources": [
+          {
+            "name": "Baseball-Reference",
+            "url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml"
+          },
+          {
+            "name": "National Baseball Hall of Fame",
+            "url": "https://baseballhall.org/hall-of-famers/gehrig-lou"
+          },
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-the-iron-horse",
+      "title": "The Iron Horse",
+      "text": "Lou Gehrig's nickname was the Iron Horse.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "Baseball-Reference",
+      "source_url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml",
+      "event_date": "1939",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "Baseball-Reference",
+            "url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml"
+          },
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-commerce-high-and-columbia",
+      "title": "From Commerce High School to Columbia",
+      "text": "Lou Gehrig went to the High School of Commerce in New York City and then to Columbia University.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "Baseball-Reference",
+      "source_url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml",
+      "event_date": "1921",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "Baseball-Reference",
+            "url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml"
+          },
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-died-june-2-1941",
+      "title": "June 2, 1941",
+      "text": "Lou Gehrig died on June 2, 1941, in the Bronx, New York. He is buried at Kensico Cemetery in Valhalla, New York.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "Baseball-Reference",
+      "source_url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml",
+      "event_date": "1941-06-02",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "Baseball-Reference",
+            "url": "https://www.baseball-reference.com/players/g/gehrilo01.shtml"
+          },
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          }
+        ]
+      }
+    }
+  ]
+}
