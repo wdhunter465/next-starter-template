@@ -1,0 +1,220 @@
+{
+  "batch_id": "story-batch-003-2026-12-27",
+  "stories": [
+    {
+      "tag": "gehrig-streak-begins-june-1-1925",
+      "title": "June 1, 1925: the first game of the streak",
+      "text": "On June 1, 1925, Lou Gehrig came into the Yankees' game as a pinch hitter in the eighth inning. It was the first game of his streak of consecutive games played. The next day, June 2, he started at first base.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "SABR biography",
+      "source_url": "https://sabr.org/bioproj/person/lou-gehrig/",
+      "event_date": "1925-06-01",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          },
+          {
+            "name": "Baseball-Reference 1925 game log",
+            "url": "https://www.baseball-reference.com/players/gl.fcgi?id=gehrilo01&t=b&year=1925"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-1308th-straight-game-august-17-1933",
+      "title": "August 17, 1933: the 1,308th straight game",
+      "text": "On August 17, 1933, Lou Gehrig played in his 1,308th consecutive game.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "SABR biography",
+      "source_url": "https://sabr.org/bioproj/person/lou-gehrig/",
+      "event_date": "1933-08-17",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          },
+          {
+            "name": "Baseball-Reference 1933 game log",
+            "url": "https://www.baseball-reference.com/players/gl.fcgi?id=gehrilo01&t=b&year=1933"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-2000th-straight-game-may-31-1938",
+      "title": "May 31, 1938: the 2,000th straight game",
+      "text": "On May 31, 1938, Lou Gehrig played in his 2,000th consecutive game. He got a hit.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "SABR biography",
+      "source_url": "https://sabr.org/bioproj/person/lou-gehrig/",
+      "event_date": "1938-05-31",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          },
+          {
+            "name": "Baseball-Reference 1938 game log",
+            "url": "https://www.baseball-reference.com/players/gl.fcgi?id=gehrilo01&t=b&year=1938"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-1965-straight-games-after-1937",
+      "title": "1,965 straight games after the 1937 season",
+      "text": "When the 1937 season ended, Lou Gehrig's streak of consecutive games played stood at 1,965.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "SABR biography",
+      "source_url": "https://sabr.org/bioproj/person/lou-gehrig/",
+      "event_date": "1937",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          },
+          {
+            "name": "Baseball-Reference 1937 game log",
+            "url": "https://www.baseball-reference.com/players/gl.fcgi?id=gehrilo01&t=b&year=1937"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-opening-day-1939-streak-2122",
+      "title": "Opening Day 1939: 2,122 straight games",
+      "text": "On April 20, 1939, the Yankees opened their season at home against the Boston Red Sox. Lou Gehrig, who had played in 2,122 straight games, was in the lineup.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "SABR biography",
+      "source_url": "https://sabr.org/bioproj/person/lou-gehrig/",
+      "event_date": "1939-04-20",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          },
+          {
+            "name": "Baseball-Reference 1939 game log",
+            "url": "https://www.baseball-reference.com/players/gl.fcgi?id=gehrilo01&t=b&year=1939"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-streak-2130-games-1925-1939",
+      "title": "2,130 straight games, June 1, 1925 to April 30, 1939",
+      "text": "Lou Gehrig's streak of consecutive games played ran from June 1, 1925 through April 30, 1939, a total of 2,130 games. He took himself out of the lineup on May 2, 1939.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "SABR biography",
+      "source_url": "https://sabr.org/bioproj/person/lou-gehrig/",
+      "event_date": "1939-04-30",
+      "verification": {
+        "status": "three_source_verified",
+        "sources": [
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          },
+          {
+            "name": "National Baseball Hall of Fame",
+            "url": "https://baseballhall.org/hall-of-famers/gehrig-lou"
+          },
+          {
+            "name": "Baseball-Reference 1925 game log",
+            "url": "https://www.baseball-reference.com/players/gl.fcgi?id=gehrilo01&t=b&year=1925"
+          },
+          {
+            "name": "Baseball-Reference 1939 game log",
+            "url": "https://www.baseball-reference.com/players/gl.fcgi?id=gehrilo01&t=b&year=1939"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-three-doubles-and-a-home-run-september-19-1926",
+      "title": "Three doubles and a home run at Cleveland, September 19, 1926",
+      "text": "On September 19, 1926, Lou Gehrig hit three doubles and a home run against the Cleveland Indians, and the Yankees won.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "SABR biography",
+      "source_url": "https://sabr.org/bioproj/person/lou-gehrig/",
+      "event_date": "1926-09-19",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          },
+          {
+            "name": "Baseball-Reference 1926 game log",
+            "url": "https://www.baseball-reference.com/players/gl.fcgi?id=gehrilo01&t=b&year=1926"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-home-run-pace-1927-june-july",
+      "title": "Home runs by the end of June and July, 1927",
+      "text": "By the end of June 1927, Lou Gehrig had hit 25 home runs. By the end of July, he had 35.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "SABR biography",
+      "source_url": "https://sabr.org/bioproj/person/lou-gehrig/",
+      "event_date": "1927",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          },
+          {
+            "name": "Baseball-Reference 1927 game log",
+            "url": "https://www.baseball-reference.com/players/gl.fcgi?id=gehrilo01&t=b&year=1927"
+          }
+        ]
+      }
+    },
+    {
+      "tag": "gehrig-1931-46-home-runs",
+      "title": "46 home runs in 1931",
+      "text": "Lou Gehrig hit 46 home runs in 1931.",
+      "story_type": "brief",
+      "credit_line": "Lou Gehrig Fan Club",
+      "source_name": "SABR biography",
+      "source_url": "https://sabr.org/bioproj/person/lou-gehrig/",
+      "event_date": "1931",
+      "verification": {
+        "status": "two_source_verified",
+        "sources": [
+          {
+            "name": "SABR biography",
+            "url": "https://sabr.org/bioproj/person/lou-gehrig/"
+          },
+          {
+            "name": "Baseball-Reference 1931 game log",
+            "url": "https://www.baseball-reference.com/players/gl.fcgi?id=gehrilo01&t=b&year=1931"
+          }
+        ]
+      }
+    }
+  ]
+}
