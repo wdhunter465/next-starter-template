@@ -56,6 +56,7 @@ export const JOBS = [
   { file: 'ops-weekly-operations-scorecard.yml', maxAgeHours: 8 * 24 + 6 },
   { file: 'ops-social-metrics-instagram.yml', maxAgeHours: 8 * 24 + 6 },
   { file: 'ops-social-metrics-buffer.yml', maxAgeHours: 8 * 24 + 6 },
+  { file: 'ops-social-metrics-dashboard.yml', maxAgeHours: 8 * 24 + 6 },
   { file: 'ops-inventory-progress.yml', maxAgeHours: 8 * 24 + 6 },
   { file: 'ai-execution-bridge-smoke.yml', maxAgeHours: 8 * 24 + 6 },
   { file: 'gehrig-content-discovery.yml', maxAgeHours: 8 * 24 + 6 },
