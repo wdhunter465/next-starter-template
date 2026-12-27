@@ -18,7 +18,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export const PLATFORMS = ['facebook', 'instagram', 'pinterest', 'x'];
-export const SOURCES = ['buffer', 'zapier'];
+export const SOURCES = ['buffer', 'zapier', 'meta'];
 export const METRICS = ['posts', 'impressions', 'reactions', 'comments', 'clicks', 'saves', 'reposts', 'engagement_rate'];
 export const DEFAULT_DIR = 'data/social-metrics';
 

@@ -5,7 +5,7 @@ Authority Level: Procedure
 Owns: The weekly run that collects social performance for the Facebook Page, Instagram, Pinterest and X, keeps the history, and rebuilds the comparison and trend dashboard
 Does Not Own: Social posting rules, platform strategy, or any decision to change or drop a platform
 Canonical Reference: /docs/reference/operations/social-posting-strategy-revised-2026-11.md
-Related Issues: #5721
+Related Issues: #5721, #6340
 Last Reviewed: 2026-12-06
 ---
 
@@ -23,7 +23,7 @@ Once a week, every Monday, for the week that just ended (Monday to Sunday, New Y
 | --- | --- | --- |
 | X | Buffer `get_aggregated_post_metrics` | posts, impressions, reactions, comments, clicks, reposts, engagement rate |
 | Pinterest | Buffer `get_aggregated_post_metrics` | posts, impressions, reactions, comments, clicks, saves, engagement rate |
-| Instagram | Zapier Instagram for Business `new_media` | posts, likes (reactions), comments |
+| Instagram | Meta Graph API, read by `.github/workflows/ops-social-metrics-instagram.yml` (#6340) | posts, likes (reactions), comments |
 | Facebook Page | Zapier Facebook Pages `post_by_you` | posts only; Zapier returns no counts (tested 2026-12-06) |
 | Facebook group | none | **Not tracked.** Meta removed the Groups API in 2024 and there is no automatic export. |
 
@@ -32,8 +32,8 @@ A metric a source cannot supply is stored as `null`, never `0`.
 ## Steps
 
 1. Read each Buffer channel for the week: use `list_channels` for the channel ids at run time (service `twitter` is X, `pinterest` is Pinterest), then `get_aggregated_post_metrics` with the Monday 00:00 to Sunday 23:59:59 window in New York time.
-2. Read Instagram and the Facebook Page through Zapier for the same week. Each read uses a Zapier task; keep to one read per account.
-3. Write the readings as a JSON array of rows. Each row has `week_start` (a Monday), `data_through`, `platform` (`facebook`, `instagram`, `pinterest`, `x`), `source` (`buffer`, `zapier`), and the metrics `posts`, `impressions`, `reactions`, `comments`, `clicks`, `saves`, `reposts`, `engagement_rate`.
+2. Instagram is read by the weekly GitHub workflow, not by an agent: it appends rows (source `meta`) to the data branch `social-metrics-history`; copy any new rows into the run's `rows.json`. Read the Facebook Page through Zapier for the same week. Each read uses a Zapier task; keep to one read per account.
+3. Write the readings as a JSON array of rows. Each row has `week_start` (a Monday), `data_through`, `platform` (`facebook`, `instagram`, `pinterest`, `x`), `source` (`buffer`, `zapier`, `meta`), and the metrics `posts`, `impressions`, `reactions`, `comments`, `clicks`, `saves`, `reposts`, `engagement_rate`.
 4. Append them: `node scripts/ops/social-metrics-collect.mjs add rows.json`. Rows are append-only: the same reading twice is skipped, and a later reading of the same week (a later `data_through`) is added as a new row. Nothing is rewritten.
 5. Rebuild the page: `node scripts/ops/social-metrics-dashboard.mjs`. It writes `data/social-metrics/dashboard.html`.
 6. Commit the new rows and the page on a branch under the standing source Issue #5721 and open the pull request. These are data files, so it is a non-production change.
@@ -49,3 +49,14 @@ A metric a source cannot supply is stored as `null`, never `0`.
 ## Verify
 
 Run `npx vitest run tests/social-metrics.test.mjs`, open the page, and check that every account appears either as tracked or as not tracked with a reason.
+
+## Instagram: Meta Graph API setup (#6340)
+
+Ongoing vendor traffic runs from GitHub (#6336). Zapier stays on the Free plan for Instagram posting only. Product Authority does these steps once; no value is pasted into chat or an Issue.
+
+1. In Meta for Developers, use an app with the Instagram Business account linked to the Facebook Page, and generate a long-lived access token with the read permissions for the account's media (likes and comments counts).
+2. Add two repository secrets: `INSTAGRAM_GRAPH_ACCESS_TOKEN` and `INSTAGRAM_BUSINESS_ACCOUNT_ID`.
+3. Run the workflow once by hand (`workflow_dispatch`). Until both secrets exist it prints `configured: false` and succeeds without calling Meta.
+4. Long-lived tokens expire (about 60 days). Refresh the token before it expires and replace the secret; a failed run reports the Graph API error with the token redacted.
+
+The script only reads the media list. It does not post, edit or delete anything on Meta, and it does not collect reach or impressions.
