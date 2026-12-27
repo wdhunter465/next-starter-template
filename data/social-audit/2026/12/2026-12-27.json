@@ -1,0 +1,141 @@
+{
+  "schema": "social_audit_day/1",
+  "date": "2026-12-27",
+  "records": [
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-27-daily",
+      "platform": "x",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-27T10:00:00-05:00",
+      "text": "In 1928 Gehrig hit .374 with 27 home runs and led the American League in doubles and RBI. More on our website.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
+      "text_sha256": "7f75b7ba8640dc28bc17fda9ab296dfd7816050d72b6f437520ce7ce844f6aa5",
+      "photo": {
+        "photo_id": 9566,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-27-daily",
+        "image_sha256": "288d21ccee8f19cd0013691c0e520dae47c894faba78929948bda7b5776dccc5",
+        "image_bytes": 2426130,
+        "width": 2243,
+        "height": 3261,
+        "alt_text": "Photo from the Lou Gehrig Fan Club collection.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-27T15:03:20.515+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-27T15:03:20.515Z",
+          "by": "GitHub job \"Social Post to X\"",
+          "outcome": "ok",
+          "detail": "Buffer reports the post sent at 2026-12-27T15:03:26.196Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b3128bb7b4f623d9278cd40",
+        "url": null,
+        "created_at_utc": "2026-12-27T15:03:26.196Z",
+        "created_at_new_york": "2026-12-27T10:03:26-05:00"
+      },
+      "verified": {
+        "on": "2026-12-27",
+        "by": "GitHub job \"Social Post to X\"",
+        "method": "Buffer get_post after create_post"
+      }
+    },
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-27-daily",
+      "platform": "pinterest",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-27T10:00:00-05:00",
+      "text": "In 1928 Gehrig hit .374 with 27 home runs and led the American League in doubles and RBI. More on our website.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
+      "text_sha256": "7f75b7ba8640dc28bc17fda9ab296dfd7816050d72b6f437520ce7ce844f6aa5",
+      "photo": {
+        "photo_id": 9566,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-27-daily",
+        "image_sha256": "288d21ccee8f19cd0013691c0e520dae47c894faba78929948bda7b5776dccc5",
+        "image_bytes": 2426130,
+        "width": 2243,
+        "height": 3261,
+        "alt_text": "Photo from the Lou Gehrig Fan Club collection.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-27T15:03:28.316+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-27T15:03:28.316Z",
+          "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+          "outcome": "ok",
+          "detail": "Buffer reports the pin sent at 2026-12-27T15:03:30.443Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b3128c04276e63d63911250",
+        "url": null,
+        "created_at_utc": "2026-12-27T15:03:30.443Z",
+        "created_at_new_york": "2026-12-27T10:03:30-05:00"
+      },
+      "verified": {
+        "on": "2026-12-27",
+        "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+        "method": "Buffer get_post after create_post"
+      }
+    },
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-27-daily",
+      "platform": "facebook",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-27T10:00:00-05:00",
+      "text": "In 1928 Gehrig hit .374 with 27 home runs and led the American League in doubles and RBI. More on our website.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
+      "text_sha256": "7f75b7ba8640dc28bc17fda9ab296dfd7816050d72b6f437520ce7ce844f6aa5",
+      "photo": {
+        "photo_id": 9566,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-27-daily",
+        "image_sha256": "288d21ccee8f19cd0013691c0e520dae47c894faba78929948bda7b5776dccc5",
+        "image_bytes": 2426130,
+        "width": 2243,
+        "height": 3261,
+        "alt_text": "Photo from the Lou Gehrig Fan Club collection.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-27T15:03:31.637+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-27T15:03:31.637Z",
+          "by": "GitHub job \"Social Post to X\" (Facebook step)",
+          "outcome": "ok",
+          "detail": "Buffer reports the post sent at 2026-12-27T15:03:40.564Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b3128c43e18cd5004ba1182",
+        "url": null,
+        "created_at_utc": "2026-12-27T15:03:40.564Z",
+        "created_at_new_york": "2026-12-27T10:03:40-05:00"
+      },
+      "verified": {
+        "on": "2026-12-27",
+        "by": "GitHub job \"Social Post to X\" (Facebook step)",
+        "method": "Buffer get_post after create_post"
+      }
+    }
+  ]
+}
