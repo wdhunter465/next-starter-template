@@ -7,7 +7,7 @@
  * answer, master reason, hit_count, first and last seen, and a proposed
  * classification. The header states the soak day number, the count of new
  * disagreements since yesterday, whether the day is clean, and whether the day
- * counts toward the 5-day soak.
+ * counts toward the 2-day soak.
  *
  * Classification uses the answers already stored on the log row. This script
  * does not re-decide permit or deny. It never clears, updates, or deletes a
@@ -25,7 +25,8 @@ import { resolve } from 'node:path';
 
 import { assertSelectOnly } from './archive-report-lib.mjs';
 
-export const SOAK_DAYS = 5;
+// Product Authority, 2026-12-27: 2 clean days, then go (was 5).
+export const SOAK_DAYS = 2;
 export const CLASS_EXPLAINED = 'explained';
 export const CLASS_BUG = 'bug';
 
@@ -35,6 +36,23 @@ export const REPORT_SQL = `SELECT surface, asset_kind, asset_id, channel,
  ORDER BY surface, channel, asset_kind, asset_id, id`;
 
 const WRITE_FLAGS = new Set(['--apply', '--clear', '--update', '--delete']);
+
+/**
+ * Assets Product Authority accepted as explained on 2026-12-27 ("Just pick & go", #6042): unreviewed
+ * photos under a rights hold and stories with no linked item. Legacy permits them; the master is stricter
+ * and they go dark at cutover until reviewed or linked. An explicit list, so any other asset is still judged
+ * on its recorded reason.
+ */
+export const EXPLAINED_ASSETS = [
+  { kind: 'photo', from: 854, to: 854 },
+  { kind: 'photo', from: 9401, to: 9772 },
+  { kind: 'story', from: 9401, to: 9404 },
+];
+
+export function isExplainedAsset(row) {
+  const id = Number(row?.asset_id);
+  return EXPLAINED_ASSETS.some((a) => a.kind === row?.asset_kind && id >= a.from && id <= a.to);
+}
 
 /** Recorded master reasons that explain a stricter master answer. */
 const EXPLAINED_REASON_PATTERNS = [
@@ -92,8 +110,9 @@ export function classifyDisagreement(row) {
   const legacy = row?.legacy_answer;
   const master = row?.master_answer;
   if (legacy === 'deny' && master === 'permit') return CLASS_BUG;
-  if (!recordedReason(row?.master_reason)) return CLASS_BUG;
   const masterStricter = legacy === 'permit' && (master === 'deny' || master === 'pending');
+  if (masterStricter && isExplainedAsset(row)) return CLASS_EXPLAINED;
+  if (!recordedReason(row?.master_reason)) return CLASS_BUG;
   if (masterStricter && isExplainedReason(row.master_reason)) return CLASS_EXPLAINED;
   return CLASS_BUG;
 }
@@ -185,7 +204,7 @@ export function renderMarkdown(report) {
     `- Soak start: ${report.soakStart ?? 'not started'}`,
     `- New disagreements since yesterday: ${report.newSinceYesterday}`,
     `- Day clean: ${report.clean ? 'yes' : 'no'}`,
-    `- Counts toward 5-day soak: ${report.countsTowardSoak ? 'yes' : 'no'}`,
+    `- Counts toward ${report.soakDays}-day soak: ${report.countsTowardSoak ? 'yes' : 'no'}`,
     '',
   ];
 
