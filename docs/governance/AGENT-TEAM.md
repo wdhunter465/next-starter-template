@@ -28,7 +28,7 @@ A member may act only through its currently assigned role authority plus an open
 | PMO Admin | Executes PMO process: lifecycle and label reconciliation, current-state records, dashboard reporting hygiene, Graduation packet recording, and queue administration. Does not create Product Go, Production authorization, or merge authority. The current holder is the member mapped below. |
 | Governance | Final repository-governance disposition and Issue assignment/prioritization subject to Product Authority; Governance Issue ownership |
 | PR Approver / Engineering | Independent validation that work meets design, acceptance, repository, and promotion requirements. Validation is not merge approval. |
-| CMO (Change Management Office) | Merge approval for Production-tier Pull Requests (`docs/governance/REPOSITORY-AUTHORITY.md`, Merge authority). Product Authority holds it as the human CMO; the Engineering role holders hold it as Product Authority's alternate (#5419). CMO is not required for non-production Pull Requests. CMO may not approve its own implementation and may not authorize Production Go, cost, legal, secrets, or other protected Product decisions without Product Authority. The current holders are mapped below. |
+| CMO (Change Management Office) | Merge approval for Production-tier Pull Requests (`docs/governance/REPOSITORY-AUTHORITY.md`, Merge authority). Product Authority holds it as the human CMO; until 2027-01-01 the Engineering role holders hold it as Product Authority's alternate (#5419); from 2027-01-01 there is no alternate (change freeze, #6347). CMO is not required for non-production Pull Requests. CMO may not approve its own implementation and may not authorize Production Go, cost, legal, secrets, or other protected Product decisions without Product Authority. The current holders are mapped below. |
 | Administration & Communications | Evidence, routing, acknowledgments, escalation, repository-state reconciliation, holds/resumes, reporting, and authorized closeout transactions |
 | Day-2 Operations | Production monitoring, incident classification, containment, recovery strategy, operational hold release |
 | Deterministic CI | Machine-provable checks, evidence, eligible bounded automation, and authorized non-main integration |
@@ -100,6 +100,8 @@ PMO Admin does not merge Pull Requests, invent Product Go, or close program/mast
 
 ### CMO role
 
+**Change freeze (Product Authority, 2026-12-27, #6347): from 2027-01-01 there is no CMO alternate. Product Authority is the only CMO and approves and merges every pull request (`docs/governance/REPOSITORY-AUTHORITY.md`, Change freeze). The alternate rules in this file apply until 2027-01-01.**
+
 CMO is the Change Management Office. It is the approval function for Production-tier merges (`docs/governance/REPOSITORY-AUTHORITY.md`, Merge authority). Bill holds it as the human CMO. The Engineering role holders hold it as Product Authority's alternate (Product Authority, 2026-11-21, #5419): the primary Engineering holder first, then the secondary. Engineering owns the alternate role, so the CMO holders always follow the Engineering row of the team assignment. CMO exists so agents keep working continuously while Product Authority is away (Product Authority, 2026-11-21); a Production-tier Pull Request does not wait for Product Authority when a CMO holder who did not implement it can decide it.
 
 CMO may:
@@ -167,7 +169,7 @@ The operating rules for this role are in `docs/ops/ai/GROK-BOT-RULES.md`.
 | --- | --- |
 | Bill | Product Authority; **CMO** (human); Day-2 Operations; Production merge approval |
 | Retired member (#4173) | **Retired.** No current team role, wake path, PMO authority, Governance authority, review authority, or implementation authority. Historical record only (see #4173). |
-| Claude Code | **PMO** (primary); **Engineering** (primary); **CMO alternate** (primary); **PMO Admin** (primary); Operations and Governance (secondary); directs Cursor's implementation priority (#5698); authorized implementation; PR Approver only for work Claude Code did not implement; **CMO alternate** (primary), for any Pull Request it did not implement |
+| Claude Code | **PMO** (primary); **Engineering** (primary); **CMO alternate** (primary, until 2027-01-01); **PMO Admin** (primary); Operations and Governance (secondary); directs Cursor's implementation priority (#5698); authorized implementation; PR Approver only for work Claude Code did not implement; **CMO alternate** (primary, until 2027-01-01), for any Pull Request it did not implement |
 | Cursor (on Chromebook) | **Operations** (primary, first responder to Operations Issues); implements the `stream:immediate` worklist in the priority order Claude Code sets (#5698); **Governance** (primary); Engineering and PMO Admin (secondary); authorized implementation; PR Approver only for work Cursor did not implement; **CMO alternate** (secondary), for any Pull Request it did not implement |
 | Retired member (#4165) | **Retired.** No current team role, wake path, or implementation authority. Historical record only (see #4165). |
 | GitHub Copilot | Pull Request review only; not a durable role holder |
@@ -237,7 +239,7 @@ Current holders live only in this file:
 - **PMO:** Claude Code (primary)
 - **PMO Admin:** Claude Code (primary); Cursor (secondary)
 - **CMO:** Bill (human; assigned by Product Authority, 2026-10-15)
-- **CMO alternate:** Claude Code (primary); Cursor (secondary). Engineering owns this alternate role, so it follows the Engineering row (Product Authority, 2026-11-21, #5419)
+- **CMO alternate:** Claude Code (primary); Cursor (secondary), **until 2027-01-01**. Engineering owns this alternate role, so it follows the Engineering row (Product Authority, 2026-11-21, #5419). **From 2027-01-01 there is no CMO alternate** (change freeze, Product Authority, 2026-12-27, #6347)
 
 Bill holds both Product Authority and CMO. The CMO alternate holders approve and merge Production-tier Pull Requests as Product Authority's alternate, for any Pull Request they did not implement, within the limits in `docs/governance/REPOSITORY-AUTHORITY.md` (Merge authority). Protected decisions stay with Product Authority.
 
