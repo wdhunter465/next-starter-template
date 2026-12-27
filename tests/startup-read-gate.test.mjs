@@ -247,6 +247,15 @@ describe('hooks end to end', () => {
     expect(run('gate.mjs', editPayload).stdout).toBe('');
   });
 
+  it('records the cursor group through the Claude hook, so a cloud Cursor session reaches 6/6 (#6343)', () => {
+    const payload = (rel) => ({ session_id: 'cloud-cursor', cwd: ROOT, hook_event_name: 'PostToolUse', tool_name: 'Read', tool_input: { file_path: join(ROOT, rel) }, tool_response: {} });
+    let last = '';
+    for (const rel of cursor) last = JSON.parse(run('record-read.mjs', payload(rel)).stdout).hookSpecificOutput.additionalContext;
+    expect(last).toMatch(/6\/6 read in full \[[0-9a-f]{8}\]/);
+    const only = JSON.parse(run('record-read.mjs', { ...payload('docs/ops/ai/CURSOR-RULES.md'), session_id: 'cloud-cursor-2' }).stdout).hookSpecificOutput.additionalContext;
+    expect(only).toMatch(/Still to read \(cursor\)/);
+  });
+
   it('fails open on bad input and honours off mode', () => {
     const bad = spawnSync('node', [join(ROOT, 'scripts/agent-startup/gate.mjs')], { input: '{not json', env, encoding: 'utf8' });
     expect(bad.status).toBe(0);

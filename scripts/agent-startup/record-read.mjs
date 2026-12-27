@@ -21,7 +21,8 @@ function main() {
     if (!root) { process.stdout.write('No read manifest found.\n'); return; }
     const manifest = loadManifest(root);
     const ledger = latestLedger(root) || { sessionId: 'none', root, files: {} };
-    for (const g of ['startup', ...(args[1] === 'pr' ? ['pr'] : [])]) {
+    const extra = args[1] === 'pr' ? ['pr'] : args[1] === 'cursor' ? ['cursor'] : [];
+    for (const g of ['startup', ...extra]) {
       process.stdout.write(`${receipt(root, manifest, ledger, g)}\n`);
       const miss = missingFiles(root, manifest, ledger, g);
       if (miss.length) process.stdout.write(`Not yet read in full: ${miss.join(', ')}\n`);
@@ -36,7 +37,7 @@ function main() {
   if (!root) return;
   const manifest = loadManifest(root);
   const rel = relInRoot(root, input.tool_input?.file_path);
-  const all = [...(manifest.groups.startup || []), ...(manifest.groups.pr || [])];
+  const all = [...(manifest.groups.startup || []), ...(manifest.groups.cursor || []), ...(manifest.groups.pr || [])];
   if (!rel || !all.includes(rel)) return;
   const response = input.tool_response;
   if (response && (response.is_error || response.error)) return;
@@ -45,7 +46,8 @@ function main() {
   addRange(ledger, rel, rangeOfRead(input.tool_input));
   writeLedger(ledger);
 
-  const group = (manifest.groups.startup || []).includes(rel) ? 'startup' : 'pr';
+  // A file in several groups counts for the first match; CURSOR-RULES.md is cursor-only (cloud Cursor, #6343).
+  const group = (manifest.groups.startup || []).includes(rel) ? 'startup' : (manifest.groups.cursor || []).includes(rel) ? 'cursor' : 'pr';
   const state = isReadInFull(root, ledger, rel) ? 'read in full' : 'only partly read: read the remaining lines';
   const miss = missingFiles(root, manifest, ledger, group);
   let tail = miss.length ? `Still to read (${group}): ${miss.join(', ')}.` : receipt(root, manifest, ledger, group);
