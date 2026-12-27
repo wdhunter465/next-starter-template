@@ -5,7 +5,7 @@ Authority Level: Procedure
 Owns: The weekly run that collects social performance for the Facebook Page, Instagram, Pinterest and X, keeps the history, and rebuilds the comparison and trend dashboard
 Does Not Own: Social posting rules, platform strategy, or any decision to change or drop a platform
 Canonical Reference: /docs/reference/operations/social-posting-strategy-revised-2026-11.md
-Related Issues: #5721, #6337, #6340
+Related Issues: #5721, #6337, #6340, #6348
 Last Reviewed: 2026-12-06
 ---
 
@@ -64,3 +64,9 @@ The script only reads the media list. It does not post, edit or delete anything 
 ## Buffer workflow (#6337)
 
 `ops-social-metrics-buffer.yml` runs Mondays at 13:15 UTC (and by hand with `workflow_dispatch`). It uses the existing `BUFFER_API_KEY`, is read-only, and prints counts only. Facebook shares are stored as `reposts`; reach and views are not stored. A channel that is missing or disconnected in Buffer fails the run. Rows land on `social-metrics-history`, the same branch as the Instagram workflow; until the rows are merged into `data/social-metrics/` on `main` by the weekly data PR, the dashboard on `main` does not show them.
+
+## Weekly data sync and dashboard (#6348)
+
+`ops-social-metrics-dashboard.yml` runs Mondays at 14:00 UTC, after the Buffer (13:15) and Instagram (13:30) collectors. It rebuilds the dashboard from the rows on `social-metrics-history` together with the rows on `main`, commits the page to the data branch and uploads it as the workflow artifact `social-metrics-dashboard` (kept 90 days).
+
+It opens the data-only pull request to `main` (new rows plus `dashboard.html`, source Issue #5721) only when the repository secret `SOCIAL_METRICS_PR_TOKEN` exists. A pull request opened with the default workflow token does not start the required checks, so that secret must be a token that can open pull requests; only Product Authority can add it. Without it the run says so and skips the PR step. From 2027-01-01 each such PR is approved and merged by Product Authority only (change freeze).
