@@ -1,0 +1,139 @@
+{
+  "schema": "social_audit_day/1",
+  "date": "2026-12-28",
+  "records": [
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-28-daily",
+      "platform": "x",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-28T10:00:00-05:00",
+      "text": "The Yankees dedicated a monument to Lou Gehrig at Yankee Stadium on July 6, 1941. More of his story is on our website.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
+      "text_sha256": "244598eeead3a89e1b2b9e1190d2c131c2b72fdc7937bd839219270b11b1d047",
+      "photo": {
+        "photo_id": 9567,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-28-daily",
+        "image_sha256": "f65a43d67a7bda19701f99e1b899781e2874ae79980e79db74fe97db58666990",
+        "image_bytes": 2100433,
+        "width": 4000,
+        "height": 3000,
+        "alt_text": "Photo from the Lou Gehrig Fan Club collection.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-28T15:03:24.873+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-28T15:03:24.873Z",
+          "by": "GitHub job \"Social Post to X\"",
+          "outcome": "ok",
+          "detail": "Buffer reports the post sent at 2026-12-28T15:03:33.541Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b327a42326e2938d62b928e",
+        "url": null,
+        "created_at_utc": "2026-12-28T15:03:33.541Z",
+        "created_at_new_york": "2026-12-28T10:03:33-05:00"
+      },
+      "verified": {
+        "on": "2026-12-28",
+        "by": "GitHub job \"Social Post to X\"",
+        "method": "Buffer get_post after create_post"
+      }
+    },
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-28-daily",
+      "platform": "pinterest",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-28T10:00:00-05:00",
+      "text": "The Yankees dedicated a monument to Lou Gehrig at Yankee Stadium on July 6, 1941. More of his story is on our website.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
+      "text_sha256": "244598eeead3a89e1b2b9e1190d2c131c2b72fdc7937bd839219270b11b1d047",
+      "photo": {
+        "photo_id": 9567,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-28-daily",
+        "image_sha256": "f65a43d67a7bda19701f99e1b899781e2874ae79980e79db74fe97db58666990",
+        "image_bytes": 2100433,
+        "width": 4000,
+        "height": 3000,
+        "alt_text": "Photo from the Lou Gehrig Fan Club collection.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-28T15:03:41.996+00:00"
+        }
+      },
+      "status": "handed_off",
+      "attempts": [
+        {
+          "at_utc": "2026-12-28T15:03:41.996Z",
+          "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+          "outcome": "handed_off",
+          "detail": "Buffer accepted the pin; status sending after read-back"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b327a5bd6b94cecabe5a83b",
+        "url": null
+      },
+      "verified": {
+        "on": "2026-12-28",
+        "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+        "method": "Buffer get_post after create_post"
+      }
+    },
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-28-daily",
+      "platform": "facebook",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-28T10:00:00-05:00",
+      "text": "The Yankees dedicated a monument to Lou Gehrig at Yankee Stadium on July 6, 1941. More of his story is on our website.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
+      "text_sha256": "244598eeead3a89e1b2b9e1190d2c131c2b72fdc7937bd839219270b11b1d047",
+      "photo": {
+        "photo_id": 9567,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-28-daily",
+        "image_sha256": "f65a43d67a7bda19701f99e1b899781e2874ae79980e79db74fe97db58666990",
+        "image_bytes": 2100433,
+        "width": 4000,
+        "height": 3000,
+        "alt_text": "Photo from the Lou Gehrig Fan Club collection.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-28T15:04:26.046+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-28T15:04:26.046Z",
+          "by": "GitHub job \"Social Post to X\" (Facebook step)",
+          "outcome": "ok",
+          "detail": "Buffer reports the post sent at 2026-12-28T15:05:01.145Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b327a94326e2938d62bb54c",
+        "url": null,
+        "created_at_utc": "2026-12-28T15:05:01.145Z",
+        "created_at_new_york": "2026-12-28T10:05:01-05:00"
+      },
+      "verified": {
+        "on": "2026-12-28",
+        "by": "GitHub job \"Social Post to X\" (Facebook step)",
+        "method": "Buffer get_post after create_post"
+      }
+    }
+  ]
+}
