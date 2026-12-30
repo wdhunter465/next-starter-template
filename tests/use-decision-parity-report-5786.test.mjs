@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
@@ -204,5 +205,13 @@ describe('use-decision parity report (#6201 / #5786)', () => {
     expect(runCli(['--target', 'production', '--db', ':memory:'], io)).toBe(2);
     expect(errors.join(' ')
       ).toMatch(/Production/);
+  });
+
+  it('loads under Node without ERR_MODULE_NOT_FOUND', () => {
+    const result = spawnSync(process.execPath, ['scripts/migrations/use-decision-parity-report-5786.mjs'], {
+      encoding: 'utf8',
+    });
+    expect(`${result.stderr}${result.stdout}`).not.toMatch(/ERR_MODULE_NOT_FOUND/);
+    expect(result.status).toBe(2);
   });
 });
