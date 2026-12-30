@@ -5,8 +5,8 @@ Authority Level: Constitutional
 Owns: Repository precedence, the top-down document hierarchy, merge-authority tiers, pull-request readiness, GitHub Issue authority, domain ownership, lane topology, queue topology, role-based work-selection delegation, canonical-source rules, supersession, and unresolved-conflict escalation
 Does Not Own: Detailed PMO, delivery, agent, CI, Administration, Operations, collaboration, or platform procedures
 Canonical Reference: /docs/governance/REPOSITORY-AUTHORITY.md
-Related Issues: #2678, #3629, #3825, #4174, #4715, #5419, #5423, #6347
-Last Reviewed: 2026-12-27
+Related Issues: #2678, #3629, #3825, #4174, #4715, #5419, #5423
+Last Reviewed: 2026-12-26
 ---
 
 # Repository Authority
@@ -67,7 +67,7 @@ Rules:
 
 ## Merge authority
 
-Who may approve a merge depends on where the change lands, not on who wrote it. This section is the only place the tiers are defined. Every lower level points here. **The tiers below apply until 2027-01-01. From 2027-01-01 the Change freeze section at the end of this section overrides them: Product Authority alone approves and merges every pull request, and there is no CMO alternate.**
+Who may approve a merge depends on where the change lands, not on who wrote it. This section is the only place the tiers are defined. Every lower level points here.
 
 | Tier | Change lands in | Approval | CMO |
 | --- | --- | --- | --- |
@@ -90,16 +90,6 @@ Limits on self-approval and on CMO approval, which do not move:
 - Each still needs the source Issue, the allowlist and the stable PR facts.
 - A CMO holder never approves or merges a Pull Request it implemented. The other holder, or Product Authority, decides it. The implementing agent is the prefix of the PR branch name (`docs/governance/DELIVERY-AND-RELEASE.md`, Branch names and the implementing agent), so a CMO holder's approval is valid when the prefix is not its own agent. A PR whose branch has no agent prefix has no recorded implementer: a CMO holder does not decide it. Product Authority does, or the work moves to a correctly named branch.
 - Only Product Authority and the CMO holders recorded in `docs/governance/AGENT-TEAM.md` supply Production approval. No other agent may.
-
-### Change freeze (Product Authority, 2026-12-27, #6347)
-
-Production launches on 2027-01-01. From 2027-01-01 a change freeze is in effect until Product Authority ends it in writing on the source Issue. During the freeze this section overrides the tiers and the CMO alternate rules above:
-
-- **Product Authority alone approves and merges every pull request, in either tier.** Self-approval of non-production pull requests is suspended. An agent opens its pull request ready for review, reports the checks, resolves its threads, and continues with the next eligible item. No agent approves or merges any pull request, including its own.
-- **There is no alternate CMO.** The CMO is Product Authority alone. The recorded CMO alternate holders in `docs/governance/AGENT-TEAM.md` stop approving and merging, the `CMO decision:` comment is no longer used, and the standing check-ins that approve and merge Cursor's pull requests end.
-- **Exceptions** are requested on an Issue and recorded as Product Authority's Go that names the pull request. Nothing else lifts the freeze.
-- **Automation** that opens no pull request to `main` (read-only checks, appends to data branches) continues. A pull request opened by automation is approved and merged by Product Authority like any other.
-- Protected decisions and the limits above are unchanged.
 
 ## Pull-request readiness
 
