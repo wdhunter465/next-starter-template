@@ -30,6 +30,7 @@ on:
           - owner-proposal-counts
           - social-photo-pool
           - story-library-count
+          - parity-report
       issue:
         description: 'Issue number to post the result on (digits only)'
         required: true
@@ -128,6 +129,70 @@ jobs:
               exit 1
             fi
             node scripts/ops/owner-proposal-counts-6200.mjs --db lgfc-litedev --env preview | tee "$RUNNER_TEMP/readback.md"
+            exit 0
+          fi
+          if [ "$REPORT" = "parity-report" ]; then
+            # #6201: Development only. Full D1 export, then the read-only parity script.
+            # Production stays closed (#5752). Read-only. Counts and difference ids only.
+            if [ "$TARGET" != "development" ]; then
+              echo "parity-report runs on development only — refusing."
+              exit 1
+            fi
+            # shellcheck disable=SC2086
+            npx wrangler d1 export "$DB_NAME" --remote $ENV_FLAG \
+              --output "$RUNNER_TEMP/parity-export.sql"
+            node scripts/migrations/use-decision-parity-report-5786.mjs \
+              --load-sql "$RUNNER_TEMP/parity-export.sql" \
+              > "$RUNNER_TEMP/parity.json"
+            python3 - "$RUNNER_TEMP/parity.json" > "$RUNNER_TEMP/readback.md" <<'PY'
+          import json, sys
+          report = json.load(open(sys.argv[1], encoding="utf-8"))
+          print("## Parity group counts (Development)")
+          print()
+          print("Read-only. Production was not opened.")
+          print()
+          print("| group | n |")
+          print("| --- | ---: |")
+          for name, n in (report.get("counts") or {}).items():
+              print(f"| {name} | {n} |")
+          print()
+          print(f"Compared rows: {report.get('compared', 0)}")
+          diffs = report.get("differences") or []
+          print(f"Difference or override rows: {len(diffs)}")
+          print()
+          print("### Surfaces")
+          print()
+          for surface, counts in (report.get("surfaces") or {}).items():
+              bits = ", ".join(f"{k}={v}" for k, v in counts.items())
+              print(f"- `{surface}`: {bits}")
+          print()
+          print("### Differences")
+          print()
+          if not diffs:
+              print("None.")
+          else:
+              print("| kind | id | channel | group | legacy | master | reason |")
+              print("| --- | --- | --- | --- | --- | --- | --- |")
+              limit = 80
+              for row in diffs[:limit]:
+                  print(
+                      "| {kind} | {id} | {channel} | {group} | {legacy} | {master} | {reason} |".format(
+                          kind=row.get("kind", ""),
+                          id=row.get("id", ""),
+                          channel=row.get("channel", ""),
+                          group=row.get("group", ""),
+                          legacy=row.get("legacy", ""),
+                          master=row.get("master", ""),
+                          reason=str(row.get("reason", "")).replace("|", "/"),
+                      )
+                  )
+              if len(diffs) > limit:
+                  print()
+                  print(f"Showing first {limit} of {len(diffs)} difference rows. Full JSON is in the run log.")
+          PY
+            cat "$RUNNER_TEMP/readback.md"
+            echo "----- full parity JSON -----"
+            cat "$RUNNER_TEMP/parity.json"
             exit 0
           fi
           Q1=""
