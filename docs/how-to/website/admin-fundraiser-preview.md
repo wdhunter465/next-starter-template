@@ -32,9 +32,9 @@ write D1, or display donor personal information.
 2. Open **Fundraiser Preview**.
 3. Confirm the **2027 Leaderboard Dry Run** shows sample data only.
 4. Validate the three boards:
-   - **Funding the Fight**: most funds raised.
-   - **Raising Awareness**: most donors.
-   - **Champion**: dollars raised times donors ($100 from 1 donor = 100 points; $100 from 10 donors = 1,000 points).
+   - **The Rainmaker**: most funds raised.
+   - **The Rallymaker**: most donors.
+   - **The Iron Horse**: dollars raised times donors ($100 from 1 donor = 100 points; $100 from 10 donors = 1,000 points).
 5. Validate campaign fields (title, link, dates, spotlight eligibility).
 6. Confirm homepage spotlight alignment if campaign is active.
 
@@ -51,7 +51,7 @@ write D1, or display donor personal information.
 1. Confirm the dry run is labeled **Sample data only**.
 2. Confirm the overall progress uses the 2027 window: 2027-03-25 through 2027-06-07 in `America/New_York`.
 3. Confirm only aggregate participant fields are present: public display name, dollars raised, donor count, and
-   Champion points. Do not add donor names, emails, phones, addresses, messages, or per-donor amounts.
+   The Iron Horse points. Do not add donor names, emails, phones, addresses, messages, or per-donor amounts.
 4. Confirm the preview does not show MLB-team placeholder rows or the retired `amount × donors` points formula.
 5. Treat tied entries as deterministic sample ordering by participant name until Product Authority records the final
    tie-break rules on #4415.

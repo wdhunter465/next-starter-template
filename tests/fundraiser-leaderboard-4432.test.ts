@@ -49,7 +49,7 @@ describe('fundraiser leaderboard sample dry run (#4432)', () => {
     expect(snapshot.overall).toEqual({ raised: 3620, donors: 88, progressPercent: 36.2 });
   });
 
-  it('ranks Funding the Fight by funds raised with name as the deterministic tie placeholder', () => {
+  it('ranks The Rainmaker by funds raised with name as the deterministic tie placeholder', () => {
     const board = rankFundingTheFight(aggregateFundraiserParticipants(SAMPLE_FUNDRAISER_PARTICIPANTS));
 
     expect(board.map((entry) => [entry.rank, entry.displayName, entry.raised])).toEqual([
@@ -60,7 +60,7 @@ describe('fundraiser leaderboard sample dry run (#4432)', () => {
     ]);
   });
 
-  it('ranks Raising Awareness by donor count', () => {
+  it('ranks The Rallymaker by donor count', () => {
     const board = rankRaisingAwareness(aggregateFundraiserParticipants(SAMPLE_FUNDRAISER_PARTICIPANTS));
 
     expect(board.map((entry) => [entry.rank, entry.displayName, entry.donors])).toEqual([
@@ -71,7 +71,7 @@ describe('fundraiser leaderboard sample dry run (#4432)', () => {
     ]);
   });
 
-  it('ranks Champion by dollars raised times donors', () => {
+  it('ranks The Iron Horse by dollars raised times donors', () => {
     const board = rankChampion(aggregateFundraiserParticipants(SAMPLE_FUNDRAISER_PARTICIPANTS));
 
     expect(board.map((entry) => [entry.rank, entry.displayName, entry.championPoints])).toEqual([

@@ -95,9 +95,9 @@ describe('admin fundraiser preview page', () => {
     });
 
     expect(screen.getByRole('heading', { name: 'Category ranking preview' })).toBeInTheDocument();
-    expect(screen.getByText(/Most Points Earned: funds raised times unique donors/)).toBeInTheDocument();
-    expect(screen.getByText(/Most Funds Raised: total dollars/)).toBeInTheDocument();
-    expect(screen.getByText(/Most Unique Donors: count of different donors/)).toBeInTheDocument();
+    expect(screen.getByText(/The Iron Horse \(most points\): funds raised times unique donors/)).toBeInTheDocument();
+    expect(screen.getByText(/The Rainmaker \(most funds\): total dollars/)).toBeInTheDocument();
+    expect(screen.getByText(/The Rallymaker \(most donors\): count of different donors/)).toBeInTheDocument();
     expect(screen.getByText(/Membership start dates are missing for every Givebutter participant/)).toBeInTheDocument();
     expect(screen.getByText(/Recorded draw seed:/)).toBeInTheDocument();
     expect(screen.queryByText(/trophy|gift card|prize is a/i)).not.toBeInTheDocument();
