@@ -31,6 +31,7 @@ on:
           - social-photo-pool
           - story-library-count
           - parity-report
+          - parity-count-production
       issue:
         description: 'Issue number to post the result on (digits only)'
         required: true
@@ -217,6 +218,16 @@ jobs:
               # #6134: the story library is content_inventory (stories load there as draft). Counts only, grouped; no text, no tags.
               Q1="SELECT status, story_type, canonical, CASE WHEN COALESCE(media, '[]') NOT IN ('[]', '') THEN 1 ELSE 0 END AS has_picture, COUNT(*) AS n FROM content_inventory GROUP BY 1, 2, 3, 4 ORDER BY status, story_type, n DESC"
               Q2="SELECT status, COUNT(*) AS total, SUM(CASE WHEN COALESCE(media, '[]') NOT IN ('[]', '') THEN 1 ELSE 0 END) AS with_picture, SUM(CASE WHEN length(COALESCE(text, '')) > 0 THEN 1 ELSE 0 END) AS with_text FROM content_inventory WHERE canonical = 1 GROUP BY 1 ORDER BY total DESC"
+              ;;
+            parity-count-production)
+              # #6201 follow-on: Production only. Stories and photos with no content_use_decision row.
+              # Ids and counts only. Same missing-row SELECT pattern as missing-decisions.
+              if [ "$TARGET" != "production" ]; then
+                echo "parity-count-production runs on production only — refusing."
+                exit 1
+              fi
+              Q1="SELECT surface, channel, kind, COUNT(*) AS n FROM (SELECT 'stories' AS surface, 'website' AS channel, 'story' AS kind, s.id AS asset_id FROM content_inventory s WHERE s.status = 'published' AND NOT EXISTS (SELECT 1 FROM content_items i INNER JOIN content_use_decision d ON d.content_item_id = i.id WHERE i.content_inventory_id = s.id AND (i.superseded_at IS NULL OR i.superseded_at = '') AND i.deleted_at IS NULL) UNION ALL SELECT 'story-library' AS surface, 'website' AS channel, 'story' AS kind, s.id AS asset_id FROM content_inventory s WHERE s.canonical = 1 AND NOT EXISTS (SELECT 1 FROM content_items i INNER JOIN content_use_decision d ON d.content_item_id = i.id WHERE i.content_inventory_id = s.id AND (i.superseded_at IS NULL OR i.superseded_at = '') AND i.deleted_at IS NULL) UNION ALL SELECT 'photos' AS surface, 'website' AS channel, 'photo' AS kind, p.id AS asset_id FROM photos p WHERE NOT EXISTS (SELECT 1 FROM content_use_decision d WHERE d.photo_id = p.id) UNION ALL SELECT 'social' AS surface, 'social' AS channel, 'photo' AS kind, p.id AS asset_id FROM photos p WHERE NOT EXISTS (SELECT 1 FROM content_use_decision d WHERE d.photo_id = p.id)) GROUP BY surface, channel, kind ORDER BY surface, channel, kind"
+              Q2="SELECT 'stories' AS surface, 'website' AS channel, 'story' AS kind, s.id AS asset_id FROM content_inventory s WHERE s.status = 'published' AND NOT EXISTS (SELECT 1 FROM content_items i INNER JOIN content_use_decision d ON d.content_item_id = i.id WHERE i.content_inventory_id = s.id AND (i.superseded_at IS NULL OR i.superseded_at = '') AND i.deleted_at IS NULL) UNION ALL SELECT 'story-library' AS surface, 'website' AS channel, 'story' AS kind, s.id AS asset_id FROM content_inventory s WHERE s.canonical = 1 AND NOT EXISTS (SELECT 1 FROM content_items i INNER JOIN content_use_decision d ON d.content_item_id = i.id WHERE i.content_inventory_id = s.id AND (i.superseded_at IS NULL OR i.superseded_at = '') AND i.deleted_at IS NULL) UNION ALL SELECT 'photos' AS surface, 'website' AS channel, 'photo' AS kind, p.id AS asset_id FROM photos p WHERE NOT EXISTS (SELECT 1 FROM content_use_decision d WHERE d.photo_id = p.id) UNION ALL SELECT 'social' AS surface, 'social' AS channel, 'photo' AS kind, p.id AS asset_id FROM photos p WHERE NOT EXISTS (SELECT 1 FROM content_use_decision d WHERE d.photo_id = p.id) ORDER BY surface, channel, kind, asset_id"
               ;;
             *) echo "unknown report"; exit 1 ;;
           esac
