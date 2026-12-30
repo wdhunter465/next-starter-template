@@ -5,7 +5,11 @@ import { describe, expect, it } from 'vitest';
 const MIGRATION = '0119_use_decision_on_insert_5786.sql';
 const PREVIOUS = '0118_seed_crossref_source_5853.sql';
 
-function migrate(upTo) {
+// 0123 (#6386) deliberately changes the photos insert default, so this file's 0119 behaviour
+// checks run on the schema as it stood before 0123.
+const LAST_BEFORE_6386 = '0122_seed_collectorfocus_source_6371.sql';
+
+function migrate(upTo = LAST_BEFORE_6386) {
   const db = new DatabaseSync(':memory:');
   for (const f of readdirSync('migrations').filter((n) => n.endsWith('.sql')).sort()) {
     if (upTo && f > upTo) break;
