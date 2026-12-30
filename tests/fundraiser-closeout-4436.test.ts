@@ -34,13 +34,13 @@ describe('fundraiser closeout computation (#4436)', () => {
 		expect(closeout.awards.champion.participant.displayName).toBe('Morgan Patel');
 	});
 
-	it('uses donor count to break a Funding the Fight funds tie', () => {
+	it('uses donor count to break a The Rainmaker funds tie', () => {
 		const closeout = computeFundraiserCloseout([standing('north', 'North Team', 100, 4), standing('south', 'South Team', 100, 6)]);
 
 		expect(closeout.awards.fundingTheFight.participant.participantId).toBe('south');
 	});
 
-	it('uses earliest registration to break a Funding the Fight tie after funds and donors tie', () => {
+	it('uses earliest registration to break a The Rainmaker tie after funds and donors tie', () => {
 		const closeout = computeFundraiserCloseout([standing('north', 'North Team', 100, 5), standing('south', 'South Team', 100, 5)], {
 			north: '2027-03-02T09:00:00-05:00',
 			south: '2027-03-01T09:00:00-05:00',
@@ -49,13 +49,13 @@ describe('fundraiser closeout computation (#4436)', () => {
 		expect(closeout.awards.fundingTheFight.participant.participantId).toBe('south');
 	});
 
-	it('uses funds raised to break a Raising Awareness donor tie', () => {
+	it('uses funds raised to break a The Rallymaker donor tie', () => {
 		const closeout = computeFundraiserCloseout([standing('north', 'North Team', 50, 10), standing('south', 'South Team', 70, 10)]);
 
 		expect(closeout.awards.raisingAwareness.participant.participantId).toBe('south');
 	});
 
-	it('uses earliest registration to break a Raising Awareness tie after donors and funds tie', () => {
+	it('uses earliest registration to break a The Rallymaker tie after donors and funds tie', () => {
 		const closeout = computeFundraiserCloseout([standing('north', 'North Team', 50, 10), standing('south', 'South Team', 50, 10)], {
 			north: '2027-03-02T09:00:00-05:00',
 			south: '2027-03-01T09:00:00-05:00',
@@ -64,7 +64,7 @@ describe('fundraiser closeout computation (#4436)', () => {
 		expect(closeout.awards.raisingAwareness.participant.participantId).toBe('south');
 	});
 
-	it('uses earliest registration to break a Champion points tie', () => {
+	it('uses earliest registration to break The Iron Horse points tie', () => {
 		const closeout = computeFundraiserCloseout([standing('north', 'North Team', 100, 2), standing('south', 'South Team', 99, 3)], {
 			north: '2027-03-02T09:00:00-05:00',
 			south: '2027-03-01T09:00:00-05:00',

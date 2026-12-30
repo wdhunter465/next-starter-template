@@ -96,20 +96,20 @@ function SampleBoards() {
       </p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
         <SampleBoard
-          title="Funding the Fight"
+          title="The Rainmaker"
           description="Most funds raised."
           entries={snapshot.boards.fundingTheFight}
           metric={(entry) => `${formatFundraiserDollars(entry.raised)} raised`}
         />
         <SampleBoard
-          title="Raising Awareness"
+          title="The Rallymaker"
           description="Most donors."
           entries={snapshot.boards.raisingAwareness}
           metric={(entry) => `${entry.donors} donors`}
         />
         <SampleBoard
-          title="Champion"
-          description="Points = dollars raised × donors."
+          title="The Iron Horse"
+          description="Most points. Points = dollars raised × donors."
           entries={snapshot.boards.champion}
           metric={(entry) => `${entry.championPoints} points`}
         />

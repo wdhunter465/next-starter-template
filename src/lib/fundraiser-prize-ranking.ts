@@ -3,7 +3,7 @@
  * Pure function: no prize names, no Givebutter calls, no Production writes.
  *
  * Points = funds raised × unique donors.
- * Winners are named in order: Most Points Earned, Most Funds Raised, Most Unique Donors.
+ * Winners are named in order: The Iron Horse (most points), The Rainmaker (most funds), The Rallymaker (most unique donors).
  * One winner per participant. Higher is better. Longer membership tenure wins that tiebreak.
  * A remaining tie uses a recorded seeded draw so the same inputs and seed always repeat.
  */
@@ -64,9 +64,9 @@ export type PrizeRankingResult = {
 };
 
 const CATEGORY_LABEL: Record<PrizeCategoryId, string> = {
-  'most-points': 'Most Points Earned',
-  'most-funds': 'Most Funds Raised',
-  'most-unique-donors': 'Most Unique Donors',
+  'most-points': 'The Iron Horse',
+  'most-funds': 'The Rainmaker',
+  'most-unique-donors': 'The Rallymaker',
 };
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -256,12 +256,12 @@ export function rankPrizeWinners(participants: PrizeParticipant[], seed: string)
 }
 
 export const PRIZE_RULES_PLAIN = [
-  'Most Points Earned: funds raised times unique donors. Higher is better.',
-  'Most Funds Raised: total dollars. Higher is better.',
-  'Most Unique Donors: count of different donors. Higher is better.',
+  'The Iron Horse (most points): funds raised times unique donors. Higher is better.',
+  'The Rainmaker (most funds): total dollars. Higher is better.',
+  'The Rallymaker (most donors): count of different donors. Higher is better.',
   'Winners are named in that order. One winner per participant: anyone who already won is skipped in later categories.',
-  'Tiebreakers for Most Points Earned: funds raised, then unique donors, then longer LGFC membership, then a recorded seeded draw.',
-  'Tiebreakers for Most Funds Raised: points, then unique donors, then longer LGFC membership, then a recorded seeded draw.',
-  'Tiebreakers for Most Unique Donors: points, then funds raised, then longer LGFC membership, then a recorded seeded draw.',
+  'Tiebreakers for The Iron Horse: funds raised, then unique donors, then longer LGFC membership, then a recorded seeded draw.',
+  'Tiebreakers for The Rainmaker: points, then unique donors, then longer LGFC membership, then a recorded seeded draw.',
+  'Tiebreakers for The Rallymaker: points, then funds raised, then longer LGFC membership, then a recorded seeded draw.',
   'Longer membership means an earlier start date. A missing start date loses that tiebreak to a known start date. Two missing dates stay tied and go to the seeded draw.',
 ] as const;

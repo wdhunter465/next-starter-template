@@ -42,9 +42,9 @@ export type FundraiserCloseoutResult = {
 export type FundraiserCloseoutRegistrationTimes = Record<string, string | undefined>;
 
 const AWARD_NAMES: Record<FundraiserCloseoutAwardKey, string> = {
-	fundingTheFight: 'Funding the Fight',
-	raisingAwareness: 'Raising Awareness',
-	champion: 'Champion',
+	fundingTheFight: 'The Rainmaker',
+	raisingAwareness: 'The Rallymaker',
+	champion: 'The Iron Horse',
 };
 
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
