@@ -88,7 +88,7 @@ Until the Givebutter access hold is released, use only `src/lib/fundraiser-leade
    - The Iron Horse: sort by `dollars raised × donors`, descending.
 5. For tied values, use participant display name order only as a deterministic placeholder until #4415 records the final
    tie-breaks.
-6. Confirm the output contains aggregate fields only: participant display name, dollars raised, donor count, Champion
+6. Confirm the output contains aggregate fields only: participant display name, dollars raised, donor count, The Iron Horse
    points, overall dollars, overall donor count, and capture/window metadata.
 7. Do not store, log, display, or add sample donor names, emails, phone numbers, addresses, messages, or per-donor
    amounts.
