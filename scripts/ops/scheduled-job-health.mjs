@@ -49,7 +49,7 @@ export const JOBS = [
   { file: 'ops-cert-dns-watch.yml', maxAgeHours: 30 },
   { file: 'ops-secret-expiry-watch.yml', maxAgeHours: 30 },
   { file: 'ops-duplicate-photo-sweep.yml', maxAgeHours: 30 },
-  { file: 'lgfc-cursor-runner-health.yml', maxAgeHours: 54 },
+  // lgfc-cursor-runner-health.yml removed 2026-12-30 while its schedule is paused (#6354); restore with the schedule.
   // Hourly held-Issue sweep that wakes Cursor (#6191); 3h window matches other hourly monitors.
   { file: 'lgfc-cursor-held-sweep.yml', maxAgeHours: 3 },
   { file: 'ops-asset-register-reconcile.yml', maxAgeHours: 8 * 24 + 6 },
