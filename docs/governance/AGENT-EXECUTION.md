@@ -44,7 +44,7 @@ Pointers only. The sections named here already define these rules. This summary 
 - Stop when authority conflicts, scope or repository state is unclear, the source Issue or the changed-file allowlist is missing, live pull-request state cannot be verified, or a routine Product Authority relay is requested while GitHub communication works. Detail: MANDATORY STOP CONDITIONS.
 - Product, cost, legal, privacy, credential, destructive-data, and Production decisions stay on the source Issue. Detail: No-human-relay guardrail.
 - An executor does not approve its own protected work, and no implementer is the sole independent reviewer of that work. Detail: AGENT ROUTING PRIORITY and Continuous parent-level execution. Merge tiers, including who may merge a Production-tier pull request, are defined only in `docs/governance/REPOSITORY-AUTHORITY.md` (Merge authority).
-- After one assignment is packaged, continue the next eligible assigned item. Waiting on review is not idle. Do not merge your own Production-tier pull request; Product Authority or a CMO holder decides it. From 2027-01-01 (change freeze) no agent approves or merges any pull request: Product Authority alone does (`docs/governance/REPOSITORY-AUTHORITY.md`, Change freeze). Detail: ASSIGNED-QUEUE CONTINUATION.
+- After one assignment is packaged, continue the next eligible assigned item. Waiting on review is not idle. Do not merge your own Production-tier pull request; Product Authority or a CMO holder decides it. Detail: ASSIGNED-QUEUE CONTINUATION.
 
 ## Current Known Truth
 
