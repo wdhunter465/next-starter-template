@@ -95,7 +95,7 @@ describe('story-library-count report (#6134)', () => {
   it('is a fixed read-only count: grouped numbers only, no text and no ids', () => {
     const start = wf.indexOf('story-library-count)');
     expect(start).toBeGreaterThan(-1);
-    const block = wf.slice(start, wf.indexOf('*) echo "unknown report"'));
+    const block = wf.slice(start, wf.indexOf('parity-count-production)'));
     const queries = [...block.matchAll(/Q[12]="([^"]+)"/g)].map((m) => m[1]);
     expect(queries.length).toBe(2);
     for (const q of queries) {
@@ -105,6 +105,35 @@ describe('story-library-count report (#6134)', () => {
       expect(q).not.toMatch(/\b(INSERT|UPDATE|DELETE|DROP|ALTER|REPLACE|CREATE|PRAGMA|ATTACH)\b/i);
       expect(q).not.toMatch(/\b(tag|title|source_url|review_notes)\b/);
       expect(q).toContain('content_inventory');
+    }
+  });
+});
+
+describe('parity-count-production report (#6201)', () => {
+  it('is Production only and lists ids and counts for stories and photos with no decision row', () => {
+    expect(wf).toContain('parity-count-production');
+    expect(wf).toContain('parity-count-production runs on production only');
+    const start = wf.indexOf('parity-count-production)');
+    expect(start).toBeGreaterThan(-1);
+    const block = wf.slice(start, wf.indexOf('*) echo "unknown report"'));
+    const queries = [...block.matchAll(/Q[12]="([^"]+)"/g)].map((m) => m[1]);
+    expect(queries.length).toBe(2);
+    expect(queries[0]).toContain('COUNT(*)');
+    expect(queries[0]).toContain('GROUP BY');
+    expect(queries[1]).toContain('asset_id');
+    for (const q of queries) {
+      expect(q).toMatch(/^SELECT /);
+      expect(q).not.toMatch(/\b(INSERT|UPDATE|DELETE|DROP|ALTER|REPLACE|CREATE|PRAGMA|ATTACH)\b/i);
+      expect(q).not.toMatch(/\b(title|text|source_url|description|review_notes|tag)\b/);
+      expect(q).toContain('content_use_decision');
+      expect(q).toContain('content_inventory');
+      expect(q).toContain('photos');
+      expect(q).toContain("'stories'");
+      expect(q).toContain("'story-library'");
+      expect(q).toContain("'photos'");
+      expect(q).toContain("'social'");
+      expect(q).toContain('canonical = 1');
+      expect(q).toContain("status = 'published'");
     }
   });
 });
