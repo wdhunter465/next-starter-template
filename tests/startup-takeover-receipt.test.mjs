@@ -41,14 +41,14 @@ describe('validateTakeover and the receipt line', () => {
     const check = validateTakeover(services, ids);
     expect(check.complete).toBe(true);
     const line = takeoverReceipt(services, { closed: '5 sessions', stopped: 'none', started: ids });
-    expect(line).toMatch(/^TAKEOVER RECEIPT \(claude-code\): closed=5 sessions; stopped=none; started=1\/1 \[[0-9a-f]{8}\]$/);
+    expect(line).toMatch(/^TAKEOVER RECEIPT \(claude-code\): closed=5 sessions; stopped=none; started=3\/3 \[[0-9a-f]{8}\]$/);
   });
 
   it('flags a missing service, an unknown one and a duplicate; no hash then', () => {
-    expect(validateTakeover(services, []).warnings.join(' ')).toMatch(/not started/);
+    expect(validateTakeover(services, [ids[0]]).warnings.join(' ')).toMatch(/not started/);
     expect(validateTakeover(services, [...ids, 'nope']).warnings.join(' ')).toMatch(/unknown service "nope"/);
     expect(validateTakeover(services, [...ids, ids[0]]).warnings.join(' ')).toMatch(/listed twice/);
-    expect(takeoverReceipt(services, { started: [] })).not.toMatch(/\[[0-9a-f]{8}\]/);
+    expect(takeoverReceipt(services, { started: [ids[0]] })).not.toMatch(/\[[0-9a-f]{8}\]/);
   });
 });
 
@@ -91,7 +91,7 @@ describe('hooks end to end (warning only)', () => {
       cwd: ROOT, env: { ...env, LGFC_TAKEOVER_SESSION: 't2' }, encoding: 'utf8',
     });
     expect(cmd.status).toBe(0);
-    expect(cmd.stdout).toMatch(/TAKEOVER RECEIPT \(claude-code\).*started=1\/1 \[[0-9a-f]{8}\]/);
+    expect(cmd.stdout).toMatch(/TAKEOVER RECEIPT \(claude-code\).*started=3\/3 \[[0-9a-f]{8}\]/);
     const status = spawnSync('node', [script('takeover.mjs'), '--status'], { cwd: ROOT, env: { ...env, LGFC_TAKEOVER_SESSION: 't2' }, encoding: 'utf8' });
     expect(status.stdout).toMatch(/TAKEOVER RECEIPT/);
     const gate = run('gate.mjs', edit('t2'));
