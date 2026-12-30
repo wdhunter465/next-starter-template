@@ -14,11 +14,13 @@ on:
         description: Type REENABLE_CURSOR_RUNNER_HEALTH to clear a halt after 3 failures
         required: false
         type: string
-  # Schedule PAUSED 2026-12-30 (Product Authority, #6354): the Chromebook is offline, so the
-  # twice-daily checks (cron "17 11 * * *" and "17 17 * * *") only raised failure alerts. To restore,
-  # re-add a `schedule:` block with those two crons under `on:` and put this workflow back in
-  # JOBS in scripts/ops/scheduled-job-health.mjs. Until then a manual run (workflow_dispatch) still
-  # works, and the held-Issue sweep stays idle because it needs a successful health run.
+  schedule:
+    # Two low-noise checks a day (zero incremental cost beyond public Actions minutes).
+    # The host usually sleeps overnight, so the 11:17 check is often a notice only;
+    # the 17:17 check either clears it or, if still offline, fails the run (#4570).
+    # Paused 2026-12-30 while the Chromebook was offline; restored the same day (#6354).
+    - cron: "17 11 * * *"
+    - cron: "17 17 * * *"
 
 # GITHUB_TOKEN cannot list self-hosted runners. Do not add permissions.administration
 # (#4311): that key is invalid Actions YAML (HTTP 422) and aborts parse on every push.
