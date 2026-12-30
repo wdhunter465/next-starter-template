@@ -17,7 +17,7 @@ This ledger is the reference list of candidate stories for the #6134 library gap
 
 Ordinary biography facts need two agreeing trusted publishers (#5479). A quotation needs three sources. Rights stay `pending` until a separate rights decision. A cleared picture is a column, not a filter. Whether a row counts toward 396 remains Product Authority's call.
 
-## How to read a row
+## Row columns
 
 | Column | Meaning |
 | --- | --- |
