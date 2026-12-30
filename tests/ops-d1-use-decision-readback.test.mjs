@@ -72,6 +72,25 @@ describe('social-photo-pool report (#6294)', () => {
   });
 });
 
+describe('parity-report mode (#6201)', () => {
+  it('is Development only, exports D1, and runs the read-only parity script', () => {
+    expect(wf).toContain('parity-report');
+    expect(wf).toContain('"$REPORT" = "parity-report"');
+    expect(wf).toContain('parity-report runs on development only');
+    expect(wf).toContain('node scripts/migrations/use-decision-parity-report-5786.mjs');
+    expect(wf).toContain('--load-sql "$RUNNER_TEMP/parity-export.sql"');
+    expect(wf).not.toMatch(/use-decision-parity-report-5786\.mjs[^\n]*--(apply|write|remote)/);
+    const modeAt = wf.indexOf('"$REPORT" = "parity-report"');
+    const exportAt = wf.indexOf('parity-export.sql');
+    expect(modeAt).toBeGreaterThan(wf.indexOf('d1_prod_dev_identity_check.mjs'));
+    expect(exportAt).toBeGreaterThan(modeAt);
+    const block = wf.slice(modeAt, wf.indexOf('Q1=""'));
+    expect(block).toContain('wrangler d1 export');
+    expect(block).not.toMatch(/parity-report-5786\.mjs[\s\S]*--(apply|write)/);
+    expect(block).not.toMatch(/--command/);
+  });
+});
+
 describe('story-library-count report (#6134)', () => {
   it('is a fixed read-only count: grouped numbers only, no text and no ids', () => {
     const start = wf.indexOf('story-library-count)');
