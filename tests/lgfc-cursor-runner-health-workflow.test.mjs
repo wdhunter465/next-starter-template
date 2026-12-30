@@ -298,10 +298,9 @@ describe('LGFC Cursor Runner Health workflow (#4570, #4587)', () => {
 		expect(result.failed).toMatch(/AUTH_DENIED/);
 	});
 
-	it('has its schedule paused (#6354) and still records offline, halt, and re-enable markers', () => {
-		expect(workflow).not.toMatch(/^\s*schedule:/m);
-		expect(workflow).toContain('Schedule PAUSED 2026-12-30');
-		expect(workflow).toContain('workflow_dispatch:');
+	it('runs twice a day and records offline, halt, and re-enable markers', () => {
+		expect(workflow).toContain('- cron: "17 11 * * *"');
+		expect(workflow).toContain('- cron: "17 17 * * *"');
 		expect(workflow).toMatch(/if: always\(\) && steps\.health\.outputs\.offline_observed == 'true'\n\s+uses: actions\/upload-artifact@v4/);
 		expect(workflow).toContain('name: runner-offline-observation');
 		expect(workflow).toContain('name: runner-health-halted');
