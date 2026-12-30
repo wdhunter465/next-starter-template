@@ -12,15 +12,36 @@
  */
 
 import { readFileSync } from 'node:fs';
+import { register } from 'node:module';
 import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
-import {
+import { DEFAULT_QUEUE, excludedSourceTerms, haystackHitsExcludedTerm } from '../ops/social-post-queue.mjs';
+
+// Node ESM cannot resolve extensionless relative imports inside .ts files
+// (`content-inventory-permission-gate.ts` imports `./content-permission-status`).
+// Same register() pattern as scripts/ci/content-permission-monitor-4569.mjs.
+register(
+  `data:text/javascript,${encodeURIComponent(`
+export async function resolve(specifier, context, nextResolve) {
+  if (specifier.startsWith('.') && !/\\.(?:js|mjs|cjs|json|ts|tsx)$/i.test(specifier)) {
+    try {
+      return await nextResolve(specifier + '.ts', context);
+    } catch {
+      return nextResolve(specifier, context);
+    }
+  }
+  return nextResolve(specifier, context);
+}
+`)}`,
+  import.meta.url,
+);
+
+const {
   contentUseDecisionRecordFromRow,
   ownerAgreementCeilingFromRow,
   resolveContentUseDecision,
-} from '../../functions/_lib/content-use-decision.ts';
-import { CONTENT_PERMISSION_GATE_ENABLED } from '../../functions/_lib/content-inventory-permission-gate.ts';
-import { DEFAULT_QUEUE, excludedSourceTerms, haystackHitsExcludedTerm } from '../ops/social-post-queue.mjs';
+} = await import('../../functions/_lib/content-use-decision.ts');
+const { CONTENT_PERMISSION_GATE_ENABLED } = await import('../../functions/_lib/content-inventory-permission-gate.ts');
 
 export const CHANNELS = ['website', 'social'];
 export const GROUP_AGREE_PERMIT = 'agree-permit';
