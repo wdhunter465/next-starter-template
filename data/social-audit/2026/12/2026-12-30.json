@@ -1,0 +1,141 @@
+{
+  "schema": "social_audit_day/1",
+  "date": "2026-12-30",
+  "records": [
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-30-daily",
+      "platform": "x",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-30T10:00:00-05:00",
+      "text": "Lou Gehrig scored 1,888 runs in his career. Find more numbers and history on our website.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
+      "text_sha256": "37c26a2e461b85df1d463469bc089661cb072f2efd02696b13782134c758d5e5",
+      "photo": {
+        "photo_id": 9569,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-30-daily",
+        "image_sha256": "ae6f78c89888afd0f1d295d5ca35b07d9d30c5c2520d9f7cb462cdcdb89befb5",
+        "image_bytes": 419898,
+        "width": 1131,
+        "height": 1857,
+        "alt_text": "Photo from the Lou Gehrig Fan Club collection.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-30T15:03:16.761+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-30T15:03:16.761Z",
+          "by": "GitHub job \"Social Post to X\"",
+          "outcome": "ok",
+          "detail": "Buffer reports the post sent at 2026-12-30T15:03:21.406Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b351d376fcef7f14c0506d9",
+        "url": null,
+        "created_at_utc": "2026-12-30T15:03:21.406Z",
+        "created_at_new_york": "2026-12-30T10:03:21-05:00"
+      },
+      "verified": {
+        "on": "2026-12-30",
+        "by": "GitHub job \"Social Post to X\"",
+        "method": "Buffer get_post after create_post"
+      }
+    },
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-30-daily",
+      "platform": "pinterest",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-30T10:00:00-05:00",
+      "text": "Lou Gehrig scored 1,888 runs in his career. Find more numbers and history on our website.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
+      "text_sha256": "37c26a2e461b85df1d463469bc089661cb072f2efd02696b13782134c758d5e5",
+      "photo": {
+        "photo_id": 9569,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-30-daily",
+        "image_sha256": "ae6f78c89888afd0f1d295d5ca35b07d9d30c5c2520d9f7cb462cdcdb89befb5",
+        "image_bytes": 419898,
+        "width": 1131,
+        "height": 1857,
+        "alt_text": "Photo from the Lou Gehrig Fan Club collection.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-30T15:03:24.131+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-30T15:03:24.131Z",
+          "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+          "outcome": "ok",
+          "detail": "Buffer reports the pin sent at 2026-12-30T15:03:27.925Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b351d3d2d966fc1e3aa5bea",
+        "url": null,
+        "created_at_utc": "2026-12-30T15:03:27.925Z",
+        "created_at_new_york": "2026-12-30T10:03:27-05:00"
+      },
+      "verified": {
+        "on": "2026-12-30",
+        "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+        "method": "Buffer get_post after create_post"
+      }
+    },
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-30-daily",
+      "platform": "facebook",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-30T10:00:00-05:00",
+      "text": "Lou Gehrig scored 1,888 runs in his career. Find more numbers and history on our website.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
+      "text_sha256": "37c26a2e461b85df1d463469bc089661cb072f2efd02696b13782134c758d5e5",
+      "photo": {
+        "photo_id": 9569,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-30-daily",
+        "image_sha256": "ae6f78c89888afd0f1d295d5ca35b07d9d30c5c2520d9f7cb462cdcdb89befb5",
+        "image_bytes": 419898,
+        "width": 1131,
+        "height": 1857,
+        "alt_text": "Photo from the Lou Gehrig Fan Club collection.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-30T15:03:29.804+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-30T15:03:29.804Z",
+          "by": "GitHub job \"Social Post to X\" (Facebook step)",
+          "outcome": "ok",
+          "detail": "Buffer reports the post sent at 2026-12-30T15:03:36.461Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b351d42897ea290668e2340",
+        "url": null,
+        "created_at_utc": "2026-12-30T15:03:36.461Z",
+        "created_at_new_york": "2026-12-30T10:03:36-05:00"
+      },
+      "verified": {
+        "on": "2026-12-30",
+        "by": "GitHub job \"Social Post to X\" (Facebook step)",
+        "method": "Buffer get_post after create_post"
+      }
+    }
+  ]
+}
