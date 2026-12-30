@@ -6,7 +6,7 @@ Owns: LGFC asset register schema, asset rows, and secret-name catalog as a suppo
 Does Not Own: Platform and Environment Domain Policy; vendor contracts; credential values; delivery approval; incident response
 Canonical Reference: /docs/governance/PLATFORM-AND-ENVIRONMENT.md
 Related Issues: #4534, #4535, #4539, #4540, #4541, #4542, #5131, #5619
-Last Reviewed: 2026-12-02
+Last Reviewed: 2026-12-30
 ---
 
 # LGFC Asset Register
@@ -99,7 +99,7 @@ When this register and a detailed inventory disagree, the detailed inventory's c
 
 ## Secret and variable name catalog
 
-Names referenced by `.github/workflows/**` or `.env.example` on 2026-10-10; `ALERT_MAILCHANNELS_API_KEY` and `SOCIAL_HANDOFF_TOKEN` added 2026-11-23 (#5465); `API_GIVEBUTTER` added 2026-12-21 (#6263). Values are never recorded. A name used in a workflow but missing here is drift (#4539).
+Names referenced by `.github/workflows/**` or `.env.example` on 2026-10-10; `ALERT_MAILCHANNELS_API_KEY` and `SOCIAL_HANDOFF_TOKEN` added 2026-11-23 (#5465); `API_GIVEBUTTER` added 2026-12-21 (#6263). Thirteen names added 2026-12-30 (#6375): the B2 log and Preview read keys, `CLOUDFLARE_CONFIG_READ_TOKEN`, the `PREVIEW_*` review settings, the Instagram Graph names and `SOCIAL_METRICS_PR_TOKEN`. Values are never recorded. A name used in a workflow but missing here is drift (#4539).
 
 <!-- asset-register:secrets:start -->
 | name | used_by | asset_id |
@@ -146,6 +146,19 @@ Names referenced by `.github/workflows/**` or `.env.example` on 2026-10-10; `ALE
 | ALERT_MAILCHANNELS_API_KEY | workflows; `scripts/ops/alert-email.mjs` | email:mailchannels:transactional |
 | SOCIAL_HANDOFF_TOKEN | workflows; `scripts/ops/social-post-dispatch.mjs` | saas:social:accounts |
 | API_GIVEBUTTER | workflows | saas:givebutter:fundraising |
+| B2_LOGS_KEY_ID | `ops-b2-access-logs-list.yml`; `ops-b2-access-logs-format.yml` | b2:bucket:LouGehrigFanClub |
+| B2_LOGS_APP_KEY | `ops-b2-cap-usage-check.yml`; `ops-b2-access-logs-list.yml` | b2:bucket:LouGehrigFanClub |
+| PREVIEW_B2_READ_KEY_ID | workflows | b2:bucket:LouGehrigFanClub |
+| PREVIEW_B2_READ_APP_KEY | workflows | b2:bucket:LouGehrigFanClub |
+| PREVIEW_PUBLIC_B2_BASE_URL | workflows | b2:bucket:LouGehrigFanClub |
+| CLOUDFLARE_CONFIG_READ_TOKEN | `ops-cloudflare-config-export-6131.yml` | cf:pages:next-starter-template |
+| PREVIEW_ADMIN_EMAILS | workflows | cf:pages:next-starter-template |
+| PREVIEW_AI_REVIEW_ALLOW_ADMIN | workflows | cf:pages:next-starter-template |
+| PREVIEW_AI_REVIEW_ENABLED | workflows | cf:pages:next-starter-template |
+| PREVIEW_AI_REVIEW_TOKEN | workflows | cf:pages:next-starter-template |
+| INSTAGRAM_BUSINESS_ACCOUNT_ID | workflows | saas:social:accounts |
+| INSTAGRAM_GRAPH_ACCESS_TOKEN | workflows | saas:social:accounts |
+| SOCIAL_METRICS_PR_TOKEN | workflows | saas:social:accounts |
 <!-- asset-register:secrets:end -->
 
 ## Vendor lifecycle and renewal (#4541)
