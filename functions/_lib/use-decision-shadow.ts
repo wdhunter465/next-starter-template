@@ -135,20 +135,14 @@ async function loadOwnerAgreements(
   return out;
 }
 
-/** Master answer for one asset and channel. A missing decision row is pending/pending (deny). */
-export async function resolveMasterAnswer(
-  db: ShadowD1,
-  assetKind: ShadowAssetKind,
-  assetId: number,
+/** Pure part of the resolver: the master answer from an already-loaded decision row and owner ceilings. */
+function answerFromRow(
+  row: Record<string, unknown>,
+  ownerAgreements: OwnerAgreementInput[],
   channel: ShadowChannel,
-  now?: string | Date,
-): Promise<MasterOutcome> {
-  const row = await loadDecisionRow(db, assetKind, assetId);
-  if (!row) return { answer: 'pending', reason: 'no_decision_row' };
-
-  const nowMs = asTime(now ?? new Date()) ?? Date.now();
-  const ownerIds = await loadOwnerIds(db, assetKind, assetId, row);
-  const ownerAgreements = await loadOwnerAgreements(db, ownerIds, channel, nowMs);
+  now: string | Date | undefined,
+  nowMs: number,
+): MasterOutcome {
   const result = resolveContentUseDecision({
     channel,
     record: contentUseDecisionRecordFromRow(row),
@@ -167,6 +161,94 @@ export async function resolveMasterAnswer(
   else if (result.identifiesMinor) reason = 'identifies_minor';
   else if (ownerAgreements.some((o) => o.decision === 'deny')) reason = 'owner_ceiling';
   return { answer: result.pending && !result.override.kind ? 'pending' : 'deny', reason };
+}
+
+/** Master answer for one asset and channel. A missing decision row is pending/pending (deny). */
+export async function resolveMasterAnswer(
+  db: ShadowD1,
+  assetKind: ShadowAssetKind,
+  assetId: number,
+  channel: ShadowChannel,
+  now?: string | Date,
+): Promise<MasterOutcome> {
+  const row = await loadDecisionRow(db, assetKind, assetId);
+  if (!row) return { answer: 'pending', reason: 'no_decision_row' };
+
+  const nowMs = asTime(now ?? new Date()) ?? Date.now();
+  const ownerIds = await loadOwnerIds(db, assetKind, assetId, row);
+  const ownerAgreements = await loadOwnerAgreements(db, ownerIds, channel, nowMs);
+  return answerFromRow(row, ownerAgreements, channel, now, nowMs);
+}
+
+/** D1 allows 100 bound parameters per statement; stay under it. */
+const BATCH_CHUNK = 90;
+
+function chunked<T>(values: T[]): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < values.length; i += BATCH_CHUNK) out.push(values.slice(i, i + BATCH_CHUNK));
+  return out;
+}
+
+/**
+ * Master answers for many photos with a handful of queries instead of two per photo (#6208).
+ * Same answers as resolveMasterAnswer: a photo with no decision row is pending; the owner ceiling is
+ * the newest non-superseded agreement of the decision's owner. D1 queries per call:
+ * ceil(ids / 90) + ceil(owners / 90). Photos only (stories use the per-asset resolver).
+ */
+export async function resolveMasterAnswersForPhotos(
+  db: ShadowD1,
+  ids: number[],
+  channel: ShadowChannel,
+  now?: string | Date,
+): Promise<Map<number, MasterOutcome>> {
+  const out = new Map<number, MasterOutcome>();
+  const unique = [...new Set(ids.filter((id) => Number.isInteger(id)))];
+  const nowMs = asTime(now ?? new Date()) ?? Date.now();
+
+  const rows = new Map<number, Record<string, unknown>>();
+  for (const part of chunked(unique)) {
+    const marks = part.map(() => '?').join(', ');
+    const res = await db
+      .prepare(`SELECT * FROM content_use_decision WHERE photo_id IN (${marks})`)
+      .bind(...part)
+      .all<Record<string, unknown>>();
+    for (const r of res.results ?? []) {
+      const pid = Number(r.photo_id);
+      if (!rows.has(pid)) rows.set(pid, r); // the per-asset resolver takes the first row too
+    }
+  }
+
+  const ownerIds = [...new Set([...rows.values()].filter((r) => r.owner_id != null).map((r) => Number(r.owner_id)))];
+  const ceilings = new Map<number, 'permit' | 'deny'>();
+  for (const part of chunked(ownerIds)) {
+    const marks = part.map(() => '?').join(', ');
+    const res = await db
+      .prepare(
+        `SELECT * FROM content_owner_agreements
+          WHERE owner_id IN (${marks}) AND superseded_at IS NULL
+          ORDER BY recorded_at DESC, id DESC`,
+      )
+      .bind(...part)
+      .all<Record<string, unknown>>();
+    const newest = new Map<number, Record<string, unknown>>();
+    for (const a of res.results ?? []) {
+      const oid = Number(a.owner_id);
+      if (!newest.has(oid)) newest.set(oid, a);
+    }
+    for (const oid of part) ceilings.set(oid, agreementCeiling(newest.get(oid), channel, nowMs));
+  }
+
+  for (const id of unique) {
+    const row = rows.get(id);
+    if (!row) {
+      out.set(id, { answer: 'pending', reason: 'no_decision_row' });
+      continue;
+    }
+    const owners: OwnerAgreementInput[] =
+      row.owner_id != null ? [{ ownerId: Number(row.owner_id), decision: ceilings.get(Number(row.owner_id)) ?? 'deny' }] : [];
+    out.set(id, answerFromRow(row, owners, channel, now, nowMs));
+  }
+  return out;
 }
 
 async function recordDisagreement(
@@ -245,6 +327,16 @@ export async function masterPermittedIds(input: {
   if (!isUseDecisionLive(input.env)) return new Set(input.ids);
   const permitted = new Set<number>();
   if (!input.db) return permitted;
+  if (input.assetKind === 'photo') {
+    try {
+      const answers = await resolveMasterAnswersForPhotos(input.db, input.ids, input.channel, input.now);
+      for (const [id, master] of answers) if (master.answer === 'permit') permitted.add(id);
+    } catch {
+      /* fail closed: nothing is permitted */
+      permitted.clear();
+    }
+    return permitted;
+  }
   for (const id of input.ids) {
     try {
       const master = await resolveMasterAnswer(input.db, input.assetKind, id, input.channel, input.now);
