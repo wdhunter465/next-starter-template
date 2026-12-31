@@ -35,9 +35,17 @@ export async function fetchOriginal(fetchImpl, url, sleep) {
 }
 
 /** Photos that need a variant: the cleared photo of each due post that lists Instagram or Facebook, once each. */
+/** Build the padded copy ahead of the post (#6404): the Facebook post goes out before the hand-off run, so posts due within this window are prepared too. */
+export const LOOKAHEAD_MS = 30 * 3_600_000;
+
 export function photosNeedingVariant(queue, now) {
   const seen = new Map();
-  for (const post of selectDispatchPosts(queue, now)) {
+  const start = queue.automation_starts_at ? Date.parse(queue.automation_starts_at) : 0;
+  const upcoming = (queue.posts ?? []).filter((p) => {
+    const at = Date.parse(p.publish_at);
+    return p.status === 'approved' && at > now && at <= now + LOOKAHEAD_MS && at >= start;
+  });
+  for (const post of [...selectDispatchPosts(queue, now), ...upcoming]) {
     if ((post.platforms?.includes('instagram') || post.platforms?.includes('facebook')) && !seen.has(post.photo_id)) seen.set(post.photo_id, post.id);
   }
   return [...seen].map(([photoId, postId]) => ({ photoId, postId }));
