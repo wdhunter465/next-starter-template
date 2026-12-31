@@ -34,12 +34,23 @@ export function selectFacebookPosts(queue, now) {
   return classifyPosts(queue, now).due.filter((p) => p.platforms.includes('facebook') && Date.parse(p.publish_at) >= start);
 }
 
+/** Facebook penalizes posts that carry a URL (#6404), so the website line is plain words with no link. */
+export const FACEBOOK_WEBSITE_LINE = 'Check out the website: LouGehrigFanClub.com';
+
+export function facebookText(text) {
+  const cta = /\s*Explore his story with the Lou Gehrig Fan Club(?:\.\s*Find us at\s*|:\s*)(?:https?:\/\/)?(?:www\.)?lougehrigfanclub\.com\/?\.?\s*$/i;
+  let out = String(text ?? '');
+  out = cta.test(out) ? out.replace(cta, `\n\n${FACEBOOK_WEBSITE_LINE}`) : out;
+  // Any other link to the site becomes the plain-words form; no protocol is left in the text.
+  return out.replace(/https?:\/\/(?:www\.)?lougehrigfanclub\.com\/?\S*/gi, 'LouGehrigFanClub.com');
+}
+
 export function buildFacebookPostArgs(post, channelId, baseUrl) {
   return {
     channelId,
     schedulingType: 'automatic',
     mode: 'shareNow',
-    text: post.text,
+    text: facebookText(post.text),
     // The padded Facebook variant (#5196/#5291), the same image the Zap used.
     assets: [{ image: { url: `${baseUrl}/api/social/image/${post.id}?for=facebook`, metadata: { altText: post.alt_text } } }],
     metadata: { facebook: { type: 'post' } },
@@ -57,6 +68,28 @@ export function buildFacebookReelArgs(reel, channelId, baseUrl) {
     metadata: { facebook: { type: 'reel' } },
   };
 }
+
+/**
+ * The Facebook image is the padded copy of the photo (#5196). When that copy is missing the image route serves the
+ * membership card instead (#5680, header X-Social-Image: failover). A post must never go out with that stand-in
+ * (#6404), so the sender checks first and holds the post; the next tick tries again.
+ */
+export async function facebookImageReady(fetchImpl, post, baseUrl) {
+  try {
+    const res = await fetchImpl(`${baseUrl}/api/social/image/${post.id}?for=facebook`);
+    await res.body?.cancel?.();
+    if (!res.ok) return { ready: false, reason: `image route returned ${res.status}` };
+    if (String(res.headers?.get?.('x-social-image') ?? '').toLowerCase() === 'failover') {
+      return { ready: false, reason: 'image route served the membership-card failover (padded copy missing)' };
+    }
+    return { ready: true };
+  } catch (error) {
+    return { ready: false, reason: `image check failed: ${String(error?.message ?? error).slice(0, 120)}` };
+  }
+}
+
+/** A held post becomes a failure once it has waited this long, so Operations hears about it. */
+export const IMAGE_HOLD_FAIL_AFTER_MS = 60 * 60 * 1000;
 
 export async function run(env = process.env, deps = {}) {
   const fetchImpl = deps.fetch ?? fetch;
@@ -221,6 +254,13 @@ export async function run(env = process.env, deps = {}) {
         would_post: buildFacebookPostArgs(post, channelId, baseUrl),
         would_record: { file: dayFilePath(newYorkDate(post.publish_at)), status: 'confirmed, failed or handed_off, from the Buffer read-back' },
       });
+      continue;
+    }
+    const image = await facebookImageReady(fetchImpl, post, baseUrl);
+    if (!image.ready) {
+      // Not recorded in the ledger, so the next tick tries again (#6404).
+      if (now - Date.parse(post.publish_at) > IMAGE_HOLD_FAIL_AFTER_MS) report.failed.push({ id: post.id, step: 'image-not-ready', error: image.reason });
+      else report.skipped.push({ id: post.id, reason: `held: ${image.reason}` });
       continue;
     }
     let created = null;

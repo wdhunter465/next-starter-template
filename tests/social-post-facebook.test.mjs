@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { FACEBOOK_CHANNEL_ID, buildFacebookPostArgs, run, selectFacebookPosts } from '../scripts/ops/social-post-facebook.mjs';
+import { FACEBOOK_CHANNEL_ID, buildFacebookPostArgs, facebookText, run, selectFacebookPosts } from '../scripts/ops/social-post-facebook.mjs';
 
 const real = JSON.parse(readFileSync('data/social-post-queue.json', 'utf8'));
 const T = (s) => Date.parse(s);
@@ -48,7 +48,7 @@ describe('Facebook posting through Buffer (#6292)', () => {
 
   it('builds a send-now Buffer Facebook post with the padded Facebook image and alt text', () => {
     const args = buildFacebookPostArgs(real.posts[1], 'c1', 'https://example.test');
-    expect(args).toMatchObject({ channelId: 'c1', schedulingType: 'automatic', mode: 'shareNow', text: real.posts[1].text });
+    expect(args).toMatchObject({ channelId: 'c1', schedulingType: 'automatic', mode: 'shareNow', text: facebookText(real.posts[1].text) });
     expect(args.assets[0].image.url).toBe('https://example.test/api/social/image/2026-11-10-daily?for=facebook');
     expect(args.assets[0].image.metadata.altText).toBe(real.posts[1].alt_text);
     expect(args.metadata).toEqual({ facebook: { type: 'post' } });
