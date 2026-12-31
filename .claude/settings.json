@@ -12,7 +12,8 @@
       "Bash(npm test)",
       "Bash(npm run typecheck)",
       "Bash(./scripts/ci/docs_check_headers.sh *)",
-      "Bash(node scripts/agent-startup/record-read.mjs *)"
+      "Bash(node scripts/agent-startup/record-read.mjs *)",
+      "mcp__Cloudflare"
     ]
   },
   "hooks": {
