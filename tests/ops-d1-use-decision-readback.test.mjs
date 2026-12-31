@@ -84,7 +84,7 @@ describe('parity-report mode (#6201)', () => {
     const exportAt = wf.indexOf('parity-export.sql');
     expect(modeAt).toBeGreaterThan(wf.indexOf('d1_prod_dev_identity_check.mjs'));
     expect(exportAt).toBeGreaterThan(modeAt);
-    const block = wf.slice(modeAt, wf.indexOf('Q1=""'));
+    const block = wf.slice(modeAt, wf.indexOf('"$REPORT" = "social-shadow-check"'));
     expect(block).toContain('wrangler d1 export');
     expect(block).not.toMatch(/parity-report-5786\.mjs[\s\S]*--(apply|write)/);
     expect(block).not.toMatch(/--command/);
@@ -135,5 +135,32 @@ describe('parity-count-production report (#6201)', () => {
       expect(q).toContain('canonical = 1');
       expect(q).toContain("status = 'published'");
     }
+  });
+});
+
+describe('social-shadow-check report (#6209)', () => {
+  it('is Production only, fixed SELECT, ids and counts only, and reads queue files without writing D1', () => {
+    expect(wf).toContain('social-shadow-check');
+    expect(wf).toContain('social-shadow-check runs on production only');
+    const start = wf.indexOf('"$REPORT" = "social-shadow-check"');
+    expect(start).toBeGreaterThan(-1);
+    const block = wf.slice(start, wf.indexOf('Q1=""'));
+    const queries = [...block.matchAll(/Q[123]="([^"]+)"/g)].map((m) => m[1]);
+    expect(queries.length).toBe(3);
+    for (const q of queries) {
+      expect(q).toMatch(/^SELECT /);
+      expect(q).not.toMatch(/\b(INSERT|UPDATE|DELETE|DROP|ALTER|REPLACE|CREATE|PRAGMA|ATTACH)\b/i);
+      expect(q).not.toMatch(/\b(title|text|source_url|description|review_notes|notes)\b/);
+    }
+    expect(queries[0]).toContain('COUNT(*)');
+    expect(queries[0]).toContain('GROUP BY');
+    expect(queries[1]).toContain('asset_id');
+    expect(queries[1]).toContain('content_use_decision');
+    expect(queries[2]).toContain('story_tag');
+    expect(block).toContain('data/social-post-queue.json');
+    expect(block).toContain('data/social-2027-schedule-draft.json');
+    expect(block).not.toMatch(/social-shadow-check-5786\.mjs/);
+    expect(block).not.toMatch(/--apply|--write/);
+    expect(start).toBeGreaterThan(wf.indexOf('d1_prod_dev_identity_check.mjs'));
   });
 });

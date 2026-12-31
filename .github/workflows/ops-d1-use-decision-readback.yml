@@ -32,6 +32,7 @@ on:
           - story-library-count
           - parity-report
           - parity-count-production
+          - social-shadow-check
       issue:
         description: 'Issue number to post the result on (digits only)'
         required: true
@@ -194,6 +195,133 @@ jobs:
             cat "$RUNNER_TEMP/readback.md"
             echo "----- full parity JSON -----"
             cat "$RUNNER_TEMP/parity.json"
+            exit 0
+          fi
+          if [ "$REPORT" = "social-shadow-check" ]; then
+            # #6209: Production only. Fixed SELECTs, ids and counts only. No D1 write.
+            # Queue and schedule files are read from the checkout; no post text is posted.
+            if [ "$TARGET" != "production" ]; then
+              echo "social-shadow-check runs on production only — refusing."
+              exit 1
+            fi
+            Q1="SELECT kind, COUNT(*) AS n FROM (SELECT 'photos' AS kind, p.id AS asset_id FROM photos p UNION ALL SELECT 'photos_missing_decision' AS kind, p.id AS asset_id FROM photos p WHERE NOT EXISTS (SELECT 1 FROM content_use_decision d WHERE d.photo_id = p.id) UNION ALL SELECT 'content_items' AS kind, c.id AS asset_id FROM content_items c WHERE c.deleted_at IS NULL UNION ALL SELECT 'content_items_missing_decision' AS kind, c.id AS asset_id FROM content_items c WHERE c.deleted_at IS NULL AND NOT EXISTS (SELECT 1 FROM content_use_decision d WHERE d.content_item_id = c.id) UNION ALL SELECT 'decision_rows' AS kind, d.id AS asset_id FROM content_use_decision d) GROUP BY kind ORDER BY kind"
+            Q2="SELECT 'photo' AS kind, p.id AS asset_id FROM photos p WHERE NOT EXISTS (SELECT 1 FROM content_use_decision d WHERE d.photo_id = p.id) UNION ALL SELECT 'content_item' AS kind, c.id AS asset_id FROM content_items c WHERE c.deleted_at IS NULL AND NOT EXISTS (SELECT 1 FROM content_use_decision d WHERE d.content_item_id = c.id) ORDER BY kind, asset_id"
+            Q3="SELECT i.id AS content_item_id, i.content_inventory_id AS story_id, s.tag AS story_tag FROM content_items i LEFT JOIN content_inventory s ON s.id = i.content_inventory_id WHERE i.deleted_at IS NULL ORDER BY i.id"
+            # shellcheck disable=SC2086
+            npx wrangler d1 execute "$DB_NAME" --remote $ENV_FLAG --yes --json --command "$Q1" > "$RUNNER_TEMP/q1.json"
+            # shellcheck disable=SC2086
+            npx wrangler d1 execute "$DB_NAME" --remote $ENV_FLAG --yes --json --command "$Q2" > "$RUNNER_TEMP/q2.json"
+            # shellcheck disable=SC2086
+            npx wrangler d1 execute "$DB_NAME" --remote $ENV_FLAG --yes --json --command "$Q3" > "$RUNNER_TEMP/q3.json"
+            python3 - "$RUNNER_TEMP/q1.json" "$RUNNER_TEMP/q2.json" "$RUNNER_TEMP/q3.json" > "$RUNNER_TEMP/readback.md" <<'PY'
+          import json, sys
+
+          def rows(path):
+              text = open(path, encoding="utf-8").read()
+              return json.loads(text[text.find("["):])[0]["results"]
+
+          counts = {row["kind"]: row["n"] for row in rows(sys.argv[1])}
+          missing = rows(sys.argv[2])
+          links = rows(sys.argv[3])
+          missing_photos = {int(r["asset_id"]) for r in missing if r.get("kind") == "photo"}
+          missing_items = {int(r["asset_id"]) for r in missing if r.get("kind") == "content_item"}
+          tag_to_item = {}
+          for row in links:
+              tag = row.get("story_tag")
+              if tag and tag not in tag_to_item:
+                  tag_to_item[tag] = int(row["content_item_id"])
+
+          queue = json.load(open("data/social-post-queue.json", encoding="utf-8"))
+          try:
+              schedule = json.load(open("data/social-2027-schedule-draft.json", encoding="utf-8"))
+          except FileNotFoundError:
+              schedule = {"rows": []}
+
+          cited_photo_missing = []
+          cited_item_missing = []
+          unresolved = 0
+          queued = 0
+          scheduled = 0
+
+          def consider(source, row_id, photo_id, source_id):
+              global unresolved
+              if photo_id:
+                  pid = int(photo_id)
+                  if pid in missing_photos:
+                      cited_photo_missing.append((source, row_id, pid))
+              if isinstance(source_id, str) and source_id.startswith("d1:story:"):
+                  slug = source_id.split(":", 2)[-1]
+                  item_id = tag_to_item.get(slug)
+                  if item_id is None:
+                      unresolved += 1
+                  elif item_id in missing_items:
+                      cited_item_missing.append((source, row_id, item_id))
+              elif isinstance(source_id, str) and source_id.startswith("b2:photo:"):
+                  try:
+                      pid = int(source_id.split(":")[-1])
+                  except ValueError:
+                      unresolved += 1
+                      return
+                  if pid in missing_photos:
+                      cited_photo_missing.append((source, row_id, pid))
+
+          for post in queue.get("posts") or []:
+              if post.get("status") == "skipped":
+                  continue
+              queued += 1
+              consider("queue", post.get("id"), post.get("photo_id"), post.get("content_source_id"))
+          for index, draft in enumerate(schedule.get("rows") or []):
+              scheduled += 1
+              consider("schedule", draft.get("content_source_id") or draft.get("date") or f"row[{index}]", draft.get("photo_id"), draft.get("content_source_id"))
+
+          print("## Social shadow check (Production)")
+          print()
+          print("Read-only. Ids and counts only. No D1 write. Queue files were not changed.")
+          print()
+          print("| kind | n |")
+          print("| --- | ---: |")
+          for kind in (
+              "photos",
+              "photos_missing_decision",
+              "content_items",
+              "content_items_missing_decision",
+              "decision_rows",
+          ):
+              print(f"| {kind} | {counts.get(kind, 0)} |")
+          print()
+          print(f"Queued posts considered: {queued}")
+          print(f"Scheduled draft rows considered: {scheduled}")
+          print(f"Cited photos with no decision row: {len(cited_photo_missing)}")
+          print(f"Cited content items with no decision row: {len(cited_item_missing)}")
+          print(f"Unresolved story citations: {unresolved}")
+          print()
+          print("### Cited photos with no decision row")
+          print()
+          if not cited_photo_missing:
+              print("None.")
+          else:
+              print("| source | row_id | photo_id |")
+              print("| --- | --- | ---: |")
+              for source, row_id, pid in cited_photo_missing[:80]:
+                  print(f"| {source} | {row_id} | {pid} |")
+              if len(cited_photo_missing) > 80:
+                  print()
+                  print(f"Showing first 80 of {len(cited_photo_missing)} photo rows.")
+          print()
+          print("### Cited content items with no decision row")
+          print()
+          if not cited_item_missing:
+              print("None.")
+          else:
+              print("| source | row_id | content_item_id |")
+              print("| --- | --- | ---: |")
+              for source, row_id, item_id in cited_item_missing[:80]:
+                  print(f"| {source} | {row_id} | {item_id} |")
+              if len(cited_item_missing) > 80:
+                  print()
+                  print(f"Showing first 80 of {len(cited_item_missing)} content-item rows.")
+          PY
+            cat "$RUNNER_TEMP/readback.md"
             exit 0
           fi
           Q1=""
