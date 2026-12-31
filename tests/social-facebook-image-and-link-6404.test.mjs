@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { FACEBOOK_WEBSITE_LINE, facebookText, facebookImageReady, run } from '../scripts/ops/social-post-facebook.mjs';
-import { LOOKAHEAD_MS, photosNeedingVariant } from '../scripts/ops/social-pad-prepare.mjs';
+import { LOOKAHEAD_MS, fetchOriginalFor, photosNeedingVariant } from '../scripts/ops/social-pad-prepare.mjs';
 
 const real = JSON.parse(readFileSync('data/social-post-queue.json', 'utf8'));
 const POST_ID = '2026-11-10-daily';
@@ -118,5 +118,26 @@ describe('the padded copy is built before the post is due (#6404)', () => {
     const now = Date.parse('2026-12-31T15:10:00Z');
     const due = at('2026-12-31T15:00:00Z');
     expect(photosNeedingVariant(queue([due]), now).map((x) => x.postId)).toEqual([due.id]);
+  });
+});
+
+describe('the original for a copy built ahead of time (#6404)', () => {
+  const sleep = async () => {};
+  it('uses the social route when the post is published, and the photo route when that answers 404', async () => {
+    const seen = [];
+    const ok = async (url) => (seen.push(url), new Response('x', { status: 200 }));
+    await fetchOriginalFor(ok, 'https://s', 'p1', 9570, sleep);
+    expect(seen).toEqual(['https://s/api/social/image/p1']);
+
+    const seen2 = [];
+    const early = async (url) => (seen2.push(url), String(url).includes('/social/image/') ? new Response('no', { status: 404 }) : new Response('x', { status: 200 }));
+    const res = await fetchOriginalFor(early, 'https://s', 'p1', 9570, sleep);
+    expect(res.ok).toBe(true);
+    expect(seen2).toEqual(['https://s/api/social/image/p1', 'https://s/api/photo-media/9570']);
+  });
+
+  it('does not hide a real failure behind the fallback', async () => {
+    const down = async () => new Response('x', { status: 403 });
+    await expect(fetchOriginalFor(down, 'https://s', 'p1', 9570, sleep)).rejects.toThrow('original fetch 403');
   });
 });

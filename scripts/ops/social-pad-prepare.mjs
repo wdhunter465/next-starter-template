@@ -34,6 +34,19 @@ export async function fetchOriginal(fetchImpl, url, sleep) {
   throw new Error(`original fetch ${status}`);
 }
 
+/**
+ * The original photo. The social image route answers 404 until a post's publish time (#5156), so a copy built ahead of
+ * time (#6404) takes the same stored photo from the public photo route, which is the same bytes.
+ */
+export async function fetchOriginalFor(fetchImpl, baseUrl, postId, photoId, sleep) {
+  try {
+    return await fetchOriginal(fetchImpl, `${baseUrl}/api/social/image/${postId}`, sleep);
+  } catch (error) {
+    if (!String(error?.message ?? error).endsWith(' 404')) throw error;
+    return fetchOriginal(fetchImpl, `${baseUrl}/api/photo-media/${Number(photoId)}`, sleep);
+  }
+}
+
 /** Photos that need a variant: the cleared photo of each due post that lists Instagram or Facebook, once each. */
 /** Build the padded copy ahead of the post (#6404): the Facebook post goes out before the hand-off run, so posts due within this window are prepared too. */
 export const LOOKAHEAD_MS = 30 * 3_600_000;
@@ -85,7 +98,7 @@ export async function run(env = process.env, deps = {}) {
       continue;
     }
     try {
-      const res = await fetchOriginal(fetchImpl, `${baseUrl}/api/social/image/${postId}`, sleep);
+      const res = await fetchOriginalFor(fetchImpl, baseUrl, postId, photoId, sleep);
       const { buffer, geometry } = await render(Buffer.from(await res.arrayBuffer()));
       const tmp = `${env.RUNNER_TEMP ?? '/tmp'}/ig-${photoId}.jpg`;
       (deps.write ?? writeFileSync)(tmp, buffer);
