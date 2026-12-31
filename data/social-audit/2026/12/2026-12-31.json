@@ -1,0 +1,141 @@
+{
+  "schema": "social_audit_day/1",
+  "date": "2026-12-31",
+  "records": [
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-31-daily",
+      "platform": "x",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-31T10:00:00-05:00",
+      "text": "Thank you for following along this year. We look forward to sharing more Lou Gehrig history on our website in 2027.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
+      "text_sha256": "daf5a20478f820ecca11d3bcccc39e7e16a0101bbbb4bb3cc67b0a5b751739f1",
+      "photo": {
+        "photo_id": 9570,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-31-daily",
+        "image_sha256": "2b947d409e5d7bf3daa1ed43c7e2dffee9d0d88a302d7d3977506d97c8e1ff56",
+        "image_bytes": 2325951,
+        "width": 4000,
+        "height": 3000,
+        "alt_text": "Photo from the Lou Gehrig Fan Club collection.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-31T15:03:20.775+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-31T15:03:20.775Z",
+          "by": "GitHub job \"Social Post to X\"",
+          "outcome": "ok",
+          "detail": "Buffer reports the post sent at 2026-12-31T15:03:27.173Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b366ebb2d966fc1e33e2f39",
+        "url": null,
+        "created_at_utc": "2026-12-31T15:03:27.173Z",
+        "created_at_new_york": "2026-12-31T10:03:27-05:00"
+      },
+      "verified": {
+        "on": "2026-12-31",
+        "by": "GitHub job \"Social Post to X\"",
+        "method": "Buffer get_post after create_post"
+      }
+    },
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-31-daily",
+      "platform": "pinterest",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-31T10:00:00-05:00",
+      "text": "Thank you for following along this year. We look forward to sharing more Lou Gehrig history on our website in 2027.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
+      "text_sha256": "daf5a20478f820ecca11d3bcccc39e7e16a0101bbbb4bb3cc67b0a5b751739f1",
+      "photo": {
+        "photo_id": 9570,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-31-daily",
+        "image_sha256": "2b947d409e5d7bf3daa1ed43c7e2dffee9d0d88a302d7d3977506d97c8e1ff56",
+        "image_bytes": 2325951,
+        "width": 4000,
+        "height": 3000,
+        "alt_text": "Photo from the Lou Gehrig Fan Club collection.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-31T15:03:30.500+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-31T15:03:30.500Z",
+          "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+          "outcome": "ok",
+          "detail": "Buffer reports the pin sent at 2026-12-31T15:03:33.364Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b366ec3bb0f54f22dec783e",
+        "url": null,
+        "created_at_utc": "2026-12-31T15:03:33.364Z",
+        "created_at_new_york": "2026-12-31T10:03:33-05:00"
+      },
+      "verified": {
+        "on": "2026-12-31",
+        "by": "GitHub job \"Social Post to X\" (Pinterest step)",
+        "method": "Buffer get_post after create_post"
+      }
+    },
+    {
+      "schema": "social_post_evidence/1",
+      "post_id": "2026-12-31-daily",
+      "platform": "facebook",
+      "origin": "queue",
+      "version": 1,
+      "scheduled_for": "2026-12-31T10:00:00-05:00",
+      "text": "Thank you for following along this year. We look forward to sharing more Lou Gehrig history on our website in 2027.\n\nExplore his story with the Lou Gehrig Fan Club. Find us at lougehrigfanclub.com.",
+      "text_sha256": "daf5a20478f820ecca11d3bcccc39e7e16a0101bbbb4bb3cc67b0a5b751739f1",
+      "photo": {
+        "photo_id": 9570,
+        "variant": "original",
+        "image_url": "https://www.lougehrigfanclub.com/api/social/image/2026-12-31-daily",
+        "image_sha256": "2b947d409e5d7bf3daa1ed43c7e2dffee9d0d88a302d7d3977506d97c8e1ff56",
+        "image_bytes": 2325951,
+        "width": 4000,
+        "height": 3000,
+        "alt_text": "Photo from the Lou Gehrig Fan Club collection.",
+        "rights_check": {
+          "verdict": "cleared",
+          "source": "data/social-post-queue.json rights_cleared_photo_ids and held_photo_ids",
+          "checked_at_utc": "2026-12-31T15:03:35.560+00:00"
+        }
+      },
+      "status": "confirmed",
+      "attempts": [
+        {
+          "at_utc": "2026-12-31T15:03:35.560Z",
+          "by": "GitHub job \"Social Post to X\" (Facebook step)",
+          "outcome": "ok",
+          "detail": "Buffer reports the post sent at 2026-12-31T15:03:46.990Z"
+        }
+      ],
+      "platform_record": {
+        "post_id": "6b366ec90ddb17bb3e7b0bbb",
+        "url": null,
+        "created_at_utc": "2026-12-31T15:03:46.990Z",
+        "created_at_new_york": "2026-12-31T10:03:46-05:00"
+      },
+      "verified": {
+        "on": "2026-12-31",
+        "by": "GitHub job \"Social Post to X\" (Facebook step)",
+        "method": "Buffer get_post after create_post"
+      }
+    }
+  ]
+}
