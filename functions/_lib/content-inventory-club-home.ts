@@ -235,9 +235,25 @@ async function fetchClubHomeRows(db: any, env?: Record<string, unknown> | null):
   return eligible;
 }
 
-function pickLeadStory(rows: ClubHomeInventoryRow[], asOfDate = new Date()): ClubHomeInventoryRow | null {
+/** A story is long-form when it is a primary or secondary article, or its text is at least this long (Product Authority, 2027-01-01). */
+export const LONG_FORM_MIN_CHARS = 400;
+
+export function isLongFormStory(row: Pick<ClubHomeInventoryRow, "story_type" | "text">): boolean {
+  const type = normalizeStoryType(row.story_type);
+  if (type === PRIMARY_STORY_TYPE || type === "secondary") return true;
+  return typeof row.text === "string" && row.text.trim().length >= LONG_FORM_MIN_CHARS;
+}
+
+/**
+ * The lead story is always a long-form article while one exists (Product Authority, 2027-01-01: keep the
+ * longer articles in the lead). The hard cooldown is relaxed inside the long-form set when every long
+ * article was featured recently, so short stat lines never take the lead just because the long ones rested.
+ */
+export function pickLeadStory(rows: ClubHomeInventoryRow[], asOfDate = new Date()): ClubHomeInventoryRow | null {
   const context = { asOfDate, includeAlternates: false };
-  const pool = filterRotationFairnessPool(rows, context);
+  const longForm = rows.filter(isLongFormStory);
+  const candidates = longForm.length ? longForm : rows;
+  const pool = filterRotationFairnessPool(candidates, context);
   const ranked = sortRotationRows(pool, context);
   const primary = ranked.find((row) => normalizeStoryType(row.story_type) === PRIMARY_STORY_TYPE);
   return primary ?? ranked[0] ?? null;
