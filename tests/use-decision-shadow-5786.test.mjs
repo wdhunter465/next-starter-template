@@ -62,6 +62,8 @@ function insertContentItem(db, candidateId) {
     `INSERT INTO content_use_decision (content_item_id)
      SELECT ? WHERE NOT EXISTS (SELECT 1 FROM content_use_decision WHERE content_item_id = ?)`,
   ).run(id, id);
+  // The fixture sets its own starting state; the insert trigger's default changed in 0125 (#6420).
+  db.prepare("UPDATE content_use_decision SET written_permission = 'pending', interim_status = 'pending' WHERE content_item_id = ?").run(id);
   return id;
 }
 
