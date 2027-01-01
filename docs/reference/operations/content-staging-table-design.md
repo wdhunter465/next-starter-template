@@ -62,6 +62,15 @@ A `draft` row proposes a pairing. Today a person edits the table in a pull reque
 | 3 | Admin pairing and preview screen backed by D1 (a `content_staging` table) so rows are not edited by pull request | A D1 migration Go; decision on where rows live |
 | 4 | Tracking: each row's outcome (ledger row, edition placement) written back to the row's `published` state | Phases 2 and 3 |
 
+## No parallel paths (rule for every phase)
+
+The table must replace a path, never sit beside one. Two sources for "what goes out tomorrow" is how dead code and silent drift start.
+
+- **Social.** The queue keeps the text, alt text, sources and footer of each post (it is the reviewed copy). The table decides the *pairing and the date*. In phase 2 the posting and dry-run jobs stop selecting posts from the queue by date and read the table's rows instead, and that same pull request deletes the queue-by-date selection (`selectFacebookPosts` and its X, Pinterest and hand-off equivalents). Until that pull request, the table is checked against the queue and changes nothing.
+- **Website.** A staged `website:club_home.*` row is read by the existing pin mechanism (`content_inventory_club_home_pins`); no second way to force a story into a zone is added. Rule-based selection (`pickLeadStory`) stays as the fallback for zones with no staged row.
+- **Preview.** One preview builder (`buildPreview`) serves the command line, the workflow artifact and the admin screen; the admin screen calls it rather than reimplementing it.
+- **Each phase's pull request lists what it removes** as well as what it adds. A phase that leaves the old path in place is not finished.
+
 ## After publishing (tracking)
 
 Social: `social_post_ledger`, `social_post_evidence`, the `social-audit` branch and the archive row, all keyed by the queue post id that the row names. Website: the edition placement snapshot (`content_inventory_club_home_edition_placements`) and the `review_notes` marker. The staging row ties the plan to these records by `post_id`, `story_id` and `photo_ids`.
