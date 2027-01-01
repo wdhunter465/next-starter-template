@@ -1,7 +1,7 @@
-name: OPS: Photo batch upload (B2 + photos row, temporary granted)
+name: OPS: Photo batch upload (B2 + photos row, temporary approved)
 
 # Uploads the image files of one committed batch (data/photo-batches/<batch_id>/batch.json) to
-# Production B2 and records each in `photos` with the temporary granted/granted use decision
+# Production B2 and records each in `photos` with the temporary approved use decision (pending/granted)
 # (Product Authority, 2027-01-01, #6416). Default is a dry run. Manual only; run from main.
 
 on:

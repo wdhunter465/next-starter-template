@@ -11,9 +11,9 @@ describe('photo batch upload (#6416)', () => {
   it('rejects a bad batch id', () => {
     expect(() => loadBatch('../etc')).toThrow();
   });
-  it('sets granted/granted with a note and skips minors and removal-flagged rows', () => {
+  it('sets the temporary approved state (pending/granted) with a note and skips minors and removal-flagged rows', () => {
     const sql = decisionSql(12);
-    expect(sql).toContain("written_permission = 'granted'");
+    expect(sql).toContain("written_permission = 'pending'");
     expect(sql).toContain("interim_status = 'granted'");
     expect(sql).toContain('identifies_minor = 0');
     expect(sql).toContain('removal_flagged_at IS NULL');

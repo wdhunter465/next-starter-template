@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * #6416: upload the image files of one committed photo batch (data/photo-batches/<id>/batch.json)
- * to Production B2 and record each as a `photos` row, with the temporary granted/granted use decision
- * (Product Authority, 2027-01-01). One file at a time; a re-run skips files already recorded (photo_id = content SHA).
+ * to Production B2 and record each as a `photos` row, with the temporary approved use decision
+ * (written pending, interim granted, as 0121 and 0123; Product Authority, 2027-01-01). One file at a time; a re-run skips files already recorded (photo_id = content SHA).
  *
  * Rows follow the admin bulk upload defaults (rights_hold 1, rights_status unreviewed, unpublished); the
  * use decision (content_use_decision) is what carries the temporary permission. It never deletes anything.
@@ -40,10 +40,10 @@ export function loadBatch(batchId, root = process.cwd()) {
   return { dir, batch };
 }
 
-export const GRANT_NOTE = 'temporary granted, Product Authority 2027-01-01 (#6416), pending CMG and Gehrig estate updates';
+export const GRANT_NOTE = 'temporary approved state, 2027-01-01, pending CMG and Gehrig estate updates (#6416)';
 
 export function decisionSql(photoRowId) {
-  return `UPDATE content_use_decision SET written_permission = 'granted', interim_status = 'granted',
+  return `UPDATE content_use_decision SET written_permission = 'pending', interim_status = 'granted',
   notes = CASE WHEN notes IS NULL OR notes = '' THEN ${sqlString(GRANT_NOTE)} ELSE notes || ' | ' || ${sqlString(GRANT_NOTE)} END,
   updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
 WHERE photo_id = ${Number(photoRowId)} AND identifies_minor = 0 AND removal_flagged_at IS NULL;`;
@@ -74,7 +74,7 @@ async function main() {
     if (existing.length) { console.log(`${p.file}: already recorded as photos.id ${existing[0].id}, skipped`); continue; }
     if (!apply) { console.log(`${p.file}: DRY RUN, ${bytes.length} bytes, sha ${sha.slice(0, 12)}, would upload`); continue; }
     d1(`INSERT INTO photos (photo_id, url, source, description, tags, rights_notes, rights_hold, rights_hold_reason, publication_eligible, rights_status, is_memorabilia, is_matchup_eligible, source_filename, processed_at, title, year)
-        VALUES (${sqlString(sha)}, ${sqlString(`pending://lgfc-batch/${sha}`)}, ${sqlString(batch.source)}, ${sqlString(p.title)}, ${sqlString(`batch:${batch.batch_id}`)}, ${sqlString(`Batch ${batch.batch_id} (#${batch.issue}). Temporary granted, Product Authority 2027-01-01.`)}, 1, 'bulk_upload_unpublished', 0, 'unreviewed', 0, 0, ${sqlString(p.file)}, datetime('now'), ${sqlString(p.title)}, ${sqlString(p.year ?? null)})`);
+        VALUES (${sqlString(sha)}, ${sqlString(`pending://lgfc-batch/${sha}`)}, ${sqlString(batch.source)}, ${sqlString(p.title)}, ${sqlString(`batch:${batch.batch_id}`)}, ${sqlString(`Batch ${batch.batch_id} (#${batch.issue}). Temporary approved state (pending/granted), 2027-01-01.`)}, 1, 'bulk_upload_unpublished', 0, 'unreviewed', 0, 0, ${sqlString(p.file)}, datetime('now'), ${sqlString(p.title)}, ${sqlString(p.year ?? null)})`);
     const id = Number(d1(`SELECT id FROM photos WHERE photo_id = ${sqlString(sha)}`)[0].id);
     const key = buildPhotoObjectKey(id, p.file, 'jpg');
     await putB2Object(b2.cfg, { key, body: bytes, contentType: 'image/jpeg' });
