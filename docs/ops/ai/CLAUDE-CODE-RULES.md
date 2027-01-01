@@ -255,6 +255,21 @@ Zapier's own Google Calendar app is not used. A scheduled task or a session that
 - **Design rule:** in the final design no traffic routes through an agent: D1 moves to GitHub or to Backblaze through workflows. Agent routing is acceptable only in a short-lived proof of concept.
 - **Refused call:** report the exact error. Product Authority grants scopes in the claude.ai connector settings; do not work around a refusal.
 
+### Cloudflare: two routes (Product Authority, 2026-12-31, #6410)
+
+Product Authority, in chat: Claude Code works with Cloudflare in two ways, and has admin access on both ("Claude has a connector into Cloudflare (admin access)"; "Claude can perform all of the same things I can").
+
+| | Route 1: Claude to GitHub to Cloudflare | Route 2: Claude connector to Cloudflare |
+|---|---|---|
+| What it is | The website build path. The Pages project is connected to the GitHub repository. A merge to `main` builds and deploys it; the repository is the record. | The Claude connector (tools `mcp__Cloudflare__execute`, `search`, `docs`, `whoami`, `d1_studio`) with admin access to the club's Cloudflare account. |
+| Use it for | Code, content and config changes (including `wrangler.toml`), D1 migrations (the migration workflow runs on `main`), and workflows that hold the repository Cloudflare secret. | Reading state (Pages deployments and variable names, DNS, Workers, R2), and admin changes on Product Authority's instruction: a Pages variable, a redeploy. |
+| Record | Issue, then PR, then merge. | The instruction is recorded on an Issue with the exact call and its result, read back after. |
+
+- **Boundaries stand.** The Production D1 route (source Issue, PR, merge; never the connector) and the rule that a connector write follows an explicit Go from Product Authority on an Issue are unchanged. A chat instruction from Product Authority is that Go once an Issue records it.
+- **Pages variables: use a secret.** The Pages project builds from GitHub with a `wrangler.toml`. Every Production variable is a secret (type `secret_text`). A plain-text variable set through the dashboard or API is dropped by the next deployment (`USE_DECISION_LIVE` was set twice as plain text and was gone each time; as a secret it survived a redeploy). Set a runtime switch as a secret, or put a non-secret value in the `wrangler.toml` `[vars]` section through a PR. After any redeploy, read the variable names back and confirm the flag is still there before reporting it live. Never print a secret's value; names and types only.
+- **Redeploy.** A variable takes effect on the next deployment. Retry the latest Production deployment (full deployment id from the deployments list) and wait for `deploy:success`; the build time in `/deploy-info.json` moves.
+- **Approval prompts.** `mcp__Cloudflare` is in `permissions.allow` of `.claude/settings.json` (#6408), which a session reads at its start; a session already running may still prompt. The Auto permission mode (the mode dropdown) also runs tool calls without a prompt. The Cloudflare read-only export workflow (`ops-cloudflare-config-export-6131.yml`) reads the project without the connector.
+
 ### Gmail: two routes (Product Authority, 2026-12-11, #6021)
 
 Claude Code reaches two different mailboxes through two different connectors (table above). Do not ask Product Authority which one applies; this section says. Check the connector before reporting "no Gmail access".
