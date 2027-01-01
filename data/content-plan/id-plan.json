@@ -1,0 +1,1060 @@
+{
+  "plan_version": 1,
+  "purpose": "Plans website and social content by ID before it is used: which story or photo id, where its source file is, which channels it may use, and what happens after. Data only; nothing here publishes anything.",
+  "as_of": "2027-01-01",
+  "source_of_truth_note": "Story ids are content_inventory.id and photo ids are photos.id in Production D1 (read-only read-back, 2027-01-01). D1 assigns an id when a row is inserted, so an id cannot be reserved; a story is planned by its tag, and its id is recorded here after the batch loads.",
+  "id_series": {
+    "stories": {
+      "table": "content_inventory",
+      "column": "id",
+      "library_listings": "1 to 6",
+      "series_9000": "9401 to 9483",
+      "highest_used": 9483,
+      "next_expected": "9484 or higher (not guaranteed)"
+    },
+    "photos": {
+      "table": "photos",
+      "column": "id",
+      "lowest": 854,
+      "highest": 9786,
+      "count": 295,
+      "in_9000s": 285,
+      "note": "The social queue (data/social-post-queue.json) and the 2027 pool (data/photo-pool-2027.json) name photos by these ids."
+    }
+  },
+  "channel_values": {
+    "website_only_no_social": "Approved use is Website Only (Jonathan Eig excerpts): never queued for social.",
+    "not_planned": "No social post is planned for this story yet. Use still follows the use decision table.",
+    "library_only_until_approved": "Draft; shows nowhere until Product Authority approves.",
+    "club_home_library_search_related_content": "Published sections: club_home, library, search, related_content.",
+    "library_and_search_only": "Published book listings: library and search."
+  },
+  "planned_additions": [
+    {
+      "slot": "next story batch",
+      "file_pattern": "data/stories/<date>-gehrig-batch-NNN.json",
+      "next_batch_number": "006",
+      "id_assigned": "at load",
+      "how_recorded": "After the load run, add one entry per story to stories[] with its id in the same PR that closes the Issue."
+    }
+  ],
+  "photo_links": [
+    {
+      "photo_ids": [
+        9783,
+        9784,
+        9785,
+        9786
+      ],
+      "story_id": 9465,
+      "role": "page scans of the Commerce Courier, June 16, 1920",
+      "state": "awaiting Product Authority confirmation that these are the Courier pages; titles and credit not yet set",
+      "credit_line_needed": "Commerce Courier, High School of Commerce, New York, June 16, 1920. National Baseball Hall of Fame Library, MSS 75, Box 1, Folder 1."
+    }
+  ],
+  "after_a_change": {
+    "story_loaded": "Record run ids on the Issue; add or update the entry here with the id and status.",
+    "story_published": "review_notes marker in D1 (rollback handle); update status and allowed_sections here.",
+    "edition_regenerated": "content_inventory_club_home_edition_placements keeps the snapshot; read back the lead on the Issue.",
+    "social_post_sent": "social_post_ledger, social_post_evidence and the social-audit branch, keyed by the queue post id; the photo id links the post to its rights record."
+  },
+  "stories": [
+    {
+      "story_id": 1,
+      "tag": "library-book-luckiest-man-eig",
+      "source": "earlier migration (library book listing)",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "library_and_search_only",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 2,
+      "tag": "library-book-lou-gehrig-biography-kashatus",
+      "source": "earlier migration (library book listing)",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "library_and_search_only",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 3,
+      "tag": "library-book-luckiest-man-adler",
+      "source": "earlier migration (library book listing)",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "library_and_search_only",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 4,
+      "tag": "library-book-pride-of-the-yankees-gallico",
+      "source": "earlier migration (library book listing)",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "library_and_search_only",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 5,
+      "tag": "library-book-iron-horse-robinson",
+      "source": "earlier migration (library book listing)",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "library_and_search_only",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 6,
+      "tag": "library-book-lost-memoir-gaff",
+      "source": "earlier migration (library book listing)",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "library_and_search_only",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9401,
+      "tag": "lgfc-clubhome-pilot-iron-horse-begins",
+      "source": "seed/content/club-home-pilot-pack.json",
+      "story_type": "primary",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9402,
+      "tag": "lgfc-clubhome-pilot-luckiest-man",
+      "source": "seed/content/club-home-pilot-pack.json",
+      "story_type": "secondary",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9403,
+      "tag": "lgfc-clubhome-pilot-hof-special-election",
+      "source": "seed/content/club-home-pilot-pack.json",
+      "story_type": "secondary",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9404,
+      "tag": "lgfc-clubhome-pilot-columbia-discovery",
+      "source": "seed/content/club-home-pilot-pack.json",
+      "story_type": "primary",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9405,
+      "tag": "gehrig-born-1903",
+      "source": "data/stories/2026-11-23-gehrig-batch-001.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9406,
+      "tag": "gehrig-2130-straight-games",
+      "source": "data/stories/2026-11-23-gehrig-batch-001.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9407,
+      "tag": "gehrig-triple-crown-1934",
+      "source": "data/stories/2026-11-23-gehrig-batch-001.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9408,
+      "tag": "gehrig-career-numbers",
+      "source": "data/stories/2026-11-23-gehrig-batch-001.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9409,
+      "tag": "gehrig-hall-of-fame-1939",
+      "source": "data/stories/2026-11-23-gehrig-batch-001.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9410,
+      "tag": "gehrig-appreciation-day-1939",
+      "source": "data/stories/2026-11-23-gehrig-batch-001.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9411,
+      "tag": "gehrig-wally-pipp-1925",
+      "source": "data/stories/2026-11-23-gehrig-batch-001.json",
+      "story_type": "brief",
+      "status": "draft",
+      "channels": {
+        "website": "library_only_until_approved",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9412,
+      "tag": "gehrig-yankees-captain-1935",
+      "source": "data/stories/2026-11-23-gehrig-batch-001.json",
+      "story_type": "brief",
+      "status": "draft",
+      "channels": {
+        "website": "library_only_until_approved",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9413,
+      "tag": "gehrig-all-century-team-1999",
+      "source": "data/stories/2026-11-23-gehrig-batch-001.json",
+      "story_type": "brief",
+      "status": "draft",
+      "channels": {
+        "website": "library_only_until_approved",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9414,
+      "tag": "gehrig-all-star-home-run-1937",
+      "source": "data/stories/2026-11-23-gehrig-batch-001.json",
+      "story_type": "brief",
+      "status": "draft",
+      "channels": {
+        "website": "library_only_until_approved",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9415,
+      "tag": "gehrig-two-cycles",
+      "source": "data/stories/2026-11-23-gehrig-batch-001.json",
+      "story_type": "brief",
+      "status": "draft",
+      "channels": {
+        "website": "library_only_until_approved",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9416,
+      "tag": "gehrig-discovered-by-yankees-scout-1923",
+      "source": "data/stories/2026-11-23-gehrig-batch-001.json",
+      "story_type": "brief",
+      "status": "draft",
+      "channels": {
+        "website": "library_only_until_approved",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9417,
+      "tag": "gehrig-marries-eleanor-1933",
+      "source": "data/stories/2026-11-23-gehrig-batch-001.json",
+      "story_type": "brief",
+      "status": "draft",
+      "channels": {
+        "website": "library_only_until_approved",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9418,
+      "tag": "gehrig-ruth-barnstorming-tour-1927",
+      "source": "data/stories/2026-11-23-gehrig-batch-001.json",
+      "story_type": "brief",
+      "status": "draft",
+      "channels": {
+        "website": "library_only_until_approved",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9419,
+      "tag": "gehrig-number-4",
+      "source": "data/stories/2026-11-23-gehrig-batch-001.json",
+      "story_type": "brief",
+      "status": "draft",
+      "channels": {
+        "website": "library_only_until_approved",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9420,
+      "tag": "gehrig-greatest-first-baseman-1969",
+      "source": "data/stories/2026-11-23-gehrig-batch-001.json",
+      "story_type": "brief",
+      "status": "draft",
+      "channels": {
+        "website": "library_only_until_approved",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9421,
+      "tag": "gehrig-dimaggio-arrives-1936",
+      "source": "data/stories/2026-11-23-gehrig-batch-001.json",
+      "story_type": "brief",
+      "status": "draft",
+      "channels": {
+        "website": "library_only_until_approved",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9422,
+      "tag": "eig-prologue-appreciation-day-crowd",
+      "source": "data/stories/2026-11-23-gehrig-batch-001.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "website_only_no_social"
+      }
+    },
+    {
+      "story_id": 9423,
+      "tag": "eig-prologue-iron-horse-and-the-babe",
+      "source": "data/stories/2026-11-23-gehrig-batch-001.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "website_only_no_social"
+      }
+    },
+    {
+      "story_id": 9424,
+      "tag": "eig-prologue-we-want-lou",
+      "source": "data/stories/2026-11-23-gehrig-batch-001.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "website_only_no_social"
+      }
+    },
+    {
+      "story_id": 9425,
+      "tag": "gehrig-1925-games-and-mvp-vote",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9426,
+      "tag": "gehrig-first-start-first-base-june-2-1925",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9427,
+      "tag": "gehrig-1924-yankees-stint",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9428,
+      "tag": "gehrig-1926-every-game",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9429,
+      "tag": "gehrig-two-home-runs-off-walter-johnson-1926",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9430,
+      "tag": "gehrig-1927-mvp-season",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9431,
+      "tag": "gehrig-1928-world-series",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9432,
+      "tag": "gehrig-1930-batting-average",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9433,
+      "tag": "gehrig-1931-record-rbi-season",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9434,
+      "tag": "gehrig-1932-season",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9435,
+      "tag": "gehrig-four-home-runs-june-3-1932",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9436,
+      "tag": "gehrig-1932-world-series",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9437,
+      "tag": "gehrig-first-seven-all-star-teams",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9438,
+      "tag": "gehrig-1933-season",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9439,
+      "tag": "gehrig-1935-132-walks",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9440,
+      "tag": "gehrig-1936-second-mvp",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9441,
+      "tag": "gehrig-1936-world-series",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9442,
+      "tag": "gehrig-1937-season",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9443,
+      "tag": "gehrig-1937-world-series",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9444,
+      "tag": "gehrig-1938-season",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9445,
+      "tag": "gehrig-1938-world-series",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9446,
+      "tag": "gehrig-1939-eight-games",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9447,
+      "tag": "gehrig-streak-ends-may-2-1939",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9448,
+      "tag": "gehrig-2164-games-seventeen-seasons",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9449,
+      "tag": "gehrig-thirteen-straight-100-100-seasons",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9450,
+      "tag": "gehrig-eight-200-hit-seasons",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9451,
+      "tag": "gehrig-seven-seasons-150-rbi",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9452,
+      "tag": "gehrig-seven-pennants-six-world-series",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9453,
+      "tag": "gehrig-the-iron-horse",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9454,
+      "tag": "gehrig-commerce-high-and-columbia",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9455,
+      "tag": "gehrig-died-june-2-1941",
+      "source": "data/stories/2026-12-27-gehrig-batch-002.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9456,
+      "tag": "gehrig-streak-begins-june-1-1925",
+      "source": "data/stories/2026-12-27-gehrig-batch-003.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9457,
+      "tag": "gehrig-1308th-straight-game-august-17-1933",
+      "source": "data/stories/2026-12-27-gehrig-batch-003.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9458,
+      "tag": "gehrig-2000th-straight-game-may-31-1938",
+      "source": "data/stories/2026-12-27-gehrig-batch-003.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9459,
+      "tag": "gehrig-1965-straight-games-after-1937",
+      "source": "data/stories/2026-12-27-gehrig-batch-003.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9460,
+      "tag": "gehrig-opening-day-1939-streak-2122",
+      "source": "data/stories/2026-12-27-gehrig-batch-003.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9461,
+      "tag": "gehrig-streak-2130-games-1925-1939",
+      "source": "data/stories/2026-12-27-gehrig-batch-003.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9462,
+      "tag": "gehrig-three-doubles-and-a-home-run-september-19-1926",
+      "source": "data/stories/2026-12-27-gehrig-batch-003.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9463,
+      "tag": "gehrig-home-run-pace-1927-june-july",
+      "source": "data/stories/2026-12-27-gehrig-batch-003.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9464,
+      "tag": "gehrig-1931-46-home-runs",
+      "source": "data/stories/2026-12-27-gehrig-batch-003.json",
+      "story_type": "brief",
+      "status": "published",
+      "channels": {
+        "website": "club_home_library_search_related_content",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9465,
+      "tag": "commerce-courier-1920-06-16-nine-wins-another-title-flushing",
+      "source": "data/stories/2027-01-01-gehrig-batch-004.json",
+      "story_type": "primary",
+      "status": "draft",
+      "channels": {
+        "website": "library_only_until_approved",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9466,
+      "tag": "derived-9401-pipp-headache",
+      "source": "data/stories/2027-01-01-gehrig-batch-005.json",
+      "story_type": "brief",
+      "parent_story_id": 9401,
+      "status": "draft",
+      "channels": {
+        "website": "library_only_until_approved",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9467,
+      "tag": "derived-9401-first-start-3-for-5",
+      "source": "data/stories/2027-01-01-gehrig-batch-005.json",
+      "story_type": "brief",
+      "parent_story_id": 9401,
+      "status": "draft",
+      "channels": {
+        "website": "library_only_until_approved",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9468,
+      "tag": "derived-9401-2130-games-56-years",
+      "source": "data/stories/2027-01-01-gehrig-batch-005.json",
+      "story_type": "brief",
+      "parent_story_id": 9401,
+      "status": "draft",
+      "channels": {
+        "website": "library_only_until_approved",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9469,
+      "tag": "derived-9401-why-iron-horse",
+      "source": "data/stories/2027-01-01-gehrig-batch-005.json",
+      "story_type": "brief",
+      "parent_story_id": 9401,
+      "status": "draft",
+      "channels": {
+        "website": "library_only_until_approved",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9470,
+      "tag": "derived-9402-last-game-als",
+      "source": "data/stories/2027-01-01-gehrig-batch-005.json",
+      "story_type": "brief",
+      "parent_story_id": 9402,
+      "status": "draft",
+      "channels": {
+        "website": "library_only_until_approved",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9471,
+      "tag": "derived-9402-61808-fans",
+      "source": "data/stories/2027-01-01-gehrig-batch-005.json",
+      "story_type": "brief",
+      "parent_story_id": 9402,
+      "status": "draft",
+      "channels": {
+        "website": "library_only_until_approved",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9472,
+      "tag": "derived-9402-too-moved-to-speak",
+      "source": "data/stories/2027-01-01-gehrig-batch-005.json",
+      "story_type": "brief",
+      "parent_story_id": 9402,
+      "status": "draft",
+      "channels": {
+        "website": "library_only_until_approved",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9473,
+      "tag": "derived-9402-luckiest-man-words",
+      "source": "data/stories/2027-01-01-gehrig-batch-005.json",
+      "story_type": "brief",
+      "parent_story_id": 9402,
+      "status": "draft",
+      "channels": {
+        "website": "library_only_until_approved",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9474,
+      "tag": "derived-9403-221-days",
+      "source": "data/stories/2027-01-01-gehrig-batch-005.json",
+      "story_type": "brief",
+      "parent_story_id": 9403,
+      "status": "draft",
+      "channels": {
+        "website": "library_only_until_approved",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9475,
+      "tag": "derived-9403-one-of-two-special-elections",
+      "source": "data/stories/2027-01-01-gehrig-batch-005.json",
+      "story_type": "brief",
+      "parent_story_id": 9403,
+      "status": "draft",
+      "channels": {
+        "website": "library_only_until_approved",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9476,
+      "tag": "derived-9404-17-strikeouts",
+      "source": "data/stories/2027-01-01-gehrig-batch-005.json",
+      "story_type": "brief",
+      "parent_story_id": 9404,
+      "status": "draft",
+      "channels": {
+        "website": "library_only_until_approved",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9477,
+      "tag": "derived-9404-krichell-signs-gehrig",
+      "source": "data/stories/2027-01-01-gehrig-batch-005.json",
+      "story_type": "brief",
+      "parent_story_id": 9404,
+      "status": "draft",
+      "channels": {
+        "website": "library_only_until_approved",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9478,
+      "tag": "derived-eig-prologue-iron-horse-train",
+      "source": "data/stories/2027-01-01-gehrig-batch-005.json",
+      "story_type": "brief",
+      "parent_story_id": 9423,
+      "status": "draft",
+      "channels": {
+        "website": "library_only_until_approved",
+        "social": "website_only_no_social"
+      }
+    },
+    {
+      "story_id": 9479,
+      "tag": "derived-eig-prologue-no-babe-ruth",
+      "source": "data/stories/2027-01-01-gehrig-batch-005.json",
+      "story_type": "brief",
+      "parent_story_id": 9423,
+      "status": "draft",
+      "channels": {
+        "website": "library_only_until_approved",
+        "social": "website_only_no_social"
+      }
+    },
+    {
+      "story_id": 9480,
+      "tag": "derived-eig-prologue-sid-mercer-shake-of-the-head",
+      "source": "data/stories/2027-01-01-gehrig-batch-005.json",
+      "story_type": "brief",
+      "parent_story_id": 9424,
+      "status": "draft",
+      "channels": {
+        "website": "library_only_until_approved",
+        "social": "website_only_no_social"
+      }
+    },
+    {
+      "story_id": 9481,
+      "tag": "derived-eig-prologue-we-want-lou-chant",
+      "source": "data/stories/2027-01-01-gehrig-batch-005.json",
+      "story_type": "brief",
+      "parent_story_id": 9424,
+      "status": "draft",
+      "channels": {
+        "website": "library_only_until_approved",
+        "social": "website_only_no_social"
+      }
+    },
+    {
+      "story_id": 9482,
+      "tag": "derived-commerce-courier-1920-gehrig-triple-4th",
+      "source": "data/stories/2027-01-01-gehrig-batch-005.json",
+      "story_type": "brief",
+      "parent_story_id": 9465,
+      "status": "draft",
+      "channels": {
+        "website": "library_only_until_approved",
+        "social": "not_planned"
+      }
+    },
+    {
+      "story_id": 9483,
+      "tag": "derived-commerce-courier-1920-batting-average-333",
+      "source": "data/stories/2027-01-01-gehrig-batch-005.json",
+      "story_type": "brief",
+      "parent_story_id": 9465,
+      "status": "draft",
+      "channels": {
+        "website": "library_only_until_approved",
+        "social": "not_planned"
+      }
+    }
+  ]
+}
