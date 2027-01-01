@@ -1,0 +1,556 @@
+{
+  "table_version": 1,
+  "lead_hours": 24,
+  "purpose": "Which archive assets (story ids, photo ids) each social post and each piece of website content uses. Rows are staged at least 24 hours ahead; a draft row is a pairing proposal. Data only: nothing in this file publishes or sends anything.",
+  "status_values": {
+    "draft": "a pairing proposal; may name any story or photo in the id plan",
+    "staged": "ready to be built for its publish date; needs staged_at at least 24 hours before publish time and, if it names a story, a published story",
+    "approved": "staged and approved by a named person",
+    "published": "used; the ledger or the edition record is the proof"
+  },
+  "rows": [
+    {
+      "row_id": "2027-01-02-x",
+      "publish_date": "2027-01-02",
+      "channel": "social:x",
+      "post_id": "2027-01-02-daily",
+      "story_id": null,
+      "photo_ids": [
+        9572
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: 1929 season. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-02-facebook",
+      "publish_date": "2027-01-02",
+      "channel": "social:facebook",
+      "post_id": "2027-01-02-daily",
+      "story_id": null,
+      "photo_ids": [
+        9572
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: 1929 season. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-02-instagram",
+      "publish_date": "2027-01-02",
+      "channel": "social:instagram",
+      "post_id": "2027-01-02-daily",
+      "story_id": null,
+      "photo_ids": [
+        9572
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: 1929 season. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-02-pinterest",
+      "publish_date": "2027-01-02",
+      "channel": "social:pinterest",
+      "post_id": "2027-01-02-daily",
+      "story_id": null,
+      "photo_ids": [
+        9572
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: 1929 season. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-03-x",
+      "publish_date": "2027-01-03",
+      "channel": "social:x",
+      "post_id": "2027-01-03-daily",
+      "story_id": null,
+      "photo_ids": [
+        9573
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: Walks and strikeouts. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-03-facebook",
+      "publish_date": "2027-01-03",
+      "channel": "social:facebook",
+      "post_id": "2027-01-03-daily",
+      "story_id": null,
+      "photo_ids": [
+        9573
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: Walks and strikeouts. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-03-instagram",
+      "publish_date": "2027-01-03",
+      "channel": "social:instagram",
+      "post_id": "2027-01-03-daily",
+      "story_id": null,
+      "photo_ids": [
+        9573
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: Walks and strikeouts. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-03-pinterest",
+      "publish_date": "2027-01-03",
+      "channel": "social:pinterest",
+      "post_id": "2027-01-03-daily",
+      "story_id": null,
+      "photo_ids": [
+        9573
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: Walks and strikeouts. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-04-x",
+      "publish_date": "2027-01-04",
+      "channel": "social:x",
+      "post_id": "2027-01-04-daily",
+      "story_id": null,
+      "photo_ids": [
+        9574
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: 1932 season. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-04-facebook",
+      "publish_date": "2027-01-04",
+      "channel": "social:facebook",
+      "post_id": "2027-01-04-daily",
+      "story_id": null,
+      "photo_ids": [
+        9574
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: 1932 season. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-04-instagram",
+      "publish_date": "2027-01-04",
+      "channel": "social:instagram",
+      "post_id": "2027-01-04-daily",
+      "story_id": null,
+      "photo_ids": [
+        9574
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: 1932 season. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-04-pinterest",
+      "publish_date": "2027-01-04",
+      "channel": "social:pinterest",
+      "post_id": "2027-01-04-daily",
+      "story_id": null,
+      "photo_ids": [
+        9574
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: 1932 season. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-05-x",
+      "publish_date": "2027-01-05",
+      "channel": "social:x",
+      "post_id": "2027-01-05-daily",
+      "story_id": null,
+      "photo_ids": [
+        9575
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: Farewell speech, July 4, 1939. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-05-facebook",
+      "publish_date": "2027-01-05",
+      "channel": "social:facebook",
+      "post_id": "2027-01-05-daily",
+      "story_id": null,
+      "photo_ids": [
+        9575
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: Farewell speech, July 4, 1939. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-05-instagram",
+      "publish_date": "2027-01-05",
+      "channel": "social:instagram",
+      "post_id": "2027-01-05-daily",
+      "story_id": null,
+      "photo_ids": [
+        9575
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: Farewell speech, July 4, 1939. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-05-pinterest",
+      "publish_date": "2027-01-05",
+      "channel": "social:pinterest",
+      "post_id": "2027-01-05-daily",
+      "story_id": null,
+      "photo_ids": [
+        9575
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: Farewell speech, July 4, 1939. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-06-x",
+      "publish_date": "2027-01-06",
+      "channel": "social:x",
+      "post_id": "2027-01-06-daily",
+      "story_id": null,
+      "photo_ids": [
+        9576
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: 1933 season. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-06-facebook",
+      "publish_date": "2027-01-06",
+      "channel": "social:facebook",
+      "post_id": "2027-01-06-daily",
+      "story_id": null,
+      "photo_ids": [
+        9576
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: 1933 season. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-06-instagram",
+      "publish_date": "2027-01-06",
+      "channel": "social:instagram",
+      "post_id": "2027-01-06-daily",
+      "story_id": null,
+      "photo_ids": [
+        9576
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: 1933 season. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-06-pinterest",
+      "publish_date": "2027-01-06",
+      "channel": "social:pinterest",
+      "post_id": "2027-01-06-daily",
+      "story_id": null,
+      "photo_ids": [
+        9576
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: 1933 season. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-07-x",
+      "publish_date": "2027-01-07",
+      "channel": "social:x",
+      "post_id": "2027-01-07-daily",
+      "story_id": null,
+      "photo_ids": [
+        9577
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: Left-handed first baseman. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-07-facebook",
+      "publish_date": "2027-01-07",
+      "channel": "social:facebook",
+      "post_id": "2027-01-07-daily",
+      "story_id": null,
+      "photo_ids": [
+        9577
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: Left-handed first baseman. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-07-instagram",
+      "publish_date": "2027-01-07",
+      "channel": "social:instagram",
+      "post_id": "2027-01-07-daily",
+      "story_id": null,
+      "photo_ids": [
+        9577
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: Left-handed first baseman. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-07-pinterest",
+      "publish_date": "2027-01-07",
+      "channel": "social:pinterest",
+      "post_id": "2027-01-07-daily",
+      "story_id": null,
+      "photo_ids": [
+        9577
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: Left-handed first baseman. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-08-x",
+      "publish_date": "2027-01-08",
+      "channel": "social:x",
+      "post_id": "2027-01-08-daily",
+      "story_id": null,
+      "photo_ids": [
+        9578
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: Scott to Wanninger to Gehrig. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-08-facebook",
+      "publish_date": "2027-01-08",
+      "channel": "social:facebook",
+      "post_id": "2027-01-08-daily",
+      "story_id": null,
+      "photo_ids": [
+        9578
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: Scott to Wanninger to Gehrig. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-08-instagram",
+      "publish_date": "2027-01-08",
+      "channel": "social:instagram",
+      "post_id": "2027-01-08-daily",
+      "story_id": null,
+      "photo_ids": [
+        9578
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: Scott to Wanninger to Gehrig. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-08-pinterest",
+      "publish_date": "2027-01-08",
+      "channel": "social:pinterest",
+      "post_id": "2027-01-08-daily",
+      "story_id": null,
+      "photo_ids": [
+        9578
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: Scott to Wanninger to Gehrig. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-09-x",
+      "publish_date": "2027-01-09",
+      "channel": "social:x",
+      "post_id": "2027-01-09-daily",
+      "story_id": null,
+      "photo_ids": [
+        9579
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: 1938 season. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-09-facebook",
+      "publish_date": "2027-01-09",
+      "channel": "social:facebook",
+      "post_id": "2027-01-09-daily",
+      "story_id": null,
+      "photo_ids": [
+        9579
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: 1938 season. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-09-instagram",
+      "publish_date": "2027-01-09",
+      "channel": "social:instagram",
+      "post_id": "2027-01-09-daily",
+      "story_id": null,
+      "photo_ids": [
+        9579
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: 1938 season. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-09-pinterest",
+      "publish_date": "2027-01-09",
+      "channel": "social:pinterest",
+      "post_id": "2027-01-09-daily",
+      "story_id": null,
+      "photo_ids": [
+        9579
+      ],
+      "status": "staged",
+      "pairing_note": "Topic: 1938 season. Photo and text come from the reviewed queue (queue status approved); no story paired yet.",
+      "proposed_by": "queue",
+      "approved_by": null,
+      "staged_at": "2026-12-22T14:05:30-05:00",
+      "staged_evidence": "queue row merged by PR (git a2ef06f)"
+    },
+    {
+      "row_id": "2027-01-10-website-courier-draft",
+      "publish_date": "2027-01-10",
+      "channel": "website:library",
+      "post_id": null,
+      "story_id": 9465,
+      "photo_ids": [
+        9783,
+        9784,
+        9785,
+        9786
+      ],
+      "status": "draft",
+      "pairing_note": "Draft pairing: the Commerce Courier, June 16, 1920 story with its four page scans. Needs a second source to leave unverified, the photo titles and credit, and Product Authority approval before it can be staged.",
+      "proposed_by": "claude",
+      "approved_by": null
+    },
+    {
+      "row_id": "2027-01-05-website-farewell-draft",
+      "publish_date": "2027-01-05",
+      "channel": "website:library",
+      "post_id": null,
+      "story_id": 9402,
+      "photo_ids": [
+        9575
+      ],
+      "status": "draft",
+      "pairing_note": "Draft pairing: the farewell-speech story with the photo already queued for the 2027-01-05 post (topic 'Farewell speech, July 4, 1939'). For Product Authority to accept or change.",
+      "proposed_by": "claude",
+      "approved_by": null
+    }
+  ]
+}
