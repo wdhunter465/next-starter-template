@@ -117,6 +117,8 @@ export function classifyDisagreement(row) {
   return CLASS_BUG;
 }
 
+export const COLLAPSE_AFTER = 60;
+
 export function isNewSinceYesterday(row, today) {
   const first = utcDate(row?.first_seen);
   if (!first) return false;
@@ -214,8 +216,18 @@ export function renderMarkdown(report) {
     return lines.join('\n');
   }
 
+  // A long report is posted as one Issue comment and GitHub cuts a comment at 65,536 characters (#6413). Past
+  // COLLAPSE_AFTER rows, only rows that matter are listed in full; unchanged explained rows become a count table.
+  const collapse = report.rows.length > COLLAPSE_AFTER;
+  const mattersToday = (row) =>
+    row.classification !== CLASS_EXPLAINED ||
+    isNewSinceYesterday(row, report.today) ||
+    utcDate(row.last_seen) === report.today;
+  const detailRows = collapse ? report.rows.filter(mattersToday) : report.rows;
+  const collapsedRows = collapse ? report.rows.filter((row) => !mattersToday(row)) : [];
+
   const groups = new Map();
-  for (const row of report.rows) {
+  for (const row of detailRows) {
     const key = groupKey(row);
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(row);
@@ -236,6 +248,20 @@ export function renderMarkdown(report) {
       lines.push(`  - Proposed classification: ${row.classification}`);
       lines.push('');
     }
+  }
+
+  if (collapsedRows.length > 0) {
+    const counts = new Map();
+    for (const row of collapsedRows) {
+      const key = [groupKey(row).replace('\t', ' / '), row.asset_kind, row.legacy_answer, row.master_answer, recordedReason(row.master_reason) || '(none)'].join(' | ');
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    lines.push(`## Unchanged explained rows (${collapsedRows.length}, not listed one by one)`);
+    lines.push('');
+    lines.push('Surface / channel | Kind | Legacy | Master | Reason | Rows');
+    lines.push('--- | --- | --- | --- | --- | ---');
+    for (const [key, n] of [...counts].sort((a, b) => b[1] - a[1])) lines.push(`${key} | ${n}`);
+    lines.push('');
   }
   return lines.join('\n');
 }

@@ -5,6 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   CLASS_BUG,
+  COLLAPSE_AFTER,
   CLASS_EXPLAINED,
   REPORT_SQL,
   buildShadowReport,
@@ -269,5 +270,43 @@ describe('use-decision shadow-difference report (#6210 / #5786)', () => {
     errors.length = 0;
     expect(runCli(['--remote'], io)).toBe(2);
     expect(errors.join(' ')).toMatch(/Production|Remote D1/);
+  });
+});
+
+describe('long reports stay under the Issue comment limit (#6413)', () => {
+  const row = (id, extra = {}) => ({
+    surface: 'photo-media',
+    channel: 'website',
+    asset_kind: 'photo',
+    asset_id: id,
+    legacy_answer: 'permit',
+    master_answer: 'deny',
+    master_reason: 'pending',
+    hit_count: 3,
+    first_seen: '2026-12-26T18:26:25.000Z',
+    last_seen: '2026-12-27T12:00:00.000Z',
+    ...extra,
+  });
+
+  it('lists new, non-explained and last-seen-today rows in full and collapses the rest', () => {
+    const rows = Array.from({ length: 300 }, (_, i) => row(1000 + i));
+    rows.push(row(9990, { first_seen: '2026-12-31T09:00:00.000Z', last_seen: '2026-12-31T09:00:00.000Z' }));
+    rows.push(row(9991, { legacy_answer: 'deny', master_answer: 'permit', first_seen: '2026-12-20T09:00:00.000Z', last_seen: '2026-12-31T10:00:00.000Z' }));
+    const report = buildShadowReport(rows, { today: '2026-12-31', soakStart: '2026-12-28' });
+    const markdown = renderMarkdown(report);
+    expect(rows.length).toBeGreaterThan(COLLAPSE_AFTER);
+    expect(markdown.length).toBeLessThan(60000);
+    expect(markdown).toContain('- New disagreements since yesterday: 1');
+    expect(markdown).toContain('- Asset: photo 9990');
+    expect(markdown).toContain('- Asset: photo 9991');
+    expect(markdown).not.toContain('- Asset: photo 1000\n');
+    expect(markdown).toContain('## Unchanged explained rows (300, not listed one by one)');
+  });
+
+  it('renders a small report exactly as before', () => {
+    const report = buildShadowReport([row(1), row(2)], { today: '2026-12-31', soakStart: '2026-12-28' });
+    const markdown = renderMarkdown(report);
+    expect(markdown).toContain('- Asset: photo 1');
+    expect(markdown).not.toContain('Unchanged explained rows');
   });
 });
