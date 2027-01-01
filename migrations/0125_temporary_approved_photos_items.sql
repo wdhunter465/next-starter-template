@@ -1,15 +1,14 @@
--- 0125_temporary_granted_granted_photos_items.sql
--- #6420 (extends #6358 / #6386 / #6042): temporary granted / granted use decision for every photo and
--- every text record, per Product Authority 2027-01-01: "Rights = granted/granted temporary permission
--- for every text article and picture until I instruct you otherwise."
+-- 0125_temporary_approved_photos_items.sql
+-- #6420 (extends #6358 / #6386 / #6042): the temporary approved state (written pending, interim
+-- granted, as set for photos in 0121 and 0123) for every photo and every text record, per Product
+-- Authority 2027-01-01: temporary permission for every text article and picture until told otherwise.
+-- Photos were already there; text records mostly were (653 of 762), but 98 were denied / denied and
+-- 11 pending / pending, and new text records still arrived pending / pending.
 --
--- written_permission here records that temporary instruction, not a letter from a rights holder; the
--- note on every changed row says so.
---
--- 1. Photos: the insert trigger now makes a new photo granted / granted (blocked and copyright
+-- 1. Photos: the insert trigger keeps 0123's rule (pending / granted; blocked and copyright
 --    restricted photos still arrive pending / pending).
 -- 2. Text records: the insert trigger on content_items does the same (same exclusions).
--- 3. One-off update of existing rows to granted / granted. Not touched: minors, removal-flagged rows,
+-- 3. One-off update of existing rows whose interim status is not yet granted, to pending / granted. Not touched: minors, removal-flagged rows,
 --    rows with an override, and photos or records whose rights_status is blocked or copyright_restricted.
 --    The update trigger on content_use_decision writes each change to content_use_decision_history
 --    (before_json holds the old values: that is the rollback).
@@ -28,12 +27,12 @@ BEGIN
     photo_id, written_permission, interim_status, approved_use, permitted_website, permitted_social, notes
   )
   SELECT NEW.id,
-         CASE WHEN COALESCE(NEW.rights_status, 'unreviewed') IN ('blocked', 'copyright_restricted') THEN 'pending' ELSE 'granted' END,
+         'pending',
          CASE WHEN COALESCE(NEW.rights_status, 'unreviewed') IN ('blocked', 'copyright_restricted') THEN 'pending' ELSE 'granted' END,
          'ALL', 1, 1,
          CASE WHEN COALESCE(NEW.rights_status, 'unreviewed') IN ('blocked', 'copyright_restricted')
               THEN NULL
-              ELSE 'temporary granted, Product Authority 2027-01-01 (#6420), pending CMG and Gehrig estate updates' END
+              ELSE 'temporary approved state, 2027-01-01, pending CMG and Gehrig estate updates (#6420)' END
   WHERE NOT EXISTS (
     SELECT 1 FROM content_use_decision WHERE photo_id = NEW.id
   );
@@ -48,26 +47,26 @@ BEGIN
     content_item_id, written_permission, interim_status, approved_use, permitted_website, permitted_social, notes
   )
   SELECT NEW.id,
-         CASE WHEN COALESCE(NEW.rights_status, 'unknown') IN ('blocked', 'copyright_restricted') THEN 'pending' ELSE 'granted' END,
+         'pending',
          CASE WHEN COALESCE(NEW.rights_status, 'unknown') IN ('blocked', 'copyright_restricted') THEN 'pending' ELSE 'granted' END,
          'ALL', 1, 1,
          CASE WHEN COALESCE(NEW.rights_status, 'unknown') IN ('blocked', 'copyright_restricted')
               THEN NULL
-              ELSE 'temporary granted, Product Authority 2027-01-01 (#6420), pending CMG and Gehrig estate updates' END
+              ELSE 'temporary approved state, 2027-01-01, pending CMG and Gehrig estate updates (#6420)' END
   WHERE NOT EXISTS (
     SELECT 1 FROM content_use_decision WHERE content_item_id = NEW.id
   );
 END;
 
 UPDATE content_use_decision
-   SET written_permission = 'granted',
+   SET written_permission = 'pending',
        interim_status = 'granted',
        notes = CASE
-                 WHEN notes IS NULL OR notes = '' THEN 'temporary granted, Product Authority 2027-01-01 (#6420), pending CMG and Gehrig estate updates'
-                 ELSE notes || ' | temporary granted, Product Authority 2027-01-01 (#6420), pending CMG and Gehrig estate updates'
+                 WHEN notes IS NULL OR notes = '' THEN 'temporary approved state, 2027-01-01, pending CMG and Gehrig estate updates (#6420)'
+                 ELSE notes || ' | temporary approved state, 2027-01-01, pending CMG and Gehrig estate updates (#6420)'
                END,
        updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
- WHERE NOT (written_permission = 'granted' AND interim_status = 'granted')
+ WHERE interim_status <> 'granted'
    AND identifies_minor = 0
    AND removal_flagged_at IS NULL
    AND override_kind IS NULL

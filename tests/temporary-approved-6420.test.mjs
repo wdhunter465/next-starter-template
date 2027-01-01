@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 
-const MIGRATION = 'migrations/0125_temporary_granted_granted_photos_items.sql';
+const MIGRATION = 'migrations/0125_temporary_approved_photos_items.sql';
 
 function db(before) {
   const d = new DatabaseSync(':memory:');
@@ -34,22 +34,22 @@ const irow = (d, id) => d.prepare('SELECT written_permission w, interim_status i
 const set = (d, col, id, w, i) =>
   d.prepare(`UPDATE content_use_decision SET written_permission=?, interim_status=? WHERE ${col}=?`).run(w, i, id);
 
-describe('0125 temporary granted/granted (#6420)', () => {
-  it('new photos and text records arrive granted/granted; blocked and restricted stay pending/pending', () => {
+describe('0125 temporary approved, pending/granted (#6420)', () => {
+  it('new photos and text records arrive pending/granted; blocked and restricted stay pending/pending', () => {
     const d = db('0125');
     d.exec(readFileSync(MIGRATION, 'utf8'));
     const ok = photo(d, 'unreviewed');
     const blocked = photo(d, 'blocked');
-    expect(prow(d, ok)).toMatchObject({ w: 'granted', i: 'granted' });
+    expect(prow(d, ok)).toMatchObject({ w: 'pending', i: 'granted' });
     expect(prow(d, ok).notes).toContain('#6420');
     expect(prow(d, blocked)).toMatchObject({ w: 'pending', i: 'pending', notes: null });
     const a = item(d, 'unknown');
     const r = item(d, 'copyright_restricted');
-    expect(irow(d, a)).toMatchObject({ w: 'granted', i: 'granted' });
+    expect(irow(d, a)).toMatchObject({ w: 'pending', i: 'granted' });
     expect(irow(d, r)).toMatchObject({ w: 'pending', i: 'pending' });
   });
 
-  it('the one-off update moves pending/granted, pending/pending and denied rows; skips minors, removals, overrides, blocked', () => {
+  it('the one-off update moves pending/pending and denied rows (pending/granted stays); skips minors, removals, overrides, blocked', () => {
     const d = db('0125');
     const p1 = photo(d, 'unreviewed'); // pending/granted today
     const p2 = photo(d, 'unreviewed');
@@ -60,8 +60,8 @@ describe('0125 temporary granted/granted (#6420)', () => {
     const i2 = item(d, 'permission_granted');
     const iBlocked = item(d, 'blocked');
     const iOverride = item(d, 'unknown');
-    for (const id of [p1, minor, removed, blocked]) set(d, 'photo_id', id, 'pending', 'granted');
-    set(d, 'photo_id', p2, 'pending', 'pending');
+    set(d, 'photo_id', p1, 'pending', 'granted');
+    for (const id of [p2, minor, removed, blocked]) set(d, 'photo_id', id, 'pending', 'pending');
     set(d, 'content_item_id', i1, 'denied', 'denied');
     set(d, 'content_item_id', i2, 'pending', 'pending');
     set(d, 'content_item_id', iBlocked, 'denied', 'denied');
@@ -76,16 +76,16 @@ describe('0125 temporary granted/granted (#6420)', () => {
 
     d.exec(readFileSync(MIGRATION, 'utf8'));
 
-    expect(prow(d, p1)).toMatchObject({ w: 'granted', i: 'granted' });
-    expect(prow(d, p2)).toMatchObject({ w: 'granted', i: 'granted' });
-    expect(prow(d, minor)).toMatchObject({ w: 'pending', i: 'granted' });
-    expect(prow(d, removed)).toMatchObject({ w: 'pending', i: 'granted' });
-    expect(prow(d, blocked)).toMatchObject({ w: 'pending', i: 'granted' });
-    expect(irow(d, i1)).toMatchObject({ w: 'granted', i: 'granted' });
-    expect(irow(d, i2)).toMatchObject({ w: 'granted', i: 'granted' });
+    expect(prow(d, p1)).toMatchObject({ w: 'pending', i: 'granted' });
+    expect(prow(d, p2)).toMatchObject({ w: 'pending', i: 'granted' });
+    expect(prow(d, minor)).toMatchObject({ w: 'pending', i: 'pending' });
+    expect(prow(d, removed)).toMatchObject({ w: 'pending', i: 'pending' });
+    expect(prow(d, blocked)).toMatchObject({ w: 'pending', i: 'pending' });
+    expect(irow(d, i1)).toMatchObject({ w: 'pending', i: 'granted' });
+    expect(irow(d, i2)).toMatchObject({ w: 'pending', i: 'granted' });
     expect(irow(d, iBlocked)).toMatchObject({ w: 'denied', i: 'denied' });
     expect(irow(d, iOverride)).toMatchObject({ w: 'denied', i: 'denied' });
-    expect(hist() - h0).toBe(4);
+    expect(hist() - h0).toBe(3);
   });
 
   it('is idempotent', () => {
@@ -93,7 +93,7 @@ describe('0125 temporary granted/granted (#6420)', () => {
     d.exec(readFileSync(MIGRATION, 'utf8'));
     d.exec(readFileSync(MIGRATION, 'utf8'));
     const id = photo(d, 'unreviewed');
-    expect(prow(d, id)).toMatchObject({ w: 'granted', i: 'granted' });
+    expect(prow(d, id)).toMatchObject({ w: 'pending', i: 'granted' });
     expect(d.prepare('SELECT COUNT(*) n FROM content_use_decision WHERE photo_id = ?').get(id).n).toBe(1);
   });
 });
